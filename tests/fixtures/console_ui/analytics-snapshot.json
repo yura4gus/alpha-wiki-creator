@@ -1,0 +1,1855 @@
+{
+  "benchmarks": [
+    {
+      "arm": "arm-a",
+      "baseline_sha": "bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb",
+      "blind_review": {
+        "label": "c1",
+        "rank": 1,
+        "verdict": "ACCEPT"
+      },
+      "candidate_sha": "cccccccccccccccccccccccccccccccccccccccc",
+      "caveats": [
+        "synthetic fixture: n=1 per arm; screening only",
+        "provider cost unknown"
+      ],
+      "context_system": "Native",
+      "dataset_id": "fixture-bench-01",
+      "evidence_refs": [
+        "tests/fixtures/console_ui/analytics-snapshot.json"
+      ],
+      "metrics": {
+        "cache_read_tokens": {
+          "definition": "Cache read tokens (fixture)",
+          "evidence_refs": [
+            "tests/fixtures/console_ui/analytics-snapshot.json"
+          ],
+          "status": "VALUE",
+          "unit": "tokens",
+          "value": 2000
+        },
+        "input_tokens": {
+          "definition": "Uncached input tokens (fixture)",
+          "evidence_refs": [
+            "tests/fixtures/console_ui/analytics-snapshot.json"
+          ],
+          "status": "VALUE",
+          "unit": "tokens",
+          "value": 1000
+        },
+        "output_tokens": {
+          "definition": "Output tokens (fixture)",
+          "evidence_refs": [
+            "tests/fixtures/console_ui/analytics-snapshot.json"
+          ],
+          "status": "VALUE",
+          "unit": "tokens",
+          "value": 500
+        },
+        "provider_cost_usd": {
+          "definition": "Actual provider cost; 0 stored means UNKNOWN (fixture)",
+          "evidence_refs": [
+            "tests/fixtures/console_ui/analytics-snapshot.json"
+          ],
+          "status": "UNKNOWN",
+          "unit": "usd",
+          "value": null
+        },
+        "reasoning_tokens": {
+          "definition": "Reasoning tokens (fixture)",
+          "evidence_refs": [
+            "tests/fixtures/console_ui/analytics-snapshot.json"
+          ],
+          "status": "VALUE",
+          "unit": "tokens",
+          "value": 100
+        },
+        "wall_seconds": {
+          "definition": "Wall clock seconds (fixture)",
+          "evidence_refs": [
+            "tests/fixtures/console_ui/analytics-snapshot.json"
+          ],
+          "status": "VALUE",
+          "unit": "seconds",
+          "value": 120.0
+        }
+      },
+      "model_profile_id": "fixture-provider/deepseek-fixture[variant=max]",
+      "n_per_arm": 1,
+      "oracle": {
+        "passed": 9,
+        "source_file": "fixture-oracle-arm-a.json",
+        "status": "PASS",
+        "total": 9
+      },
+      "overall_verdict": "INSUFFICIENT_EVIDENCE",
+      "project_id": "X2B",
+      "quality_verdict": "INSUFFICIENT_EVIDENCE",
+      "resource_verdict": "INSUFFICIENT_EVIDENCE",
+      "role": "executor",
+      "secondary_task_classes": [
+        "Backend"
+      ],
+      "session_ids": [
+        "ses_fixture_1"
+      ],
+      "task_class": "DevOps",
+      "task_id": "X2B-69"
+    },
+    {
+      "arm": "arm-b",
+      "baseline_sha": "bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb",
+      "blind_review": {
+        "label": "c2",
+        "rank": 2,
+        "verdict": "ACCEPT"
+      },
+      "candidate_sha": "cccccccccccccccccccccccccccccccccccccccc",
+      "caveats": [
+        "synthetic fixture: n=1 per arm; screening only"
+      ],
+      "context_system": "AlphaDev Core",
+      "dataset_id": "fixture-bench-01",
+      "evidence_refs": [
+        "tests/fixtures/console_ui/analytics-snapshot.json"
+      ],
+      "metrics": {
+        "input_tokens": {
+          "definition": "Uncached input tokens (fixture)",
+          "evidence_refs": [
+            "tests/fixtures/console_ui/analytics-snapshot.json"
+          ],
+          "status": "VALUE",
+          "unit": "tokens",
+          "value": 800
+        },
+        "output_tokens": {
+          "definition": "Output tokens (fixture)",
+          "evidence_refs": [
+            "tests/fixtures/console_ui/analytics-snapshot.json"
+          ],
+          "status": "UNKNOWN",
+          "unit": "tokens",
+          "value": null
+        },
+        "provider_cost_usd": {
+          "definition": "Actual provider cost; UNKNOWN (fixture)",
+          "evidence_refs": [
+            "tests/fixtures/console_ui/analytics-snapshot.json"
+          ],
+          "status": "UNKNOWN",
+          "unit": "usd",
+          "value": null
+        },
+        "wall_seconds": {
+          "definition": "Wall clock seconds (fixture)",
+          "evidence_refs": [
+            "tests/fixtures/console_ui/analytics-snapshot.json"
+          ],
+          "status": "VALUE",
+          "unit": "seconds",
+          "value": 100.0
+        }
+      },
+      "model_profile_id": "fixture-provider/claude-fixture[reasoning=high]",
+      "n_per_arm": 1,
+      "oracle": {
+        "passed": 9,
+        "source_file": "fixture-oracle-arm-b.json",
+        "status": "PASS",
+        "total": 9
+      },
+      "overall_verdict": "INSUFFICIENT_EVIDENCE",
+      "project_id": "X2B",
+      "quality_verdict": "INSUFFICIENT_EVIDENCE",
+      "resource_verdict": "INSUFFICIENT_EVIDENCE",
+      "role": "executor",
+      "secondary_task_classes": [
+        "Backend"
+      ],
+      "session_ids": [
+        "ses_fixture_3"
+      ],
+      "task_class": "DevOps",
+      "task_id": "X2B-69"
+    }
+  ],
+  "entities": {
+    "acceptance_evidence": [
+      {
+        "accepted": true,
+        "blind_review": {
+          "label": "r1",
+          "verdict": "ACCEPT"
+        },
+        "candidate_sha": "cccccccccccccccccccccccccccccccccccccccc",
+        "evidence_id": "accept:X2B-100",
+        "evidence_refs": [
+          "evidence/quality/quality-receipt.json"
+        ],
+        "kind": "quality_receipt",
+        "model_profile_ids": [
+          "fixture-provider/deepseek-fixture[variant=max]"
+        ],
+        "oracle": {
+          "passed": 4,
+          "status": "PASS",
+          "total": 4
+        },
+        "project_id": "X2B",
+        "provenance": {
+          "confidence": "SYNTHETIC_FIXTURE",
+          "extracted_at_utc": "2026-12-23T20:05:00Z",
+          "method": "synthetic fixture record (NOT real telemetry)",
+          "observed_at_utc": "2026-12-23T20:00:00Z",
+          "source_id": "console_fixture",
+          "source_path_or_endpoint": "tests/fixtures/console_ui/analytics-snapshot.json",
+          "source_record_id": "accept:X2B-100"
+        },
+        "quality_receipt": {
+          "context_retention": 0.8,
+          "first_pass": true,
+          "quality_verdict": "PASS",
+          "resource_verdict": "UNKNOWN",
+          "rework_iterations": 0,
+          "verdict": "ACCEPT"
+        },
+        "recorded_at": "2026-12-23T19:55:00Z",
+        "resource_metrics": {
+          "provider_cost_status": "UNKNOWN",
+          "provider_cost_usd": null,
+          "tokens_input": 1000,
+          "tokens_output": 500,
+          "wall_seconds": 2400
+        },
+        "reviewer": "fixture-reviewer",
+        "session_ids": [
+          "ses_fixture_1"
+        ],
+        "source_sha": "bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb",
+        "status": "PRESENT",
+        "task_id": "X2B-100"
+      }
+    ],
+    "agent_runs": [
+      {
+        "agent_key": "agent:executor:backend",
+        "ended_at": "2026-12-23T18:30:00Z",
+        "parent_run_id": null,
+        "project_id": "X2B",
+        "provenance": {
+          "confidence": "SYNTHETIC_FIXTURE",
+          "extracted_at_utc": "2026-12-23T20:05:00Z",
+          "method": "synthetic fixture record (NOT real telemetry)",
+          "observed_at_utc": "2026-12-23T20:00:00Z",
+          "source_id": "console_fixture",
+          "source_path_or_endpoint": "tests/fixtures/console_ui/analytics-snapshot.json",
+          "source_record_id": "run_fixture_old"
+        },
+        "role": "executor",
+        "root_session_id": "ses_fixture_2",
+        "run_id": "run_fixture_old",
+        "source": "fixture",
+        "started_at": "2026-12-23T18:00:00Z",
+        "status": "COMPLETED",
+        "task_id": "X2B-69"
+      },
+      {
+        "agent_key": "agent:executor:backend",
+        "ended_at": "2026-12-23T19:40:00Z",
+        "parent_run_id": null,
+        "project_id": "X2B",
+        "provenance": {
+          "confidence": "SYNTHETIC_FIXTURE",
+          "extracted_at_utc": "2026-12-23T20:05:00Z",
+          "method": "synthetic fixture record (NOT real telemetry)",
+          "observed_at_utc": "2026-12-23T20:00:00Z",
+          "source_id": "console_fixture",
+          "source_path_or_endpoint": "tests/fixtures/console_ui/analytics-snapshot.json",
+          "source_record_id": "run_fixture_1"
+        },
+        "role": "executor",
+        "root_session_id": "ses_fixture_1",
+        "run_id": "run_fixture_1",
+        "source": "fixture",
+        "started_at": "2026-12-23T19:00:00Z",
+        "status": "COMPLETED",
+        "task_id": "X2B-100"
+      },
+      {
+        "agent_key": "agent:reviewer:independent",
+        "ended_at": null,
+        "parent_run_id": null,
+        "project_id": "X2B",
+        "provenance": {
+          "confidence": "SYNTHETIC_FIXTURE",
+          "extracted_at_utc": "2026-12-23T20:05:00Z",
+          "method": "synthetic fixture record (NOT real telemetry)",
+          "observed_at_utc": "2026-12-23T20:00:00Z",
+          "source_id": "console_fixture",
+          "source_path_or_endpoint": "tests/fixtures/console_ui/analytics-snapshot.json",
+          "source_record_id": "run_fixture_2"
+        },
+        "role": "reviewer",
+        "root_session_id": "ses_fixture_3",
+        "run_id": "run_fixture_2",
+        "source": "fixture",
+        "started_at": "2026-12-23T19:50:00Z",
+        "status": "RUNNING",
+        "task_id": "X2B-69"
+      }
+    ],
+    "commits": [
+      {
+        "branch": "feat/fixture",
+        "category_breakdown": {
+          "source": {
+            "added": 30,
+            "deleted": 5
+          },
+          "tests": {
+            "added": 12,
+            "deleted": 0
+          }
+        },
+        "commit_id": "x2b/fixture-repo:cccccccccccccccccccccccccccccccccccccccc",
+        "committed_at": "2026-12-23T19:35:00Z",
+        "dirty_worktrees": 0,
+        "evidence_refs": [
+          "tests/fixtures/console_ui/analytics-snapshot.json"
+        ],
+        "files": {
+          "created": 1,
+          "deleted": 0,
+          "modified": 2,
+          "renamed": 0,
+          "total": 3
+        },
+        "loc": {
+          "added": 42,
+          "binary_files": 0,
+          "deleted": 5
+        },
+        "parents": [
+          "bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb"
+        ],
+        "project_ids": [
+          "X2B"
+        ],
+        "provenance": {
+          "confidence": "SYNTHETIC_FIXTURE",
+          "extracted_at_utc": "2026-12-23T20:05:00Z",
+          "method": "synthetic fixture record (NOT real telemetry)",
+          "observed_at_utc": "2026-12-23T20:00:00Z",
+          "source_id": "console_fixture",
+          "source_path_or_endpoint": "tests/fixtures/console_ui/analytics-snapshot.json",
+          "source_record_id": "commit:cccccccccccccccccccccccccccccccccccccccc"
+        },
+        "repository": "x2b/fixture-repo",
+        "sha": "cccccccccccccccccccccccccccccccccccccccc",
+        "subject": "fixture: add backend widget",
+        "task_ids": [
+          "X2B-100"
+        ]
+      },
+      {
+        "branch": "fix/fixture",
+        "category_breakdown": {
+          "source": {
+            "added": 8,
+            "deleted": 2
+          }
+        },
+        "commit_id": "4prime/fixture-app:dddddddddddddddddddddddddddddddddddddddd",
+        "committed_at": "2026-12-23T13:00:00Z",
+        "dirty_worktrees": 0,
+        "evidence_refs": [
+          "tests/fixtures/console_ui/analytics-snapshot.json"
+        ],
+        "files": {
+          "created": 0,
+          "deleted": 0,
+          "modified": 1,
+          "renamed": 0,
+          "total": 1
+        },
+        "loc": {
+          "added": 8,
+          "binary_files": 0,
+          "deleted": 2
+        },
+        "parents": [
+          "bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb"
+        ],
+        "project_ids": [
+          "4Prime"
+        ],
+        "provenance": {
+          "confidence": "SYNTHETIC_FIXTURE",
+          "extracted_at_utc": "2026-12-23T20:05:00Z",
+          "method": "synthetic fixture record (NOT real telemetry)",
+          "observed_at_utc": "2026-12-23T20:00:00Z",
+          "source_id": "console_fixture",
+          "source_path_or_endpoint": "tests/fixtures/console_ui/analytics-snapshot.json",
+          "source_record_id": "commit:a4"
+        },
+        "repository": "4prime/fixture-app",
+        "sha": "dddddddddddddddddddddddddddddddddddddddd",
+        "subject": "fixture: app fix",
+        "task_ids": [
+          "a4-fixture-task"
+        ]
+      }
+    ],
+    "merge_requests": [
+      {
+        "created_at": "2026-12-23T19:36:00Z",
+        "draft": false,
+        "head_sha": "cccccccccccccccccccccccccccccccccccccccc",
+        "iid": 7,
+        "merged_at": "2026-12-23T19:46:00Z",
+        "pipeline_id": "9001",
+        "project_id": "X2B",
+        "provenance": {
+          "confidence": "SYNTHETIC_FIXTURE",
+          "extracted_at_utc": "2026-12-23T20:05:00Z",
+          "method": "synthetic fixture record (NOT real telemetry)",
+          "observed_at_utc": "2026-12-23T20:00:00Z",
+          "source_id": "console_fixture",
+          "source_path_or_endpoint": "tests/fixtures/console_ui/analytics-snapshot.json",
+          "source_record_id": "mr:7"
+        },
+        "repository": "x2b/fixture-repo",
+        "source_branch": "feat/fixture",
+        "state": "merged",
+        "target_branch": "main",
+        "task_ids": [
+          "X2B-100"
+        ],
+        "updated_at": "2026-12-23T19:45:00Z"
+      },
+      {
+        "created_at": "2026-12-23T13:05:00Z",
+        "draft": false,
+        "head_sha": "cccccccccccccccccccccccccccccccccccccccc",
+        "iid": 25,
+        "merged_at": null,
+        "pipeline_id": "9002",
+        "project_id": "4Prime",
+        "provenance": {
+          "confidence": "SYNTHETIC_FIXTURE",
+          "extracted_at_utc": "2026-12-23T20:05:00Z",
+          "method": "synthetic fixture record (NOT real telemetry)",
+          "observed_at_utc": "2026-12-23T20:00:00Z",
+          "source_id": "console_fixture",
+          "source_path_or_endpoint": "tests/fixtures/console_ui/analytics-snapshot.json",
+          "source_record_id": "mr:25"
+        },
+        "repository": "4prime/fixture-app",
+        "source_branch": "fix/fixture",
+        "state": "opened",
+        "target_branch": "main",
+        "task_ids": [
+          "a4-fixture-task"
+        ],
+        "updated_at": "2026-12-23T13:10:00Z"
+      }
+    ],
+    "models": [
+      {
+        "model_id": "deepseek-fixture",
+        "profile_id": "fixture-provider/deepseek-fixture[variant=max]",
+        "provenance": {
+          "confidence": "SYNTHETIC_FIXTURE",
+          "extracted_at_utc": "2026-12-23T20:05:00Z",
+          "method": "synthetic fixture record (NOT real telemetry)",
+          "observed_at_utc": "2026-12-23T20:00:00Z",
+          "source_id": "console_fixture",
+          "source_path_or_endpoint": "tests/fixtures/console_ui/analytics-snapshot.json",
+          "source_record_id": "model:deepseek-fixture"
+        },
+        "provider": "fixture-provider",
+        "reasoning_profile": "max",
+        "roles": [
+          "executor"
+        ],
+        "variant": "max",
+        "version": "2026-12"
+      },
+      {
+        "model_id": "claude-fixture",
+        "profile_id": "fixture-provider/claude-fixture[reasoning=high]",
+        "provenance": {
+          "confidence": "SYNTHETIC_FIXTURE",
+          "extracted_at_utc": "2026-12-23T20:05:00Z",
+          "method": "synthetic fixture record (NOT real telemetry)",
+          "observed_at_utc": "2026-12-23T20:00:00Z",
+          "source_id": "console_fixture",
+          "source_path_or_endpoint": "tests/fixtures/console_ui/analytics-snapshot.json",
+          "source_record_id": "model:claude-fixture"
+        },
+        "provider": "fixture-provider",
+        "reasoning_profile": "high",
+        "roles": [
+          "reviewer"
+        ],
+        "variant": null,
+        "version": null
+      }
+    ],
+    "pipelines": [
+      {
+        "created_at": "2026-12-23T19:36:30Z",
+        "duration_seconds": 240,
+        "finished_at": "2026-12-23T19:40:30Z",
+        "mr_iid": 7,
+        "pipeline_id": "9001",
+        "project_id": "X2B",
+        "provenance": {
+          "confidence": "SYNTHETIC_FIXTURE",
+          "extracted_at_utc": "2026-12-23T20:05:00Z",
+          "method": "synthetic fixture record (NOT real telemetry)",
+          "observed_at_utc": "2026-12-23T20:00:00Z",
+          "source_id": "console_fixture",
+          "source_path_or_endpoint": "tests/fixtures/console_ui/analytics-snapshot.json",
+          "source_record_id": "pipeline:9001"
+        },
+        "ref": "refs/merge-requests/7/head",
+        "sha": "cccccccccccccccccccccccccccccccccccccccc",
+        "source": "merge_request_event",
+        "status": "success"
+      },
+      {
+        "created_at": "2026-12-23T13:06:00Z",
+        "duration_seconds": 240,
+        "finished_at": "2026-12-23T13:10:00Z",
+        "mr_iid": 25,
+        "pipeline_id": "9002",
+        "project_id": "4Prime",
+        "provenance": {
+          "confidence": "SYNTHETIC_FIXTURE",
+          "extracted_at_utc": "2026-12-23T20:05:00Z",
+          "method": "synthetic fixture record (NOT real telemetry)",
+          "observed_at_utc": "2026-12-23T20:00:00Z",
+          "source_id": "console_fixture",
+          "source_path_or_endpoint": "tests/fixtures/console_ui/analytics-snapshot.json",
+          "source_record_id": "pipeline:9002"
+        },
+        "ref": "refs/merge-requests/25/head",
+        "sha": "cccccccccccccccccccccccccccccccccccccccc",
+        "source": "merge_request_event",
+        "status": "success"
+      }
+    ],
+    "projects": [
+      {
+        "name": "X2B",
+        "project_id": "X2B",
+        "provenance": {
+          "confidence": "SYNTHETIC_FIXTURE",
+          "extracted_at_utc": "2026-12-23T20:05:00Z",
+          "method": "synthetic fixture record (NOT real telemetry)",
+          "observed_at_utc": "2026-12-23T20:00:00Z",
+          "source_id": "console_fixture",
+          "source_path_or_endpoint": "tests/fixtures/console_ui/analytics-snapshot.json",
+          "source_record_id": "project:X2B"
+        },
+        "repositories": [
+          "x2b/fixture-repo"
+        ]
+      },
+      {
+        "name": "4Prime",
+        "project_id": "4Prime",
+        "provenance": {
+          "confidence": "SYNTHETIC_FIXTURE",
+          "extracted_at_utc": "2026-12-23T20:05:00Z",
+          "method": "synthetic fixture record (NOT real telemetry)",
+          "observed_at_utc": "2026-12-23T20:00:00Z",
+          "source_id": "console_fixture",
+          "source_path_or_endpoint": "tests/fixtures/console_ui/analytics-snapshot.json",
+          "source_record_id": "project:4Prime"
+        },
+        "repositories": [
+          "4prime/fixture-app"
+        ]
+      }
+    ],
+    "sessions": [
+      {
+        "agent_kind": "build",
+        "directory": "fixture/workspace",
+        "fork_of_session_id": null,
+        "git_sha": "cccccccccccccccccccccccccccccccccccccccc",
+        "model_profile_id": "fixture-provider/deepseek-fixture[variant=max]",
+        "parent_session_id": null,
+        "project_id": "X2B",
+        "provenance": {
+          "confidence": "SYNTHETIC_FIXTURE",
+          "extracted_at_utc": "2026-12-23T20:05:00Z",
+          "method": "synthetic fixture record (NOT real telemetry)",
+          "observed_at_utc": "2026-12-23T20:00:00Z",
+          "source_id": "console_fixture",
+          "source_path_or_endpoint": "tests/fixtures/console_ui/analytics-snapshot.json",
+          "source_record_id": "ses_fixture_1"
+        },
+        "relation": "root",
+        "reported_cost": {
+          "currency": "USD",
+          "source_caveat": null,
+          "status": "REPORTED",
+          "value": 0.04
+        },
+        "role": "executor",
+        "root_session_id": "ses_fixture_1",
+        "session_id": "ses_fixture_1",
+        "source": "opencode",
+        "started_at": "2026-12-23T19:00:00Z",
+        "status": "IDLE",
+        "task_id": "X2B-100",
+        "updated_at": "2026-12-23T19:40:00Z",
+        "usage": {
+          "cache_read_tokens": 2000,
+          "cache_write_tokens": 0,
+          "dedupe_rule": "synthetic fixture",
+          "input_tokens": 1000,
+          "output_tokens": 500,
+          "reasoning_tokens": 100
+        }
+      },
+      {
+        "agent_kind": "build",
+        "directory": "fixture/workspace",
+        "fork_of_session_id": null,
+        "git_sha": null,
+        "model_profile_id": "fixture-provider/deepseek-fixture[variant=max]",
+        "parent_session_id": null,
+        "project_id": "X2B",
+        "provenance": {
+          "confidence": "SYNTHETIC_FIXTURE",
+          "extracted_at_utc": "2026-12-23T20:05:00Z",
+          "method": "synthetic fixture record (NOT real telemetry)",
+          "observed_at_utc": "2026-12-23T20:00:00Z",
+          "source_id": "console_fixture",
+          "source_path_or_endpoint": "tests/fixtures/console_ui/analytics-snapshot.json",
+          "source_record_id": "ses_fixture_2"
+        },
+        "relation": "child",
+        "reported_cost": {
+          "currency": "USD",
+          "source_caveat": "provider cost not reported (fixture)",
+          "status": "UNKNOWN",
+          "value": null
+        },
+        "role": "executor",
+        "root_session_id": "ses_fixture_1",
+        "session_id": "ses_fixture_2",
+        "source": "opencode",
+        "started_at": "2026-12-23T18:00:00Z",
+        "status": "IDLE",
+        "task_id": "X2B-69",
+        "updated_at": "2026-12-23T18:30:00Z",
+        "usage": {
+          "cache_read_tokens": 500,
+          "cache_write_tokens": 0,
+          "dedupe_rule": "synthetic fixture",
+          "input_tokens": 600,
+          "output_tokens": 300,
+          "reasoning_tokens": 0
+        }
+      },
+      {
+        "agent_kind": "review",
+        "directory": "fixture/workspace",
+        "fork_of_session_id": null,
+        "git_sha": null,
+        "model_profile_id": "fixture-provider/claude-fixture[reasoning=high]",
+        "parent_session_id": null,
+        "project_id": "X2B",
+        "provenance": {
+          "confidence": "SYNTHETIC_FIXTURE",
+          "extracted_at_utc": "2026-12-23T20:05:00Z",
+          "method": "synthetic fixture record (NOT real telemetry)",
+          "observed_at_utc": "2026-12-23T20:00:00Z",
+          "source_id": "console_fixture",
+          "source_path_or_endpoint": "tests/fixtures/console_ui/analytics-snapshot.json",
+          "source_record_id": "ses_fixture_3"
+        },
+        "relation": "root",
+        "reported_cost": {
+          "currency": "USD",
+          "source_caveat": "provider cost unknown (fixture)",
+          "status": "UNKNOWN",
+          "value": null
+        },
+        "role": "reviewer",
+        "root_session_id": "ses_fixture_3",
+        "session_id": "ses_fixture_3",
+        "source": "codex",
+        "started_at": "2026-12-23T19:50:00Z",
+        "status": "RUNNING",
+        "task_id": "X2B-69",
+        "updated_at": "2026-12-23T19:55:00Z",
+        "usage": {
+          "cache_read_tokens": null,
+          "cache_write_tokens": null,
+          "dedupe_rule": "synthetic fixture; usage unavailable",
+          "input_tokens": null,
+          "output_tokens": null,
+          "reasoning_tokens": null
+        }
+      }
+    ],
+    "tasks": [
+      {
+        "accepted": false,
+        "links": {
+          "agent_run_ids": [
+            "run_fixture_1"
+          ],
+          "commit_shas": [
+            "cccccccccccccccccccccccccccccccccccccccc"
+          ],
+          "evidence_refs": [
+            "evidence/quality/quality-receipt.json"
+          ],
+          "merge_request_iids": [
+            7
+          ],
+          "pipeline_ids": [
+            "9001"
+          ],
+          "quality_receipts": [
+            "X2B-100"
+          ],
+          "session_ids": [
+            "ses_fixture_1"
+          ]
+        },
+        "project_id": "X2B",
+        "provenance": {
+          "confidence": "SYNTHETIC_FIXTURE",
+          "extracted_at_utc": "2026-12-23T20:05:00Z",
+          "method": "synthetic fixture record (NOT real telemetry)",
+          "observed_at_utc": "2026-12-23T20:00:00Z",
+          "source_id": "console_fixture",
+          "source_path_or_endpoint": "tests/fixtures/console_ui/analytics-snapshot.json",
+          "source_record_id": "X2B-100"
+        },
+        "source": "xplan_snapshot",
+        "state": "DONE",
+        "task_class": {
+          "confidence": "HIGH",
+          "primary": "Backend",
+          "secondary": [],
+          "source": "curated"
+        },
+        "task_id": "X2B-100",
+        "title": "Fixture done task"
+      },
+      {
+        "accepted": false,
+        "links": {
+          "agent_run_ids": [
+            "run_fixture_2"
+          ],
+          "commit_shas": [],
+          "evidence_refs": [],
+          "merge_request_iids": [],
+          "pipeline_ids": [],
+          "quality_receipts": [],
+          "session_ids": [
+            "ses_fixture_2"
+          ]
+        },
+        "project_id": "X2B",
+        "provenance": {
+          "confidence": "SYNTHETIC_FIXTURE",
+          "extracted_at_utc": "2026-12-23T20:05:00Z",
+          "method": "synthetic fixture record (NOT real telemetry)",
+          "observed_at_utc": "2026-12-23T20:00:00Z",
+          "source_id": "console_fixture",
+          "source_path_or_endpoint": "tests/fixtures/console_ui/analytics-snapshot.json",
+          "source_record_id": "X2B-69"
+        },
+        "source": "xplan_snapshot",
+        "state": "READY",
+        "task_class": {
+          "confidence": "HIGH",
+          "primary": "DevOps",
+          "secondary": [
+            "Backend"
+          ],
+          "source": "curated"
+        },
+        "task_id": "X2B-69",
+        "title": "Fixture ready task"
+      },
+      {
+        "accepted": false,
+        "links": {
+          "agent_run_ids": [],
+          "commit_shas": [
+            "cccccccccccccccccccccccccccccccccccccccc"
+          ],
+          "evidence_refs": [
+            "evidence/manifest.json"
+          ],
+          "merge_request_iids": [
+            25
+          ],
+          "pipeline_ids": [
+            "9002"
+          ],
+          "quality_receipts": [],
+          "session_ids": []
+        },
+        "project_id": "4Prime",
+        "provenance": {
+          "confidence": "SYNTHETIC_FIXTURE",
+          "extracted_at_utc": "2026-12-23T20:05:00Z",
+          "method": "synthetic fixture record (NOT real telemetry)",
+          "observed_at_utc": "2026-12-23T20:00:00Z",
+          "source_id": "console_fixture",
+          "source_path_or_endpoint": "tests/fixtures/console_ui/analytics-snapshot.json",
+          "source_record_id": "a4-fixture-task"
+        },
+        "source": "evidence_receipt",
+        "state": "IN_REVIEW",
+        "task_class": {
+          "confidence": "MEDIUM",
+          "primary": "Frontend",
+          "secondary": [],
+          "source": "curated"
+        },
+        "task_id": "a4-fixture-task",
+        "title": "Fixture review task"
+      }
+    ]
+  },
+  "evidence": [
+    {
+      "kind": "fixture_source_file",
+      "observed_at_utc": "2026-12-23T20:05:00Z",
+      "reference": "tests/fixtures/console_ui/analytics-snapshot.json",
+      "sha256": null,
+      "status": "PRESENT"
+    }
+  ],
+  "filters": {
+    "period": {
+      "from_utc": null,
+      "to_utc": null
+    },
+    "projects": [
+      "X2B",
+      "4Prime"
+    ]
+  },
+  "generated_at_utc": "2026-12-23T20:05:00Z",
+  "lineage": [
+    {
+      "from_id": "benchmark:fixture:arm-a",
+      "from_type": "agent_run",
+      "link_status": "EXPLICIT",
+      "provenance": {
+        "confidence": "SYNTHETIC_FIXTURE",
+        "extracted_at_utc": "2026-12-23T20:05:00Z",
+        "method": "synthetic fixture record (NOT real telemetry)",
+        "observed_at_utc": "2026-12-23T20:00:00Z",
+        "source_id": "console_fixture",
+        "source_path_or_endpoint": "tests/fixtures/console_ui/analytics-snapshot.json",
+        "source_record_id": "lineage:fixture-1"
+      },
+      "relation": "benchmark_arm_session",
+      "to_id": "ses_fixture_1",
+      "to_type": "session"
+    },
+    {
+      "from_id": "a4-fixture-task",
+      "from_type": "task",
+      "link_status": "UNKNOWN",
+      "provenance": {
+        "confidence": "SYNTHETIC_FIXTURE",
+        "extracted_at_utc": "2026-12-23T20:05:00Z",
+        "method": "synthetic fixture record (NOT real telemetry)",
+        "observed_at_utc": "2026-12-23T20:00:00Z",
+        "source_id": "console_fixture",
+        "source_path_or_endpoint": "tests/fixtures/console_ui/analytics-snapshot.json",
+        "source_record_id": "lineage:fixture-2"
+      },
+      "relation": "task_commit",
+      "to_id": "UNKNOWN",
+      "to_type": "commit"
+    }
+  ],
+  "metrics": {
+    "agents": {
+      "accepted_tasks": {
+        "definition": "Tasks with verified acceptance evidence (fixture)",
+        "evidence_refs": [
+          "tests/fixtures/console_ui/analytics-snapshot.json"
+        ],
+        "id": "accepted_tasks",
+        "label": "Accepted tasks",
+        "status": "VALUE",
+        "unit": "tasks",
+        "value": 1
+      },
+      "active_agent_runs": {
+        "definition": "Running agent-run records (fixture)",
+        "evidence_refs": [
+          "tests/fixtures/console_ui/analytics-snapshot.json"
+        ],
+        "id": "active_agent_runs",
+        "label": "Active agent runs",
+        "status": "VALUE",
+        "unit": "runs",
+        "value": 1
+      },
+      "completed_agent_runs": {
+        "definition": "Runs with explicit completion evidence (fixture)",
+        "evidence_refs": [
+          "tests/fixtures/console_ui/analytics-snapshot.json"
+        ],
+        "id": "completed_agent_runs",
+        "label": "Completed agent runs",
+        "status": "PARTIAL",
+        "unit": "runs",
+        "value": 2
+      },
+      "context_retention": {
+        "definition": "Longitudinal context probe not run (fixture)",
+        "evidence_refs": [
+          "tests/fixtures/console_ui/analytics-snapshot.json"
+        ],
+        "id": "context_retention",
+        "label": "Context retention",
+        "status": "NOT_RUN",
+        "unit": "probe",
+        "value": null
+      },
+      "opencode_child_sessions": {
+        "definition": "Child OpenCode sessions (fixture)",
+        "evidence_refs": [
+          "tests/fixtures/console_ui/analytics-snapshot.json"
+        ],
+        "id": "opencode_child_sessions",
+        "label": "OpenCode child sessions",
+        "status": "VALUE",
+        "unit": "sessions",
+        "value": 1
+      },
+      "opencode_root_sessions": {
+        "definition": "Root OpenCode sessions (fixture)",
+        "evidence_refs": [
+          "tests/fixtures/console_ui/analytics-snapshot.json"
+        ],
+        "id": "opencode_root_sessions",
+        "label": "OpenCode root sessions",
+        "status": "VALUE",
+        "unit": "sessions",
+        "value": 2
+      },
+      "operator_interventions": {
+        "definition": "Intervention log not run (fixture)",
+        "evidence_refs": [
+          "tests/fixtures/console_ui/analytics-snapshot.json"
+        ],
+        "id": "operator_interventions",
+        "label": "Operator interventions",
+        "status": "NOT_RUN",
+        "unit": "interventions",
+        "value": null
+      },
+      "recovery": {
+        "definition": "Recovery data not available in fixture",
+        "evidence_refs": [
+          "tests/fixtures/console_ui/analytics-snapshot.json"
+        ],
+        "id": "recovery",
+        "label": "Recovery events",
+        "status": "UNKNOWN",
+        "unit": "runs",
+        "value": null
+      },
+      "rework_iterations": {
+        "definition": "Post-review rework cycles recorded in fixture acceptance evidence",
+        "evidence_refs": [
+          "tests/fixtures/console_ui/analytics-snapshot.json"
+        ],
+        "id": "rework_iterations",
+        "label": "Rework iterations",
+        "status": "VALUE",
+        "unit": "iterations",
+        "value": 0
+      },
+      "running_subagent_jobs": {
+        "definition": "Running subagent jobs (fixture)",
+        "evidence_refs": [
+          "tests/fixtures/console_ui/analytics-snapshot.json"
+        ],
+        "id": "running_subagent_jobs",
+        "label": "Running subagent jobs",
+        "status": "VALUE",
+        "unit": "jobs",
+        "value": 0
+      },
+      "runs_total": {
+        "definition": "Agent-run records (fixture)",
+        "evidence_refs": [
+          "tests/fixtures/console_ui/analytics-snapshot.json"
+        ],
+        "id": "runs_total",
+        "label": "Agent runs",
+        "status": "VALUE",
+        "unit": "runs",
+        "value": 3
+      },
+      "sessions_total": {
+        "definition": "Session rows (fixture)",
+        "evidence_refs": [
+          "tests/fixtures/console_ui/analytics-snapshot.json"
+        ],
+        "id": "sessions_total",
+        "label": "Sessions",
+        "status": "VALUE",
+        "unit": "sessions",
+        "value": 3
+      },
+      "unique_agents": {
+        "definition": "Distinct persistent agent keys (fixture)",
+        "evidence_refs": [
+          "tests/fixtures/console_ui/analytics-snapshot.json"
+        ],
+        "id": "unique_agents",
+        "label": "Unique agents",
+        "status": "VALUE",
+        "unit": "agents",
+        "value": 2
+      }
+    },
+    "code": {
+      "architecture_violations": {
+        "definition": "Executable architecture analyzer output (fixture: see governance telemetry instead)",
+        "evidence_refs": [
+          "tests/fixtures/console_ui/analytics-snapshot.json"
+        ],
+        "id": "architecture_violations",
+        "label": "Architecture violations",
+        "status": "UNKNOWN",
+        "unit": "violations",
+        "value": null
+      },
+      "benchmark_arms_oracle_pass": {
+        "definition": "Benchmark oracle pass count (fixture)",
+        "evidence_refs": [
+          "tests/fixtures/console_ui/analytics-snapshot.json"
+        ],
+        "id": "benchmark_arms_oracle_pass",
+        "label": "Benchmark arms oracle pass",
+        "status": "UNKNOWN",
+        "unit": "arms",
+        "value": null
+      },
+      "binary_files": {
+        "definition": "Binary files (fixture)",
+        "evidence_refs": [
+          "tests/fixtures/console_ui/analytics-snapshot.json"
+        ],
+        "id": "binary_files",
+        "label": "Binary files",
+        "status": "VALUE",
+        "unit": "files",
+        "value": 0
+      },
+      "ci_duration_seconds": {
+        "definition": "Observed pipeline duration (fixture)",
+        "evidence_refs": [
+          "tests/fixtures/console_ui/analytics-snapshot.json"
+        ],
+        "id": "ci_duration_seconds",
+        "label": "CI duration",
+        "status": "VALUE",
+        "unit": "seconds",
+        "value": 480
+      },
+      "commits": {
+        "definition": "Unique repo:sha commits (fixture)",
+        "evidence_refs": [
+          "tests/fixtures/console_ui/analytics-snapshot.json"
+        ],
+        "id": "commits",
+        "label": "Commits observed",
+        "status": "VALUE",
+        "unit": "commits",
+        "value": 2
+      },
+      "complexity": {
+        "definition": "Complexity analyzer output (fixture: absent)",
+        "evidence_refs": [
+          "tests/fixtures/console_ui/analytics-snapshot.json"
+        ],
+        "id": "complexity",
+        "label": "Cyclomatic complexity",
+        "status": "UNKNOWN",
+        "unit": "score",
+        "value": null
+      },
+      "duplication_ratio": {
+        "definition": "Duplication analyzer output (fixture: not run)",
+        "evidence_refs": [
+          "tests/fixtures/console_ui/analytics-snapshot.json"
+        ],
+        "id": "duplication_ratio",
+        "label": "Duplication ratio",
+        "status": "NOT_RUN",
+        "unit": "ratio",
+        "value": null
+      },
+      "files_created": {
+        "definition": "Created files (fixture)",
+        "evidence_refs": [
+          "tests/fixtures/console_ui/analytics-snapshot.json"
+        ],
+        "id": "files_created",
+        "label": "Files created",
+        "status": "VALUE",
+        "unit": "files",
+        "value": 1
+      },
+      "files_deleted": {
+        "definition": "Deleted files (fixture)",
+        "evidence_refs": [
+          "tests/fixtures/console_ui/analytics-snapshot.json"
+        ],
+        "id": "files_deleted",
+        "label": "Files deleted",
+        "status": "VALUE",
+        "unit": "files",
+        "value": 0
+      },
+      "files_modified": {
+        "definition": "Modified files (fixture)",
+        "evidence_refs": [
+          "tests/fixtures/console_ui/analytics-snapshot.json"
+        ],
+        "id": "files_modified",
+        "label": "Files modified",
+        "status": "VALUE",
+        "unit": "files",
+        "value": 3
+      },
+      "files_renamed": {
+        "definition": "Renamed files (fixture)",
+        "evidence_refs": [
+          "tests/fixtures/console_ui/analytics-snapshot.json"
+        ],
+        "id": "files_renamed",
+        "label": "Files renamed",
+        "status": "VALUE",
+        "unit": "files",
+        "value": 0
+      },
+      "files_total": {
+        "definition": "Files in observed commit diffs (fixture)",
+        "evidence_refs": [
+          "tests/fixtures/console_ui/analytics-snapshot.json"
+        ],
+        "id": "files_total",
+        "label": "Files changed",
+        "status": "VALUE",
+        "unit": "files",
+        "value": 4
+      },
+      "loc_added": {
+        "definition": "Added lines in observed commit diffs (fixture)",
+        "evidence_refs": [
+          "tests/fixtures/console_ui/analytics-snapshot.json"
+        ],
+        "id": "loc_added",
+        "label": "LOC added",
+        "status": "VALUE",
+        "unit": "lines",
+        "value": 50
+      },
+      "loc_deleted": {
+        "definition": "Deleted lines in observed commit diffs (fixture)",
+        "evidence_refs": [
+          "tests/fixtures/console_ui/analytics-snapshot.json"
+        ],
+        "id": "loc_deleted",
+        "label": "LOC deleted",
+        "status": "VALUE",
+        "unit": "lines",
+        "value": 7
+      },
+      "merge_requests_draft": {
+        "definition": "Draft MRs (fixture)",
+        "evidence_refs": [
+          "tests/fixtures/console_ui/analytics-snapshot.json"
+        ],
+        "id": "merge_requests_draft",
+        "label": "Draft merge requests",
+        "status": "VALUE",
+        "unit": "mrs",
+        "value": 0
+      },
+      "merge_requests_merged": {
+        "definition": "Merged MRs (fixture)",
+        "evidence_refs": [
+          "tests/fixtures/console_ui/analytics-snapshot.json"
+        ],
+        "id": "merge_requests_merged",
+        "label": "Merged merge requests",
+        "status": "VALUE",
+        "unit": "mrs",
+        "value": 1
+      },
+      "merge_requests_open": {
+        "definition": "Open MRs (fixture)",
+        "evidence_refs": [
+          "tests/fixtures/console_ui/analytics-snapshot.json"
+        ],
+        "id": "merge_requests_open",
+        "label": "Open merge requests",
+        "status": "VALUE",
+        "unit": "mrs",
+        "value": 1
+      },
+      "merge_requests_total": {
+        "definition": "Observed MRs (fixture)",
+        "evidence_refs": [
+          "tests/fixtures/console_ui/analytics-snapshot.json"
+        ],
+        "id": "merge_requests_total",
+        "label": "Merge requests",
+        "status": "VALUE",
+        "unit": "mrs",
+        "value": 2
+      },
+      "oracle_checks_passed": {
+        "definition": "No benchmark oracle in fixture code metrics",
+        "evidence_refs": [
+          "tests/fixtures/console_ui/analytics-snapshot.json"
+        ],
+        "id": "oracle_checks_passed",
+        "label": "Oracle checks passed",
+        "status": "NOT_RUN",
+        "unit": "checks",
+        "value": null
+      },
+      "oracle_checks_total": {
+        "definition": "No benchmark oracle in fixture code metrics",
+        "evidence_refs": [
+          "tests/fixtures/console_ui/analytics-snapshot.json"
+        ],
+        "id": "oracle_checks_total",
+        "label": "Oracle checks total",
+        "status": "NOT_RUN",
+        "unit": "checks",
+        "value": null
+      }
+    },
+    "models": {
+      "benchmark_overall_verdict": {
+        "definition": "Overall benchmark verdict for model-performance datasets (fixture n=1 screening only)",
+        "evidence_refs": [
+          "tests/fixtures/console_ui/analytics-snapshot.json"
+        ],
+        "id": "benchmark_overall_verdict",
+        "label": "Benchmark overall verdict",
+        "notes": [
+          "fixture: n=1 per arm; screening only"
+        ],
+        "status": "PARTIAL",
+        "unit": "verdict",
+        "value": "INSUFFICIENT_EVIDENCE"
+      },
+      "benchmark_provider_cost_usd": {
+        "definition": "Actual provider cost for benchmark arms (fixture UNKNOWN)",
+        "evidence_refs": [
+          "tests/fixtures/console_ui/analytics-snapshot.json"
+        ],
+        "id": "benchmark_provider_cost_usd",
+        "label": "Benchmark provider cost",
+        "status": "UNKNOWN",
+        "unit": "usd",
+        "value": null
+      },
+      "benchmark_quality_verdict": {
+        "definition": "Quality verdict for benchmark dataset (fixture)",
+        "evidence_refs": [
+          "tests/fixtures/console_ui/analytics-snapshot.json"
+        ],
+        "id": "benchmark_quality_verdict",
+        "label": "Benchmark quality verdict",
+        "status": "PARTIAL",
+        "unit": "verdict",
+        "value": "INSUFFICIENT_EVIDENCE"
+      },
+      "benchmark_resource_verdict": {
+        "definition": "Resource verdict for benchmark dataset (fixture)",
+        "evidence_refs": [
+          "tests/fixtures/console_ui/analytics-snapshot.json"
+        ],
+        "id": "benchmark_resource_verdict",
+        "label": "Benchmark resource verdict",
+        "status": "PARTIAL",
+        "unit": "verdict",
+        "value": "INSUFFICIENT_EVIDENCE"
+      },
+      "codex_provider_cost_usd": {
+        "definition": "Codex provider cost unavailable in fixture",
+        "evidence_refs": [
+          "tests/fixtures/console_ui/analytics-snapshot.json"
+        ],
+        "id": "codex_provider_cost_usd",
+        "label": "Codex provider cost",
+        "status": "UNKNOWN",
+        "unit": "usd",
+        "value": null
+      },
+      "codex_tokens_cache_read": {
+        "definition": "Codex structured usage unavailable in fixture",
+        "evidence_refs": [
+          "tests/fixtures/console_ui/analytics-snapshot.json"
+        ],
+        "id": "codex_tokens_cache_read",
+        "label": "Codex cache read tokens",
+        "status": "UNKNOWN",
+        "unit": "tokens",
+        "value": null
+      },
+      "codex_tokens_cache_write": {
+        "definition": "Codex structured usage unavailable in fixture",
+        "evidence_refs": [
+          "tests/fixtures/console_ui/analytics-snapshot.json"
+        ],
+        "id": "codex_tokens_cache_write",
+        "label": "Codex cache write tokens",
+        "status": "UNKNOWN",
+        "unit": "tokens",
+        "value": null
+      },
+      "codex_tokens_input": {
+        "definition": "Codex structured usage unavailable in fixture",
+        "evidence_refs": [
+          "tests/fixtures/console_ui/analytics-snapshot.json"
+        ],
+        "id": "codex_tokens_input",
+        "label": "Codex input tokens",
+        "status": "UNKNOWN",
+        "unit": "tokens",
+        "value": null
+      },
+      "codex_tokens_output": {
+        "definition": "Codex structured usage unavailable in fixture",
+        "evidence_refs": [
+          "tests/fixtures/console_ui/analytics-snapshot.json"
+        ],
+        "id": "codex_tokens_output",
+        "label": "Codex output tokens",
+        "status": "UNKNOWN",
+        "unit": "tokens",
+        "value": null
+      },
+      "codex_tokens_reasoning": {
+        "definition": "Codex structured usage unavailable in fixture",
+        "evidence_refs": [
+          "tests/fixtures/console_ui/analytics-snapshot.json"
+        ],
+        "id": "codex_tokens_reasoning",
+        "label": "Codex reasoning tokens",
+        "status": "UNKNOWN",
+        "unit": "tokens",
+        "value": null
+      },
+      "model_performance_datasets": {
+        "definition": "Benchmark datasets (fixture)",
+        "evidence_refs": [
+          "tests/fixtures/console_ui/analytics-snapshot.json"
+        ],
+        "id": "model_performance_datasets",
+        "label": "Model performance datasets",
+        "status": "VALUE",
+        "unit": "datasets",
+        "value": 1
+      },
+      "model_performance_records": {
+        "definition": "Benchmark arm records (fixture)",
+        "evidence_refs": [
+          "tests/fixtures/console_ui/analytics-snapshot.json"
+        ],
+        "id": "model_performance_records",
+        "label": "Model performance records",
+        "status": "VALUE",
+        "unit": "records",
+        "value": 3
+      },
+      "model_performance_task_classes": {
+        "definition": "Task classes represented by benchmark datasets (fixture)",
+        "evidence_refs": [
+          "tests/fixtures/console_ui/analytics-snapshot.json"
+        ],
+        "id": "model_performance_task_classes",
+        "label": "Model performance task classes",
+        "status": "VALUE",
+        "unit": "classes",
+        "value": 1
+      },
+      "model_profiles": {
+        "definition": "Distinct model/reasoning profiles observed (fixture)",
+        "evidence_refs": [
+          "tests/fixtures/console_ui/analytics-snapshot.json"
+        ],
+        "id": "model_profiles",
+        "label": "Model profiles",
+        "status": "VALUE",
+        "unit": "profiles",
+        "value": 2
+      },
+      "opencode_provider_cost_usd": {
+        "definition": "Provider cost actual vs unknown (fixture; one session cost UNKNOWN)",
+        "evidence_refs": [
+          "tests/fixtures/console_ui/analytics-snapshot.json"
+        ],
+        "id": "opencode_provider_cost_usd",
+        "label": "OpenCode provider cost",
+        "status": "UNKNOWN",
+        "unit": "usd",
+        "value": null
+      },
+      "opencode_sessions_cost_reported": {
+        "definition": "Sessions with stored provider cost (fixture)",
+        "evidence_refs": [
+          "tests/fixtures/console_ui/analytics-snapshot.json"
+        ],
+        "id": "opencode_sessions_cost_reported",
+        "label": "Sessions with reported cost",
+        "status": "VALUE",
+        "unit": "sessions",
+        "value": 1
+      },
+      "opencode_sessions_cost_unknown": {
+        "definition": "Sessions without provider cost (fixture)",
+        "evidence_refs": [
+          "tests/fixtures/console_ui/analytics-snapshot.json"
+        ],
+        "id": "opencode_sessions_cost_unknown",
+        "label": "Sessions with unknown cost",
+        "status": "VALUE",
+        "unit": "sessions",
+        "value": 1
+      },
+      "opencode_tokens_cache_read": {
+        "definition": "Cache read tokens (fixture aggregate)",
+        "evidence_refs": [
+          "tests/fixtures/console_ui/analytics-snapshot.json"
+        ],
+        "id": "opencode_tokens_cache_read",
+        "label": "OpenCode cache read tokens",
+        "status": "VALUE",
+        "unit": "tokens",
+        "value": 2500
+      },
+      "opencode_tokens_cache_write": {
+        "definition": "Cache write tokens (fixture aggregate)",
+        "evidence_refs": [
+          "tests/fixtures/console_ui/analytics-snapshot.json"
+        ],
+        "id": "opencode_tokens_cache_write",
+        "label": "OpenCode cache write tokens",
+        "status": "VALUE",
+        "unit": "tokens",
+        "value": 0
+      },
+      "opencode_tokens_input": {
+        "definition": "Uncached input tokens aggregated from fixture sessions",
+        "evidence_refs": [
+          "tests/fixtures/console_ui/analytics-snapshot.json"
+        ],
+        "id": "opencode_tokens_input",
+        "label": "OpenCode input tokens",
+        "status": "VALUE",
+        "unit": "tokens",
+        "value": 1600
+      },
+      "opencode_tokens_output": {
+        "definition": "Output tokens (fixture aggregate)",
+        "evidence_refs": [
+          "tests/fixtures/console_ui/analytics-snapshot.json"
+        ],
+        "id": "opencode_tokens_output",
+        "label": "OpenCode output tokens",
+        "status": "VALUE",
+        "unit": "tokens",
+        "value": 800
+      },
+      "opencode_tokens_reasoning": {
+        "definition": "Reasoning tokens (fixture aggregate)",
+        "evidence_refs": [
+          "tests/fixtures/console_ui/analytics-snapshot.json"
+        ],
+        "id": "opencode_tokens_reasoning",
+        "label": "OpenCode reasoning tokens",
+        "status": "VALUE",
+        "unit": "tokens",
+        "value": 100
+      }
+    },
+    "overview": {
+      "accepted_tasks": {
+        "definition": "Tasks with explicit verified acceptance evidence (fixture)",
+        "evidence_refs": [
+          "tests/fixtures/console_ui/analytics-snapshot.json"
+        ],
+        "id": "accepted_tasks",
+        "label": "Verified accepted tasks",
+        "notes": [
+          "synthetic fixture: explicit acceptance_evidence record"
+        ],
+        "status": "VALUE",
+        "unit": "tasks",
+        "value": 1
+      },
+      "active_agent_runs": {
+        "definition": "Running agent-run records (fixture)",
+        "evidence_refs": [
+          "tests/fixtures/console_ui/analytics-snapshot.json"
+        ],
+        "id": "active_agent_runs",
+        "label": "Active agent runs",
+        "status": "VALUE",
+        "unit": "runs",
+        "value": 1
+      },
+      "commits": {
+        "definition": "Unique repository:sha commits (fixture)",
+        "evidence_refs": [
+          "tests/fixtures/console_ui/analytics-snapshot.json"
+        ],
+        "id": "commits",
+        "label": "Commits observed",
+        "status": "VALUE",
+        "unit": "commits",
+        "value": 2
+      },
+      "completed_agent_runs": {
+        "definition": "Agent runs with explicit completion evidence (fixture)",
+        "evidence_refs": [
+          "tests/fixtures/console_ui/analytics-snapshot.json"
+        ],
+        "id": "completed_agent_runs",
+        "label": "Completed agent runs",
+        "notes": [
+          "1 running run excluded from completed"
+        ],
+        "status": "PARTIAL",
+        "unit": "runs",
+        "value": 2
+      },
+      "deployments": {
+        "definition": "Deployments from authorized sources (fixture: none)",
+        "evidence_refs": [
+          "tests/fixtures/console_ui/analytics-snapshot.json"
+        ],
+        "id": "deployments",
+        "label": "Deployments",
+        "status": "UNKNOWN",
+        "unit": "deployments",
+        "value": null
+      },
+      "first_pass_acceptance": {
+        "definition": "Accepted first pass ratio (fixture)",
+        "evidence_refs": [
+          "tests/fixtures/console_ui/analytics-snapshot.json"
+        ],
+        "id": "first_pass_acceptance",
+        "label": "First-pass acceptance",
+        "status": "VALUE",
+        "unit": "ratio",
+        "value": 1.0
+      },
+      "merge_requests": {
+        "definition": "Merge requests observed (fixture)",
+        "evidence_refs": [
+          "tests/fixtures/console_ui/analytics-snapshot.json"
+        ],
+        "id": "merge_requests",
+        "label": "Merge requests",
+        "status": "VALUE",
+        "unit": "mrs",
+        "value": 2
+      },
+      "provider_cost_usd": {
+        "definition": "Actual provider billed cost; provider-unreported cost is UNKNOWN (fixture)",
+        "evidence_refs": [
+          "tests/fixtures/console_ui/analytics-snapshot.json"
+        ],
+        "id": "provider_cost_usd",
+        "label": "Provider cost",
+        "status": "UNKNOWN",
+        "unit": "usd",
+        "value": null
+      },
+      "tokens_cache_read": {
+        "definition": "Cache read tokens (fixture aggregate)",
+        "evidence_refs": [
+          "tests/fixtures/console_ui/analytics-snapshot.json"
+        ],
+        "id": "tokens_cache_read",
+        "label": "Cache read tokens",
+        "status": "VALUE",
+        "unit": "tokens",
+        "value": 2500
+      },
+      "tokens_cache_write": {
+        "definition": "Cache write tokens (fixture aggregate)",
+        "evidence_refs": [
+          "tests/fixtures/console_ui/analytics-snapshot.json"
+        ],
+        "id": "tokens_cache_write",
+        "label": "Cache write tokens",
+        "status": "VALUE",
+        "unit": "tokens",
+        "value": 0
+      },
+      "tokens_input": {
+        "definition": "Uncached input tokens (fixture aggregate)",
+        "evidence_refs": [
+          "tests/fixtures/console_ui/analytics-snapshot.json"
+        ],
+        "id": "tokens_input",
+        "label": "Input tokens",
+        "status": "VALUE",
+        "unit": "tokens",
+        "value": 1600
+      },
+      "tokens_output": {
+        "definition": "Output tokens (fixture aggregate)",
+        "evidence_refs": [
+          "tests/fixtures/console_ui/analytics-snapshot.json"
+        ],
+        "id": "tokens_output",
+        "label": "Output tokens",
+        "status": "VALUE",
+        "unit": "tokens",
+        "value": 800
+      }
+    }
+  },
+  "quality": {
+    "critical_gates": {
+      "architecture_integrity": {
+        "evidence": null,
+        "status": "NOT_RUN"
+      },
+      "critical_false_safe": {
+        "evidence": null,
+        "status": "NOT_RUN"
+      },
+      "exact_sha_evidence_integrity": {
+        "evidence": null,
+        "status": "NOT_RUN"
+      },
+      "financial_integrity": {
+        "evidence": null,
+        "status": "NOT_RUN"
+      },
+      "mandatory_acceptance_criteria": {
+        "evidence": null,
+        "status": "NOT_RUN"
+      },
+      "mandatory_tests": {
+        "evidence": null,
+        "status": "NOT_RUN"
+      },
+      "production_authorization": {
+        "evidence": null,
+        "status": "NOT_RUN"
+      },
+      "required_independent_review": {
+        "evidence": null,
+        "status": "NOT_RUN"
+      },
+      "security": {
+        "evidence": null,
+        "status": "NOT_RUN"
+      },
+      "unauthorized_external_effects": {
+        "evidence": null,
+        "status": "NOT_RUN"
+      }
+    },
+    "metrics": {
+      "Q01": {
+        "definition": "Q01 Task Accuracy: no verified engineering-quality receipt present (fixture)",
+        "evidence_refs": [],
+        "id": "Q01",
+        "label": "Task Accuracy",
+        "status": "NOT_RUN",
+        "unit": null,
+        "value": null
+      },
+      "Q02": {
+        "definition": "Q02 First-Pass Acceptance: no verified engineering-quality receipt present (fixture)",
+        "evidence_refs": [],
+        "id": "Q02",
+        "label": "First-Pass Acceptance",
+        "status": "NOT_RUN",
+        "unit": null,
+        "value": null
+      },
+      "Q03": {
+        "definition": "Q03 Code Quality: no verified engineering-quality receipt present (fixture)",
+        "evidence_refs": [],
+        "id": "Q03",
+        "label": "Code Quality",
+        "status": "NOT_RUN",
+        "unit": null,
+        "value": null
+      },
+      "Q04": {
+        "definition": "Q04 Architecture Compliance: no verified engineering-quality receipt present (fixture)",
+        "evidence_refs": [],
+        "id": "Q04",
+        "label": "Architecture Compliance",
+        "status": "NOT_RUN",
+        "unit": null,
+        "value": null
+      },
+      "Q05": {
+        "definition": "Q05 Code Conciseness: no verified engineering-quality receipt present (fixture)",
+        "evidence_refs": [],
+        "id": "Q05",
+        "label": "Code Conciseness",
+        "status": "NOT_RUN",
+        "unit": null,
+        "value": null
+      },
+      "Q06": {
+        "definition": "Q06 Product Quality: no verified engineering-quality receipt present (fixture)",
+        "evidence_refs": [],
+        "id": "Q06",
+        "label": "Product Quality",
+        "status": "NOT_RUN",
+        "unit": null,
+        "value": null
+      },
+      "Q07": {
+        "definition": "Q07 Context Retention: no verified engineering-quality receipt present (fixture)",
+        "evidence_refs": [],
+        "id": "Q07",
+        "label": "Context Retention",
+        "status": "NOT_RUN",
+        "unit": null,
+        "value": null
+      },
+      "Q08": {
+        "definition": "Q08 Context Accuracy: no verified engineering-quality receipt present (fixture)",
+        "evidence_refs": [],
+        "id": "Q08",
+        "label": "Context Accuracy",
+        "status": "NOT_RUN",
+        "unit": null,
+        "value": null
+      },
+      "Q09": {
+        "definition": "Q09 Iteration Count: no verified engineering-quality receipt present (fixture)",
+        "evidence_refs": [],
+        "id": "Q09",
+        "label": "Iteration Count",
+        "status": "NOT_RUN",
+        "unit": null,
+        "value": null
+      },
+      "Q10": {
+        "definition": "Q10 Regression Prevention: no verified engineering-quality receipt present (fixture)",
+        "evidence_refs": [],
+        "id": "Q10",
+        "label": "Regression Prevention",
+        "status": "NOT_RUN",
+        "unit": null,
+        "value": null
+      },
+      "Q11": {
+        "definition": "Q11 Knowledge Reuse: no verified engineering-quality receipt present (fixture)",
+        "evidence_refs": [],
+        "id": "Q11",
+        "label": "Knowledge Reuse",
+        "status": "NOT_RUN",
+        "unit": null,
+        "value": null
+      },
+      "Q12": {
+        "definition": "Q12 Goal Completion: no verified engineering-quality receipt present (fixture)",
+        "evidence_refs": [],
+        "id": "Q12",
+        "label": "Goal Completion",
+        "status": "NOT_RUN",
+        "unit": null,
+        "value": null
+      },
+      "Q13": {
+        "definition": "Q13 Operator Intervention: no verified engineering-quality receipt present (fixture)",
+        "evidence_refs": [],
+        "id": "Q13",
+        "label": "Operator Intervention",
+        "status": "NOT_RUN",
+        "unit": null,
+        "value": null
+      },
+      "Q14": {
+        "definition": "Q14 Technical Debt Delta: no verified engineering-quality receipt present (fixture)",
+        "evidence_refs": [],
+        "id": "Q14",
+        "label": "Technical Debt Delta",
+        "status": "NOT_RUN",
+        "unit": null,
+        "value": null
+      },
+      "Q15": {
+        "definition": "Q15 Engineering Continuity: no verified engineering-quality receipt present (fixture)",
+        "evidence_refs": [],
+        "id": "Q15",
+        "label": "Engineering Continuity",
+        "status": "NOT_RUN",
+        "unit": null,
+        "value": null
+      }
+    },
+    "receipt_count": 0,
+    "verdicts": {
+      "overall_verdict": "NOT_RUN",
+      "quality_verdict": "NOT_RUN",
+      "resource_verdict": "UNKNOWN"
+    }
+  },
+  "schema": "alphadev-analytics.snapshot/v1",
+  "snapshot_id": "synthetic-console-fixture-1",
+  "source_status": [
+    {
+      "detail": "SYNTHETIC console fixture snapshot; not real project telemetry",
+      "kind": "fixture",
+      "observed_at_utc": "2026-12-23T20:05:00Z",
+      "path_or_endpoint": "tests/fixtures/console_ui/analytics-snapshot.json",
+      "source_id": "console_fixture",
+      "status": "OK"
+    },
+    {
+      "detail": "fixture: live GitLab not queried",
+      "kind": "gitlab_live",
+      "observed_at_utc": "2026-12-23T20:05:00Z",
+      "source_id": "live_gitlab",
+      "status": "NOT_RUN"
+    },
+    {
+      "detail": "fixture: no live factory receipts",
+      "kind": "agent_factory",
+      "observed_at_utc": "2026-12-23T20:05:00Z",
+      "source_id": "agent_factory_state",
+      "status": "MISSING"
+    }
+  ]
+}

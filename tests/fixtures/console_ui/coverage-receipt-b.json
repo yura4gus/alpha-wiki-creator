@@ -1,0 +1,196 @@
+{
+  "artifact_ref": "evidence/console-fixture/coverage-b.json",
+  "artifact_sha256": "848f8554c88c31d425895b507c4cfb128f94b7ee9601c0ef04702a582c7f7ffa",
+  "baseline_delta": {
+    "baseline_percentage": null,
+    "baseline_source_sha": "0000000000000000000000000000000000000000",
+    "candidate_percentage": 50.0,
+    "comparable": false,
+    "delta_percentage_points": null,
+    "reason": "baseline SHA declared but no baseline receipt supplied",
+    "status": "NOT_RUN"
+  },
+  "baseline_sha": "0000000000000000000000000000000000000000",
+  "breakouts": {
+    "branch": {
+      "covered": 2,
+      "denominator": 6,
+      "numerator": 2,
+      "percentage": 33.33,
+      "status": "VALUE",
+      "total": 6
+    },
+    "function": {
+      "covered": null,
+      "denominator": null,
+      "numerator": null,
+      "percentage": null,
+      "status": "UNKNOWN",
+      "total": null
+    },
+    "line": {
+      "covered": 10,
+      "denominator": 20,
+      "numerator": 10,
+      "percentage": 50.0,
+      "status": "VALUE",
+      "total": 20
+    }
+  },
+  "changed_lines": {
+    "changed_files": 1,
+    "covered": 2,
+    "denominator": 2,
+    "files": [
+      {
+        "changed_lines": 2,
+        "covered": 2,
+        "denominator": 2,
+        "numerator": 2,
+        "path": "src/b.py",
+        "percentage": 100.0,
+        "reason": null,
+        "status": "VALUE",
+        "total": 2
+      }
+    ],
+    "numerator": 2,
+    "percentage": 100.0,
+    "reason": null,
+    "source": "unified_diff",
+    "status": "VALUE",
+    "total": 2,
+    "unknown_files": []
+  },
+  "critical_modules": [],
+  "diagnostics": [],
+  "duplicates": [],
+  "evidence_ref": "evidence/console-fixture/coverage-receipt-b.json",
+  "exclusions": {
+    "approvals": [],
+    "count": 0,
+    "files": [],
+    "patterns": [],
+    "policy_authorized": true,
+    "violations": []
+  },
+  "freshness": {
+    "age_seconds": 240,
+    "max_age_seconds": 86400,
+    "observed_at_utc": "2026-12-23T20:16:00Z",
+    "report_timestamp_utc": "2026-12-23T20:12:00Z",
+    "status": "FRESH",
+    "timestamp_source": "report_metadata"
+  },
+  "gate_checks": [
+    {
+      "actual": "1111111111111111111111111111111111111111",
+      "detail": "report metadata source_sha matches candidate 1111111111111111111111111111111111111111",
+      "id": "exact_sha_verification",
+      "status": "PASS",
+      "threshold": "1111111111111111111111111111111111111111"
+    },
+    {
+      "actual": 240,
+      "detail": "report age 240s within max 86400s",
+      "id": "report_freshness",
+      "status": "PASS",
+      "threshold": 86400
+    },
+    {
+      "actual": 50.0,
+      "detail": "line coverage: 50.0% is below required minimum 80%",
+      "id": "line_threshold",
+      "status": "FAIL",
+      "threshold": 80
+    },
+    {
+      "actual": 33.33,
+      "detail": "branch coverage: 33.33% is below required minimum 75%",
+      "id": "branch_threshold",
+      "status": "FAIL",
+      "threshold": 75
+    },
+    {
+      "actual": 100.0,
+      "detail": "changed-lines coverage: 100.0% meets required minimum 90%",
+      "id": "changed_lines_threshold",
+      "status": "PASS",
+      "threshold": 90
+    },
+    {
+      "actual": null,
+      "detail": "baseline comparison unavailable (NOT_RUN): baseline SHA declared but no baseline receipt supplied",
+      "id": "coverage_regression",
+      "status": "NOT_RUN",
+      "threshold": null
+    },
+    {
+      "actual": 0,
+      "detail": "0 excluded line(s); all authorized by policy patterns/approvals",
+      "id": "exclusion_policy",
+      "status": "PASS",
+      "threshold": 0
+    }
+  ],
+  "gate_status": "FAIL",
+  "observed_at_utc": "2026-12-23T20:16:00Z",
+  "pipeline_id": "pipe-console-fixture-b",
+  "policy": {
+    "critical": {
+      "patterns": [
+        "**/critical/**",
+        "**/security/**",
+        "**/financial/**"
+      ],
+      "thresholds": {
+        "branch_minimum": 85,
+        "changed_lines_minimum": 95,
+        "line_minimum": 90,
+        "regression_allowed": false
+      }
+    },
+    "exclusions": {
+      "allowed_patterns": [],
+      "approved": []
+    },
+    "freshness": {
+      "max_age_seconds": 86400
+    },
+    "profile_id": "alphadev-backend-default",
+    "thresholds": {
+      "branch_minimum": 75,
+      "changed_lines_minimum": 90,
+      "line_minimum": 80,
+      "regression_allowed": false
+    }
+  },
+  "project_id": "X2B",
+  "receipt_id": "cr-05ec4b2a609d5f51",
+  "regression_flag": false,
+  "repository_id": "x2b/repo-b",
+  "schema": "alphadev.coverage-receipt/1",
+  "source_sha": "1111111111111111111111111111111111111111",
+  "status": "FAIL",
+  "summary": {
+    "covered": 10,
+    "denominator": 20,
+    "numerator": 10,
+    "percentage": 50.0,
+    "status": "VALUE",
+    "total": 20,
+    "unit": "lines"
+  },
+  "test_suite": "unit",
+  "tool": {
+    "format": "coverage.py-json",
+    "name": "coverage.py",
+    "version": "7.10.7"
+  },
+  "verification": {
+    "basis": "report_metadata",
+    "candidate_source_sha": "1111111111111111111111111111111111111111",
+    "report_source_sha": "1111111111111111111111111111111111111111",
+    "status": "VERIFIED"
+  }
+}

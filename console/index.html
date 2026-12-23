@@ -1,0 +1,93 @@
+<!doctype html>
+<html lang="en" data-theme="light">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="color-scheme" content="light dark">
+  <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self'; style-src 'self'; img-src 'self' data:; connect-src 'self'; base-uri 'none'; form-action 'none'">
+  <title>AlphaDev Console — Engineering Intelligence</title>
+  <link rel="stylesheet" href="styles.css">
+</head>
+<body>
+  <a class="skip-link" href="#main-content">Skip to main content</a>
+
+  <header class="topbar" role="banner">
+    <div class="brand">
+      <span class="brand-mark" aria-hidden="true">A</span>
+      <div class="brand-text">
+        <span class="brand-title">AlphaDev Console</span>
+        <span class="brand-subtitle">Engineering Intelligence · read-only governance view</span>
+      </div>
+    </div>
+    <div class="topbar-meta" id="topbar-meta" aria-live="polite"></div>
+    <button id="theme-toggle" class="btn btn-ghost theme-toggle" type="button" aria-pressed="false" aria-label="Toggle color theme">
+      <span class="theme-icon" aria-hidden="true">◐</span>
+      <span class="theme-label">Dark mode</span>
+    </button>
+  </header>
+
+  <div class="layout">
+    <nav class="sidebar" aria-label="Primary screens">
+      <p class="nav-label">Screens</p>
+      <div class="nav-list">
+        <a class="nav-item" href="#overview" data-screen="overview">
+          <span class="nav-title">Overview</span>
+          <span class="nav-state" data-nav-state="overview">LOADING</span>
+        </a>
+        <a class="nav-item" href="#code" data-screen="code">
+          <span class="nav-title">Code</span>
+          <span class="nav-state" data-nav-state="code">LOADING</span>
+        </a>
+        <a class="nav-item" href="#agents" data-screen="agents">
+          <span class="nav-title">Agents</span>
+          <span class="nav-state" data-nav-state="agents">LOADING</span>
+        </a>
+        <a class="nav-item" href="#models" data-screen="models">
+          <span class="nav-title">Models</span>
+          <span class="nav-state" data-nav-state="models">LOADING</span>
+        </a>
+      </div>
+      <div class="sidebar-note">
+        <p><strong>Read-only snapshot.</strong> No live X-Plan, GitLab, GitHub, Railway or provider connections are opened.</p>
+        <p>Metrics open a provenance and evidence drawer. Stale, UNKNOWN, NOT_RUN and partial evidence stay explicit.</p>
+      </div>
+    </nav>
+
+    <main id="main-content" class="main" tabindex="-1">
+      <div id="connection-banner" class="connection-banner" role="status" aria-live="polite">
+        <span class="badge status-disconnected">LOADING</span>
+        <span id="connection-detail">Loading view model…</span>
+      </div>
+      <div id="header-summary" class="header-summary" hidden></div>
+      <div id="app-state" class="app-state" role="status" aria-live="polite">Loading console view model…</div>
+      <div id="screen-root" class="screen-root"></div>
+      <details id="sources-panel" class="card sources-panel" hidden>
+        <summary class="sources-summary">
+          <span class="section-title">Input sources &amp; provenance</span>
+          <span id="sources-count" class="muted"></span>
+        </summary>
+        <div id="sources-body" class="sources-body"></div>
+      </details>
+    </main>
+  </div>
+
+  <dialog id="evidence-drawer" class="drawer" aria-labelledby="drawer-title">
+    <div class="drawer-header">
+      <div>
+        <p class="eyebrow">Drill-down evidence</p>
+        <h2 id="drawer-title" class="drawer-title">Evidence</h2>
+      </div>
+      <button id="drawer-close" class="btn btn-ghost" type="button" aria-label="Close evidence drawer">Close</button>
+    </div>
+    <div id="drawer-body" class="drawer-body"></div>
+  </dialog>
+
+  <noscript>
+    <div class="noscript-banner" role="alert">
+      JavaScript is required to render the read-only console view model. The JSON view model is available at <code>/api/view-model</code>.
+    </div>
+  </noscript>
+
+  <script src="app.js" defer></script>
+</body>
+</html>

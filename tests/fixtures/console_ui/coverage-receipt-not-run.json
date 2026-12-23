@@ -1,0 +1,144 @@
+{
+  "artifact_ref": null,
+  "artifact_sha256": null,
+  "baseline_delta": {
+    "baseline_percentage": null,
+    "baseline_source_sha": "0000000000000000000000000000000000000000",
+    "candidate_percentage": null,
+    "comparable": false,
+    "delta_percentage_points": null,
+    "reason": "no coverage report supplied",
+    "status": "NOT_RUN"
+  },
+  "baseline_sha": "0000000000000000000000000000000000000000",
+  "breakouts": {
+    "branch": {
+      "covered": null,
+      "denominator": null,
+      "numerator": null,
+      "percentage": null,
+      "status": "NOT_RUN",
+      "total": null
+    },
+    "function": {
+      "covered": null,
+      "denominator": null,
+      "numerator": null,
+      "percentage": null,
+      "status": "NOT_RUN",
+      "total": null
+    },
+    "line": {
+      "covered": null,
+      "denominator": null,
+      "numerator": null,
+      "percentage": null,
+      "status": "NOT_RUN",
+      "total": null
+    }
+  },
+  "changed_lines": {
+    "changed_files": null,
+    "covered": null,
+    "denominator": null,
+    "files": [],
+    "numerator": null,
+    "percentage": null,
+    "reason": "No coverage report artifact provided (synthetic fixture)",
+    "source": "none",
+    "status": "NOT_RUN",
+    "total": null,
+    "unknown_files": []
+  },
+  "critical_modules": [],
+  "diagnostics": [
+    "No coverage report artifact provided (synthetic fixture)"
+  ],
+  "duplicates": [],
+  "evidence_ref": "evidence/console-fixture/coverage-missing.json",
+  "exclusions": {
+    "approvals": [],
+    "count": 0,
+    "files": [],
+    "patterns": [],
+    "policy_authorized": true,
+    "violations": []
+  },
+  "freshness": {
+    "age_seconds": null,
+    "max_age_seconds": 86400,
+    "observed_at_utc": "2026-12-23T20:17:00Z",
+    "report_timestamp_utc": null,
+    "status": "UNKNOWN",
+    "timestamp_source": "none"
+  },
+  "gate_checks": [
+    {
+      "actual": null,
+      "detail": "No coverage report artifact provided (synthetic fixture)",
+      "id": "coverage_report",
+      "status": "NOT_RUN",
+      "threshold": null
+    }
+  ],
+  "gate_status": "NOT_RUN",
+  "observed_at_utc": "2026-12-23T20:17:00Z",
+  "pipeline_id": null,
+  "policy": {
+    "critical": {
+      "patterns": [
+        "**/critical/**",
+        "**/security/**",
+        "**/financial/**"
+      ],
+      "thresholds": {
+        "branch_minimum": 85,
+        "changed_lines_minimum": 95,
+        "line_minimum": 90,
+        "regression_allowed": false
+      }
+    },
+    "exclusions": {
+      "allowed_patterns": [],
+      "approved": []
+    },
+    "freshness": {
+      "max_age_seconds": 86400
+    },
+    "profile_id": "alphadev-backend-default",
+    "thresholds": {
+      "branch_minimum": 75,
+      "changed_lines_minimum": 90,
+      "line_minimum": 80,
+      "regression_allowed": false
+    }
+  },
+  "project_id": "X2B",
+  "receipt_id": "cr-0aa72114f2068dc1",
+  "regression_flag": false,
+  "repository_id": "x2b/repo-c",
+  "schema": "alphadev.coverage-receipt/1",
+  "source_sha": "1111111111111111111111111111111111111111",
+  "status": "NOT_RUN",
+  "summary": {
+    "covered": null,
+    "denominator": null,
+    "numerator": null,
+    "percentage": null,
+    "status": "NOT_RUN",
+    "total": null,
+    "unit": "lines"
+  },
+  "test_suite": "default",
+  "tool": {
+    "format": "none",
+    "name": "none",
+    "version": null
+  },
+  "verification": {
+    "basis": "none",
+    "candidate_source_sha": "1111111111111111111111111111111111111111",
+    "report_source_sha": null,
+    "status": "NO_REPORT"
+  }
+}
