@@ -91,7 +91,7 @@ necessary. X-Plan is the operator control plane; no second task manager/roadmap/
 | AD-G1 | X-Plan capability audit verified (API/custom fields/webhooks/extensions/lifecycle) | **PASS (audit)** A07.1; API 1.15.0/450 paths verified read-only; owner writes/repo/webhook config still pending |
 | AD-G2 | X-Plan Native task/agent/evidence integration without duplicate backlog | PLANNED / depends AD-G1 |
 | AD-G3 | Unified project setup/code standard/DevOps/CI evidence | **AUDIT_DONE / IMPLEMENTATION_PENDING** — X2B baseline strong; 4Prime gaps; LVH artifacts absent/unresolved; branch-protection gaps on 4Prime repos |
-| AD-G4 | AlphaDev Analytics MVP reads real sources with provenance/dedupe/UNKNOWN rules | **AUDIT_DONE / IMPLEMENTATION_IN_PROGRESS** — 18 sources inventoried; OpenCode legacy dedupe + Codex zstd + X2B-69 benchmark ingest design; 0 quality receipts; collector implementation launched |
+| AD-G4 | AlphaDev Analytics MVP reads real sources with provenance/dedupe/UNKNOWN rules | **LOCAL_COLLECTOR_PASS / LIVE_PARTIAL** — commit `0529c04`: normalized snapshot `alphadev-analytics.snapshot/v1`, 6557 sessions / 4679 runs / 58 models / 65 tasks / 27 commits; legacy dedupe, parent-child own usage, Codex token_used excluded, partial cost/UNKNOWN; quality receipts 0 -> NOT_RUN; live APIs partially NOT_RUN |
 | AD-G5 | Model Performance dataset by task class from real tasks (not one experiment) | NOT_RUN / insufficient evidence |
 | AD-G6 | QUAL-05..13 complete with longitudinal evidence | NOT_RUN |
 | AD-G7 | Standalone Control Center decision | DEFERRED (P2; not a qualification gate) |
