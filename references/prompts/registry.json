@@ -412,7 +412,7 @@
       "supports": [
         {
           "path": "docs/operations/READINESS_GATES.md",
-          "sha256": "f760a9ee6c55850238b891e821f7bf1ab9c9889f95cc832506192db89ee87de4",
+          "sha256": "37fafea939bd47001337b8682db5cc71e0d335e97944635d86a6c9abc46db573",
           "source_type": "doc",
           "description": "Operational readiness and G01-G15/AlphaDev gate ledger"
         },
