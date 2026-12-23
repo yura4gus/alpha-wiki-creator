@@ -1,0 +1,29 @@
+{
+  "schema": "alphadev-governance.coverage-report/1",
+  "source_id": "coverage-reporter",
+  "project": "X2B",
+  "observed_at_utc": "2026-12-23T20:15:00Z",
+  "source_sha": "2222222222222222222222222222222222222222",
+  "candidate_sha": "1111111111111111111111111111111111111111",
+  "evidence": [
+    {
+      "kind": "report",
+      "reference": "evidence/coverage/summary.json"
+    }
+  ],
+  "coverage": {
+    "lines": {
+      "covered": 900,
+      "total": 1000,
+      "percent": 90
+    },
+    "branches": {
+      "covered": 40,
+      "total": 100,
+      "percent": 40
+    },
+    "functions": {
+      "percent": 75
+    }
+  }
+}

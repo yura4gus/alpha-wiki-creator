@@ -1,0 +1,28 @@
+{
+  "schema": "alphadev-governance.governance-receipt/1",
+  "source_id": "governance-validator",
+  "project": "X2B",
+  "observed_at_utc": "2026-12-23T20:10:00Z",
+  "source_sha": "2222222222222222222222222222222222222222",
+  "candidate_sha": "1111111111111111111111111111111111111111",
+  "evidence": [
+    {
+      "kind": "receipt",
+      "reference": "evidence/governance/gates.json"
+    }
+  ],
+  "gates": {
+    "architecture_integrity": {
+      "status": "FAIL"
+    },
+    "mandatory_tests": {
+      "status": "PASS"
+    },
+    "security": {
+      "status": "NOT_RUN"
+    },
+    "production_authorization": {
+      "status": "BLOCKED"
+    }
+  }
+}
