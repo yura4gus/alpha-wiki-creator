@@ -47,3 +47,41 @@ Source evidence root: `/private/var/folders/y8/615f29r920b7rjkmk6lz6lfh0000gn/T/
 | **X2B CI/CD** | Issue `X2B-69` (Todo); Draft MR `!449` head `0e2d9c58…`, pipeline `3238237214` success | CI toolchain derivative/security:source speedup; owner digest `X2B_CI_TOOLCHAIN_IMAGE` provisioning pending | Review/dispose MR !449 against X2B-69 requirements; no duplicate MR; provision digest only with owner GO |
 | **4Prime** | `docs/CARDS_FLOW_MIGRATION.md` backlog (fallback; no ITSPlan project); MR `!25` candidate `a6d4bbf…`, pipeline `3238884646` success | Frontend/product engineering: onboarding, design-system reuse, RU/EN parity, API contracts, browser QA | Independent review/acceptance of MR !25; owner creates 4Prime ITSPlan project/issues for true ITSPlan-backed acceptance |
 | **AI Infrastructure Platform** | Existing AI Hardware V3/CMS/SEO/configurator backlog (not yet inventoried here) | Universal applicability of the engineering system | Verify repository/project registry and existing backlog before selecting a task; do not create a parallel backlog |
+
+## Track E — Real Engineering Benchmark (BENCH)
+
+Protocol: [`BENCHMARK_PROTOCOL.md`](BENCHMARK_PROTOCOL.md). Source session: `ses_d6759af04ffekF92Xynw4uwC13`. Arms run in isolated worktrees; no live MR/ITSPlan writes; D requires SpannerCG integrity PASS (currently blocked EX-02).
+
+| ID | Task | Status (2026-12-23) | Definition of Done / next action |
+|---|---|---|---|
+| BENCH-00 | Task extraction, selection, baseline freeze, arm contexts and acceptance oracle | **IN PROGRESS** (subagent launched) | Verified active task + exact baseline SHA + task brief + oracle + isolated worktrees + model/budget settings |
+| BENCH-01 | Native control arm A | NOT_RUN | Same task/model/budget; diff/commit, tests, evidence manifest, acceptance status |
+| BENCH-02 | Alpha-Wiki Core / OpenFlowKit arm B | NOT_RUN | Same protocol with frozen exact-SHA context packet; no solution leakage |
+| BENCH-03 | Alpha-Wiki + SCIP arm C | NOT_RUN | Same protocol with exact-SHA SCIP artifact/lookup; or explicit blocked/not-admitted reason |
+| BENCH-04 | Alpha-Wiki + SpannerCG V3 arm D | **BLOCKED** (EX-02) | Not admitted until `SPANNERCG_INTEGRITY_PASS`; never substitute V2 results |
+| BENCH-05 | Independent blind review / acceptance | NOT_RUN | Reviewer sees candidate outputs and frozen oracle, not arm identity; pass/fail + rework findings |
+| BENCH-06 | Comparison / economics | NOT_RUN | Token/time/cost/correctness table, decision per provider rule; no P95 claim from one run |
+| BENCH-07 | Integration of accepted best solution | NOT_RUN | Reconcile with product branch; no duplicate live MR/deploy; final manifest |
+
+## Track F — Engineering Control Center (CC)
+
+Plan: [`CONTROL_CENTER.md`](CONTROL_CENTER.md). MVP is a local CLI + JSON dashboard over existing sources; no new infrastructure/DB/web service in MVP.
+
+| ID | Module | MVP | Status (2026-12-23) | Definition of Done |
+|---|---|---|---|---|
+| CC-01 | Architecture / existing UI/API discovery | YES | **IN PROGRESS** (CC-LEAD subagent) | reuse report: Factory UI/API, OpenCode, Git/evidence sources |
+| CC-02 | Normalized local snapshot/data contract | YES | NOT_RUN | deterministic model, source status/UNKNOWN, no mock data |
+| CC-03 | OpenCode local/read-only collector | YES | NOT_RUN | sessions/agents/tokens/tool actions with source/time |
+| CC-04 | Git / GitLab / GitHub collector | YES (git; APIs if authorized) | NOT_RUN | commits/files/LOC/branches/MRs with exact SHA; `UNKNOWN` fallback |
+| CC-05 | ITSPlan / X-Plan collector | YES (verified snapshots/read-only) | NOT_RUN | tasks/projects/milestones from verified snapshot/readback; API 401 -> `UNKNOWN` |
+| CC-06 | Temporal / Agent Factory collector | YES (live if available) | NOT_RUN | queues/workflows/agents or explicit blocker |
+| CC-07 | Deployment collector (Railway/GitLab) | LATER | NOT_RUN | status readback + evidence |
+| CC-08 | Release blocker aggregator | YES | NOT_RUN | deduped blockers, owner, dependency, evidence, next action |
+| CC-09 | CLI / JSON dashboard interface | YES | NOT_RUN | `--project`, `--json`, deterministic sort, tests, no secrets |
+| CC-10 | Overview view | CLI first | NOT_RUN | project cards, counts, statuses, `UNKNOWN` handling |
+| CC-11 | Agent & task drill-down | YES CLI | NOT_RUN | session/task/worktree/MR/evidence links |
+| CC-12 | Code & release monitor | YES CLI | NOT_RUN | git activity, CI/release blockers, deploy status/`UNKNOWN` |
+| CC-13 | Roadmap / milestone monitor | YES | NOT_RUN | gates G01–G15, milestones, critical path from canonical docs |
+| CC-14 | Benchmark & economics view | YES if receipts exist | NOT_RUN | arm comparison and `NOT RUN` state from benchmark evidence |
+| CC-15 | Live qualification / reconciliation | LATER | NOT_RUN | primary-source reconciliation, no mock claims |
+| CC-16 | Operator controls | LATER | NOT_RUN | create/stop agents and assign tasks through existing APIs only |

@@ -46,6 +46,8 @@ For first-run use, start with [`quickstart.md`](quickstart.md). The `superpowers
 - [`operations/READINESS_GATES.md`](operations/READINESS_GATES.md) — operational readiness, G01–G15 gate ledger, exceptions
 - [`operations/CODE_INTELLIGENCE.md`](operations/CODE_INTELLIGENCE.md) — Native / SCIP / SpannerCG capabilities and limits
 - [`operations/EVIDENCE_INDEX.json`](operations/EVIDENCE_INDEX.json) — evidence references, SHAs, MRs, pipelines
+- [`operations/BENCHMARK_PROTOCOL.md`](operations/BENCHMARK_PROTOCOL.md) — real engineering benchmark protocol and metrics
+- [`operations/CONTROL_CENTER.md`](operations/CONTROL_CENTER.md) — operator dashboard/control center MVP plan
 
 ## ADRs
 

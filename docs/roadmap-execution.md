@@ -2316,3 +2316,27 @@ Source SHA | Candidate SHA | MR | Pipeline | Evidence path | Started UTC |
 Finished UTC | Next action`. Do not create separate long reports where a
 structured receipt is sufficient. The main outcome is an operable Alpha-Wiki
 governing real engineering delivery.
+
+### 34.9 Performance Benchmark And Engineering Control Center
+
+Date: 2026-12-23. Two parallel tracks extend §33–34 without a new architecture:
+
+- **Track E — Real Engineering Benchmark:** protocol in
+  `docs/operations/BENCHMARK_PROTOCOL.md`, backlog `BENCH-00`–`BENCH-07` in
+  `docs/operations/ENGINEERING_BACKLOG.md`. Compare ordinary agent development
+  (native OpenCode/rg/git) with Alpha-Wiki Core/OpenFlowKit, direct SCIP and
+  SpannerCG on one real unfinished engineering task from the X2B execution
+  context (`ses_d6759af04ffekF92Xynw4uwC13`), using identical model, settings,
+  frozen baseline SHA, acceptance criteria and isolated worktrees; no live
+  MR/ITSPlan writes; SpannerCG arm D is inadmissible until integrity PASS
+  (currently EX-02). First pilot is one task/four arms; then reproduce on three
+  tasks. Measure outcome/cost/time/correctness, not only MCP latency; report
+  exact provider token/cost data or `UNKNOWN`.
+- **Track F — Engineering Control Center:** plan in
+  `docs/operations/CONTROL_CENTER.md`, backlog `CC-01`–`CC-16`. Operator
+  dashboard over existing authorities (OpenCode, Agent Factory/Temporal,
+  ITSPlan/X-Plan, GitLab/GitHub, Railway, Harness², Alpha-Wiki, evidence
+  receipts); MVP is a local command/JSON dashboard without a new task manager,
+  memory store, heavy service or mock data. Missing/unreachable live sources
+  display `UNKNOWN`; activity metrics (LOC, commits, files) are not proof of
+  effectiveness.

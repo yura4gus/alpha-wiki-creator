@@ -1,0 +1,91 @@
+# Engineering Control Center (Operator Dashboard)
+
+Purpose: give the operator one controlled view of progress, results, facts, logs, agents, files, tasks, milestones, roadmap, code changes, commits, deployments, statuses and aggregated release blockers across projects. This is an operator surface over existing authorities, not a new task manager, memory store or heavy observability stack.
+
+## Scope and principles
+
+- **Reuse existing sources**: OpenCode sessions/events, ITSPlan/X-Plan, GitLab/GitHub, Agent Factory/Temporal, Railway, Harness², Alpha-Wiki/Document Worker, SCIP/SpannerCG index metrics, and existing evidence roots/receipts.
+- **No new infrastructure first**: start with a local command-line dashboard reading existing repositories, evidence JSON/Markdown and read-only APIs; no new database, cloud service, or mandatory web app in MVP.
+- **No mock data**: unknown/missing values display `UNKNOWN` with source status; never fabricate live readiness, costs or counts.
+- **Do not mix activity and outcome**: LOC/commits/files are activity; roadmap progress is accepted results and closed mandatory gates.
+- **Ownership**: read-only aggregation; operator controls (create/stop agents, assign tasks) are deferred to a later phase and must use existing APIs.
+
+## Sources and data mapping
+
+| Module | Current source candidates | MVP if live source unavailable |
+|---|---|---|
+| Projects overview | `docs/operations/ACTIVE_PROJECTS.md`, repo registry, GitLab/GitHub project metadata | show configured projects + `UNKNOWN` |
+| Active agents / sessions | OpenCode evidence/API/session export or read-only local DB; runtime agent receipts | list known local subagent/controller records; `UNKNOWN` for live API |
+| Tasks / milestones | X-Plan board snapshots (`post-v46-acceptance-20261223/xplan/board-after-engineering-context-sync.json`), ITSPlan readback, `docs/operations/ENGINEERING_BACKLOG.md`, receipts | parse backlog/receipts; `UNKNOWN` for live writes/API |
+| Code activity | `git status`, worktrees, `git diff --numstat`, `git log`, branches/MR refs in known repos | exact git-local metrics |
+| CI/CD / deployments | GitLab pipelines/MRs, Railway status/logs via read-only API/CLI | `UNKNOWN` or last evidence timestamp |
+| Release blockers | `READINESS_GATES.md`, evidence receipts (`status`/`blockers`/`exception`), MR/pipeline states | aggregate local evidence; `UNKNOWN` for unreachable live source |
+| Roadmap / gates | `docs/roadmap-execution.md` §33–34, `READINESS_GATES.md`, `EVIDENCE_INDEX.json` | parse gate tables/evidence index |
+| Logs / activity timeline | evidence receipts, commit messages, session tool traces, pipeline/deploy events | aggregate local timestamps/events |
+| Knowledge / docs | `wiki/log.md`, docs/operations, Document Worker receipts | git log/changed docs summary |
+| Benchmark | `docs/operations/BENCHMARK_PROTOCOL.md` and benchmark receipts | show `NOT RUN`/result files if present |
+| Costs / tokens | OpenCode session metrics, benchmark receipts, provider usage if available | `UNKNOWN` if not recorded |
+
+## CLI MVP
+
+Command shape (implementation may refine names after source discovery):
+
+```bash
+python3 scripts/operator_dashboard.py [--project all|X2B|4Prime|Alpha-Wiki|AI-Infra] \
+  [--sources docs/operations/...] [--json] [--watch SECONDS]
+```
+
+Sections:
+1. Overview: project cards, active agents, running/accepted/blocked tasks, commits, deployments, LOC +/-, blockers, cost.
+2. Agents: agent/session ID, project, parent, model, status, current action, worktree/branch/SHA, tokens/cost, files/commits/LOC, latest evidence link.
+3. Tasks & roadmap: task state (`TODO/READY/IN_PROGRESS/VERIFYING/READY_FOR_REVIEW/ACCEPTED/DONE/BLOCKED/NEEDS_OWNER/REWORK_REQUIRED/DEFERRED`), milestones, gates G01–G15, roadmap progress, critical path.
+4. Code & CI/CD: commits, file creates/modifies/deletes, MRs/pipelines, deployments, runtime status.
+5. Release blockers: aggregated blocker ID, project, owner, dependency, age, evidence reference, next action; exception class/disposition.
+6. Activity & logs: chronological event stream with source/timestamp/evidence; no fake events.
+7. Benchmark & economics: per-arm metrics and decisions from benchmark receipts.
+
+Provide `--json` for machine consumption and deterministic sorting; optional `--watch` refresh is plain terminal polling (not a new service). A browser UI/SSE/event ledger can be a later phase only after MVP proves sources and contract.
+
+## Minimal telemetry contract (if an event ledger is later added)
+
+Event fields: `event_id`, `event_type`, `occurred_at` (UTC), `source`, `project_id`, `goal_id`, `milestone_id`, `task_id`, `agent_id`, `session_id`, `parent_session_id`, `workflow_id`, `repository`, `commit_sha`, `correlation_id`, `evidence_uri`, `payload`.
+
+Event families: agent (created/started/heartbeat/completed/failed/resumed), task (created/assigned/started/blocked/completed/accepted/reopened), file (created/modified/deleted), git (commit.created/mr.opened/mr.merged), CI (pipeline.started/completed/test.failed), deploy (started/succeeded/failed/rolled_back), roadmap (milestone.created/completed), knowledge (document.created/knowledge.updated/rule.violated), release (gate.passed/failed/blocker.opened/closed), performance (usage.recorded/benchmark.completed/index.updated).
+
+Invariants: idempotent event IDs/dedupe, source timestamp preserved, missing data is explicit, aggregates recomputable from raw records, no secrets/PII in events or dashboard output.
+
+## Modules and backlog
+
+| ID | Module | MVP? | Definition of Done |
+|---|---|---|---|
+| CC-01 | Architecture & existing UI/API discovery | YES | report of existing Factory UI/API, OpenCode/Git/evidence sources; reuse decisions |
+| CC-02 | Data model / local snapshot cache | YES | normalized local output/snapshot contract (no new server DB) |
+| CC-03 | OpenCode collector | YES (local/read-only) | sessions/agents/tokens/tool actions with source/status |
+| CC-04 | Git/GitLab/GitHub collector | YES (git local; APIs when authorized) | commits/LOC/files/branches/MRs with exact SHAs |
+| CC-05 | ITSPlan/X-Plan collector | YES (snapshots/read-only) | tasks/projects/milestones from verified snapshots; `UNKNOWN` if API 401 |
+| CC-06 | Temporal / Agent Factory collector | YES (when live) | workflow/queue/agent state or explicit blocker |
+| CC-07 | Deployment collector | LATER | Railway/GitLab deployment status readback |
+| CC-08 | Release blocker aggregator | YES | deduped blockers with owner/evidence/next action |
+| CC-09 | Dashboard CLI / JSON API | YES | `--project`, `--json`, deterministic output, tests |
+| CC-10 | Overview UI | CLI first | all project cards from real/`UNKNOWN` data |
+| CC-11 | Agent/task drill-down | YES CLI | session/task/worktree/MR/evidence links |
+| CC-12 | Code & release monitor | YES CLI | git stats and blocker/gate view |
+| CC-13 | Roadmap/milestone monitor | YES | gates/progress from canonical docs; no duplicate roadmap |
+| CC-14 | Benchmark & economics | YES if receipts exist | arm comparison and `NOT RUN` state |
+| CC-15 | Live qualification / reconciliation | LATER | reconciled with primary sources, no mock claims |
+| CC-16 | Operator controls | LATER | create/stop agents/tasks via existing APIs only |
+
+## Operator acceptance (MVP)
+
+- Projects come from real configured sources or explicit `UNKNOWN`.
+- Active agents and parent/child sessions visible where source is available.
+- Tasks synchronized from verified X-Plan/backlog snapshot or explicitly `UNKNOWN`.
+- Commits/files/LOC verified from Git.
+- Pipelines/deployments shown or explicitly `UNKNOWN`/`BLOCKED`.
+- Release blockers aggregated per project with evidence.
+- Milestones linked to accepted tasks; timeline available.
+- Benchmark shows real results or `NOT RUN`.
+- Missing data is `UNKNOWN`; re-import does not duplicate events.
+- Command runs locally without new services and without secrets.
+
+Current state (2026-12-23): **PLAN CREATED; MVP NOT IMPLEMENTED**. Next: CC-LEAD discovery and CLI MVP in isolated worktree; no live credentials or mock data.

@@ -27,6 +27,8 @@ These operational docs are maintained in place; link to them instead of copying 
 - [`docs/operations/READINESS_GATES.md`](docs/operations/READINESS_GATES.md) — operational readiness, G01–G15 gate ledger and exceptions.
 - [`docs/operations/CODE_INTELLIGENCE.md`](docs/operations/CODE_INTELLIGENCE.md) — Native / SCIP / SpannerCG capabilities, metrics and limits.
 - [`docs/operations/EVIDENCE_INDEX.json`](docs/operations/EVIDENCE_INDEX.json) — evidence paths, SHA/MR/pipeline references.
+- [`docs/operations/BENCHMARK_PROTOCOL.md`](docs/operations/BENCHMARK_PROTOCOL.md) — real engineering A/B/C/D benchmark protocol and metrics.
+- [`docs/operations/CONTROL_CENTER.md`](docs/operations/CONTROL_CENTER.md) — operator dashboard/control center MVP plan and modules.
 
 `docs/roadmap-execution.md` remains the only active roadmap; these files report operational state and backlog within roadmap §33–34.
 

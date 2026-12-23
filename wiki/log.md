@@ -101,3 +101,5 @@
 ## [2026-12-23] document-update | Record owner revision for Engineering Qualification & Real Delivery: scope freeze, A1-A6 acceptance refinements, task state model, Exception Gate, DoD, G01-G15 gates, KPI, waves, benchmark measurement and final report contract | documents=`docs/roadmap-execution.md` | change=9da9a179aed8c6865022
 
 ## [2026-12-23] document-update | Add Operational Readiness canonical entrypoints (startup, runtime registry, active projects, AW/CG backlog, readiness gates, code intelligence, evidence index); link them from AGENTS.md/docs index and record roadmap 34.8 | documents=`AGENTS.md`, `docs/README.md`, `docs/roadmap-execution.md` | change=22d685e49f1c7a690071
+
+## [2026-12-23] document-update | Add real engineering benchmark protocol (BENCH-00..07) and Engineering Control Center operator dashboard plan (CC-01..16); link from AGENTS/docs index and record roadmap 34.9 | documents=`AGENTS.md`, `docs/README.md`, `docs/roadmap-execution.md` | change=6fd471af53790766f6bc
