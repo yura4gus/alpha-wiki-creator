@@ -125,7 +125,7 @@ backlog or analytics database/service without proven need. Scope IDs preserved; 
 | AD-04 | Agent engineering | P0 | PARTIAL | Factory/Agent Ops/OpenFlowKit/Temporal + X-Plan binding after audit |
 | AD-05 | Knowledge | P0 | PARTIAL | Alpha-Wiki/Document Worker/context retention; QUAL-05–09 longitudinal evidence |
 | AD-06 | Quality | P0 | IN_PROGRESS | Harness² + QUAL-05..11 real benchmarks/quality gates |
-| AD-07 | Product & Analytics | P1 | IN_PROGRESS | X-Plan extensions + AlphaDev Analytics MVP (A07.1–A07.7) |
+| AD-07 | Product & Analytics | P1 | IN_PROGRESS | A07.1 X-Plan audit DONE; analytics telemetry/source audit DONE (`alphadev-analytics-audit-20261223`); A07.3 normalized collector implementation launched; A07.6 UI pending |
 | AD-08 | Independent QA | P0/P1 | NOT_RUN | QUAL-12/13 independent system qualification |
 
 ### AD-07 subagents
@@ -134,9 +134,9 @@ backlog or analytics database/service without proven need. Scope IDs preserved; 
 |---|---|---|---|
 | A07.1 | X-Plan capability audit (API/custom fields/webhooks/extensions) | **DONE** | `ses_d5ba13e01ffeEb7WAPZNcEbE9j`; report `alphadev-a07-1-xplan-audit-20261223/REPORT.md`: API 1.15.0 OpenAPI 3.0.3 450 paths verified via authenticated GET; native projects/issues/comments/attachments/links/checklists/custom-field API/webhooks/actions/agents/agent-run APIs present; X2B has 0 custom fields/webhooks/actions/agent runs/Git connections; X2B-69 card lacks MR/agent/execution/flow/evidence/next-action links; write approval + Git repo connect + webhook/license decisions needed |
 | A07.2 | X-Plan agent integration (tasks↔sessions/results) | NOT_RUN | depends A07.1; no unverified X-Plan writes |
-| A07.3 | Native telemetry (Git/CI/Factory/OpenCode/Codex) | IN_PROGRESS | `ses_d5ba13e01ffdLuF52I2DOXnj1C` — data source audit + draft schema |
-| A07.4 | Model usage analytics (tokens/models/reasoning/cost) | IN_PROGRESS | covered by analytics audit session; X2B-69 dataset mapping |
-| A07.5 | Engineering quality analytics (first-pass/rework/code quality) | IN_PROGRESS | covered by analytics audit + QUALITY_METRICS/QUAL-05–06 |
+| A07.3 | Native telemetry (Git/CI/Factory/OpenCode/Codex) | **AUDIT_DONE / IMPLEMENTATION_IN_PROGRESS** | audit `ses_d5ba13e01ffdLuF52I2DOXnj1C` DONE; source inventory 18 sources, draft `alphadev-analytics.snapshot/v1`; implementation session pending |
+| A07.4 | Model usage analytics (tokens/models/reasoning/cost) | **DESIGN_DONE / IMPL_PENDING** | analysis: OpenCode 2,294 sessions (36 legacy duplicates must be dropped; parent rows own usage, not child sums); Codex 4,247 threads, `threads.tokens_used` unverified; costs partial ($168.33 in 309 sessions, 1,985 zero-unknown); X2B-69 DevOps dataset n=1 |
+| A07.5 | Engineering quality analytics (first-pass/rework/code quality) | **CONTRACT_DESIGN_DONE / IMPL_PENDING** | 0 verified quality receipts; Q01–Q15 remain NOT_RUN/UNKNOWN; quality/resource verdicts separate; no billing receipts |
 | A07.6 | Analytics UI (4 screens) | NOT_RUN | P1 after data audit/schema; reuse existing dashboard/read model |
 | A07.7 | Data integrity QA (dedupe/completeness/source reconciliation) | NOT_RUN | after A07.3–A07.5 |
 
@@ -156,7 +156,7 @@ Current active read-only audits:
 | AD-04 Agent Engineering | `ses_d5b9ddf13ffeAjAFDRGxecW8m6` | IN_PROGRESS: Factory/Ops/OFK/Temporal/prompt/task-binding/worktree/recovery audit |
 | AD-05 Knowledge | — (queued after audits) | plans for context retention/known-error/knowledge feedback; QUAL-08/09 |
 | AD-06 Quality | `ses_d5ba13e00ffep23ldjOgY3Jkw9` (longitudinal task-chain selection) | IN_PROGRESS task selection; QUAL-05–11 execution NOT_RUN |
-| AD-07 X-Plan Native + Analytics | `ses_d5ba13e01ffeEb7WAPZNcEbE9j` (A07.1 X-Plan capability), `ses_d5ba13e01ffdLuF52I2DOXnj1C` (native telemetry/read-model audit) | IN_PROGRESS; no X-Plan writes; A07.2/6/7 after audit |
+| AD-07 X-Plan Native + Analytics | `ses_d5ba13e01ffeEb7WAPZNcEbE9j` (A07.1 X-Plan capability DONE), `ses_d5ba13e01ffdLuF52I2DOXnj1C` (native telemetry/read-model audit DONE) | A07.1/analytics audits DONE; A07.3 collector implementation launched; A07.2/6/7 pending; no X-Plan writes |
 | AD-08 Independent QA | baseline session above; final qualification queued | QUAL-13 NOT_RUN |
 
 Rules: no duplicate task manager/backlog/roadmap; no second analytics DB/service; no X-Plan/Stage/
