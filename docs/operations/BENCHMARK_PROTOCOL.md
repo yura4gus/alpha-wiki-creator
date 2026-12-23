@@ -7,7 +7,7 @@ Purpose: measure whether the Alpha-Wiki engineering system improves real develop
 - Methodology: prepared in this document.
 - Source session: `ses_d6759af04ffekF92Xynw4uwC13` (X2B FBO / business-operations execution context).
 - Task selection / freeze: **BENCH-00 to confirm and freeze**; candidate is live X2B issue `X2B-69` (CI/CD `security:source` toolchain derivative, baseline `46d46a847127ac7b65807cdd8cbedde67cf09688`). BENCH-00 must verify the live issue/MR state and confirm the task is still suitable before arms run.
-- Runs: **NOT RUN**. SpannerCG arm D is **NOT ADMITTED** until `SPANNERCG_INTEGRITY_PASS` (currently blocked EX-02 by live Omni recovery).
+- First pilot **COMPLETE** (2026-12-23): X2B-69 A/B/C run; A PASS 9/9, B PASS 9/9, C FAIL 8/9 (C07 docs wording); blind review all ACCEPT; decision `RETAIN_NATIVE_BASELINE` for this task class; result [`BENCHMARK_RESULTS_X2B-69.md`](BENCHMARK_RESULTS_X2B-69.md). SpannerCG arm D is **NOT ADMITTED** until `SPANNERCG_INTEGRITY_PASS` (currently blocked EX-02 by live Omni recovery).
 
 ## Task selection
 

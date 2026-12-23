@@ -2340,3 +2340,22 @@ Date: 2026-12-23. Two parallel tracks extend §33–34 without a new architectur
   memory store, heavy service or mock data. Missing/unreachable live sources
   display `UNKNOWN`; activity metrics (LOC, commits, files) are not proof of
   effectiveness.
+
+### 34.10 First Real Benchmark Result (X2B-69)
+
+Date: 2026-12-23. First protocol pilot on live ITSPlan `X2B-69` (baseline
+`46d46a847127ac7b65807cdd8cbedde67cf09688`, model
+`opencode-go/deepseek-v4.1-flash` variant `max`, n=1 per arm; screening only).
+Full report: `docs/operations/BENCHMARK_RESULTS_X2B-69.md`.
+
+| Arm | Oracle | Blind review | Wall s | Uncached input | Tool calls |
+|---|---:|---|---:|---:|---:|
+| A Native Control | PASS 9/9 | ACCEPT #2 | 340.5 | 123,501 | 59 |
+| B Alpha-Wiki + OpenFlowKit | PASS 9/9 | ACCEPT #1 | 484.8 | 167,531 | 89 |
+| C Alpha-Wiki + OpenFlowKit + SCIP | FAIL 8/9 (C07 docs wording) | ACCEPT #3 | 356.8 | 143,370 | 75 |
+
+Decision for this task class: `RETAIN_NATIVE_BASELINE`; Alpha-Wiki/OpenFlowKit/
+SCIP remain optional; SpannerCG arm D blocked EX-02. BENCH-07 deferred pending
+owner disposition of existing Draft MR `!449`; do not duplicate MR or provision
+CI digest from benchmark. Repeat on three different real tasks before
+generalizing; n=1 is not statistical proof and provider cost is `UNKNOWN`.

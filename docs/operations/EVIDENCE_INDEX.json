@@ -383,6 +383,51 @@
       "mr": "!449 (hidden oracle only, not modified)",
       "evidence_path": "/private/var/folders/y8/615f29r920b7rjkmk6lz6lfh0000gn/T/opencode/bench-x2b-69-20261223/BENCH-00/",
       "notes": "X2B-69 frozen; worktrees arm-a/b/c + oracle-ref; hidden oracle baseline FAIL 3/9 vs oracle-ref PASS 9/9; arm D blocked EX-02; budget 45 min / 1.5M tokens / 200 tool calls; zero LLM benchmark runs in BENCH-00."
+    },
+    {
+      "id": "EV-BENCH-01-03",
+      "kind": "real-engineering-benchmark-runs",
+      "task_ids": [
+        "BENCH-01",
+        "BENCH-02",
+        "BENCH-03"
+      ],
+      "project": "x2b-project",
+      "status": "DONE",
+      "source_sha": "46d46a847127ac7b65807cdd8cbedde67cf09688",
+      "candidates": {
+        "arm-a": "5118ea69263bfa9f5c2717cf68f92b16f93ff918",
+        "arm-b": "b346c8f1f2ae3329e85ff531c0a98bb1ac7c219c",
+        "arm-c": "ed02f314104c0af9dab63a7caa43abe05a9fed88"
+      },
+      "evidence_path": "/private/var/folders/y8/615f29r920b7rjkmk6lz6lfh0000gn/T/opencode/bench-x2b-69-20261223",
+      "key_files": [
+        "BENCH-06/report.md",
+        "BENCH-06/comparison.json",
+        "evidence/oracle-arm-a.json",
+        "evidence/oracle-arm-b.json",
+        "evidence/oracle-arm-c.json",
+        "evidence/session-arm-a.json",
+        "evidence/session-arm-b.json",
+        "evidence/session-arm-c.json"
+      ],
+      "notes": "Oracle: A/B PASS 9/9, C FAIL 8/9 (C07 docs phrasing); blind review c1(B)>c2(A)>c3(C), all ACCEPT; decision RETAIN_NATIVE_BASELINE for this task class; n=1 screening; provider cost UNKNOWN; no external effects."
+    },
+    {
+      "id": "EV-BENCH-05-06",
+      "kind": "benchmark-review-comparison",
+      "task_ids": [
+        "BENCH-05",
+        "BENCH-06"
+      ],
+      "project": "x2b-project",
+      "status": "DONE",
+      "evidence_path": "/private/var/folders/y8/615f29r920b7rjkmk6lz6lfh0000gn/T/opencode/bench-x2b-69-20261223",
+      "key_files": [
+        "BENCH-06/report.md",
+        "docs/operations/BENCHMARK_RESULTS_X2B-69.md"
+      ],
+      "notes": "Blind review of anonymized c1/c2/c3; all ACCEPT; comparison/wall/token/tool metrics and decision recorded; BENCH-07 deferred pending owner disposition of MR !449."
     }
   ]
 }

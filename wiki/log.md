@@ -103,3 +103,5 @@
 ## [2026-12-23] document-update | Add Operational Readiness canonical entrypoints (startup, runtime registry, active projects, AW/CG backlog, readiness gates, code intelligence, evidence index); link them from AGENTS.md/docs index and record roadmap 34.8 | documents=`AGENTS.md`, `docs/README.md`, `docs/roadmap-execution.md` | change=22d685e49f1c7a690071
 
 ## [2026-12-23] document-update | Add real engineering benchmark protocol (BENCH-00..07) and Engineering Control Center operator dashboard plan (CC-01..16); link from AGENTS/docs index and record roadmap 34.9 | documents=`AGENTS.md`, `docs/README.md`, `docs/roadmap-execution.md` | change=6fd471af53790766f6bc
+
+## [2026-12-23] document-update | Record first real engineering benchmark result for X2B-69: native baseline fastest/lowest tokens, B ranked best review but slower, C oracle 8/9 docs wording, SpannerCG D blocked; decision RETAIN_NATIVE_BASELINE for task class; BENCH-07 deferred | documents=`docs/roadmap-execution.md` | change=aea656bd7919eca974c7
