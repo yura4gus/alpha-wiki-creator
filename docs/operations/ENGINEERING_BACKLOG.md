@@ -1,0 +1,49 @@
+# Engineering Backlog
+
+This backlog refines [`docs/roadmap-execution.md`](../roadmap-execution.md) §33–34. It is an index over existing tasks/evidence, not a new task registry or orchestration service. Status values describe the task-state model without collapsing execution, verification, release, or knowledge states.
+
+## Track A/B — Operational Readiness (AW)
+
+| ID | Task | Status (2026-12-23) | Evidence / current state | Definition of Done / next action |
+|---|---|---|---|---|
+| AW-01 | Railway runtime recovery | **BLOCKED** (EX-02 / NEEDS_OWNER) | Temporal key rotated and Railway variables updated; Railway returns `Your trial has expired…`; in-place restart keeps old key; services crash-loop | Owner activates plan; same-image redeploy existing services (no rebuild/new deploy); services healthy |
+| AW-02 | Temporal worker qualification | **BLOCKED** (depends AW-01) | Queue pollers `factory-code`, `factory-coordinator`, `session-manager`, `bsc-batch` all `0` | Required queues have pollers; one workflow runs and completes; no duplicate workflows |
+| AW-03 | Factory API qualification | **BLOCKED** (depends AW-01) | Harness `/api/agents` private check failed connection refused while harness crash-loops | `/api/agents` returns 200; dispatch/status/cancel verified via existing API |
+| AW-04 | ITSPlan authentication | **BLOCKED_AUTH** (EX-01) | `plan-api.value8.dev/docs` 401, `/openapi.json` 404; no API key in repo/env; browser GET-only sees workspace `ratexai` projects DB/H2REC/TD/X2B | Approved scoped read credential/snapshot readback; real project/issue IDs verified; no token in repo/logs |
+| AW-05 | Git integration | **PARTIAL** | GitLab API via private `glab-cli-x2b` config works; MR !25 created; MR !429/!449 read; exact SHA binding verified in A1/A4 | Branch/MR discovery and exact SHA binding documented in `RUNTIME_REGISTRY.md`/`ACTIVE_PROJECTS.md`; full qualification recorded |
+| AW-06 | Harness² live qualification | **PARTIAL / BLOCKED_AUTH** | Offline profile/doctor check 39/39 PASS; `x2b auth status` BLOCKED `SSH_TRANSPORT_UNAVAILABLE`; no live task verification | Restore approved SSH/Vault transport if required; independent verification on real task evidence |
+| AW-07 | Document Worker qualification | **PARTIAL** | Canonical governance check PASS and lint 0/0 on current docs; prior documented stale-plan rejection/idempotency tests exist | Run/record stale-plan rejection + idempotent update qualification on current configuration; evidence path |
+| AW-08 | Context startup | **PARTIAL / IN_PROGRESS** | This canonical entrypoint set created and linked from AGENTS.md/roadmap; startup preflight result pending | New agent can run preflight and recover current project context from linked entrypoints; startup manifest evidence |
+| AW-09 | Task reconciliation | **BLOCKED** | ITSPlan API 401; X2B-69 already covered by open MR !449; no 4Prime ITSPlan project; no unsafe writes | Readback/proposed reconciliation with conflict handling; no duplicate issues; `SKIP_CONFLICT`/`STALE_SHA` on conflict |
+| AW-10 | Goal decomposition | **NOT_RUN** | No accepted real task executed through end-to-end decomposition yet; A3 in progress | Business goal converted to dependency-aware backlog for a real issue; acceptance/evidence linked |
+| AW-11 | Parallel execution | **PARTIAL** | Multiple isolated worktrees/writers used for A1–A4 and V3 A1–A9; disjoint ownership enforced; no formal end-to-end parallel program yet | Multiple agents complete real tasks in parallel without conflicts; ownership/merge evidence recorded |
+| AW-12 | Session recovery | **PARTIAL** | A1 and A4 resumed after internal subagent/tool errors from preserved worktrees/evidence without full redo; no formal receipt yet | Interrupted task resumes without duplicate implementation; recovery receipt and timeline recorded |
+| AW-13 | Knowledge feedback | **PARTIAL** | A4 verified-knowledge payload prepared in evidence; wiki update not yet ingested/applied | Accepted result updates wiki/backlog via Document Worker; stale plan rejection/idempotency PASS |
+| AW-14 | Process improvement | **NOT_RUN** | No measured improvement of a real engineering process yet | Measured improvement with before/after evidence (e.g. CI pipeline duration on X2B-69 or real 4Prime flow) |
+| AW-15 | Operational release | **NOT_RUN** | Startup → execution → acceptance → knowledge loop not yet completed end-to-end | All applicable gates and DoD evidence accepted; release candidate/operational readiness decision recorded |
+
+## Track C — SpannerCG / SCIP V3 (CG)
+
+Source evidence root: `/private/var/folders/y8/615f29r920b7rjkmk6lz6lfh0000gn/T/opencode/spannercg-v3-evidence-20261223/`.
+
+| ID | Source / commit | Action | Status (2026-12-23) | Definition of Done / next action |
+|---|---|---|---|---|
+| CG-01 | V3 A2, `bc34a7333` | Recover Docker/Omni and run `real-omni-recovery.mjs` | **BLOCKED** (EX-02) | `A2/real-omni/real-omni-report.json` status BLOCKED (Docker VM read-only); A1 also blocked same gate | Repair local Docker/Omni on healthy isolated volume; live recovery PASS; preserve graph/state |
+| CG-02 | V3 A3, `7aa227fd` | Collect E1–E10 performance profiles | **DONE** (report exists; gate `SCIP_INCREMENTAL_QUALIFIED`; caveat shared-host load) | `A3/PROFILING_AND_INCREMENTAL_REPORT.md`; 26/26 tests; unresolved classification 21,968 rows (88.6% external, 11.2% internal binding, 0.1% real unresolved) | Final indexing report filed/linked; no full-suite rerun without code change |
+| CG-03 | V3 A4, `4b856b29c` | Integrate Compact MCP V3 | **LOCAL_PASS / INTEGRATION_PENDING** | `A4/REPORT.md`: 24/24 tests, recall 33/41, tokens 10,018 vs 174,978 (−94.27%), MCP E2E P95 216.88 ms, FAST guard PASS; commit local only, not pushed | Integrate commit into MR !429 candidate; verify acceptance after integration (CG-07) |
+| CG-04 | V3 A5 | Close `Import-role` discrepancy | **OPEN / PARTIAL** | `A5/REPORT.md`: direct SCIP fixture PASS `NATIVE_SCIP_QUALIFIED`; real merged artifact encodes 0 Import roles → `NATIVE_SCIP_NOT_QUALIFIED` for artifact; A5 snapshot uncommitted | Produce/repair artifact with real SCIP Import roles; real artifact verify PASS (`NATIVE_SCIP_QUALIFIED`) |
+| CG-05 | V3 A1 | Separate references from proven calls | **EVIDENCE_READY / TESTS_PENDING** | `A1/CAPABILITY_QUALIFICATION_REPORT.md`: SpannerCG converts SCIP references/callback arguments to `calls` edges; direct SCIP has no full call graph; semantic risk reproduced | Add/record semantic regression tests that distinguish references from calls; downstream must not treat all calls as proven |
+| CG-06 | V3 A7, `d8ff0aad6` | Repeat V3 benchmark | **PARTIAL / BLOCKED_BUDGET** | `A7/PHASE0_REPORT.md`: 22 deterministic ops, 4 configs, 3 repeats, Phase 1 24-session plan + budget gate prepared; 0 LLM sessions; no budget approval; 4Prime lacks SCIP artifact | Owner budget approval + frozen 4Prime data/prompts; run V3 benchmark at exact SHA/equal conditions; report exact evidence |
+| CG-07 | MR !429 | Converge V2/V3 changes | **OPEN / IN_PROGRESS** | MR !429 head `7f554ac69…` after merge maintenance; V3 commits A2/A3/A4/A7/A5 not yet integrated; pipeline `3239420834` pending | Merge/integrate V3 commits with disjoint ownership; exact candidate CI PASS; no live CI sync; no merge |
+| CG-08 | V3 A9 | Update 25 technical debts | **PARTIAL** | `A9/tech_debt_register.json`: 25 entries (13 adoption-blocker, 4 must-fix, 3 deferred, 2 upstream limitation, 2 accepted limitation, 1 perf improvement); provisional pending Wave 2 | Closed/open debt IDs updated with V3 results; ownership/next action per debt |
+| CG-09 | V3 A6 | Verify API → Worker → Verifier on actual graph | **PARTIAL** | `A6/USE_CASE_QUALIFICATION.md`: UC05 archived SpannerCG 9/9 anchors, 6/6 edges; SCIP 8/9 anchors (non-code missing), 6/6 edges; live Omni unavailable; real graph `fc8350126` baseline unpublised | Verify anchored API→Worker→Verifier chain on live/actual graph after recovery/republish; exact source verification |
+| CG-10 | Adoption decision | Choose Native / SCIP / Optional Graph | **NOT_DECIDED / INSUFFICIENT_EVIDENCE** | `A9/adoption_decision_and_gates.json`: `v3Decision=INSUFFICIENT_EVIDENCE`, provisional `SELECT_NATIVE_BASELINE`; upstream PR #39 open; no accepted real tasks; no cost/task evidence | Apply decision rules after A1/A2/A3/A4 + A5 benchmark; record chosen option and gates; no sunk-cost selection |
+
+## Product programs
+
+| Program | Task source | Current objective | Next action |
+|---|---|---|---|
+| **X2B FBO / V46** | ITSPlan workspace `ratexai.X2B` (browser read-only) + expected context files under `$W` (not found locally — verify) | Real complex financial release management; do not modify financial production runtime | Resolve `$W` context paths; read X2B board; select unowned current issue without duplicating existing MRs |
+| **X2B CI/CD** | Issue `X2B-69` (Todo); Draft MR `!449` head `0e2d9c58…`, pipeline `3238237214` success | CI toolchain derivative/security:source speedup; owner digest `X2B_CI_TOOLCHAIN_IMAGE` provisioning pending | Review/dispose MR !449 against X2B-69 requirements; no duplicate MR; provision digest only with owner GO |
+| **4Prime** | `docs/CARDS_FLOW_MIGRATION.md` backlog (fallback; no ITSPlan project); MR `!25` candidate `a6d4bbf…`, pipeline `3238884646` success | Frontend/product engineering: onboarding, design-system reuse, RU/EN parity, API contracts, browser QA | Independent review/acceptance of MR !25; owner creates 4Prime ITSPlan project/issues for true ITSPlan-backed acceptance |
+| **AI Infrastructure Platform** | Existing AI Hardware V3/CMS/SEO/configurator backlog (not yet inventoried here) | Universal applicability of the engineering system | Verify repository/project registry and existing backlog before selecting a task; do not create a parallel backlog |

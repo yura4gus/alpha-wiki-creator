@@ -1,0 +1,26 @@
+# Active Projects
+
+Existing projects and programs only; do not create new test projects or duplicate product backlogs. Verify branches, SHAs, MRs and issue availability live at startup.
+
+| Project | Repositories / projects | Verified baseline (2026-12-23) | Active goals / backlog source |
+|---|---|---|---|
+| **Alpha-Wiki Creator** | `yura4gus/alpha-wiki-creator`; local `/Users/yuragus/Documents/GitLab/alpha-wiki-creator` | `v0.8.2` release; local `main` `0a96847` (2 ahead of `origin/main` `9815492`); branch `codex/openflowkit-scip-20261223` has uncommitted A2 work in an isolated worktree | Operational readiness docs and backlog in [`ENGINEERING_BACKLOG.md`](ENGINEERING_BACKLOG.md); continue roadmap §33–34; qualify/complete A2 |
+| **X2B** | `x2b-group/x2b-project` project `88226300`; MR `!429` SpannerCG V2/V3; MR `!449` X2B-69 CI toolchain; issue `X2B-69` | MR !429 head `7f554ac69…` (after merge maint), Draft/open, pipeline pending; MR !449 head `0e2d9c58…`, Draft/open, pipeline `3238237214` success; X2B-69 in `Todo`; shared checkout `/Users/yuragus/Documents/GitLab/4prime` is dirty with mixed remotes | X2B FBO/V46 (source context `FBO_ENGINEERING_EXECUTION_CONTEXT_20261223.md` and `board-after-engineering-context-sync.json` expected under `$W`; not found locally — verify path); X2B CI/CD X2B-69; Code Intelligence CG-01–CG-10; no duplicate MR for X2B-69 |
+| **4Prime** | `4prime-app` (`88405238`), `4prime-design-system` (`88405273`), `4prime-site` (`90487606`) | main SHAs verified by A4: app `65a5fb24575fae3d6eabbe26d5a1b45500edfbc6`; design system `5be006b4bf33d3e6a63bbac05b44420218f16fd8`; site `6fa923cd4c36bcc766fcadddf0bb7a7b8ef40ef1`; MR !25 candidate `a6d4bbf…`, pipeline `3238884646` success; 4prime-app has 0 open GitLab issues; no 4Prime project in ITSPlan workspace `ratexai` | Review/accept MR !25 (`docs/CARDS_FLOW_MIGRATION.md` fallback issue `4PRIME-BACKLOG-CARDSFLOW-LAYOUT`); product backlog scope: onboarding/navigation, design-system reuse, RU/EN parity, API contracts, browser QA; do not claim financial integration status without runtime evidence |
+| **AI Infrastructure Platform** | Backlog/project not yet inventoried in this repo session | Unverified; inspect existing ITSPlan/GitLab/project registry at startup; do not invent URL/project | AI Hardware V3, CMS, SEO, configurator backlog as applicable |
+
+## X2B engineering context paths
+
+The owner-provided X2B context paths were not found by bounded local search on 2026-12-23:
+
+- `$W/proposals/track-r/FBO_ENGINEERING_EXECUTION_CONTEXT_20261223.md`
+- `$W/xplan/board-after-engineering-context-sync.json`
+
+Resolve `$W` from the active X2B operator workspace and record the actual path in this file during startup. Do not create a duplicate backlog for running product agents; Alpha-Wiki manages/synchronizes existing tasks.
+
+## Current issue-selection constraints
+
+- **X2B-69** is a real `Todo` issue with requirements for `scripts/ci/publish-toolchain.py`, `scripts/ci/check-builder.py`, and a new `X2B_CI_TOOLCHAIN_IMAGE` digest. It is already represented by open Draft MR `!449`; creating another implementation would duplicate work (EX-04 `STALE_OR_CONFLICT`). Owner must review MR `!449` and provision the digest or assign a distinct issue.
+- **4Prime**: no ITSPlan project/issue exists in the accessible workspace and 0 open GitLab issues; historical MR `!25` is a docs-backlog fallback, not an ITSPlan-accepted issue. Owner must create/expose the 4Prime ITSPlan project and bounded issues before claiming “real ITSPlan issue” acceptance.
+- **ITSPlan programmatic access** is `BLOCKED_AUTH` (`/docs` HTTP 401); browser GET-only readback is available but is not write/reconciliation authorization. No writes, no unsafe PATCH.
+- **Production/financial restriction**: no financial production runtime changes or operations during qualification; no production/stage deploy without required owner approval.

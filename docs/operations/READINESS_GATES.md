@@ -1,0 +1,54 @@
+# Readiness Gates
+
+Gate status vocabulary: `NOT_RUN`, `RUNNING`, `PASS`, `FAIL`, `BLOCKED`, `NOT_APPLICABLE` (scope justification required). Do not mark PASS from offline smoke alone, and do not rewrite a FAIL/BLOCKED as PASS.
+
+## Controlled Operational Ready — system criteria
+
+`CONTROLLED_OPERATIONAL_READY` requires evidence for every item:
+
+| Criterion | Current status (2026-12-23) | Evidence / blocker |
+|---|---|---|
+| Reproducible startup | **PARTIAL / RUNNING** | [`STARTUP.md`](STARTUP.md) and canonical entrypoints created; common Wave 0 preflight still in progress; live blockers below |
+| Working runtime | **BLOCKED** (EX-02) | Railway trial expired; services crash-loop old key; pollers 0; Harness `/api/agents` refused; local Omni Docker metadata read-only |
+| Getting real tasks | **PARTIAL / BLOCKED** | X2B-69 exists but already covered by open MR !449 (EX-04); 4Prime has no ITSPlan project/issue; ITSPlan API 401 |
+| Recovering current context | **PARTIAL** | Reading order and entrypoints defined; preflight result not yet delivered; `docs/operations/*` now linked from AGENTS.md/roadmap |
+| Goal decomposition | **NOT_RUN** | No accepted end-to-end real-task decomposition yet; A3 in progress |
+| Parallel execution | **PARTIAL** | Isolated worktrees/subagents used successfully; no completed parallel real-program receipt yet |
+| Independent acceptance | **PARTIAL** | A4 MR !25 CI green; independent review/owner acceptance pending; A1 blocked EX-02; A3 in progress |
+| Recovery after interruption | **PARTIAL** | A1/A4 resumed from preserved worktrees after errors; formal session-recovery receipt pending |
+| Verified knowledge update | **PARTIAL** | A4 verified-knowledge payload prepared; not yet applied to wiki/backlog |
+| Backlog synchronization | **BLOCKED** | ITSPlan API 401; browser read-only; X2B-69/MR !449 conflict; no 4Prime ITSPlan project; no unsafe writes |
+| Measured improvement of at least one process | **NOT_RUN** | No before/after real process measurement yet |
+
+## Sprint qualification gates (G01–G15)
+
+| Gate | Status (2026-12-23) | Evidence reference |
+|---|---|---|
+| G01 `STARTUP_PREFLIGHT_COMPLETE` | **RUNNING** | Wave 0 preflight session; V3 A8 preflight covered only V3 scope |
+| G02 `CANONICAL_BASELINE_VERIFIED` | **PARTIAL** | MR !429 and A4 SHAs/pipelines verified; full live baseline pending preflight |
+| G03 `SPANNERCG_INTEGRITY_QUALIFIED` | **BLOCKED** | A1 decision BLOCKED EX-02 (live Omni recovery); code/integrity checks PASS; `spannercg-v2-evidence-20261223/A1/` |
+| G04 `NATIVE_SCIP_QUALIFIED` | **PARTIAL / OPEN** | A5 fixture PASS `NATIVE_SCIP_QUALIFIED`; real merged artifact `NATIVE_SCIP_NOT_QUALIFIED` (0 Import roles); A2 OpenFlowKit×SCIP in progress |
+| G05 `CODE_INTELLIGENCE_PROVIDER_SELECTED` | **NOT_RUN** | A9 adoption `INSUFFICIENT_EVIDENCE`, provisional native baseline; waits A1/A2/A5 |
+| G06 `X2B_REAL_TASK_DELIVERED` | **RUNNING / BLOCKED** | A3 in progress; X2B-69 conflict with MR !449; no accepted real ITSPlan delivery yet |
+| G07 `4PRIME_REAL_TASK_DELIVERED` | **READY_FOR_REVIEW** | A4 MR !25, candidate `a6d4bbf…`, pipeline `3238884646` success; issue fallback not ITSPlan; independent review pending |
+| G08 `INDEPENDENT_REVIEW_ACCEPTED` | **NOT_RUN** | A4 MR !25 review pending; Harness² live auth BLOCKED; no accepted review receipt |
+| G09 `ENGINEERING_LIFECYCLE_E2E_PASS` | **NOT_RUN** | A6 lifecycle not started; waits A1–A5 results |
+| G10 `INDEPENDENT_BENCHMARK_COMPLETE` | **NOT_RUN** | A7 Phase 0 deterministic PASS; LLM screening/budget blocked; V3 A9 `INSUFFICIENT_EVIDENCE` |
+| G11 `VERIFIED_KNOWLEDGE_UPDATE_PASS` | **NOT_RUN** | A4 payload prepared; application to wiki/backlog and Document Worker verification pending |
+| G12 `ITSPLAN_RECONCILIATION_PASS` | **BLOCKED** | ITSPlan API 401; A4 reconciliation `SKIP_CONFLICT` (no 4Prime project); no writes |
+| G13 `RAILWAY_RUNTIME_REGRESSION_PASS` | **BLOCKED** | Railway trial expired; runtime crash-loop; pollers 0 |
+| G14 `INTEGRATION_QA_PASS` | **NOT_RUN** | Integration/release wave not started |
+| G15 `RELEASE_CANDIDATE_ACCEPTED` | **NOT_RUN** | No release candidate accepted; public release HOLD |
+
+## Open Exception receipts
+
+| Exception | Class / disposition | Component / failed gate | Evidence path | Owner action |
+|---|---|---|---|---|
+| Railway trial expired | `EX-02 / NEEDS_OWNER` | Runtime refresh; `factory-code`, `factory-coordinator`, `session-manager` pollers 0; `/api/agents` refused | Session evidence; `factory/HANDOFF.md`; `EVIDENCE_INDEX.json` | Activate Railway plan; same-image redeploy; verify pollers |
+| Live Omni recovery | `EX-02 / NEEDS_OWNER` | A1/CG-01 real Omni recovery; Docker VM metadata read-only | `spannercg-v2-evidence-20261223/A1/exception-receipt-EX02-live-omni-recovery.json`; `spannercg-v3-evidence-20261223/A2/real-omni/real-omni-report.json` | Repair/restart Docker + isolated Spanner Omni volume; rerun recovery drill |
+| ITSPlan API auth | `EX-01 / NEEDS_OWNER` | AW-04/G12; API `/docs` 401, no API key | `spannercg-v3-evidence-20261223/A8/exception-receipt-EX01.json` | Provide scoped read-only credential/snapshot access; no token in repo |
+| X2B-69 duplicate/conflict | `EX-04 / BLOCK` | AW-09/G06; X2B-69 already covered by MR !449 | `spannercg-v3-evidence-20261223/A8/exception-receipt-EX04-x2b69-mr449.json` | Review/dispose MR !449; provision digest or assign distinct issue |
+| 4Prime no ITSPlan project | `EX-02 / BLOCK` | G07 acceptance requirement; fallback only | `a4-4prime-real-task-20261223/evidence/exception-receipt-ex02.json`; V3 A8 receipt | Create/expose 4Prime ITSPlan project with bounded issues |
+| Agent Factory not polled | `EX-02 / NEEDS_OWNER` | AW-02/AW-03; 0 pollers | `spannercg-v3-evidence-20261223/A8/exception-receipt-EX02-agent-factory.json` | Restore Railway runtime/worker placement and pollers |
+
+Non-waivable gates remain financial safety, secret protection, exact SHA binding, evidence integrity, mandatory tests, required independent review, production authorization, critical false-safe, and unauthorized external effects (roadmap §34.4).

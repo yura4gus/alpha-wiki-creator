@@ -37,6 +37,16 @@ For first-run use, start with [`quickstart.md`](quickstart.md). The `superpowers
 - [`docs-publishing.md`](docs-publishing.md) — GitHub Pages deployment and generated HTML publishing note
 - [`examples/`](examples/) — small API, code, and feature contract examples
 
+## Operations
+
+- [`operations/STARTUP.md`](operations/STARTUP.md) — startup reading order and read-only preflight
+- [`operations/RUNTIME_REGISTRY.md`](operations/RUNTIME_REGISTRY.md) — services, endpoints, versions, verification commands
+- [`operations/ACTIVE_PROJECTS.md`](operations/ACTIVE_PROJECTS.md) — projects, repositories, baselines, backlogs
+- [`operations/ENGINEERING_BACKLOG.md`](operations/ENGINEERING_BACKLOG.md) — AW/CG backlog and product programs
+- [`operations/READINESS_GATES.md`](operations/READINESS_GATES.md) — operational readiness, G01–G15 gate ledger, exceptions
+- [`operations/CODE_INTELLIGENCE.md`](operations/CODE_INTELLIGENCE.md) — Native / SCIP / SpannerCG capabilities and limits
+- [`operations/EVIDENCE_INDEX.json`](operations/EVIDENCE_INDEX.json) — evidence references, SHAs, MRs, pipelines
+
 ## ADRs
 
 - [`ADR-001-alpha-wiki-agentops-boundary.md`](ADR-001-alpha-wiki-agentops-boundary.md)

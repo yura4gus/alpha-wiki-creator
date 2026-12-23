@@ -1,0 +1,307 @@
+{
+  "schema": "alpha-wiki.operations.evidence-index/v1",
+  "generated_at": "2026-12-23",
+  "note": "Local evidence references; temp paths live under the operator temp root and may be ephemeral. Re-run startup verification before relying on older entries. Never store credentials in this file.",
+  "temp_root": "/private/var/folders/y8/615f29r920b7rjkmk6lz6lfh0000gn/T/opencode",
+  "repositories": [
+    {
+      "id": "alpha-wiki-creator",
+      "url": "https://github.com/yura4gus/alpha-wiki-creator",
+      "local": "/Users/yuragus/Documents/GitLab/alpha-wiki-creator",
+      "baseline": "release v0.8.2 (dc9f768); local main 0a96847 (2 ahead of origin/main 9815492)",
+      "active_branch": "codex/openflowkit-scip-20261223 (uncommitted A2 work)"
+    },
+    {
+      "id": "x2b-project",
+      "url": "https://gitlab.com/x2b-group/x2b-project",
+      "gitlab_project_id": 88226300,
+      "local_shared_checkout": "/Users/yuragus/Documents/GitLab/4prime",
+      "checkout_warning": "dirty shared checkout with mixed remotes; do not modify directly",
+      "current_track": "MR !429 (SpannerCG V2/V3); MR !449 (X2B-69)"
+    },
+    {
+      "id": "4prime-app",
+      "url": "https://gitlab.com/x2b-group/4prime-app",
+      "gitlab_project_id": 88405238,
+      "verified_main": "65a5fb24575fae3d6eabbe26d5a1b45500edfbc6"
+    },
+    {
+      "id": "4prime-design-system",
+      "url": "https://gitlab.com/x2b-group/4prime-design-system",
+      "gitlab_project_id": 88405273,
+      "verified_main": "5be006b4bf33d3e6a63bbac05b44420218f16fd8"
+    },
+    {
+      "id": "4prime-site",
+      "url": "https://gitlab.com/x2b-group/4prime-site",
+      "gitlab_project_id": 90487606,
+      "verified_main": "6fa923cd4c36bcc766fcadddf0bb7a7b8ef40ef1"
+    }
+  ],
+  "entries": [
+    {
+      "id": "EV-OPS-ENTRYPOINTS",
+      "kind": "canonical-operational-entrypoints",
+      "project": "alpha-wiki",
+      "status": "CURRENT_LOCAL_WORKTREE",
+      "evidence_path": "docs/operations/",
+      "files": [
+        "docs/operations/STARTUP.md",
+        "docs/operations/RUNTIME_REGISTRY.md",
+        "docs/operations/ACTIVE_PROJECTS.md",
+        "docs/operations/ENGINEERING_BACKLOG.md",
+        "docs/operations/READINESS_GATES.md",
+        "docs/operations/CODE_INTELLIGENCE.md",
+        "docs/operations/EVIDENCE_INDEX.json"
+      ],
+      "notes": "Created from owner Operational Readiness scope; AGENTS.md and docs/roadmap-execution.md updated; commit pending at write time."
+    },
+    {
+      "id": "EV-ROADMAP-33-34",
+      "kind": "canonical-roadmap",
+      "project": "alpha-wiki",
+      "status": "CURRENT",
+      "commits": ["dca393c", "0a96847"],
+      "evidence_path": "docs/roadmap-execution.md",
+      "notes": "Sections 33-34 define qualification sprint, A1-A6, scope freeze, state model, Exception Gate, DoD, gates G01-G15 and KPI."
+    },
+    {
+      "id": "EV-ALPHA-WIKI-RELEASE-082",
+      "kind": "release",
+      "project": "alpha-wiki",
+      "status": "PUBLISHED",
+      "source_sha": "dc9f7683c93e667af9a490493e883746d4279438",
+      "url": "https://github.com/yura4gus/alpha-wiki-creator/releases/tag/v0.8.2",
+      "evidence_path": "GitHub Release v0.8.2 assets: alpha_wiki-0.8.2 wheel/sdist, agent_factory-0.1.0 wheel/sdist, SHA256SUMS.txt",
+      "notes": "Release audit READY 8/8; hosted CI green for merge #9 at 9815492."
+    },
+    {
+      "id": "EV-A1-V2-EVIDENCE-20261223",
+      "kind": "code-intelligence-integrity",
+      "task_id": "A1",
+      "project": "x2b-project",
+      "status": "BLOCKED_EX02",
+      "source_sha": "fc8350126b1cda9a4bd21d05d60dd7fc23a789a0",
+      "candidate_sha": "7f554ac6932c392a080a6738a706bc0ee57d30b6",
+      "branch": "codex/spannercg-code-intelligence-20261222",
+      "mr": "!429",
+      "pipeline": "3239420834",
+      "pipeline_status_at_last_check": "pending",
+      "evidence_path": "/private/var/folders/y8/615f29r920b7rjkmk6lz6lfh0000gn/T/opencode/spannercg-v2-evidence-20261223/A1/",
+      "key_files": [
+        "acceptance-evidence.json",
+        "SHA256SUMS",
+        "exception-receipt-EX02-live-omni-recovery.json",
+        "source-binding-receipt.json",
+        "real-graph-recovery-report.json"
+      ],
+      "decision": "BLOCKED EX-02 (live Omni recovery unverified); all executable integrity/accuracy tests PASS"
+    },
+    {
+      "id": "EV-V2-PRIOR-EVIDENCE",
+      "kind": "code-intelligence-history",
+      "project": "x2b-project",
+      "status": "HISTORICAL",
+      "candidate_sha": "6a21419dba9869f68d935d324a21e46d6f452b89",
+      "mr": "!429",
+      "pipeline": "3236275215",
+      "evidence_path": "/private/var/folders/y8/615f29r920b7rjkmk6lz6lfh0000gn/T/opencode/spannercg-v2-evidence-20261222/",
+      "key_files": ["INTEGRATION_REPORT.md", "A1", "A2", "A3", "A7", "A8", "A9"],
+      "notes": "Prior V2 results; compact MCP -94.3%, isolated SCIP 89.4%/90.2%, 14/14 synthetic, 20/20 sync, smoke non-qualifying; historical only."
+    },
+    {
+      "id": "EV-A4-4PRIME",
+      "kind": "real-engineering-pilot",
+      "task_id": "A4",
+      "project": "4prime-app",
+      "status": "READY_FOR_REVIEW",
+      "source_sha": "65a5fb24575fae3d6eabbe26d5a1b45500edfbc6",
+      "candidate_sha": "a6d4bbfb8dc8c9283887bfcd3d3bff6702fc7433",
+      "mr": "!25",
+      "mr_url": "https://gitlab.com/x2b-group/4prime-app/-/merge_requests/25",
+      "pipeline": "3238884646",
+      "pipeline_status": "success",
+      "evidence_path": "/private/var/folders/y8/615f29r920b7rjkmk6lz6lfh0000gn/T/opencode/a4-4prime-real-task-20261223/evidence/",
+      "key_files": [
+        "evidence-manifest.json",
+        "SHA256SUMS",
+        "candidate.diff",
+        "issue-freeze.json",
+        "startup-preflight.json",
+        "task-spec.json",
+        "exception-receipt-ex02.json",
+        "itsplan-reconciliation.json",
+        "verified-knowledge-payload.md"
+      ],
+      "notes": "Issue source is docs backlog fallback 4PRIME-BACKLOG-CARDSFLOW-LAYOUT (no 4Prime ITSPlan project); Agent Factory run not executed because Railway EX-02; pending independent review/owner acceptance."
+    },
+    {
+      "id": "EV-V3-EVIDENCE-ROOT",
+      "kind": "code-intelligence-v3",
+      "project": "x2b-project",
+      "status": "WAVE1_PARTIAL_WAVE2_PENDING",
+      "evidence_path": "/private/var/folders/y8/615f29r920b7rjkmk6lz6lfh0000gn/T/opencode/spannercg-v3-evidence-20261223/",
+      "key_files": [
+        "A1/capability-matrix.json",
+        "A2/real-omni/real-omni-report.json",
+        "A2/REPORT.md",
+        "A3/PROFILING_AND_INCREMENTAL_REPORT.md",
+        "A4/REPORT.md",
+        "A5/REPORT.md",
+        "A6/qualification-results.json",
+        "A7/PHASE0_REPORT.md",
+        "A8/REPORT.md",
+        "A9/tech_debt_register.json",
+        "A9/adoption_decision_and_gates.json"
+      ],
+      "notes": "Do not rerun full suites without changed code; extract targeted facts from these files."
+    },
+    {
+      "id": "EV-V3-A1",
+      "kind": "code-intelligence-v3-capability",
+      "task_id": "V3-A1",
+      "project": "x2b-project",
+      "status": "REPORT_READY",
+      "evidence_path": "/private/var/folders/y8/615f29r920b7rjkmk6lz6lfh0000gn/T/opencode/spannercg-v3-evidence-20261223/A1/",
+      "key_files": ["capability-matrix.json", "CAPABILITY_QUALIFICATION_REPORT.md"],
+      "notes": "Upstream 0.1.19 / PR #39 audit; SpannerCG converts SCIP references/callbacks to calls; no proven complete call graph."
+    },
+    {
+      "id": "EV-V3-A2",
+      "kind": "code-intelligence-v3-integrity",
+      "task_id": "V3-A2",
+      "project": "x2b-project",
+      "status": "GRAPH_INTEGRITY_FAIL_BLOCKED_EX02",
+      "candidate_sha": "bc34a73332f7af9b5498d1e0d69986f5f002926d",
+      "evidence_path": "/private/var/folders/y8/615f29r920b7rjkmk6lz6lfh0000gn/T/opencode/spannercg-v3-evidence-20261223/A2/",
+      "key_files": ["REPORT.md", "real-omni/real-omni-report.json", "upstream-six-failures.md", "logs/final-tests.txt"],
+      "notes": "49/49 tests PASS; real disposable-Omni recovery blocked by Docker VM read-only; no real graph mutation."
+    },
+    {
+      "id": "EV-V3-A3",
+      "kind": "code-intelligence-v3-indexing",
+      "task_id": "V3-A3",
+      "project": "x2b-project",
+      "status": "SCIP_INCREMENTAL_QUALIFIED",
+      "candidate_sha": "7aa227fdcebc1a60d91089cff704dd0c264f5705",
+      "evidence_path": "/private/var/folders/y8/615f29r920b7rjkmk6lz6lfh0000gn/T/opencode/spannercg-v3-evidence-20261223/A3/",
+      "key_files": ["PROFILING_AND_INCREMENTAL_REPORT.md", "final_graph.json", "final_measure.json", "inventory.json", "unresolved_classification.json"],
+      "notes": "E1-E10 profiles; 26/26 tests; 21,968 unresolved rows classified; shared-host timings caveat."
+    },
+    {
+      "id": "EV-V3-A4",
+      "kind": "code-intelligence-v3-compact-mcp",
+      "task_id": "V3-A4",
+      "project": "x2b-project",
+      "status": "COMPACT_MCP_QUALIFIED_LOCAL_ONLY",
+      "candidate_sha": "4b856b29cf6652d0957ae44617a863245141eb01",
+      "evidence_path": "/private/var/folders/y8/615f29r920b7rjkmk6lz6lfh0000gn/T/opencode/spannercg-v3-evidence-20261223/A4/",
+      "key_files": ["REPORT.md", "acceptance-verification.json", "final-eval.json", "final-warm-mcp34.json", "profile-v3.json", "tests-final.log"],
+      "notes": "24/24 tests; recall 33/41; tokens 10,018 vs 174,978 (-94.27%); warm MCP E2E P95 216.88 ms; FAST graph calls 0; commit local only, not pushed."
+    },
+    {
+      "id": "EV-V3-A5",
+      "kind": "code-intelligence-v3-native-scip",
+      "task_id": "V3-A5",
+      "project": "alpha-wiki-creator / x2b-project",
+      "status": "FIXTURE_QUALIFIED_REAL_ARTIFACT_IMPORT_ROLE_OPEN",
+      "branch_snapshot": "codex/spannercg-v3-a5-awc-20261223 (uncommitted snapshot of codex/openflowkit-scip-20261223)",
+      "evidence_path": "/private/var/folders/y8/615f29r920b7rjkmk6lz6lfh0000gn/T/opencode/spannercg-v3-evidence-20261223/A5/",
+      "key_files": ["REPORT.md", "verify-fixture.json", "real-artifact-verify.json", "routing-provider-evidence.json", "pytest-full-snapshot.log"],
+      "notes": "Direct SCIP fixture NATIVE_SCIP_QUALIFIED; real merged artifact encodes 0 Import roles -> NATIVE_SCIP_NOT_QUALIFIED (EX-06) until fixed; full Python snapshot 429 passed; no push."
+    },
+    {
+      "id": "EV-V3-A6",
+      "kind": "code-intelligence-v3-use-cases",
+      "task_id": "V3-A6",
+      "project": "x2b-project / 4prime-app",
+      "status": "MIXED_INSUFFICIENT_EVIDENCE",
+      "evidence_path": "/private/var/folders/y8/615f29r920b7rjkmk6lz6lfh0000gn/T/opencode/spannercg-v3-evidence-20261223/A6/",
+      "key_files": ["qualification-results.json", "USE_CASE_QUALIFICATION.md", "frozen-ground-truth.json"],
+      "notes": "12 UCs; live SpannerCG unavailable; archived baseline used only for mapped X2B tasks; 4Prime lacks SCIP artifact/SpannerCG graph."
+    },
+    {
+      "id": "EV-V3-A7",
+      "kind": "code-intelligence-v3-benchmark",
+      "task_id": "V3-A7",
+      "project": "alpha-wiki-creator / x2b-project",
+      "status": "PHASE0_DONE_PHASE1_NOT_RUN",
+      "candidate_sha": "d8ff0aad67a4f13acb5b58e5107418d648dd1912",
+      "evidence_path": "/private/var/folders/y8/615f29r920b7rjkmk6lz6lfh0000gn/T/opencode/spannercg-v3-evidence-20261223/A7/",
+      "key_files": ["PHASE0_REPORT.md", "work/"],
+      "notes": "22 deterministic ops x 4 configs; no LLM sessions/spend; Phase 1 budget/auth blockers; INSUFFICIENT_EVIDENCE."
+    },
+    {
+      "id": "EV-V3-A8",
+      "kind": "code-intelligence-v3-real-delivery-preflight",
+      "task_id": "V3-A8",
+      "project": "x2b-project / 4prime-app / alpha-wiki-creator",
+      "status": "REAL_ENGINEERING_DELIVERY_BLOCKED",
+      "evidence_path": "/private/var/folders/y8/615f29r920b7rjkmk6lz6lfh0000gn/T/opencode/spannercg-v3-evidence-20261223/A8/",
+      "key_files": ["REPORT.md", "itsplan-live-readback.json", "exception-receipt-EX01.json", "exception-receipt-EX02-4prime.json", "exception-receipt-EX02-agent-factory.json", "exception-receipt-EX04-x2b69-mr449.json"],
+      "notes": "X2B-69 Todo covered by open MR !449 (pipeline 3238237214 success); no 4Prime ITSPlan project; ITSPlan API 401; factory pollers 0."
+    },
+    {
+      "id": "EV-V3-A9",
+      "kind": "code-intelligence-v3-debt-adoption",
+      "task_id": "V3-A9",
+      "project": "x2b-project",
+      "status": "INSUFFICIENT_EVIDENCE",
+      "evidence_path": "/private/var/folders/y8/615f29r920b7rjkmk6lz6lfh0000gn/T/opencode/spannercg-v3-evidence-20261223/A9/",
+      "key_files": ["tech_debt_register.json", "adoption_decision_and_gates.json"],
+      "notes": "25 debt entries; v3Decision INSUFFICIENT_EVIDENCE; provisional SELECT_NATIVE_BASELINE; shared Cloud Spanner NO_GO_NOW."
+    },
+    {
+      "id": "EV-X2B-MR429",
+      "kind": "merge-request",
+      "project": "x2b-project",
+      "status": "DRAFT_OPEN",
+      "source_sha": "7f554ac6932c392a080a6738a706bc0ee57d30b6",
+      "mr": "!429",
+      "url": "https://gitlab.com/x2b-group/x2b-project/-/merge_requests/429",
+      "pipeline": "3239420834",
+      "nodes": "head 7f554ac69 after normal merge of main 692011630f; conflicts cleared; pipeline pending at last check; V3 commits not yet integrated"
+    },
+    {
+      "id": "EV-X2B-69-MR449",
+      "kind": "issue-and-merge-request",
+      "project": "x2b-project",
+      "status": "ISSUE_TODO / DRAFT_MR_OPEN",
+      "issue": "X2B-69",
+      "source_sha": "46d46a847127ac7b65807cdd8cbedde67cf09688",
+      "candidate_sha": "0e2d9c5880893287169c7056af706976309dd437",
+      "mr": "!449",
+      "pipeline": "3238237214",
+      "pipeline_status_at_check": "success",
+      "evidence_path": "/private/var/folders/y8/615f29r920b7rjkmk6lz6lfh0000gn/T/opencode/spannercg-v3-evidence-20261223/A8/",
+      "notes": "Do not create duplicate implementation; owner review/provision X2B_CI_TOOLCHAIN_IMAGE pending."
+    },
+    {
+      "id": "EV-ITS-PLAN-LIVE-READBACK",
+      "kind": "itsplan-readback",
+      "project": "ratexai",
+      "status": "PARTIAL_BROWSER_READ_ONLY",
+      "evidence_path": "/private/var/folders/y8/615f29r920b7rjkmk6lz6lfh0000gn/T/opencode/spannercg-v3-evidence-20261223/A8/itsplan-live-readback.json",
+      "notes": "Workspace ratexai projects DB/H2REC/TD/X2B; no 4Prime project; API 401; no writes."
+    },
+    {
+      "id": "EV-A2-OPENFLOWKIT-WIP",
+      "kind": "working-tree",
+      "task_id": "A2",
+      "project": "alpha-wiki-creator",
+      "status": "IN_PROGRESS_UNCOMMITTED",
+      "branch": "codex/openflowkit-scip-20261223",
+      "evidence_path": "/private/var/folders/y8/615f29r920b7rjkmk6lz6lfh0000gn/T/opencode/openflowkit-scip-20261223/",
+      "notes": "Uncommitted changes in scripts/openflowkit_pilot.py, scripts/openflowkit_smoke.sh, docs/alphawiki-openflowkit-v1/README.md, factory/src/agent_factory/integrations.py, factory/tests/test_integrations.py; new scripts/scip_lookup.py, scripts/architecture_routing.py, tests/scip_fixture.py, tests/unit/*; no final report yet."
+    },
+    {
+      "id": "EV-A3-X2B-WIP",
+      "kind": "working-tree",
+      "task_id": "A3",
+      "project": "x2b-project",
+      "status": "IN_PROGRESS",
+      "evidence_path": "/private/var/folders/y8/615f29r920b7rjkmk6lz6lfh0000gn/T/opencode/a3-x2b-real-task-20261223/",
+      "notes": "Backlog discovery/worktree in progress; final report not received; verify live state before reuse."
+    }
+  ]
+}

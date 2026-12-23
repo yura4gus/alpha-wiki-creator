@@ -2257,3 +2257,62 @@ The principal sprint result is two accepted real engineering tasks with proven
 correctness and measurable effectiveness, plus verified knowledge accumulated
 so the next agent can perform similar work faster. Infrastructure is not a
 deliverable.
+
+### 34.8 Operational Readiness Entrypoints And Backlog
+
+Date: 2026-12-23. Owner scope: continue §33–34 into operation; do not start a
+new architecture or repeat completed research. The compact operational
+entrypoints are maintained in `docs/operations/` and linked from `AGENTS.md`,
+`docs/README.md` and this section:
+
+| Entrypoint | Purpose |
+|---|---|
+| `docs/operations/STARTUP.md` | reading order, 15-point read-only startup preflight, verdicts and known blockers |
+| `docs/operations/RUNTIME_REGISTRY.md` | services, endpoints, versions, remote names and verification commands; private IDs stay in private operator records |
+| `docs/operations/ACTIVE_PROJECTS.md` | active projects, repositories, verified baselines, backlogs and issue-selection constraints |
+| `docs/operations/ENGINEERING_BACKLOG.md` | AW-01–AW-15, CG-01–CG-10 and product programs X2B, 4Prime, AI Infrastructure |
+| `docs/operations/READINESS_GATES.md` | `CONTROLLED_OPERATIONAL_READY` criteria, G01–G15 ledger and open Exception receipts |
+| `docs/operations/CODE_INTELLIGENCE.md` | Native / SCIP / SpannerCG capabilities, metrics, limitations and provider-decision rule |
+| `docs/operations/EVIDENCE_INDEX.json` | machine-readable evidence references: paths, source/candidate SHAs, MR, pipeline and reports |
+
+Tracks: **Track A — Runtime** (AW-01–AW-07: Railway, Temporal, Agent Factory,
+ITSPlan, Git/GitHub/GitLab, Harness², Document Worker; live checks are not
+replaced by offline smoke). **Track B — Engineering Intelligence** (AW-08–AW-14:
+context startup, goal decomposition, dependency planning, parallel execution,
+duplicate prevention, session recovery, knowledge feedback, measured process
+improvement on real product tasks). **Track C — SpannerCG / SCIP** (CG-01–CG-10
+from V3 evidence root `spannercg-v3-evidence-20261223/`: real Omni recovery,
+indexing profiles, Compact MCP V3 integration, Import-role discrepancy,
+reference-vs-call semantics, benchmark, MR `!429` convergence, 25-debt update,
+API→Worker→Verifier anchors, adoption decision). **Track D — Real Projects**
+(current programs X2B FBO/V46, X2B CI/CD, 4Prime product engineering, AI
+Infrastructure Platform; use existing backlogs and `FBO_ENGINEERING_EXECUTION_CONTEXT_20261223.md`
+plus `board-after-engineering-context-sync.json` when their `$W` paths are
+resolved; do not create duplicate issues, branches or MRs).
+
+Current verified facts (2026-12-23; re-check live at startup): Temporal Cloud
+key rotated with expiry `2027-03-23T09:47:31Z`, but Railway trial expired blocks
+runtime refresh and all field queues have 0 pollers (EX-02); local Docker/Omni
+metadata storage is read-only so A1/CG-01 live recovery is BLOCKED EX-02; A1
+code/integrity checks pass and MR `!429` head `7f554ac69` has conflicts cleared
+with pipeline `3239420834` pending; A4 MR `!25` on `4prime-app` (`a6d4bbf`,
+pipeline `3238884646` success) is `READY_FOR_REVIEW` with a docs-backlog issue
+fallback because no 4Prime ITSPlan project exists; ITSPlan API returns 401 and
+X2B-69 is covered by open Draft MR `!449` (`0e2d9c58`, pipeline `3238237214`
+success), so duplicate implementation is blocked (EX-04); V3 A2/A3/A4/A5/A7/A9
+evidence gives `GRAPH_INTEGRITY_FAIL` (Omni blocked), `SCIP_INCREMENTAL_QUALIFIED`,
+`COMPACT_MCP_QUALIFIED` local commit `4b856b29c`, `NATIVE_SCIP_QUALIFIED` fixture
+but real artifact missing Import roles, Phase 0 deterministic benchmark only,
+and adoption `INSUFFICIENT_EVIDENCE` / provisional `SELECT_NATIVE_BASELINE`.
+
+`CONTROLLED_OPERATIONAL_READY` requires evidence for all eleven items:
+reproducible startup; working runtime; real task intake; current-context
+recovery; goal and dependency decomposition; parallel execution; independent
+acceptance; recovery after interruption; verified knowledge update; backlog
+synchronization; and at least one measured engineering-process improvement
+(see `docs/operations/STARTUP.md` and `READINESS_GATES.md`). Report each result
+as: `Task ID | Project | Status |
+Source SHA | Candidate SHA | MR | Pipeline | Evidence path | Started UTC |
+Finished UTC | Next action`. Do not create separate long reports where a
+structured receipt is sufficient. The main outcome is an operable Alpha-Wiki
+governing real engineering delivery.
