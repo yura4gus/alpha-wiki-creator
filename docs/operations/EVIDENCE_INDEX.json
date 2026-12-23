@@ -310,13 +310,13 @@
       "id": "EV-X2B-MR429",
       "kind": "merge-request",
       "project": "x2b-project",
-      "status": "PUSHED_CI_FAILED",
+      "status": "PUSHED_CI_FAILED_CONFLICTS",
       "source_sha": "3eb6be4e51b6a5ece469f28116cfc82d1279d0c0",
       "mr": "!429",
       "url": "https://gitlab.com/x2b-group/x2b-project/-/merge_requests/429",
       "pipeline": "3240302500",
       "nodes": "head 7f554ac69 after normal merge of main 692011630f; conflicts cleared; pipeline pending at last check; V3 commits not yet integrated",
-      "notes": "Latest candidate 3eb6be4e5 (V2+V3 convergence, 34 files under scripts/ci/**) pushed fast-forward; MR open draft no conflicts; pipeline pending at last check. Previous head 7f554ac69 after main merge. | Pipeline 3240302500 result: failed; security:source success, validate failed 2/145 tests (unregistered V3 test files in TI gate groups/units manifest: spannercg-integrity-v3.test.mjs, spannercg-mcp-v3.test.mjs, spannercg-scip-incremental.test.mjs, spannercg-v3-bench/test_v3_bench.test.mjs). Next: update registry and rerun.",
+      "notes": "Latest candidate 3eb6be4e5 (V2+V3 convergence, 34 files under scripts/ci/**) pushed fast-forward; MR open draft no conflicts; pipeline pending at last check. Previous head 7f554ac69 after main merge. | Pipeline 3240302500 result: failed; security:source success, validate failed 2/145 tests (unregistered V3 test files in TI gate groups/units manifest: spannercg-integrity-v3.test.mjs, spannercg-mcp-v3.test.mjs, spannercg-scip-incremental.test.mjs, spannercg-v3-bench/test_v3_bench.test.mjs). Next: update registry and rerun. | AD-01/08 audit confirms MR !429 head 3eb6be4e5 has conflicts against live main ecc47160; resolve + fix TI registry + rerun CI.",
       "pipeline_status_at_last_check": "failed"
     },
     {
@@ -365,14 +365,14 @@
       "kind": "code-intelligence-v3-integration",
       "task_id": "CG-07",
       "project": "x2b-project",
-      "status": "PUSHED_CI_FAILED",
+      "status": "PUSHED_CI_FAILED_CONFLICTS",
       "source_sha": "7f554ac6932c392a080a6738a706bc0ee57d30b6",
       "candidate_sha": "3eb6be4e51b6a5ece469f28116cfc82d1279d0c0",
       "mr": "!429",
       "pipeline": "3240302500",
       "pipeline_status_at_last_check": "failed",
       "evidence_path": "/private/var/folders/y8/615f29r920b7rjkmk6lz6lfh0000gn/T/opencode/spannercg-v3-evidence-20261223/integration-20261223T1709Z",
-      "notes": "Fast-forward push; integrated A2 bc34a7333, A3 7aa227fd (10 commits), A7 d8ff0aad6, A4 4b856b29c; 34 files under scripts/ci/**; targeted tests 229 pass + benchmark tests 4 pass + budget gate 13 OK; conflict resolved by taking A4 compact lib/mcp over A1 while retaining A1 integrity stale-gate; A5 snapshot excluded; no live graph/Omni/cloud/Stage/ITSPlan changes. | Pipeline 3240302500 result: failed; security:source success, validate failed 2/145 tests (unregistered V3 test files in TI gate groups/units manifest: spannercg-integrity-v3.test.mjs, spannercg-mcp-v3.test.mjs, spannercg-scip-incremental.test.mjs, spannercg-v3-bench/test_v3_bench.test.mjs). Next: update registry and rerun."
+      "notes": "Fast-forward push; integrated A2 bc34a7333, A3 7aa227fd (10 commits), A7 d8ff0aad6, A4 4b856b29c; 34 files under scripts/ci/**; targeted tests 229 pass + benchmark tests 4 pass + budget gate 13 OK; conflict resolved by taking A4 compact lib/mcp over A1 while retaining A1 integrity stale-gate; A5 snapshot excluded; no live graph/Omni/cloud/Stage/ITSPlan changes. | Pipeline 3240302500 result: failed; security:source success, validate failed 2/145 tests (unregistered V3 test files in TI gate groups/units manifest: spannercg-integrity-v3.test.mjs, spannercg-mcp-v3.test.mjs, spannercg-scip-incremental.test.mjs, spannercg-v3-bench/test_v3_bench.test.mjs). Next: update registry and rerun. | AD-01/08 audit confirms MR !429 head 3eb6be4e5 has conflicts against live main ecc47160; resolve + fix TI registry + rerun CI."
     },
     {
       "id": "EV-BENCH-00",
@@ -540,6 +540,23 @@
       "status": "IN_PROGRESS",
       "evidence_path": "/private/var/folders/y8/615f29r920b7rjkmk6lz6lfh0000gn/T/opencode/alphadev-agent-engineering-20261223/IMPLEMENTATION_PLAN.md",
       "notes": "Prompt library index implementation subagent ses_d5b92d7c5ffe4xlD161qu7vw33; isolated branch codex/ad-04-2-prompt-library-20261223; no push/network."
+    },
+    {
+      "id": "EV-AD01-AD08-ARCHITECTURE-RUNTIME-AUDIT",
+      "kind": "architecture-runtime-baseline-audit",
+      "task_ids": [
+        "AD-01",
+        "AD-08"
+      ],
+      "project": "AlphaDev",
+      "status": "DONE / RUNTIME_BLOCKED",
+      "evidence_path": "/private/var/folders/y8/615f29r920b7rjkmk6lz6lfh0000gn/T/opencode/alphadev-architecture-runtime-20261223/",
+      "key_files": [
+        "REPORT.md",
+        "responsibility-matrix.json",
+        "runtime-baseline.json"
+      ],
+      "notes": "EX-02 confirmed: 4 queues 0 pollers (19:31:49Z), Railway services Online/old deployments but logs Unauthenticated Jwt expired + worker exited status1; harness :8000 refused. Local tooling OK: document_worker check PASS, status 31 pages/57 edges, doctor PASS, lint 0/0; OpenCode 2.3.0/Codex 0.164.0; local PG x2b-pg-v8 PG16.16 db x2b_infra 323 tables read-only. X-Plan browser readback X2B LIVE_SUBSET X2B-69 Todo; API 1.15.0/450 paths via Keychain; X2B 0 custom fields/webhooks/actions/Git connections/agent runs; no 4Prime project. Alpha-Wiki main 2496254 (at audit time); X2B live main ecc47160, shared ce25f36 dirty 112 behind; MR !429 3eb6be4e5 conflicts+failed; !449 green; 4Prime !25 green +6 open MRs; 2302 OpenCode sessions, 18 running rows = 13 current +5 stale ~9.7h (A2/A3/A4 duplicate/Wave0). Competing state sources; no engineering analytics read model; no new DB/service needed."
     }
   ]
 }

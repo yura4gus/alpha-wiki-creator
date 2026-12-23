@@ -104,7 +104,7 @@ Quality First, critical rejection, exact SHA/evidence linkage and no-mock-data r
 
 | Milestone | Scope | Current status (2026-12-23) |
 |---|---|---|
-| M0 Baseline & Runtime | reconcile statuses/active workstreams; verify X-Plan/Factory/Temporal/Harness²/Document Worker/PostgreSQL/GitLab/GitHub; source SHA/evidence | IN_PROGRESS (AD-01/AD-08 audit `ses_d5b9ddf15ffetZdRi1bQiZsJvL`) |
+| M0 Baseline & Runtime | reconcile statuses/active workstreams; verify X-Plan/Factory/Temporal/Harness²/Document Worker/PostgreSQL/GitLab/GitHub; source SHA/evidence | **BLOCKED — audit DONE** (`alphadev-architecture-runtime-20261223`): EX-02 all 4 queues 0 pollers/harness refused; X-Plan live read-only/no writes; X2B live main `ecc47160`; MR !429 conflicts+failed; 5 stale sessions; local tooling OK; no engineering analytics read model |
 | M1 Unified Engineering Standard | project setup, AGENTS.md/code conventions, CI/CD/LVH, embedded prompts, quality/agent profiles | IN_PROGRESS (AD-02/03 audit) |
 | M2 Integrated Projects | X2B + 4Prime connected; X-Plan task binding; Factory execution; native telemetry | IN_PROGRESS (A07.1/analytics/longitudinal audits); live writes blocked |
 | M3 Quality Qualification | QUAL-05/06 instrumentation; QUAL-07–09 multi-session; QUAL-10/11 product acceptance; independent benchmark; knowledge feedback/recovery | NOT_RUN / INSUFFICIENT_EVIDENCE |
