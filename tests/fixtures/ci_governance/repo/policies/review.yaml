@@ -1,0 +1,8 @@
+{
+  "owner": "standards-team",
+  "version": "1.0",
+  "consumers": ["svc-a"],
+  "exception_policy": "docs/exceptions.md",
+  "rules": {"strict": true},
+  "_fixture_notice": "TEST FIXTURE ONLY: JSON-compatible YAML policy for CI governance tests."
+}

@@ -1,0 +1,14 @@
+{
+  "schema": "alphadev.ci-evidence/1",
+  "gate_id": "targeted-tests",
+  "status": "PASS",
+  "source_sha": "1111111111111111111111111111111111111111",
+  "baseline_sha": "2222222222222222222222222222222222222222",
+  "observed_at_utc": "2026-12-24T00:00:00Z",
+  "environment": "ci",
+  "evidence_refs": ["fixture:evidence/targeted-tests.json"],
+  "checks": [
+    {"id": "fixture-targeted-test", "status": "PASS", "detail": "TEST FIXTURE ONLY"}
+  ],
+  "note": "TEST FIXTURE ONLY: synthetic documented ci-evidence shape, not real test execution."
+}
