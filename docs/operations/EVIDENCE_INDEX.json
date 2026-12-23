@@ -8,8 +8,8 @@
       "id": "alpha-wiki-creator",
       "url": "https://github.com/yura4gus/alpha-wiki-creator",
       "local": "/Users/yuragus/Documents/GitLab/alpha-wiki-creator",
-      "baseline": "release v0.8.2 (dc9f768); local main contains integrated V4/V5 governance foundation + wave-2 modules through 995362d (plus docs; verify live HEAD; ahead of local origin/main 9815492; not pushed)",
-      "active_branch": "main (clean); wave-2 worktrees v5-*-20261224 cleaned/integrated; final independent QA pending",
+      "baseline": "release v0.8.2 (dc9f768); local main contains integrated V4/V5 governance foundation + wave-2 modules + final QA harness through e3a2751 (plus docs; verify live HEAD; ahead of local origin/main 9815492; not pushed)",
+      "active_branch": "main (clean); completed V4/V5 worktrees retained for evidence; final independent QA integrated",
       "live_remote": "UNKNOWN (no fetch/push)"
     },
     {
@@ -879,6 +879,25 @@
         "unit-test-architecture_qualification.txt"
       ],
       "notes": "contracts/independent-qualification.schema.json + tools/architecture_qualification.py + 16 tests PASS; independent verdict NOT_QUALIFIED / ARCHITECTURE_QUALIFICATION_NOT_ACHIEVED; 23/23 negative controls rejected; 12/12 foundation commits ancestors; 71 base test files preserved; historical 49-test-file baseline reconciled to commit 1e2e18dceb21939977bb65792cb67ae12ac0a72b (no runnable 49-test suite invented); 6 baseline architecture findings + hidden xplan dynamic loader; disposable PG replay PASS; actual full coverage/release BOM candidate/runtime EX-02/ITSPlan/QUAL-13 NOT_RUN/BLOCKED; harness reconciled with boundary registration a17ae7e and test commit 8619add; local component PASS does not confer architecture/platform qualification."
+    },
+    {
+      "id": "EV-AD08-QA-V4",
+      "kind": "independent-final-governance-qualification",
+      "task_id": "AD-08-QA V4",
+      "project": "AlphaDev",
+      "status": "LOCAL_COMPONENTS_PASS_FINAL_NOT_QUALIFIED",
+      "source_sha": "909fd241c4860baf0364f34d50523df9d7063a92",
+      "candidate_sha": "55c07ae",
+      "evidence_path": "/private/var/folders/y8/615f29r920b7rjkmk6lz6lfh0000gn/T/opencode/v5-ad-08-qa-v4-evidence-20261224/",
+      "key_files": [
+        "qualification-receipt.json",
+        "qualification-receipt-integrated.json",
+        "qualification-summary.txt",
+        "schema-validation.txt",
+        "unit-test-governance_qualification.txt",
+        "existing-tests-summary.txt"
+      ],
+      "notes": "contracts/governance-qualification.schema.json + tools/governance_qualification.py + 10 tests PASS; final independent verdict NOT_QUALIFIED / INSUFFICIENT_EVIDENCE; LOCAL_GOVERNANCE_COMPONENTS_PASS / FULL_ENGINEERING_QUALIFICATION_INSUFFICIENT_EVIDENCE; integrated receipt 48 checks: 35 PASS / 2 FAIL / 1 PARTIAL / 8 NOT_RUN / 1 UNKNOWN / 1 BLOCKED; 43/43 negative controls rejected including all 12 required cases; canon 77 records/hash verified with PyYAML runtime; project profile real repo missing alphadev.yaml (PROFILE_INVALID/MANIFEST_MISSING), public-web fixture PASS; DB static 12/12 + disposable replay 21/21 PASS; architecture validator real baseline FAIL 5 violations; module ratchet 6 baseline findings/0 new after harness mapping e3a2751 across 97 modules; hidden xplan dynamic loader PARTIAL; module-scoped coverage FAIL 70.1%/60.57%, real full coverage NOT_RUN; context fixtures PASS/runtime NOT_RUN/existing regressions NOT_RUN missing pytest-click; console fixture/weighted 63.33% checks PASS/live APIs UNKNOWN/mobile NOT_RUN; release BOM draft/RC fixture PASS/real candidate NOT_RUN; 12 blockers remain; QUAL-13/M5/CONTROLLED_OPERATIONAL_READY NOT ACHIEVED; integrated receipt sha256 4199e77b18b027831b031e8a5bed1c1063bb7666ff8542ffac5076cf53e4dd93."
     }
   ]
 }

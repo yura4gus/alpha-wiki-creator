@@ -14,7 +14,7 @@ It continues [`docs/roadmap-execution.md`](../roadmap-execution.md) sections 33�
 7. [`references/concept.md`](../../references/concept.md)
 8. [`docs/quickstart.md`](../quickstart.md)
 9. Operational entrypoints: [RUNTIME_REGISTRY.md](RUNTIME_REGISTRY.md), [ACTIVE_PROJECTS.md](ACTIVE_PROJECTS.md), [ENGINEERING_BACKLOG.md](ENGINEERING_BACKLOG.md), [READINESS_GATES.md](READINESS_GATES.md), [CODE_INTELLIGENCE.md](CODE_INTELLIGENCE.md), [EVIDENCE_INDEX.json](EVIDENCE_INDEX.json)
-10. Engineering Governance Core & modular architecture (V4/V5): `docs/roadmap-execution.md` §34.14, `architecture/module-boundaries.json`, `docs/architecture/AD-*.md`, `database/alphadev/README.md`, `contracts/*.schema.json` (`engineering-architecture`, `database-governance`, `canon-registry`, `coverage-receipt`, `governance-telemetry`, `module-architecture`, `data-ownership`, `release-bom`, `solid-engineering-policy`, `engineering-profile`, `ci-governance`, `agent-context-binding`, `console-view-model`, `independent-qualification`), and `tools/{architecture_governance,database_governance,canon_registry,coverage_governance,governance_data,module_architecture,data_boundaries,release_bom,solid_governance,project_standard,ci_governance,context_continuity,architecture_qualification}.py` + `scripts/alphadev_console.py`.
+10. Engineering Governance Core & modular architecture (V4/V5): `docs/roadmap-execution.md` §34.14, `architecture/module-boundaries.json`, `docs/architecture/AD-*.md`, `database/alphadev/README.md`, `contracts/*.schema.json` (`engineering-architecture`, `database-governance`, `canon-registry`, `coverage-receipt`, `governance-telemetry`, `module-architecture`, `data-ownership`, `release-bom`, `solid-engineering-policy`, `engineering-profile`, `ci-governance`, `agent-context-binding`, `console-view-model`, `independent-qualification`, `governance-qualification`), and `tools/{architecture_governance,database_governance,canon_registry,coverage_governance,governance_data,module_architecture,data_boundaries,release_bom,solid_governance,project_standard,ci_governance,context_continuity,architecture_qualification,governance_qualification}.py` + `scripts/alphadev_console.py`.
 
 ## Startup preflight
 
@@ -51,11 +51,12 @@ These are verified facts, not future assumptions; re-check live at every startup
 - `rx-back` SSH is unreachable (`Connection timed out during banner exchange`); BSC is deferred and not on the critical path.
 - OpenFlowKit/SCIP branch `codex/openflowkit-scip-20261223` is an uncommitted working branch; do not treat uncommitted files as accepted evidence.
 - X2B `X2B-69` is open in `Todo`; Draft MR `!449` already implements it (`head 0e2d9c58…`, pipeline `3238237214` success). Avoid a duplicate implementation; owner review/provisioning is required.
-- `docs/roadmap-execution.md` §34.14 records V4/V5 governance foundation and wave-2 integration (local commits only, not pushed):
-  architecture/db/canon/coverage/telemetry validators, module boundary ratchet, module-owned PostgreSQL
-  design with disposable replay, release BOM/local extraction proof, SOLID/standard/CI/context/console
-  and independent architecture qualification harness. Local component/regression checks PASS; final
-  independent QUAL-13 qualification and runtime/owner blockers remain NOT_RUN/BLOCKED.
+- `docs/roadmap-execution.md` §34.14 records V4/V5 governance foundation, wave-2 integration and final
+  independent governance qualification (local commits only, not pushed): architecture/db/canon/coverage/
+  telemetry validators, module boundary ratchet, module-owned PostgreSQL design with disposable replay,
+  release BOM/local extraction proof, SOLID/standard/CI/context/console, architecture qualification and
+  final QA harness. Local component/regression checks PASS; final independent verdict is
+  `NOT_QUALIFIED / INSUFFICIENT_EVIDENCE`; runtime/owner blockers remain NOT_RUN/BLOCKED.
 - 4Prime MR `!25` is a delivered candidate (`a6d4bbf…`, pipeline `3238884646` success) awaiting independent review/acceptance; issue source is docs backlog fallback because no 4Prime ITSPlan project exists.
 
 ## Rules
