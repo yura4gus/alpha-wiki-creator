@@ -1,0 +1,1403 @@
+{
+  "schema": "alphadev.solid-engineering-policy/v1",
+  "policy_id": "alphadev-solid-policy-v5",
+  "version": 1,
+  "status": "PROPOSED_TARGET_WITH_MEASURED_LEGACY_BASELINE",
+  "created_for": "AD-02-SOLID V5 — Hexagonal Architecture & SOLID Governance",
+  "base_commit": "d15bc5b0407399d4ebbd8f1eb9821b9f9b983952",
+  "decision_reference": "docs/architecture/AD-02-SOLID.md",
+  "status_semantics": "Deterministic checks can prove only configured import/layer/cycle/registration/method-surface/contract-case properties. solid_compliance_percentage is always null; qualitative items remain REVIEW_REQUIRED. PASS is a static-policy-and-ratchet result for the selected profile, never a SOLID score or architecture/production acceptance.",
+  "default_profile": "backend-hexagonal",
+  "solid_compliance_percentage": null,
+  "solid_compliance_claimed": false,
+  "principles": [
+    {
+      "id": "SRP",
+      "name": "Single Responsibility Principle",
+      "summary": "A module or class has one primary reason to change and coherent responsibilities.",
+      "deterministic_scope": "Layer/context ownership and cycle/boundary checks catch structural mixing; cohesive responsibility of a single class is not statically provable.",
+      "qualitative_scope": "Review responsibility statements, change history and class/module size/cohesion."
+    },
+    {
+      "id": "OCP",
+      "name": "Open/Closed Principle",
+      "summary": "Behavior extends through stable ports/adapters and composition without rewriting core policy.",
+      "deterministic_scope": "Core-to-adapter dependency direction and adapter registration are checked; the extension fixture proves an adapter can be added without core edits. Full open/closed sufficiency requires review.",
+      "qualitative_scope": "Review whether new requirements require modifying stable core policy instead of adding an extension."
+    },
+    {
+      "id": "LSP",
+      "name": "Liskov Substitution Principle",
+      "summary": "Every adapter implementing a port honors the port's declared behavioral contract.",
+      "deterministic_scope": "Static port-method coverage and the behavioral ContractSuite runner check declared capabilities/cases. Contract cases cover only declared behavior, not all possible semantics.",
+      "qualitative_scope": "Review pre/postconditions, error contracts and edge-case behavior not covered by declared contract cases."
+    },
+    {
+      "id": "ISP",
+      "name": "Interface Segregation Principle",
+      "summary": "Ports stay focused on consumer requirements instead of fat multi-purpose interfaces.",
+      "deterministic_scope": "Port interface public method count is compared with thresholds.isp_max_port_methods as a declared surface-size indicator; split fixtures show focused interfaces. Method count alone does not prove semantic cohesion.",
+      "qualitative_scope": "Review consumer usage and split interfaces whose methods serve unrelated consumers."
+    },
+    {
+      "id": "DIP",
+      "name": "Dependency Inversion Principle",
+      "summary": "Core use cases depend on abstractions; infrastructure and construction live in adapters/composition.",
+      "deterministic_scope": "Static import graph checks layer direction, domain isolation, forbidden imports/boundaries, and adapter registration in composition. Dynamic/reflective dependencies and runtime wiring remain unproven.",
+      "qualitative_scope": "Review whether use cases depend on ports rather than concrete infrastructure and whether wiring stays in composition roots."
+    },
+    {
+      "id": "DRY",
+      "name": "Don't Repeat Yourself",
+      "summary": "Eliminate duplicated knowledge where duplication creates real maintenance risk without a speculative shared library.",
+      "deterministic_scope": "No deterministic duplicate-semantics rule is claimed; raw file/line metrics are not duplication proof.",
+      "qualitative_scope": "Review duplication and whether consolidation reduces risk instead of adding coupling."
+    },
+    {
+      "id": "KISS",
+      "name": "Keep It Simple, Stupid",
+      "summary": "Use the simplest sufficient design for current requirements.",
+      "deterministic_scope": "No deterministic simplicity metric is claimed; LOC/complexity indicators are not proof.",
+      "qualitative_scope": "Review unnecessary abstraction, indirection and accidental complexity."
+    },
+    {
+      "id": "YAGNI",
+      "name": "You Aren't Gonna Need It",
+      "summary": "Do not add speculative abstractions or extension points without current need.",
+      "deterministic_scope": "No deterministic speculation rule is claimed; existence of an unused port is reported only as raw count/applicability, not a violation proof.",
+      "qualitative_scope": "Review whether each abstraction/extension point is justified by current requirements."
+    },
+    {
+      "id": "SoC",
+      "name": "Separation of Concerns",
+      "summary": "Separate domain, application, ports, adapters, composition and bounded contexts.",
+      "deterministic_scope": "Forbidden boundaries, layer mapping, unmapped modules and bounded-context separation are checked statically.",
+      "qualitative_scope": "Review concern placement not expressible as import edges."
+    },
+    {
+      "id": "HIGH_COHESION",
+      "name": "High Cohesion",
+      "summary": "Related behavior and data stay together; unrelated behavior is split.",
+      "deterministic_scope": "Structural ownership and cycles are measured; cohesion is not statically provable.",
+      "qualitative_scope": "Review module/class cohesion and grouping of behavior."
+    },
+    {
+      "id": "LOW_COUPLING",
+      "name": "Low Coupling",
+      "summary": "Modules and contexts have minimal, explicit, acyclic dependencies.",
+      "deterministic_scope": "Directed module/layer/context cycles and boundary edges are measured and ratcheted.",
+      "qualitative_scope": "Review coupling through shared mutable state, data shapes and runtime conventions not visible as imports."
+    }
+  ],
+  "qualitative_review_items": [
+    {
+      "review_id": "REVIEW-SRP-01",
+      "principle": "SRP",
+      "question": "Does each changed module or class have one primary reason to change with cohesive responsibilities?",
+      "evidence_expected": "Responsibility notes or review finding referencing changed units and why responsibilities belong together."
+    },
+    {
+      "review_id": "REVIEW-OCP-01",
+      "principle": "OCP",
+      "question": "Can the new behavior be added through declared ports/adapters and composition without editing stable core policy?",
+      "evidence_expected": "Extension diff/test evidence showing core domain/application/ports untouched and adapter wired in composition."
+    },
+    {
+      "review_id": "REVIEW-LSP-01",
+      "principle": "LSP",
+      "question": "Do all adapters preserve declared port pre/postconditions, error behavior and ordering beyond the checked contract cases?",
+      "evidence_expected": "Contract suite results plus review notes for uncovered edge cases and documented port semantics."
+    },
+    {
+      "review_id": "REVIEW-ISP-01",
+      "principle": "ISP",
+      "question": "Are port interfaces limited to operations each consumer actually needs, avoiding unrelated method bundles?",
+      "evidence_expected": "Consumer-to-port usage matrix and review note for any interface near the method threshold."
+    },
+    {
+      "review_id": "REVIEW-DIP-01",
+      "principle": "DIP",
+      "question": "Do core use cases depend only on abstractions with construction and infrastructure wiring confined to composition roots?",
+      "evidence_expected": "Static graph receipt plus review of dynamic/reflective imports or runtime construction paths."
+    },
+    {
+      "review_id": "REVIEW-DRY-01",
+      "principle": "DRY",
+      "question": "Is duplicated logic consolidated where it reduces real maintenance risk, without creating a speculative shared library?",
+      "evidence_expected": "Review note identifying duplication decisions and why sharing (or not sharing) is justified."
+    },
+    {
+      "review_id": "REVIEW-KISS-01",
+      "principle": "KISS",
+      "question": "Is the simplest sufficient design used, avoiding unnecessary abstraction or indirection?",
+      "evidence_expected": "Design review note comparing simpler alternatives considered."
+    },
+    {
+      "review_id": "REVIEW-YAGNI-01",
+      "principle": "YAGNI",
+      "question": "Are abstractions and extension points justified by current requirements rather than hypothetical future needs?",
+      "evidence_expected": "Requirement/acceptance reference for each new abstraction or extension point."
+    },
+    {
+      "review_id": "REVIEW-SOC-01",
+      "principle": "SoC",
+      "question": "Are responsibilities separated across domain/application/ports/adapters/composition and bounded contexts, including concerns not captured by import edges?",
+      "evidence_expected": "Architecture review note and graph receipt for changed boundaries."
+    },
+    {
+      "review_id": "REVIEW-HIGH_COHESION-01",
+      "principle": "HIGH_COHESION",
+      "question": "Do modules/classes keep related behavior together and split unrelated responsibilities?",
+      "evidence_expected": "Independent review note on cohesion of changed units."
+    },
+    {
+      "review_id": "REVIEW-LOW_COUPLING-01",
+      "principle": "LOW_COUPLING",
+      "question": "Is coupling through explicit contracts minimal, including runtime/shared-state coupling not visible in static imports?",
+      "evidence_expected": "Graph receipt plus review note for hidden/dynamic coupling."
+    }
+  ],
+  "profiles": {
+    "backend-hexagonal": {
+      "description": "Default backend hexagonal/Clean Architecture profile: domain, application, ports, adapters and composition with domain isolation and adapter contract checks.",
+      "architecture_profile": {
+        "schema_version": "alphadev.engineering-architecture/1",
+        "record_type": "profile",
+        "profile": "backend-hexagonal",
+        "project_id": "solid-profile-backend-hexagonal",
+        "repository_id": "solid-profile-backend-hexagonal",
+        "layers": {
+          "domain": [
+            "domain/**",
+            "src/domain/**"
+          ],
+          "application": [
+            "application/**",
+            "src/application/**"
+          ],
+          "ports": [
+            "ports/**",
+            "src/ports/**"
+          ],
+          "adapters": [
+            "adapters/**",
+            "src/adapters/**"
+          ],
+          "composition": [
+            "composition/**",
+            "src/composition/**",
+            "src/main.py"
+          ]
+        },
+        "allowed_dependencies": {
+          "domain": [],
+          "application": [
+            "domain",
+            "ports"
+          ],
+          "ports": [
+            "domain"
+          ],
+          "adapters": [
+            "domain",
+            "application",
+            "ports"
+          ],
+          "composition": [
+            "domain",
+            "application",
+            "ports",
+            "adapters"
+          ]
+        },
+        "forbidden_imports": [
+          {
+            "layer": "domain",
+            "patterns": [
+              "sqlite3",
+              "psycopg*",
+              "sqlalchemy*",
+              "requests",
+              "requests.*",
+              "httpx*",
+              "urllib*",
+              "http.*",
+              "socket",
+              "subprocess",
+              "boto3*",
+              "redis*",
+              "fastapi*",
+              "flask*",
+              "django*",
+              "temporalio*"
+            ],
+            "reason": "domain must not depend on I/O, framework or provider infrastructure"
+          }
+        ],
+        "forbidden_boundaries": [
+          {
+            "from_layer": "domain",
+            "to_layer": "adapters",
+            "reason": "domain is independent of infrastructure adapters"
+          },
+          {
+            "from_layer": "domain",
+            "to_layer": "composition",
+            "reason": "domain is independent of composition roots"
+          }
+        ],
+        "cycles_policy": {
+          "policy": "forbid",
+          "scope": "module"
+        },
+        "domain_isolation": {
+          "enabled": true,
+          "forbidden_external": [
+            "sqlite3",
+            "psycopg*",
+            "sqlalchemy*",
+            "requests",
+            "requests.*",
+            "httpx*",
+            "urllib*",
+            "http.*",
+            "socket",
+            "subprocess",
+            "boto3*",
+            "redis*",
+            "fastapi*",
+            "flask*",
+            "django*",
+            "temporalio*"
+          ],
+          "forbid_other_layers": true
+        },
+        "exceptions": [],
+        "validation_method": {
+          "name": "static-import-graph",
+          "languages": [
+            "python"
+          ],
+          "source_roots": [
+            "."
+          ],
+          "exclude": [
+            ".git/**",
+            "**/__pycache__/**",
+            "**/.venv/**",
+            "**/node_modules/**",
+            "tests/**",
+            "**/tests/**",
+            "**/*.test.*",
+            "**/*.spec.*"
+          ],
+          "import_roots": [
+            "."
+          ],
+          "ignore_type_only": false
+        },
+        "enforcement_level": "blocking"
+      },
+      "thresholds": {
+        "isp_max_port_methods": 4
+      },
+      "adapter_contract": {
+        "enabled": true,
+        "rationale": "Python hexagonal adapters must implement registered port interfaces and expose declared capabilities to behavioral contract suites.",
+        "language": "python",
+        "port_layer": "ports",
+        "adapter_layer": "adapters",
+        "composition_layer": "composition",
+        "require_registration": true,
+        "require_port_methods": true
+      },
+      "exceptions": [],
+      "deterministic_rules": [
+        {
+          "rule_id": "SOLID_DIP_LAYER_DEPENDENCY",
+          "principle": "DIP",
+          "check": "architecture_governance",
+          "description": "Reuses architecture_governance forbidden dependency checks for layer/allowed-dependency direction.",
+          "blocking": true
+        },
+        {
+          "rule_id": "SOLID_DIP_INFRASTRUCTURE_LEAK",
+          "principle": "DIP",
+          "check": "architecture_governance",
+          "description": "Reuses architecture_governance domain isolation and forbidden import/domain-layer leak checks.",
+          "blocking": true
+        },
+        {
+          "rule_id": "SOLID_SOC_FORBIDDEN_BOUNDARY",
+          "principle": "SoC",
+          "check": "architecture_governance",
+          "description": "Reuses architecture_governance forbidden boundary checks (FORBIDDEN_BOUNDARY).",
+          "blocking": true
+        },
+        {
+          "rule_id": "SOLID_LOW_COUPLING_CYCLE",
+          "principle": "LOW_COUPLING",
+          "check": "architecture_governance",
+          "description": "Reuses architecture_governance module/layer cycle detection (CIRCULAR_DEPENDENCY, CIRCULAR_LAYER_DEPENDENCY).",
+          "blocking": true
+        },
+        {
+          "rule_id": "SOLID_SOC_UNMAPPED",
+          "principle": "SoC",
+          "check": "architecture_governance",
+          "description": "Unmapped/ambiguous modules or targets are explicit unresolved findings, never PASS.",
+          "blocking": false
+        },
+        {
+          "rule_id": "SOLID_DIP_UNRESOLVED_IMPORT",
+          "principle": "DIP",
+          "check": "architecture_governance",
+          "description": "Unresolved imports and parse errors are explicit unresolved/error findings, never PASS.",
+          "blocking": false
+        },
+        {
+          "rule_id": "SOLID_PROVENANCE_UNKNOWN",
+          "principle": "PROVENANCE",
+          "check": "architecture_governance",
+          "description": "Git SHA/source state/no-source findings are explicit; UNKNOWN/dirty/not-run cannot PASS.",
+          "blocking": true
+        },
+        {
+          "rule_id": "SOLID_ISP_FAT_INTERFACE",
+          "principle": "ISP",
+          "check": "solid_static",
+          "description": "Python port interface classes are compared with thresholds.isp_max_port_methods; exceeding the declared threshold emits ISP_FAT_INTERFACE as a surface-size indicator, not semantic proof.",
+          "blocking": true
+        },
+        {
+          "rule_id": "SOLID_LSP_ADAPTER_PORT_METHODS",
+          "principle": "LSP",
+          "check": "solid_static",
+          "description": "Port-implementing Python adapter classes must define every declared port method; signatures and semantics require contract tests/review.",
+          "blocking": true
+        },
+        {
+          "rule_id": "SOLID_DIP_ADAPTER_REGISTRATION",
+          "principle": "DIP",
+          "check": "solid_static",
+          "description": "Port-implementing adapter classes must be referenced in composition-layer Python files; construction belongs in composition roots.",
+          "blocking": true
+        },
+        {
+          "rule_id": "SOLID_DIP_PORT_WITHOUT_ADAPTER",
+          "principle": "DIP",
+          "check": "solid_static",
+          "description": "Port interfaces with no discovered adapter implementation are reported unresolved/PARTIAL, never claimed covered.",
+          "blocking": false
+        },
+        {
+          "rule_id": "SOLID_LSP_BEHAVIORAL_CONTRACT",
+          "principle": "LSP",
+          "check": "adapter_contract",
+          "description": "ContractSuite runs declared required capabilities and behavioral cases against adapters; failures are LSP/OCP regressions.",
+          "blocking": true
+        },
+        {
+          "rule_id": "SOLID_OCP_EXTENSION_ADAPTER",
+          "principle": "OCP",
+          "check": "adapter_contract",
+          "description": "OCP extension point is verified by adding a new adapter in adapters+composition without editing domain/application/ports; deterministic support is partial via DIP/registration rules and extension fixture.",
+          "blocking": false
+        },
+        {
+          "rule_id": "SOLID_SOC_MODULE_BOUNDARY",
+          "principle": "SoC",
+          "check": "module_architecture",
+          "description": "When module policy is supplied, module_architecture forbidden cross-context/prefix violations are mapped and ratcheted using its existing baseline.",
+          "blocking": true
+        },
+        {
+          "rule_id": "SOLID_PROVENANCE_BASELINE",
+          "principle": "PROVENANCE",
+          "check": "module_architecture",
+          "description": "module_architecture baseline missing or policy-digest mismatch fails closed.",
+          "blocking": true
+        }
+      ],
+      "qualitative_review_item_ids": [
+        "REVIEW-SRP-01",
+        "REVIEW-OCP-01",
+        "REVIEW-LSP-01",
+        "REVIEW-ISP-01",
+        "REVIEW-DIP-01",
+        "REVIEW-DRY-01",
+        "REVIEW-KISS-01",
+        "REVIEW-YAGNI-01",
+        "REVIEW-SOC-01",
+        "REVIEW-HIGH_COHESION-01",
+        "REVIEW-LOW_COUPLING-01"
+      ]
+    },
+    "frontend": {
+      "description": "Frontend TypeScript/JavaScript hexagonal profile: framework-independent domain/application/ports, adapters/composition and domain isolation; behavioral adapter contracts run in the frontend test runner.",
+      "architecture_profile": {
+        "schema_version": "alphadev.engineering-architecture/1",
+        "record_type": "profile",
+        "profile": "frontend",
+        "project_id": "solid-profile-frontend",
+        "repository_id": "solid-profile-frontend",
+        "layers": {
+          "domain": [
+            "src/domain/**"
+          ],
+          "application": [
+            "src/application/**",
+            "src/features/**"
+          ],
+          "ports": [
+            "src/ports/**"
+          ],
+          "adapters": [
+            "src/adapters/**",
+            "src/data/**",
+            "src/lib/**"
+          ],
+          "composition": [
+            "src/app/**",
+            "src/main.*",
+            "src/index.*"
+          ]
+        },
+        "allowed_dependencies": {
+          "domain": [],
+          "application": [
+            "domain",
+            "ports"
+          ],
+          "ports": [
+            "domain"
+          ],
+          "adapters": [
+            "domain",
+            "application",
+            "ports"
+          ],
+          "composition": [
+            "domain",
+            "application",
+            "ports",
+            "adapters"
+          ]
+        },
+        "forbidden_imports": [
+          {
+            "layer": "domain",
+            "patterns": [
+              "node:fs",
+              "fs",
+              "node:child_process",
+              "child_process",
+              "node:net",
+              "node:http",
+              "node:https",
+              "react"
+            ],
+            "reason": "frontend domain must stay framework and platform independent"
+          }
+        ],
+        "forbidden_boundaries": [
+          {
+            "from_layer": "domain",
+            "to_layer": "adapters",
+            "reason": "domain must not import UI/data adapters"
+          },
+          {
+            "from_layer": "domain",
+            "to_layer": "composition",
+            "reason": "domain must not import app composition"
+          }
+        ],
+        "cycles_policy": {
+          "policy": "forbid",
+          "scope": "module"
+        },
+        "domain_isolation": {
+          "enabled": true,
+          "forbidden_external": [
+            "node:fs",
+            "fs",
+            "node:child_process",
+            "child_process",
+            "node:net",
+            "node:http",
+            "node:https",
+            "react"
+          ],
+          "forbid_other_layers": true
+        },
+        "exceptions": [],
+        "validation_method": {
+          "name": "static-import-graph",
+          "languages": [
+            "typescript",
+            "javascript"
+          ],
+          "source_roots": [
+            "src"
+          ],
+          "exclude": [
+            "node_modules/**",
+            "**/*.test.*",
+            "**/*.spec.*",
+            "**/__pycache__/**",
+            "**/.venv/**"
+          ],
+          "import_roots": [
+            "."
+          ],
+          "ignore_type_only": true
+        },
+        "enforcement_level": "blocking"
+      },
+      "thresholds": {
+        "isp_max_port_methods": 4
+      },
+      "adapter_contract": {
+        "enabled": false,
+        "rationale": "TypeScript/JavaScript adapter implementations and behavioral contracts belong to the frontend project's test runner; this stdlib Python static adapter analyzer does not parse TS/JS classes."
+      },
+      "exceptions": [],
+      "deterministic_rules": [
+        {
+          "rule_id": "SOLID_DIP_LAYER_DEPENDENCY",
+          "principle": "DIP",
+          "check": "architecture_governance",
+          "description": "Reuses architecture_governance forbidden dependency checks for frontend layer direction.",
+          "blocking": true
+        },
+        {
+          "rule_id": "SOLID_DIP_INFRASTRUCTURE_LEAK",
+          "principle": "DIP",
+          "check": "architecture_governance",
+          "description": "Reuses architecture_governance domain isolation/forbidden import checks for frontend platform leakage.",
+          "blocking": true
+        },
+        {
+          "rule_id": "SOLID_SOC_FORBIDDEN_BOUNDARY",
+          "principle": "SoC",
+          "check": "architecture_governance",
+          "description": "Reuses architecture_governance forbidden boundary checks.",
+          "blocking": true
+        },
+        {
+          "rule_id": "SOLID_LOW_COUPLING_CYCLE",
+          "principle": "LOW_COUPLING",
+          "check": "architecture_governance",
+          "description": "Reuses architecture_governance JS/TS module cycle detection.",
+          "blocking": true
+        },
+        {
+          "rule_id": "SOLID_SOC_UNMAPPED",
+          "principle": "SoC",
+          "check": "architecture_governance",
+          "description": "Unmapped/ambiguous modules are explicit unresolved findings.",
+          "blocking": false
+        },
+        {
+          "rule_id": "SOLID_DIP_UNRESOLVED_IMPORT",
+          "principle": "DIP",
+          "check": "architecture_governance",
+          "description": "Unresolved imports/parse errors are explicit findings.",
+          "blocking": false
+        },
+        {
+          "rule_id": "SOLID_PROVENANCE_UNKNOWN",
+          "principle": "PROVENANCE",
+          "check": "architecture_governance",
+          "description": "Provenance/non-git/dirty states are explicit and cannot PASS.",
+          "blocking": true
+        },
+        {
+          "rule_id": "SOLID_SOC_MODULE_BOUNDARY",
+          "principle": "SoC",
+          "check": "module_architecture",
+          "description": "Optional module_architecture bounded-context policy reuse when supplied.",
+          "blocking": true
+        },
+        {
+          "rule_id": "SOLID_PROVENANCE_BASELINE",
+          "principle": "PROVENANCE",
+          "check": "module_architecture",
+          "description": "Optional module_architecture baseline missing/digest mismatch fails closed.",
+          "blocking": true
+        }
+      ],
+      "qualitative_review_item_ids": [
+        "REVIEW-SRP-01",
+        "REVIEW-OCP-01",
+        "REVIEW-LSP-01",
+        "REVIEW-ISP-01",
+        "REVIEW-DIP-01",
+        "REVIEW-DRY-01",
+        "REVIEW-KISS-01",
+        "REVIEW-YAGNI-01",
+        "REVIEW-SOC-01",
+        "REVIEW-HIGH_COHESION-01",
+        "REVIEW-LOW_COUPLING-01"
+      ]
+    },
+    "library": {
+      "description": "Library/plugin repository profile: application modules under tools/, optional hexagonal src layers, embedded adapter packages under factory/src/agent_factory/, and composition/CLI scripts. Matches the existing Alpha-Wiki creator monorepo layout while supporting src hex layers.",
+      "architecture_profile": {
+        "schema_version": "alphadev.engineering-architecture/1",
+        "record_type": "profile",
+        "profile": "utility",
+        "project_id": "alpha-wiki-creator",
+        "repository_id": "yura4gus/alpha-wiki-creator",
+        "layers": {
+          "domain": [
+            "domain/**",
+            "src/domain/**"
+          ],
+          "application": [
+            "application/**",
+            "src/application/**",
+            "tools/**"
+          ],
+          "ports": [
+            "ports/**",
+            "src/ports/**"
+          ],
+          "adapters": [
+            "adapters/**",
+            "src/adapters/**",
+            "factory/src/agent_factory/**",
+            "infrastructure/**"
+          ],
+          "composition": [
+            "composition/**",
+            "src/composition/**",
+            "scripts/**"
+          ]
+        },
+        "allowed_dependencies": {
+          "domain": [],
+          "application": [
+            "domain",
+            "ports"
+          ],
+          "ports": [
+            "domain"
+          ],
+          "adapters": [
+            "domain",
+            "application",
+            "ports"
+          ],
+          "composition": [
+            "domain",
+            "application",
+            "ports",
+            "adapters"
+          ]
+        },
+        "forbidden_imports": [
+          {
+            "layer": "application",
+            "patterns": [
+              "sqlite3",
+              "psycopg*"
+            ],
+            "reason": "core Alpha-Wiki tools operate on local markdown and state files"
+          },
+          {
+            "layer": "domain",
+            "patterns": [
+              "sqlite3",
+              "psycopg*",
+              "requests",
+              "httpx*",
+              "subprocess",
+              "temporalio*"
+            ],
+            "reason": "domain must not depend on infrastructure or runtime providers"
+          }
+        ],
+        "forbidden_boundaries": [
+          {
+            "from_layer": "application",
+            "to_layer": "adapters",
+            "reason": "core library tools must not depend on embedded runtime adapters"
+          },
+          {
+            "from_layer": "adapters",
+            "to_layer": "composition",
+            "reason": "embedded runtime adapters must not depend on operational CLI scripts"
+          },
+          {
+            "from_layer": "domain",
+            "to_layer": "adapters",
+            "reason": "domain is independent of infrastructure adapters"
+          },
+          {
+            "from_layer": "domain",
+            "to_layer": "composition",
+            "reason": "domain is independent of composition roots"
+          }
+        ],
+        "cycles_policy": {
+          "policy": "forbid",
+          "scope": "module"
+        },
+        "domain_isolation": {
+          "enabled": true,
+          "forbidden_external": [
+            "sqlite3",
+            "psycopg*",
+            "requests",
+            "httpx*",
+            "subprocess",
+            "temporalio*"
+          ],
+          "forbid_other_layers": true
+        },
+        "exceptions": [],
+        "validation_method": {
+          "name": "static-import-graph",
+          "languages": [
+            "python"
+          ],
+          "source_roots": [
+            "tools",
+            "scripts",
+            "factory/src"
+          ],
+          "exclude": [
+            ".git/**",
+            "**/__pycache__/**",
+            "**/tests/**",
+            "tests/**",
+            "**/*.test.*",
+            "**/.venv/**",
+            "node_modules/**",
+            "**/node_modules/**"
+          ],
+          "import_roots": [
+            ".",
+            "factory/src"
+          ],
+          "ignore_type_only": false
+        },
+        "enforcement_level": "blocking"
+      },
+      "thresholds": {
+        "isp_max_port_methods": 4
+      },
+      "adapter_contract": {
+        "enabled": true,
+        "rationale": "Python ports/adapters anywhere in the library layout are checked for interface surface, method coverage, composition registration and behavioral contracts; repositories without a ports layer report this check explicitly as skipped.",
+        "language": "python",
+        "port_layer": "ports",
+        "adapter_layer": "adapters",
+        "composition_layer": "composition",
+        "require_registration": true,
+        "require_port_methods": true
+      },
+      "exceptions": [],
+      "deterministic_rules": [
+        {
+          "rule_id": "SOLID_DIP_LAYER_DEPENDENCY",
+          "principle": "DIP",
+          "check": "architecture_governance",
+          "description": "Reuses architecture_governance forbidden dependency checks for library/application/adapters/composition direction.",
+          "blocking": true
+        },
+        {
+          "rule_id": "SOLID_DIP_INFRASTRUCTURE_LEAK",
+          "principle": "DIP",
+          "check": "architecture_governance",
+          "description": "Reuses architecture_governance forbidden import/domain isolation checks.",
+          "blocking": true
+        },
+        {
+          "rule_id": "SOLID_SOC_FORBIDDEN_BOUNDARY",
+          "principle": "SoC",
+          "check": "architecture_governance",
+          "description": "Reuses architecture_governance forbidden boundary checks.",
+          "blocking": true
+        },
+        {
+          "rule_id": "SOLID_LOW_COUPLING_CYCLE",
+          "principle": "LOW_COUPLING",
+          "check": "architecture_governance",
+          "description": "Reuses architecture_governance module/layer cycle detection.",
+          "blocking": true
+        },
+        {
+          "rule_id": "SOLID_SOC_UNMAPPED",
+          "principle": "SoC",
+          "check": "architecture_governance",
+          "description": "Unmapped/ambiguous modules are explicit unresolved findings.",
+          "blocking": false
+        },
+        {
+          "rule_id": "SOLID_DIP_UNRESOLVED_IMPORT",
+          "principle": "DIP",
+          "check": "architecture_governance",
+          "description": "Unresolved imports/parse errors are explicit findings.",
+          "blocking": false
+        },
+        {
+          "rule_id": "SOLID_PROVENANCE_UNKNOWN",
+          "principle": "PROVENANCE",
+          "check": "architecture_governance",
+          "description": "Provenance/non-git/dirty states are explicit and cannot PASS.",
+          "blocking": true
+        },
+        {
+          "rule_id": "SOLID_ISP_FAT_INTERFACE",
+          "principle": "ISP",
+          "check": "solid_static",
+          "description": "Python port interface classes are compared with thresholds.isp_max_port_methods as a declared surface-size indicator; skipped when no ports layer exists.",
+          "blocking": true
+        },
+        {
+          "rule_id": "SOLID_LSP_ADAPTER_PORT_METHODS",
+          "principle": "LSP",
+          "check": "solid_static",
+          "description": "Python adapters implementing a port must define every port method; skipped when no ports layer exists.",
+          "blocking": true
+        },
+        {
+          "rule_id": "SOLID_DIP_ADAPTER_REGISTRATION",
+          "principle": "DIP",
+          "check": "solid_static",
+          "description": "Python port-implementing adapters must be referenced in composition files; skipped when no ports layer exists.",
+          "blocking": true
+        },
+        {
+          "rule_id": "SOLID_DIP_PORT_WITHOUT_ADAPTER",
+          "principle": "DIP",
+          "check": "solid_static",
+          "description": "Port interfaces with no discovered adapter implementation are unresolved/PARTIAL.",
+          "blocking": false
+        },
+        {
+          "rule_id": "SOLID_LSP_BEHAVIORAL_CONTRACT",
+          "principle": "LSP",
+          "check": "adapter_contract",
+          "description": "ContractSuite verifies declared capabilities and behavior for supplied adapters; not run by the static repository probe unless contract results are supplied.",
+          "blocking": true
+        },
+        {
+          "rule_id": "SOLID_OCP_EXTENSION_ADAPTER",
+          "principle": "OCP",
+          "check": "adapter_contract",
+          "description": "OCP extension is verified by the extension fixture and enforced partially through layer direction and adapter registration; not statically complete.",
+          "blocking": false
+        },
+        {
+          "rule_id": "SOLID_SOC_MODULE_BOUNDARY",
+          "principle": "SoC",
+          "check": "module_architecture",
+          "description": "When module policy is supplied, module_architecture forbidden cross-context/prefix violations are mapped and ratcheted using its existing baseline.",
+          "blocking": true
+        },
+        {
+          "rule_id": "SOLID_PROVENANCE_BASELINE",
+          "principle": "PROVENANCE",
+          "check": "module_architecture",
+          "description": "module_architecture baseline missing/digest mismatch fails closed.",
+          "blocking": true
+        }
+      ],
+      "qualitative_review_item_ids": [
+        "REVIEW-SRP-01",
+        "REVIEW-OCP-01",
+        "REVIEW-LSP-01",
+        "REVIEW-ISP-01",
+        "REVIEW-DIP-01",
+        "REVIEW-DRY-01",
+        "REVIEW-KISS-01",
+        "REVIEW-YAGNI-01",
+        "REVIEW-SOC-01",
+        "REVIEW-HIGH_COHESION-01",
+        "REVIEW-LOW_COUPLING-01"
+      ]
+    },
+    "infrastructure": {
+      "description": "Infrastructure/adapter repository profile: ports and adapters (adapters/infrastructure), optional core layers, and composition scripts with provider/domain isolation.",
+      "architecture_profile": {
+        "schema_version": "alphadev.engineering-architecture/1",
+        "record_type": "profile",
+        "profile": "utility",
+        "project_id": "solid-profile-infrastructure",
+        "repository_id": "solid-profile-infrastructure",
+        "layers": {
+          "domain": [
+            "domain/**",
+            "src/domain/**"
+          ],
+          "application": [
+            "application/**",
+            "src/application/**"
+          ],
+          "ports": [
+            "ports/**",
+            "src/ports/**"
+          ],
+          "adapters": [
+            "adapters/**",
+            "src/adapters/**",
+            "infrastructure/**",
+            "infra/**"
+          ],
+          "composition": [
+            "composition/**",
+            "src/composition/**",
+            "scripts/**",
+            "bin/**"
+          ]
+        },
+        "allowed_dependencies": {
+          "domain": [],
+          "application": [
+            "domain",
+            "ports"
+          ],
+          "ports": [
+            "domain"
+          ],
+          "adapters": [
+            "domain",
+            "application",
+            "ports"
+          ],
+          "composition": [
+            "domain",
+            "application",
+            "ports",
+            "adapters"
+          ]
+        },
+        "forbidden_imports": [
+          {
+            "layer": "domain",
+            "patterns": [
+              "sqlite3",
+              "psycopg*",
+              "requests",
+              "httpx*",
+              "urllib*",
+              "subprocess",
+              "boto3*",
+              "redis*",
+              "temporalio*"
+            ],
+            "reason": "domain must not depend on I/O or provider infrastructure"
+          }
+        ],
+        "forbidden_boundaries": [
+          {
+            "from_layer": "domain",
+            "to_layer": "adapters",
+            "reason": "domain is independent of infrastructure adapters"
+          },
+          {
+            "from_layer": "domain",
+            "to_layer": "composition",
+            "reason": "domain is independent of composition roots"
+          }
+        ],
+        "cycles_policy": {
+          "policy": "forbid",
+          "scope": "module"
+        },
+        "domain_isolation": {
+          "enabled": true,
+          "forbidden_external": [
+            "sqlite3",
+            "psycopg*",
+            "requests",
+            "httpx*",
+            "urllib*",
+            "subprocess",
+            "boto3*",
+            "redis*",
+            "temporalio*"
+          ],
+          "forbid_other_layers": true
+        },
+        "exceptions": [],
+        "validation_method": {
+          "name": "static-import-graph",
+          "languages": [
+            "python"
+          ],
+          "source_roots": [
+            "."
+          ],
+          "exclude": [
+            ".git/**",
+            "**/__pycache__/**",
+            "**/.venv/**",
+            "**/node_modules/**",
+            "tests/**",
+            "**/tests/**",
+            "**/*.test.*",
+            "**/*.spec.*"
+          ],
+          "import_roots": [
+            "."
+          ],
+          "ignore_type_only": false
+        },
+        "enforcement_level": "blocking"
+      },
+      "thresholds": {
+        "isp_max_port_methods": 4
+      },
+      "adapter_contract": {
+        "enabled": true,
+        "rationale": "Infrastructure ports/adapters are checked for interface surface, method coverage, composition registration and behavioral contracts.",
+        "language": "python",
+        "port_layer": "ports",
+        "adapter_layer": "adapters",
+        "composition_layer": "composition",
+        "require_registration": true,
+        "require_port_methods": true
+      },
+      "exceptions": [],
+      "deterministic_rules": [
+        {
+          "rule_id": "SOLID_DIP_LAYER_DEPENDENCY",
+          "principle": "DIP",
+          "check": "architecture_governance",
+          "description": "Reuses architecture_governance forbidden dependency checks for infrastructure layer direction.",
+          "blocking": true
+        },
+        {
+          "rule_id": "SOLID_DIP_INFRASTRUCTURE_LEAK",
+          "principle": "DIP",
+          "check": "architecture_governance",
+          "description": "Reuses architecture_governance forbidden import/domain isolation checks.",
+          "blocking": true
+        },
+        {
+          "rule_id": "SOLID_SOC_FORBIDDEN_BOUNDARY",
+          "principle": "SoC",
+          "check": "architecture_governance",
+          "description": "Reuses architecture_governance forbidden boundary checks.",
+          "blocking": true
+        },
+        {
+          "rule_id": "SOLID_LOW_COUPLING_CYCLE",
+          "principle": "LOW_COUPLING",
+          "check": "architecture_governance",
+          "description": "Reuses architecture_governance module/layer cycle detection.",
+          "blocking": true
+        },
+        {
+          "rule_id": "SOLID_SOC_UNMAPPED",
+          "principle": "SoC",
+          "check": "architecture_governance",
+          "description": "Unmapped/ambiguous modules are explicit unresolved findings.",
+          "blocking": false
+        },
+        {
+          "rule_id": "SOLID_DIP_UNRESOLVED_IMPORT",
+          "principle": "DIP",
+          "check": "architecture_governance",
+          "description": "Unresolved imports/parse errors are explicit findings.",
+          "blocking": false
+        },
+        {
+          "rule_id": "SOLID_PROVENANCE_UNKNOWN",
+          "principle": "PROVENANCE",
+          "check": "architecture_governance",
+          "description": "Provenance/non-git/dirty states are explicit and cannot PASS.",
+          "blocking": true
+        },
+        {
+          "rule_id": "SOLID_ISP_FAT_INTERFACE",
+          "principle": "ISP",
+          "check": "solid_static",
+          "description": "Python port interface classes are compared with thresholds.isp_max_port_methods as a declared surface-size indicator.",
+          "blocking": true
+        },
+        {
+          "rule_id": "SOLID_LSP_ADAPTER_PORT_METHODS",
+          "principle": "LSP",
+          "check": "solid_static",
+          "description": "Python adapters implementing a port must define every port method.",
+          "blocking": true
+        },
+        {
+          "rule_id": "SOLID_DIP_ADAPTER_REGISTRATION",
+          "principle": "DIP",
+          "check": "solid_static",
+          "description": "Python port-implementing adapters must be referenced in composition files.",
+          "blocking": true
+        },
+        {
+          "rule_id": "SOLID_DIP_PORT_WITHOUT_ADAPTER",
+          "principle": "DIP",
+          "check": "solid_static",
+          "description": "Port interfaces with no discovered adapter implementation are unresolved/PARTIAL.",
+          "blocking": false
+        },
+        {
+          "rule_id": "SOLID_LSP_BEHAVIORAL_CONTRACT",
+          "principle": "LSP",
+          "check": "adapter_contract",
+          "description": "ContractSuite verifies declared capabilities and behavior for supplied adapters.",
+          "blocking": true
+        },
+        {
+          "rule_id": "SOLID_OCP_EXTENSION_ADAPTER",
+          "principle": "OCP",
+          "check": "adapter_contract",
+          "description": "Partial deterministic OCP support via layer direction, adapter registration and extension fixture.",
+          "blocking": false
+        },
+        {
+          "rule_id": "SOLID_SOC_MODULE_BOUNDARY",
+          "principle": "SoC",
+          "check": "module_architecture",
+          "description": "Optional module_architecture bounded-context policy reuse when supplied.",
+          "blocking": true
+        },
+        {
+          "rule_id": "SOLID_PROVENANCE_BASELINE",
+          "principle": "PROVENANCE",
+          "check": "module_architecture",
+          "description": "Optional module_architecture baseline missing/digest mismatch fails closed.",
+          "blocking": true
+        }
+      ],
+      "qualitative_review_item_ids": [
+        "REVIEW-SRP-01",
+        "REVIEW-OCP-01",
+        "REVIEW-LSP-01",
+        "REVIEW-ISP-01",
+        "REVIEW-DIP-01",
+        "REVIEW-DRY-01",
+        "REVIEW-KISS-01",
+        "REVIEW-YAGNI-01",
+        "REVIEW-SOC-01",
+        "REVIEW-HIGH_COHESION-01",
+        "REVIEW-LOW_COUPLING-01"
+      ]
+    },
+    "documentation": {
+      "description": "Documentation repository profile: Markdown/docs and optional Python tooling under docs/ and scripts/; SOLID is mostly qualitative, architecture checks apply only when Python tooling exists.",
+      "architecture_profile": {
+        "schema_version": "alphadev.engineering-architecture/1",
+        "record_type": "profile",
+        "profile": "documentation",
+        "project_id": "solid-profile-documentation",
+        "repository_id": "solid-profile-documentation",
+        "layers": {
+          "application": [
+            "docs/**"
+          ],
+          "composition": [
+            "scripts/**"
+          ]
+        },
+        "allowed_dependencies": {
+          "application": [],
+          "composition": [
+            "application"
+          ]
+        },
+        "forbidden_imports": [],
+        "forbidden_boundaries": [
+          {
+            "from_layer": "application",
+            "to_layer": "composition",
+            "reason": "documentation application content must not depend on composition scripts"
+          }
+        ],
+        "cycles_policy": {
+          "policy": "forbid",
+          "scope": "module"
+        },
+        "domain_isolation": {
+          "enabled": false,
+          "forbidden_external": [],
+          "forbid_other_layers": true
+        },
+        "exceptions": [],
+        "validation_method": {
+          "name": "static-import-graph",
+          "languages": [
+            "python"
+          ],
+          "source_roots": [
+            "."
+          ],
+          "exclude": [
+            ".git/**",
+            "**/__pycache__/**",
+            "**/.venv/**",
+            "**/node_modules/**",
+            "tests/**",
+            "**/tests/**",
+            "**/*.test.*",
+            "**/*.spec.*"
+          ],
+          "import_roots": [
+            "."
+          ],
+          "ignore_type_only": false
+        },
+        "enforcement_level": "blocking"
+      },
+      "thresholds": {
+        "isp_max_port_methods": 4
+      },
+      "adapter_contract": {
+        "enabled": false,
+        "rationale": "Documentation repositories have no runtime port/adapter layer by default; any Python tooling is checked for layer/cycle direction only, and SOLID quality is qualitative."
+      },
+      "exceptions": [],
+      "deterministic_rules": [
+        {
+          "rule_id": "SOLID_DIP_LAYER_DEPENDENCY",
+          "principle": "DIP",
+          "check": "architecture_governance",
+          "description": "Reuses architecture_governance dependency direction checks for optional documentation Python tooling.",
+          "blocking": true
+        },
+        {
+          "rule_id": "SOLID_SOC_FORBIDDEN_BOUNDARY",
+          "principle": "SoC",
+          "check": "architecture_governance",
+          "description": "Reuses architecture_governance forbidden boundary checks for docs/scripts.",
+          "blocking": true
+        },
+        {
+          "rule_id": "SOLID_LOW_COUPLING_CYCLE",
+          "principle": "LOW_COUPLING",
+          "check": "architecture_governance",
+          "description": "Reuses architecture_governance module cycle detection.",
+          "blocking": true
+        },
+        {
+          "rule_id": "SOLID_SOC_UNMAPPED",
+          "principle": "SoC",
+          "check": "architecture_governance",
+          "description": "Unmapped Python modules are explicit unresolved findings.",
+          "blocking": false
+        },
+        {
+          "rule_id": "SOLID_DIP_UNRESOLVED_IMPORT",
+          "principle": "DIP",
+          "check": "architecture_governance",
+          "description": "Unresolved imports/parse errors are explicit findings.",
+          "blocking": false
+        },
+        {
+          "rule_id": "SOLID_PROVENANCE_UNKNOWN",
+          "principle": "PROVENANCE",
+          "check": "architecture_governance",
+          "description": "No Python files yields NOT_RUN; provenance/non-git/dirty states cannot PASS.",
+          "blocking": true
+        },
+        {
+          "rule_id": "SOLID_SOC_MODULE_BOUNDARY",
+          "principle": "SoC",
+          "check": "module_architecture",
+          "description": "Optional module_architecture bounded-context policy reuse when supplied.",
+          "blocking": true
+        },
+        {
+          "rule_id": "SOLID_PROVENANCE_BASELINE",
+          "principle": "PROVENANCE",
+          "check": "module_architecture",
+          "description": "Optional module_architecture baseline missing/digest mismatch fails closed.",
+          "blocking": true
+        }
+      ],
+      "qualitative_review_item_ids": [
+        "REVIEW-SRP-01",
+        "REVIEW-OCP-01",
+        "REVIEW-LSP-01",
+        "REVIEW-ISP-01",
+        "REVIEW-DIP-01",
+        "REVIEW-DRY-01",
+        "REVIEW-KISS-01",
+        "REVIEW-YAGNI-01",
+        "REVIEW-SOC-01",
+        "REVIEW-HIGH_COHESION-01",
+        "REVIEW-LOW_COUPLING-01"
+      ]
+    }
+  },
+  "adoption": {
+    "mode": "ratchet",
+    "existing_debt_policy": "Existing violations remain visible with baseline_status='baselined' and are ratcheted; they are never hidden or treated as accepted architecture.",
+    "new_violations_policy": "New unauthorized findings or policy/baseline digest mismatches fail closed; baseline refresh requires explicit review and is never automatic.",
+    "module_architecture": {
+      "policy_path": "architecture/module-boundaries.json",
+      "baseline_path": "architecture/dependency-baseline.json",
+      "usage": "Passed via --module-policy/--module-baseline or check_repository(module_policy=..., module_baseline=...); the existing bounded-context policy and baseline are reused unchanged and their debt remains visible."
+    }
+  },
+  "notes": [
+    "solid_compliance_percentage is always null; no numeric SOLID score is computed or implied by any receipt status.",
+    "Deterministic checks are limited to configured static import/layer/cycle/registration/method-name/surface-count and declared behavioral contract cases.",
+    "Qualitative review items are returned separately as REVIEW_REQUIRED and are never counted as PASS evidence.",
+    "Embedded adoption_baseline records measured legacy debt only; new violations fail until deliberately resolved or re-baselined under review.",
+    "No network access, credential reads or external writes are performed by tools.solid_governance."
+  ],
+  "adoption_baseline": {
+    "schema": "alphadev.solid-adoption-baseline/v1",
+    "profile": "library",
+    "policy_digest_sha256": "993f06a1dbe2bba8b326d883e868f6cfc661cf2e927e6e260d6b91743ee75671",
+    "baseline_violations": [
+      {
+        "key": "SOLID_DIP_LAYER_DEPENDENCY|FORBIDDEN_DEPENDENCY|tools/release_smoke.py|scripts/bootstrap.py|scripts.bootstrap",
+        "rule": "SOLID_DIP_LAYER_DEPENDENCY",
+        "principle": "DIP",
+        "path": "tools/release_smoke.py",
+        "severity": "error",
+        "code": "FORBIDDEN_DEPENDENCY"
+      },
+      {
+        "key": "SOLID_DIP_LAYER_DEPENDENCY|FORBIDDEN_DEPENDENCY|tools/release_smoke.py|scripts/install_codex.py|scripts.install_codex",
+        "rule": "SOLID_DIP_LAYER_DEPENDENCY",
+        "principle": "DIP",
+        "path": "tools/release_smoke.py",
+        "severity": "error",
+        "code": "FORBIDDEN_DEPENDENCY"
+      },
+      {
+        "key": "SOLID_DIP_LAYER_DEPENDENCY|FORBIDDEN_DEPENDENCY|tools/release_smoke.py|scripts/interview.py|scripts.interview",
+        "rule": "SOLID_DIP_LAYER_DEPENDENCY",
+        "principle": "DIP",
+        "path": "tools/release_smoke.py",
+        "severity": "error",
+        "code": "FORBIDDEN_DEPENDENCY"
+      },
+      {
+        "key": "SOLID_LOW_COUPLING_CYCLE|CIRCULAR_DEPENDENCY|factory/src/agent_factory/harness/__init__.py|factory/src/agent_factory/harness/coordinator.py|factory/src/agent_factory/harness/__init__.py,factory/src/agent_factory/harness/coordinator.py",
+        "rule": "SOLID_LOW_COUPLING_CYCLE",
+        "principle": "LOW_COUPLING",
+        "path": "factory/src/agent_factory/harness/__init__.py",
+        "severity": "error",
+        "code": "CIRCULAR_DEPENDENCY"
+      },
+      {
+        "key": "SOLID_LOW_COUPLING_CYCLE|CIRCULAR_DEPENDENCY|tools/document_maintenance.py|tools/document_worker.py|tools/document_maintenance.py,tools/document_worker.py",
+        "rule": "SOLID_LOW_COUPLING_CYCLE",
+        "principle": "LOW_COUPLING",
+        "path": "tools/document_maintenance.py",
+        "severity": "error",
+        "code": "CIRCULAR_DEPENDENCY"
+      }
+    ],
+    "repository_id": "yura4gus/alpha-wiki-creator",
+    "generated_at": "2026-12-24T00:00:00Z",
+    "notes": [
+      "Baseline entries are measured legacy debt only; they remain visible with baseline_status='baselined'.",
+      "Refresh only under review; new errors or policy digest drift fail closed."
+    ]
+  }
+}

@@ -1,0 +1,803 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://alpha-wiki.local/contracts/solid-engineering-policy.schema.json",
+  "title": "AlphaDev SOLID and Engineering Policy, Adoption Baseline and Validation Receipt",
+  "description": "Machine-readable contract for architecture/solid-policy.json, adoption baselines, static SOLID receipts and behavioral adapter contract receipts. Deterministic rules and qualitative review-required items are separated explicitly. solid_compliance_percentage is always null: no SOLID compliance percentage is computed or claimed.",
+  "oneOf": [
+    { "$ref": "#/$defs/policy" },
+    { "$ref": "#/$defs/adoption_baseline" },
+    { "$ref": "#/$defs/receipt" },
+    { "$ref": "#/$defs/contract_receipt" }
+  ],
+  "$defs": {
+    "nonEmptyText": {
+      "type": "string",
+      "minLength": 1,
+      "maxLength": 2000,
+      "pattern": "^[^\\u0000-\\u001f\\u007f]+$"
+    },
+    "shortText": {
+      "type": "string",
+      "minLength": 1,
+      "maxLength": 500,
+      "pattern": "^[^\\u0000-\\u001f\\u007f]+$"
+    },
+    "relativePath": {
+      "type": "string",
+      "minLength": 1,
+      "maxLength": 400,
+      "not": {
+        "anyOf": [
+          { "pattern": "^/" },
+          { "pattern": "^~" },
+          { "pattern": "^[A-Za-z]:" },
+          { "pattern": "\\\\" },
+          { "pattern": "(^|/)\\.\\.(/|$)" }
+        ]
+      }
+    },
+    "findingPath": {
+      "type": "string",
+      "minLength": 1,
+      "maxLength": 400,
+      "not": {
+        "anyOf": [
+          { "pattern": "^/" },
+          { "pattern": "^~" },
+          { "pattern": "^[A-Za-z]:" },
+          { "pattern": "\\\\" },
+          { "pattern": "(^|/)\\.\\.(/|$)" }
+        ]
+      }
+    },
+    "sha256": { "type": "string", "pattern": "^[0-9a-f]{64}$" },
+    "sha40": { "type": "string", "pattern": "^[0-9a-f]{40}$" },
+    "sha40OrUnknown": {
+      "oneOf": [
+        { "$ref": "#/$defs/sha40" },
+        { "const": "UNKNOWN" }
+      ]
+    },
+    "timestamp": { "type": "string", "format": "date-time" },
+    "principleId": {
+      "enum": [
+        "SRP",
+        "OCP",
+        "LSP",
+        "ISP",
+        "DIP",
+        "DRY",
+        "KISS",
+        "YAGNI",
+        "SoC",
+        "HIGH_COHESION",
+        "LOW_COUPLING"
+      ]
+    },
+    "findingPrinciple": {
+      "enum": [
+        "SRP",
+        "OCP",
+        "LSP",
+        "ISP",
+        "DIP",
+        "DRY",
+        "KISS",
+        "YAGNI",
+        "SoC",
+        "HIGH_COHESION",
+        "LOW_COUPLING",
+        "PROVENANCE",
+        "UNKNOWN"
+      ]
+    },
+    "profileName": {
+      "enum": [
+        "backend-hexagonal",
+        "frontend",
+        "library",
+        "infrastructure",
+        "documentation"
+      ]
+    },
+    "deterministicCheck": {
+      "enum": [
+        "architecture_governance",
+        "module_architecture",
+        "solid_static",
+        "adapter_contract"
+      ]
+    },
+    "exception": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["id", "owner", "reason", "scope", "expires_at", "approval_ref"],
+      "properties": {
+        "id": { "$ref": "#/$defs/shortText" },
+        "owner": { "$ref": "#/$defs/shortText" },
+        "reason": { "$ref": "#/$defs/shortText" },
+        "scope": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": ["path", "rule"],
+          "properties": {
+            "path": { "$ref": "#/$defs/relativePath" },
+            "rule": { "$ref": "#/$defs/shortText" },
+            "specifier": { "$ref": "#/$defs/shortText" }
+          }
+        },
+        "expires_at": { "$ref": "#/$defs/timestamp" },
+        "approval_ref": { "$ref": "#/$defs/shortText" }
+      }
+    },
+    "deterministicRule": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["rule_id", "principle", "check", "description", "blocking"],
+      "properties": {
+        "rule_id": { "$ref": "#/$defs/shortText" },
+        "principle": { "$ref": "#/$defs/findingPrinciple" },
+        "check": { "$ref": "#/$defs/deterministicCheck" },
+        "description": { "$ref": "#/$defs/nonEmptyText" },
+        "blocking": { "type": "boolean" }
+      }
+    },
+    "qualitativeReviewItem": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["review_id", "principle", "question", "evidence_expected"],
+      "properties": {
+        "review_id": { "$ref": "#/$defs/shortText" },
+        "principle": { "$ref": "#/$defs/principleId" },
+        "question": { "$ref": "#/$defs/nonEmptyText" },
+        "evidence_expected": { "$ref": "#/$defs/nonEmptyText" }
+      }
+    },
+    "adapterContractConfig": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["enabled", "rationale"],
+      "properties": {
+        "enabled": { "type": "boolean" },
+        "rationale": { "$ref": "#/$defs/nonEmptyText" },
+        "language": { "enum": ["python", "typescript", "javascript"] },
+        "port_layer": { "type": "string", "minLength": 1 },
+        "adapter_layer": { "type": "string", "minLength": 1 },
+        "composition_layer": { "type": "string", "minLength": 1 },
+        "require_registration": { "type": "boolean" },
+        "require_port_methods": { "type": "boolean" }
+      },
+      "allOf": [
+        {
+          "if": { "properties": { "enabled": { "const": true } } },
+          "then": {
+            "required": [
+              "language",
+              "port_layer",
+              "adapter_layer",
+              "composition_layer",
+              "require_registration",
+              "require_port_methods"
+            ]
+          }
+        }
+      ]
+    },
+    "profile": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "description",
+        "architecture_profile",
+        "thresholds",
+        "adapter_contract",
+        "exceptions",
+        "deterministic_rules",
+        "qualitative_review_item_ids"
+      ],
+      "properties": {
+        "description": { "$ref": "#/$defs/nonEmptyText" },
+        "architecture_profile": {
+          "type": "object",
+          "description": "Embedded alphadev.engineering-architecture/1 profile validated by tools.architecture_governance.validate_profile; exceptions must be empty here and declared on the SOLID profile."
+        },
+        "thresholds": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": ["isp_max_port_methods"],
+          "properties": {
+            "isp_max_port_methods": { "type": "integer", "minimum": 1, "maximum": 50 }
+          }
+        },
+        "adapter_contract": { "$ref": "#/$defs/adapterContractConfig" },
+        "exceptions": {
+          "type": "array",
+          "items": { "$ref": "#/$defs/exception" }
+        },
+        "deterministic_rules": {
+          "type": "array",
+          "minItems": 1,
+          "items": { "$ref": "#/$defs/deterministicRule" }
+        },
+        "qualitative_review_item_ids": {
+          "type": "array",
+          "minItems": 1,
+          "uniqueItems": true,
+          "items": { "$ref": "#/$defs/shortText" }
+        }
+      }
+    },
+    "baselineViolation": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["key", "rule", "principle", "path", "severity"],
+      "properties": {
+        "key": { "$ref": "#/$defs/nonEmptyText" },
+        "rule": { "$ref": "#/$defs/shortText" },
+        "principle": { "$ref": "#/$defs/findingPrinciple" },
+        "path": { "$ref": "#/$defs/findingPath" },
+        "code": { "$ref": "#/$defs/shortText" },
+        "severity": { "enum": ["error", "unresolved", "warning", "info"] }
+      }
+    },
+    "adoption_baseline": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["schema", "profile", "policy_digest_sha256", "baseline_violations"],
+      "properties": {
+        "schema": { "const": "alphadev.solid-adoption-baseline/v1" },
+        "profile": { "$ref": "#/$defs/profileName" },
+        "repository_id": { "$ref": "#/$defs/shortText" },
+        "generated_at": { "$ref": "#/$defs/timestamp" },
+        "policy_digest_sha256": { "$ref": "#/$defs/sha256" },
+        "baseline_violations": {
+          "type": "array",
+          "items": { "$ref": "#/$defs/baselineViolation" }
+        },
+        "notes": {
+          "type": "array",
+          "items": { "$ref": "#/$defs/nonEmptyText" }
+        }
+      }
+    },
+    "policy": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "schema",
+        "policy_id",
+        "version",
+        "status",
+        "default_profile",
+        "solid_compliance_percentage",
+        "solid_compliance_claimed",
+        "principles",
+        "qualitative_review_items",
+        "profiles",
+        "adoption"
+      ],
+      "properties": {
+        "schema": { "const": "alphadev.solid-engineering-policy/v1" },
+        "policy_id": { "$ref": "#/$defs/shortText" },
+        "version": { "type": "integer", "minimum": 1 },
+        "status": { "$ref": "#/$defs/shortText" },
+        "created_for": { "$ref": "#/$defs/shortText" },
+        "base_commit": { "$ref": "#/$defs/sha40" },
+        "decision_reference": { "$ref": "#/$defs/shortText" },
+        "status_semantics": { "$ref": "#/$defs/nonEmptyText" },
+        "default_profile": { "$ref": "#/$defs/profileName" },
+        "solid_compliance_percentage": { "type": "null" },
+        "solid_compliance_claimed": { "const": false },
+        "principles": {
+          "type": "array",
+          "minItems": 11,
+          "items": {
+            "type": "object",
+            "additionalProperties": false,
+            "required": ["id", "name", "summary", "deterministic_scope", "qualitative_scope"],
+            "properties": {
+              "id": { "$ref": "#/$defs/principleId" },
+              "name": { "$ref": "#/$defs/shortText" },
+              "summary": { "$ref": "#/$defs/nonEmptyText" },
+              "deterministic_scope": { "$ref": "#/$defs/nonEmptyText" },
+              "qualitative_scope": { "$ref": "#/$defs/nonEmptyText" }
+            }
+          }
+        },
+        "qualitative_review_items": {
+          "type": "array",
+          "minItems": 1,
+          "items": { "$ref": "#/$defs/qualitativeReviewItem" }
+        },
+        "profiles": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "backend-hexagonal",
+            "frontend",
+            "library",
+            "infrastructure",
+            "documentation"
+          ],
+          "properties": {
+            "backend-hexagonal": { "$ref": "#/$defs/profile" },
+            "frontend": { "$ref": "#/$defs/profile" },
+            "library": { "$ref": "#/$defs/profile" },
+            "infrastructure": { "$ref": "#/$defs/profile" },
+            "documentation": { "$ref": "#/$defs/profile" }
+          }
+        },
+        "adoption": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "mode",
+            "existing_debt_policy",
+            "new_violations_policy",
+            "module_architecture"
+          ],
+          "properties": {
+            "mode": { "const": "ratchet" },
+            "existing_debt_policy": { "$ref": "#/$defs/nonEmptyText" },
+            "new_violations_policy": { "$ref": "#/$defs/nonEmptyText" },
+            "module_architecture": {
+              "type": "object",
+              "additionalProperties": false,
+              "required": ["policy_path", "baseline_path"],
+              "properties": {
+                "policy_path": { "$ref": "#/$defs/relativePath" },
+                "baseline_path": { "$ref": "#/$defs/relativePath" },
+                "usage": { "$ref": "#/$defs/nonEmptyText" }
+              }
+            }
+          }
+        },
+        "adoption_baseline": { "$ref": "#/$defs/adoption_baseline" },
+        "notes": {
+          "type": "array",
+          "items": { "$ref": "#/$defs/nonEmptyText" }
+        }
+      }
+    },
+    "finding": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["rule", "principle", "path", "message", "severity", "evidence_refs"],
+      "properties": {
+        "rule": { "$ref": "#/$defs/shortText" },
+        "principle": { "$ref": "#/$defs/findingPrinciple" },
+        "path": { "$ref": "#/$defs/findingPath" },
+        "message": { "$ref": "#/$defs/nonEmptyText" },
+        "severity": { "enum": ["error", "unresolved", "warning", "info"] },
+        "evidence_refs": {
+          "type": "array",
+          "minItems": 1,
+          "items": { "$ref": "#/$defs/shortText" }
+        },
+        "code": { "$ref": "#/$defs/shortText" },
+        "line": { "type": "integer", "minimum": 1 },
+        "target": { "$ref": "#/$defs/shortText" },
+        "specifier": { "$ref": "#/$defs/shortText" },
+        "source": { "$ref": "#/$defs/shortText" },
+        "cycle": {
+          "type": "array",
+          "minItems": 1,
+          "items": { "$ref": "#/$defs/shortText" }
+        },
+        "source_check": { "$ref": "#/$defs/deterministicCheck" },
+        "baseline_status": { "enum": ["new", "baselined", "not_applicable"] },
+        "key": { "$ref": "#/$defs/nonEmptyText" }
+      }
+    },
+    "check": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["id", "status", "detail"],
+      "properties": {
+        "id": { "$ref": "#/$defs/shortText" },
+        "status": { "enum": ["PASS", "FAIL", "PARTIAL", "NOT_RUN", "UNKNOWN", "SKIPPED"] },
+        "detail": { "$ref": "#/$defs/shortText" }
+      }
+    },
+    "receipt": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "schema",
+        "tool",
+        "command",
+        "status",
+        "status_scope",
+        "observed_at",
+        "source_sha",
+        "baseline_sha",
+        "evidence_ref",
+        "evidence_refs",
+        "repository",
+        "profile",
+        "policy_id",
+        "policy_digest_sha256",
+        "findings",
+        "baseline_comparison",
+        "exceptions",
+        "checks",
+        "architecture_validation",
+        "module_architecture",
+        "adapter_contract",
+        "metrics",
+        "qualitative_review_items",
+        "limitations",
+        "claims"
+      ],
+      "properties": {
+        "schema": { "const": "alphadev.solid-engineering-receipt/v1" },
+        "tool": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": ["name", "version", "stdlib_only"],
+          "properties": {
+            "name": { "const": "tools.solid_governance" },
+            "version": { "$ref": "#/$defs/shortText" },
+            "stdlib_only": { "const": true }
+          }
+        },
+        "command": { "const": "check" },
+        "status": { "enum": ["PASS", "FAIL", "PARTIAL", "NOT_RUN", "UNKNOWN"] },
+        "status_scope": { "const": "solid-policy-static-ratchet-only" },
+        "observed_at": { "$ref": "#/$defs/timestamp" },
+        "source_sha": { "$ref": "#/$defs/sha40OrUnknown" },
+        "baseline_sha": {
+          "oneOf": [
+            { "$ref": "#/$defs/sha40" },
+            { "type": "null" }
+          ]
+        },
+        "evidence_ref": { "$ref": "#/$defs/shortText" },
+        "evidence_refs": {
+          "type": "array",
+          "minItems": 1,
+          "items": { "$ref": "#/$defs/shortText" }
+        },
+        "repository": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": ["commit_sha", "branch", "dirty", "dirty_entry_count", "git_available"],
+          "properties": {
+            "commit_sha": { "$ref": "#/$defs/sha40OrUnknown" },
+            "branch": { "$ref": "#/$defs/shortText" },
+            "dirty": { "type": ["boolean", "null"] },
+            "dirty_entry_count": { "type": ["integer", "null"], "minimum": 0 },
+            "git_available": { "type": "boolean" }
+          }
+        },
+        "profile": { "$ref": "#/$defs/profileName" },
+        "policy_id": { "$ref": "#/$defs/shortText" },
+        "policy_digest_sha256": { "$ref": "#/$defs/sha256" },
+        "findings": {
+          "type": "array",
+          "items": { "$ref": "#/$defs/finding" }
+        },
+        "baseline_comparison": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "baseline_present",
+            "baseline_source",
+            "baseline_profile",
+            "baseline_policy_digest_sha256",
+            "current_policy_digest_sha256",
+            "policy_digest_match",
+            "ignore_policy_digest",
+            "baseline_violation_count",
+            "current_violation_count",
+            "unchanged_violation_count",
+            "new_violation_count",
+            "resolved_violation_count",
+            "new_violation_keys",
+            "resolved_violation_keys",
+            "ratchet_ok",
+            "reason"
+          ],
+          "properties": {
+            "baseline_present": { "type": "boolean" },
+            "baseline_source": { "enum": ["explicit", "policy_embedded", "none"] },
+            "baseline_profile": { "oneOf": [{ "$ref": "#/$defs/profileName" }, { "type": "null" }] },
+            "baseline_policy_digest_sha256": { "oneOf": [{ "$ref": "#/$defs/sha256" }, { "type": "null" }] },
+            "current_policy_digest_sha256": { "$ref": "#/$defs/sha256" },
+            "policy_digest_match": { "type": ["boolean", "null"] },
+            "ignore_policy_digest": { "type": "boolean" },
+            "baseline_violation_count": { "type": "integer", "minimum": 0 },
+            "current_violation_count": { "type": "integer", "minimum": 0 },
+            "unchanged_violation_count": { "type": "integer", "minimum": 0 },
+            "new_violation_count": { "type": "integer", "minimum": 0 },
+            "resolved_violation_count": { "type": "integer", "minimum": 0 },
+            "new_violation_keys": { "type": "array", "items": { "$ref": "#/$defs/nonEmptyText" } },
+            "resolved_violation_keys": { "type": "array", "items": { "$ref": "#/$defs/nonEmptyText" } },
+            "ratchet_ok": { "type": "boolean" },
+            "reason": { "$ref": "#/$defs/shortText" }
+          }
+        },
+        "exceptions": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": ["applied", "suppressed_findings", "expired", "unused"],
+          "properties": {
+            "applied": { "type": "array", "items": { "type": "object" } },
+            "suppressed_findings": { "type": "array", "items": { "type": "object" } },
+            "expired": { "type": "array", "items": { "type": "object" } },
+            "unused": { "type": "array", "items": { "type": "object" } }
+          }
+        },
+        "checks": { "type": "array", "items": { "$ref": "#/$defs/check" } },
+        "architecture_validation": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "tool",
+            "status",
+            "file_count",
+            "edge_count",
+            "external_import_count",
+            "layer_counts",
+            "cycles",
+            "violations_total",
+            "profile_sha256",
+            "source_state",
+            "limitations"
+          ],
+          "properties": {
+            "tool": { "const": "architecture_governance" },
+            "status": { "enum": ["PASS", "FAIL", "PARTIAL", "NOT_RUN", "UNKNOWN"] },
+            "file_count": { "type": "integer", "minimum": 0 },
+            "edge_count": { "type": "integer", "minimum": 0 },
+            "external_import_count": { "type": "integer", "minimum": 0 },
+            "layer_counts": { "type": "object", "additionalProperties": { "type": "integer", "minimum": 0 } },
+            "cycles": { "type": "array", "items": { "type": "array", "items": { "type": "string" } } },
+            "violations_total": { "type": "integer", "minimum": 0 },
+            "profile_sha256": { "$ref": "#/$defs/sha256" },
+            "source_state": { "enum": ["clean", "dirty", "UNKNOWN"] },
+            "limitations": { "type": "array", "items": { "$ref": "#/$defs/nonEmptyText" } }
+          }
+        },
+        "module_architecture": {
+          "oneOf": [
+            { "type": "null" },
+            {
+              "type": "object",
+              "additionalProperties": false,
+              "required": [
+                "tool",
+                "status",
+                "policy_id",
+                "policy_digest_sha256",
+                "violation_count",
+                "module_count",
+                "module_edge_count",
+                "module_cycle_count",
+                "context_cycle_count",
+                "baseline_present",
+                "baseline_violation_count",
+                "new_violation_count",
+                "resolved_violation_count",
+                "ratchet_ok",
+                "reason"
+              ],
+              "properties": {
+                "tool": { "const": "tools.module_architecture" },
+                "status": { "enum": ["PASS", "FAIL"] },
+                "policy_id": { "$ref": "#/$defs/shortText" },
+                "policy_digest_sha256": { "$ref": "#/$defs/sha256" },
+                "violation_count": { "type": "integer", "minimum": 0 },
+                "module_count": { "type": "integer", "minimum": 0 },
+                "module_edge_count": { "type": "integer", "minimum": 0 },
+                "module_cycle_count": { "type": "integer", "minimum": 0 },
+                "context_cycle_count": { "type": "integer", "minimum": 0 },
+                "baseline_present": { "type": "boolean" },
+                "baseline_violation_count": { "type": "integer", "minimum": 0 },
+                "new_violation_count": { "type": "integer", "minimum": 0 },
+                "resolved_violation_count": { "type": "integer", "minimum": 0 },
+                "ratchet_ok": { "type": "boolean" },
+                "reason": { "$ref": "#/$defs/shortText" }
+              }
+            }
+          ]
+        },
+        "adapter_contract": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": ["static", "behavioral"],
+          "properties": {
+            "static": {
+              "type": "object",
+              "additionalProperties": false,
+              "required": [
+                "enabled",
+                "status",
+                "applicability",
+                "port_interface_count",
+                "adapter_class_count",
+                "registered_adapter_count",
+                "unregistered_adapter_count",
+                "unclassified_adapter_classes"
+              ],
+              "properties": {
+                "enabled": { "type": "boolean" },
+                "status": { "enum": ["PASS", "FAIL", "NOT_RUN", "SKIPPED", "PARTIAL"] },
+                "applicability": { "$ref": "#/$defs/shortText" },
+                "port_interface_count": { "type": "integer", "minimum": 0 },
+                "adapter_class_count": { "type": "integer", "minimum": 0 },
+                "registered_adapter_count": { "type": "integer", "minimum": 0 },
+                "unregistered_adapter_count": { "type": "integer", "minimum": 0 },
+                "unclassified_adapter_classes": {
+                  "type": "array",
+                  "items": { "$ref": "#/$defs/shortText" }
+                }
+              }
+            },
+            "behavioral": {
+              "oneOf": [
+                { "type": "null" },
+                {
+                  "type": "object",
+                  "additionalProperties": false,
+                  "required": ["status", "suite_count", "finding_count"],
+                  "properties": {
+                    "status": { "enum": ["PASS", "FAIL", "NOT_RUN", "PARTIAL"] },
+                    "suite_count": { "type": "integer", "minimum": 0 },
+                    "finding_count": { "type": "integer", "minimum": 0 }
+                  }
+                }
+              ]
+            }
+          }
+        },
+        "metrics": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "architecture_file_count",
+            "port_interface_count",
+            "port_method_counts",
+            "adapter_class_count",
+            "registered_adapter_count",
+            "unregistered_adapter_count"
+          ],
+          "properties": {
+            "architecture_file_count": { "type": "integer", "minimum": 0 },
+            "port_interface_count": { "type": "integer", "minimum": 0 },
+            "port_method_counts": { "type": "object", "additionalProperties": { "type": "integer", "minimum": 0 } },
+            "adapter_class_count": { "type": "integer", "minimum": 0 },
+            "registered_adapter_count": { "type": "integer", "minimum": 0 },
+            "unregistered_adapter_count": { "type": "integer", "minimum": 0 }
+          }
+        },
+        "qualitative_review_items": {
+          "type": "array",
+          "minItems": 1,
+          "items": {
+            "type": "object",
+            "additionalProperties": false,
+            "required": ["review_id", "principle", "question", "evidence_expected", "status"],
+            "properties": {
+              "review_id": { "$ref": "#/$defs/shortText" },
+              "principle": { "$ref": "#/$defs/principleId" },
+              "question": { "$ref": "#/$defs/nonEmptyText" },
+              "evidence_expected": { "$ref": "#/$defs/nonEmptyText" },
+              "status": { "const": "REVIEW_REQUIRED" }
+            }
+          }
+        },
+        "limitations": {
+          "type": "array",
+          "items": { "$ref": "#/$defs/nonEmptyText" }
+        },
+        "claims": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": ["solid_compliance_claimed", "solid_compliance_percentage", "claim_scope", "note"],
+          "properties": {
+            "solid_compliance_claimed": { "const": false },
+            "solid_compliance_percentage": { "type": "null" },
+            "claim_scope": { "const": "static-policy-and-ratchet-only" },
+            "note": { "$ref": "#/$defs/nonEmptyText" }
+          }
+        }
+      }
+    },
+    "contract_receipt": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "schema",
+        "tool",
+        "suite",
+        "status",
+        "observed_at",
+        "source_sha",
+        "evidence_ref",
+        "evidence_refs",
+        "adapter_results",
+        "findings",
+        "claims",
+        "limitations"
+      ],
+      "properties": {
+        "schema": { "const": "alphadev.adapter-contract-receipt/v1" },
+        "tool": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": ["name", "version", "stdlib_only"],
+          "properties": {
+            "name": { "const": "tools.solid_governance" },
+            "version": { "$ref": "#/$defs/shortText" },
+            "stdlib_only": { "const": true }
+          }
+        },
+        "suite": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": ["name", "port", "required_capabilities", "case_count"],
+          "properties": {
+            "name": { "$ref": "#/$defs/shortText" },
+            "port": { "$ref": "#/$defs/shortText" },
+            "required_capabilities": { "type": "array", "items": { "$ref": "#/$defs/shortText" } },
+            "case_count": { "type": "integer", "minimum": 0 }
+          }
+        },
+        "status": { "enum": ["PASS", "FAIL", "PARTIAL", "NOT_RUN", "UNKNOWN"] },
+        "observed_at": { "$ref": "#/$defs/timestamp" },
+        "source_sha": { "$ref": "#/$defs/sha40OrUnknown" },
+        "evidence_ref": { "$ref": "#/$defs/shortText" },
+        "evidence_refs": {
+          "type": "array",
+          "minItems": 1,
+          "items": { "$ref": "#/$defs/shortText" }
+        },
+        "adapter_results": {
+          "type": "array",
+          "minItems": 1,
+          "items": {
+            "type": "object",
+            "additionalProperties": false,
+            "required": ["adapter", "status", "capabilities", "cases", "findings"],
+            "properties": {
+              "adapter": { "$ref": "#/$defs/shortText" },
+              "status": { "enum": ["PASS", "FAIL", "NOT_RUN"] },
+              "capabilities": { "type": "object", "additionalProperties": { "type": "boolean" } },
+              "cases": {
+                "type": "array",
+                "items": {
+                  "type": "object",
+                  "additionalProperties": false,
+                  "required": ["name", "status", "message"],
+                  "properties": {
+                    "name": { "$ref": "#/$defs/shortText" },
+                    "status": { "enum": ["PASS", "FAIL"] },
+                    "message": { "type": "string", "maxLength": 2000 }
+                  }
+                }
+              },
+              "findings": { "type": "array", "items": { "$ref": "#/$defs/finding" } }
+            }
+          }
+        },
+        "findings": { "type": "array", "items": { "$ref": "#/$defs/finding" } },
+        "claims": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": ["solid_compliance_claimed", "solid_compliance_percentage", "claim_scope", "note"],
+          "properties": {
+            "solid_compliance_claimed": { "const": false },
+            "solid_compliance_percentage": { "type": "null" },
+            "claim_scope": { "const": "declared-contract-cases-only" },
+            "note": { "$ref": "#/$defs/nonEmptyText" }
+          }
+        },
+        "limitations": {
+          "type": "array",
+          "items": { "$ref": "#/$defs/nonEmptyText" }
+        }
+      }
+    }
+  }
+}
