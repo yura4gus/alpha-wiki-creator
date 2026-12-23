@@ -331,7 +331,8 @@
         "tools.architecture_governance",
         "tools.database_governance",
         "tools.data_boundaries",
-        "tools.canon_registry"
+        "tools.canon_registry",
+        "tools.ci_governance"
       ],
       "owned_paths": [
         "architecture/**",
