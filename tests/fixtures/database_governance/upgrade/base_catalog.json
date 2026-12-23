@@ -1,0 +1,25 @@
+{
+  "schema": "alphadev.postgres-catalog/1",
+  "schema_version": "1",
+  "tables": [
+    {
+      "name": "public.accounts",
+      "columns": [
+        {"name": "id", "type": "text", "not_null": true},
+        {"name": "tenant_id", "type": "text", "not_null": true},
+        {"name": "balance_minor", "type": "bigint", "not_null": true}
+      ],
+      "constraints": [
+        {"name": "accounts_pkey", "kind": "primary_key", "columns": ["id"]},
+        {"name": "accounts_balance_check", "kind": "check", "expression": "balance_minor >= 0"}
+      ],
+      "indexes": [
+        {"name": "accounts_tenant_idx", "unique": false, "columns": ["tenant_id"]}
+      ]
+    }
+  ],
+  "functions": [],
+  "grants": [
+    {"role": "app_user", "object_type": "table", "object": "public.accounts", "privileges": ["SELECT"]}
+  ]
+}

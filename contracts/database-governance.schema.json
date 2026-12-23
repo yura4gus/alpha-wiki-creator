@@ -1,0 +1,600 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://alpha-wiki.local/contracts/database-governance.schema.json",
+  "title": "AlphaDev Database Governance Profile and Receipt (AD-01-DB)",
+  "description": "Versioned SQL/database governance contract for PostgreSQL profiles (generic-postgres, financial-postgres) and deterministic validation receipts. financial-postgres encodes verified X2B mechanisms as policy concepts (ledger invariants, idempotent operations, atomic postings, balance/hold integrity, writer guard, tenant isolation, protected release compatibility). Those concepts are enforced only by the financial-postgres profile as static policy checks; this contract does not claim they are verified on X2B, Stage or production. A receipt never claims live PostgreSQL execution unless a read-only live inspection actually succeeded; missing live evidence stays NOT_RUN or UNKNOWN.",
+  "oneOf": [
+    { "$ref": "#/$defs/profile" },
+    { "$ref": "#/$defs/receipt" }
+  ],
+  "$defs": {
+    "schema_id": { "const": "alphadev.database-governance/1" },
+    "sha40_or_unresolved": {
+      "type": "string",
+      "pattern": "^(?:[0-9a-f]{40}|UNRESOLVED)$"
+    },
+    "sha256_or_unresolved": {
+      "type": "string",
+      "pattern": "^(?:[0-9a-f]{64}|UNRESOLVED)$"
+    },
+    "finite_status": {
+      "enum": ["PASS", "FAIL", "PARTIAL", "BLOCKED", "NOT_RUN", "UNKNOWN"]
+    },
+    "violation": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["code", "severity", "path", "rule", "message", "evidence"],
+      "properties": {
+        "code": { "type": "string", "minLength": 1 },
+        "severity": { "enum": ["CRITICAL", "HIGH", "MEDIUM", "LOW", "INFO"] },
+        "path": { "type": "string" },
+        "rule": { "type": "string", "minLength": 1 },
+        "message": { "type": "string", "minLength": 1 },
+        "evidence": { "type": "string" },
+        "migration_version": { "type": ["integer", "null"], "minimum": 1 }
+      }
+    },
+    "profile_scope": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["profile_only", "claims_live_verification"],
+      "properties": {
+        "profile_only": { "const": true },
+        "claims_live_verification": { "const": false }
+      }
+    },
+    "destructive_change": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["require_approval", "approval_required_fields", "blocked_on_critical_objects", "detect"],
+      "properties": {
+        "require_approval": { "type": "boolean" },
+        "approval_required_fields": {
+          "type": "array",
+          "items": { "type": "string", "minLength": 1 },
+          "minItems": 1,
+          "uniqueItems": true
+        },
+        "blocked_on_critical_objects": { "type": "boolean" },
+        "detect": {
+          "type": "array",
+          "items": {
+            "enum": [
+              "drop_table", "drop_column", "drop_schema", "drop_type", "drop_function",
+              "drop_index", "drop_trigger", "drop_constraint", "truncate",
+              "alter_type_narrowing", "dynamic_destructive_sql"
+            ]
+          },
+          "minItems": 1,
+          "uniqueItems": true
+        }
+      }
+    },
+    "migration_rules": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "filename_pattern", "revision_zero_pad", "require_contiguous_from_one",
+        "require_unique_versions", "require_forward_order",
+        "require_transaction_wrapper", "destructive_change"
+      ],
+      "properties": {
+        "filename_pattern": { "type": "string", "minLength": 1 },
+        "revision_zero_pad": { "type": "integer", "minimum": 1, "maximum": 12 },
+        "require_contiguous_from_one": { "type": "boolean" },
+        "require_unique_versions": { "type": "boolean" },
+        "require_forward_order": { "type": "boolean" },
+        "require_transaction_wrapper": { "type": "boolean" },
+        "destructive_change": { "$ref": "#/$defs/destructive_change" }
+      }
+    },
+    "catalog_policy": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["schema", "fingerprint_algorithm", "schema_version_required"],
+      "properties": {
+        "schema": { "const": "alphadev.postgres-catalog/1" },
+        "fingerprint_algorithm": { "const": "sha256" },
+        "schema_version_required": { "type": "boolean" }
+      }
+    },
+    "check_constraint_rule": {
+      "type": "object",
+      "additionalProperties": true,
+      "required": ["table", "name", "kind"],
+      "properties": {
+        "table": { "type": "string", "minLength": 1 },
+        "name": { "type": "string", "minLength": 1 },
+        "kind": { "enum": ["primary_key", "unique", "check", "foreign_key"] },
+        "columns": { "type": "array", "items": { "type": "string" } },
+        "expression": { "type": ["string", "null"] },
+        "severity": { "enum": ["CRITICAL", "HIGH", "MEDIUM", "LOW", "INFO"] }
+      }
+    },
+    "check_index_rule": {
+      "type": "object",
+      "additionalProperties": true,
+      "required": ["table", "name"],
+      "properties": {
+        "table": { "type": "string", "minLength": 1 },
+        "name": { "type": "string", "minLength": 1 },
+        "unique": { "type": "boolean" },
+        "columns": { "type": "array", "items": { "type": "string" } },
+        "severity": { "enum": ["CRITICAL", "HIGH", "MEDIUM", "LOW", "INFO"] }
+      }
+    },
+    "check_function_rule": {
+      "type": "object",
+      "additionalProperties": true,
+      "required": ["name"],
+      "properties": {
+        "name": { "type": "string", "minLength": 1 },
+        "signature": { "type": "string", "minLength": 1 },
+        "security_definer": { "type": ["boolean", "null"] },
+        "search_path": { "type": ["string", "null"] },
+        "severity": { "enum": ["CRITICAL", "HIGH", "MEDIUM", "LOW", "INFO"] }
+      }
+    },
+    "check_trigger_rule": {
+      "type": "object",
+      "additionalProperties": true,
+      "required": ["table", "name"],
+      "properties": {
+        "table": { "type": "string", "minLength": 1 },
+        "name": { "type": "string", "minLength": 1 },
+        "severity": { "enum": ["CRITICAL", "HIGH", "MEDIUM", "LOW", "INFO"] }
+      }
+    },
+    "check_column_rule": {
+      "type": "object",
+      "additionalProperties": true,
+      "required": ["table", "column"],
+      "properties": {
+        "table": { "type": "string", "minLength": 1 },
+        "column": { "type": "string", "minLength": 1 },
+        "not_null": { "type": "boolean" },
+        "type": { "type": ["string", "null"] },
+        "severity": { "enum": ["CRITICAL", "HIGH", "MEDIUM", "LOW", "INFO"] }
+      }
+    },
+    "check_grant_rule": {
+      "type": "object",
+      "additionalProperties": true,
+      "required": ["role", "object_type", "object", "privileges"],
+      "properties": {
+        "role": { "type": "string", "minLength": 1 },
+        "object_type": { "type": "string", "minLength": 1 },
+        "object": { "type": "string", "minLength": 1 },
+        "privileges": {
+          "type": "array",
+          "items": { "type": "string", "minLength": 1 },
+          "minItems": 1
+        },
+        "severity": { "enum": ["CRITICAL", "HIGH", "MEDIUM", "LOW", "INFO"] }
+      }
+    },
+    "table_rule": {
+      "type": "object",
+      "additionalProperties": true,
+      "required": ["table"],
+      "properties": {
+        "table": { "type": "string", "minLength": 1 },
+        "column": { "type": "string" },
+        "columns": { "type": "array", "items": { "type": "string" } },
+        "severity": { "enum": ["CRITICAL", "HIGH", "MEDIUM", "LOW", "INFO"] }
+      }
+    },
+    "protected_object": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["object_type", "object"],
+      "properties": {
+        "object_type": {
+          "enum": ["table", "column", "constraint", "index", "function", "trigger", "schema", "type"]
+        },
+        "object": { "type": "string", "minLength": 1 }
+      }
+    },
+    "checks": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "critical_constraints", "critical_indexes", "critical_functions",
+        "critical_triggers", "required_columns", "required_grants",
+        "forbidden_grants", "required_rls_tables", "require_primary_key",
+        "require_not_null", "require_unique", "require_check",
+        "require_foreign_key", "protected_objects"
+      ],
+      "properties": {
+        "critical_constraints": { "type": "array", "items": { "$ref": "#/$defs/check_constraint_rule" } },
+        "critical_indexes": { "type": "array", "items": { "$ref": "#/$defs/check_index_rule" } },
+        "critical_functions": { "type": "array", "items": { "$ref": "#/$defs/check_function_rule" } },
+        "critical_triggers": { "type": "array", "items": { "$ref": "#/$defs/check_trigger_rule" } },
+        "required_columns": { "type": "array", "items": { "$ref": "#/$defs/check_column_rule" } },
+        "required_grants": { "type": "array", "items": { "$ref": "#/$defs/check_grant_rule" } },
+        "forbidden_grants": { "type": "array", "items": { "$ref": "#/$defs/check_grant_rule" } },
+        "required_rls_tables": { "type": "array", "items": { "type": "string", "minLength": 1 } },
+        "require_primary_key": { "type": "array", "items": { "$ref": "#/$defs/table_rule" } },
+        "require_not_null": { "type": "array", "items": { "$ref": "#/$defs/table_rule" } },
+        "require_unique": { "type": "array", "items": { "$ref": "#/$defs/table_rule" } },
+        "require_check": { "type": "array", "items": { "$ref": "#/$defs/table_rule" } },
+        "require_foreign_key": { "type": "array", "items": { "$ref": "#/$defs/table_rule" } },
+        "protected_objects": { "type": "array", "items": { "$ref": "#/$defs/protected_object" } }
+      }
+    },
+    "compatibility": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "supported_base_revisions", "supported_target_revisions", "require_additive",
+        "allow_type_widening", "allow_column_removal", "allow_table_removal",
+        "allow_constraint_removal", "allow_index_removal", "allow_function_removal",
+        "allow_grant_reduction"
+      ],
+      "properties": {
+        "supported_base_revisions": { "type": "array", "items": { "type": "string" } },
+        "supported_target_revisions": { "type": "array", "items": { "type": "string" } },
+        "require_additive": { "type": "boolean" },
+        "allow_type_widening": { "type": "boolean" },
+        "allow_column_removal": { "type": "boolean" },
+        "allow_table_removal": { "type": "boolean" },
+        "allow_constraint_removal": { "type": "boolean" },
+        "allow_index_removal": { "type": "boolean" },
+        "allow_function_removal": { "type": "boolean" },
+        "allow_grant_reduction": { "type": "boolean" }
+      }
+    },
+    "financial_control": {
+      "type": "object",
+      "additionalProperties": true,
+      "required": ["policy_only", "x2b_verification_claimed", "enforced_by"],
+      "properties": {
+        "policy_only": { "const": true },
+        "x2b_verification_claimed": { "const": false },
+        "enforced_by": {
+          "type": "array",
+          "items": { "type": "string", "minLength": 1 },
+          "minItems": 1
+        },
+        "description": { "type": "string" }
+      }
+    },
+    "financial_controls": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "ledger_invariants", "idempotent_operations", "atomic_postings",
+        "balance_hold_integrity", "writer_guard", "tenant_isolation",
+        "protected_release_compatibility"
+      ],
+      "properties": {
+        "ledger_invariants": { "$ref": "#/$defs/financial_control" },
+        "idempotent_operations": { "$ref": "#/$defs/financial_control" },
+        "atomic_postings": { "$ref": "#/$defs/financial_control" },
+        "balance_hold_integrity": { "$ref": "#/$defs/financial_control" },
+        "writer_guard": { "$ref": "#/$defs/financial_control" },
+        "tenant_isolation": { "$ref": "#/$defs/financial_control" },
+        "protected_release_compatibility": {
+          "allOf": [
+            { "$ref": "#/$defs/financial_control" },
+            {
+              "type": "object",
+              "required": ["rollback_policy", "allow_destructive_rollback"],
+              "properties": {
+                "rollback_policy": { "type": "string", "minLength": 1 },
+                "allow_destructive_rollback": { "type": "boolean" }
+              }
+            }
+          ]
+        }
+      }
+    },
+    "evidence_policy": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["require_evidence_refs", "no_secrets"],
+      "properties": {
+        "require_evidence_refs": { "const": true },
+        "no_secrets": { "const": true }
+      }
+    },
+    "profile": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "schema", "kind", "profile", "version", "description", "engine", "scope",
+        "migration_rules", "catalog", "checks", "compatibility",
+        "financial_controls", "evidence_policy"
+      ],
+      "properties": {
+        "schema": { "$ref": "#/$defs/schema_id" },
+        "kind": { "const": "profile" },
+        "profile": { "enum": ["generic-postgres", "financial-postgres"] },
+        "version": { "const": 1 },
+        "description": { "type": "string", "minLength": 1 },
+        "engine": { "const": "postgresql" },
+        "scope": { "$ref": "#/$defs/profile_scope" },
+        "migration_rules": { "$ref": "#/$defs/migration_rules" },
+        "catalog": { "$ref": "#/$defs/catalog_policy" },
+        "checks": { "$ref": "#/$defs/checks" },
+        "compatibility": { "$ref": "#/$defs/compatibility" },
+        "financial_controls": {
+          "oneOf": [
+            { "type": "null" },
+            { "$ref": "#/$defs/financial_controls" }
+          ]
+        },
+        "evidence_policy": { "$ref": "#/$defs/evidence_policy" }
+      }
+    },
+    "registry_entry": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "schema_revision_id", "version", "name", "source_path", "source_sha",
+        "commit_sha", "content_sha256", "affected_api_contracts", "affected_tasks",
+        "affected_agents", "evidence_ref"
+      ],
+      "properties": {
+        "schema_revision_id": { "type": "string", "minLength": 1 },
+        "version": { "type": "integer", "minimum": 1 },
+        "name": { "type": "string", "minLength": 1 },
+        "source_path": { "type": "string", "minLength": 1 },
+        "source_sha": { "$ref": "#/$defs/sha40_or_unresolved" },
+        "commit_sha": { "$ref": "#/$defs/sha40_or_unresolved" },
+        "content_sha256": { "$ref": "#/$defs/sha256_or_unresolved" },
+        "affected_api_contracts": { "type": "array", "items": { "type": "string", "minLength": 1 }, "minItems": 1 },
+        "affected_tasks": { "type": "array", "items": { "type": "string", "minLength": 1 }, "minItems": 1 },
+        "affected_agents": { "type": "array", "items": { "type": "string", "minLength": 1 }, "minItems": 1 },
+        "evidence_ref": { "type": "string", "minLength": 1 }
+      }
+    },
+    "catalog_state": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["status", "source", "path", "fingerprint", "schema_version", "table_count", "constraint_count", "index_count", "function_count", "trigger_count", "grant_count"],
+      "properties": {
+        "status": { "enum": ["PASS", "FAIL", "NOT_RUN", "UNKNOWN"] },
+        "source": { "type": "string", "minLength": 1 },
+        "path": { "type": ["string", "null"] },
+        "fingerprint": { "type": ["string", "null"], "pattern": "^[0-9a-f]{64}$" },
+        "schema_version": { "type": ["string", "null"] },
+        "table_count": { "type": "integer", "minimum": 0 },
+        "constraint_count": { "type": "integer", "minimum": 0 },
+        "index_count": { "type": "integer", "minimum": 0 },
+        "function_count": { "type": "integer", "minimum": 0 },
+        "trigger_count": { "type": "integer", "minimum": 0 },
+        "grant_count": { "type": "integer", "minimum": 0 }
+      }
+    },
+    "migration_validation": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "status", "execution_mode", "live_execution_performed", "migration_count",
+        "target_revision", "schema_version", "transaction_wrappers_required",
+        "sequence", "destructive", "approved_destructive"
+      ],
+      "properties": {
+        "status": { "$ref": "#/$defs/finite_status" },
+        "execution_mode": { "const": "static_analysis_only" },
+        "live_execution_performed": { "const": false },
+        "migration_count": { "type": "integer", "minimum": 0 },
+        "target_revision": { "type": ["string", "null"] },
+        "schema_version": { "type": ["string", "null"] },
+        "transaction_wrappers_required": { "type": "boolean" },
+        "sequence": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": ["contiguous", "duplicates", "gaps", "out_of_order"],
+          "properties": {
+            "contiguous": { "type": "boolean" },
+            "duplicates": { "type": "array", "items": { "type": "integer" } },
+            "gaps": { "type": "array", "items": { "type": "integer" } },
+            "out_of_order": { "type": "array", "items": { "type": "integer" } }
+          }
+        },
+        "destructive": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "additionalProperties": false,
+            "required": ["code", "path", "line", "statement_sha256", "object_type", "object", "approved"],
+            "properties": {
+              "code": { "type": "string" },
+              "path": { "type": "string" },
+              "line": { "type": "integer", "minimum": 1 },
+              "statement_sha256": { "type": "string", "pattern": "^[0-9a-f]{64}$" },
+              "object_type": { "type": "string" },
+              "object": { "type": "string" },
+              "approved": { "type": "boolean" },
+              "approval_ref": { "type": ["string", "null"] }
+            }
+          }
+        },
+        "approved_destructive": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "additionalProperties": false,
+            "required": ["migration_version", "path", "code", "statement_sha256", "approval_ref", "approved_by"],
+            "properties": {
+              "migration_version": { "type": "integer", "minimum": 1 },
+              "path": { "type": "string" },
+              "code": { "type": "string" },
+              "statement_sha256": { "type": "string", "pattern": "^[0-9a-f]{64}$" },
+              "approval_ref": { "type": "string" },
+              "approved_by": { "type": "string" }
+            }
+          }
+        }
+      }
+    },
+    "upgrade_compatibility": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "status", "configured", "base_revision", "target_revision",
+        "base_schema_version", "target_schema_version", "base_fingerprint",
+        "target_fingerprint", "violation_codes"
+      ],
+      "properties": {
+        "status": { "enum": ["PASS", "FAIL", "NOT_RUN"] },
+        "configured": { "type": "boolean" },
+        "base_revision": { "type": ["string", "null"] },
+        "target_revision": { "type": ["string", "null"] },
+        "base_schema_version": { "type": ["string", "null"] },
+        "target_schema_version": { "type": ["string", "null"] },
+        "base_fingerprint": { "type": ["string", "null"], "pattern": "^[0-9a-f]{64}$" },
+        "target_fingerprint": { "type": ["string", "null"], "pattern": "^[0-9a-f]{64}$" },
+        "violation_codes": { "type": "array", "items": { "type": "string" } }
+      }
+    },
+    "live_inspection": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["requested", "method", "status", "read_only", "credentials_stored", "dsn_present", "reason", "returncode"],
+      "properties": {
+        "requested": { "type": "boolean" },
+        "method": { "enum": ["none", "psql_read_only"] },
+        "status": { "enum": ["PASS", "FAIL", "NOT_RUN", "UNKNOWN", "BLOCKED"] },
+        "read_only": { "const": true },
+        "credentials_stored": { "const": false },
+        "dsn_present": { "type": "boolean" },
+        "reason": { "type": ["string", "null"] },
+        "returncode": { "type": ["integer", "null"] }
+      }
+    },
+    "receipt": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "schema", "kind", "profile", "profile_schema", "generated_at_utc",
+        "observed_at_utc", "project", "repo", "source_sha", "baseline_sha",
+        "status", "verdict", "scope", "registry", "migration_validation",
+        "upgrade_compatibility", "catalogs", "catalog_fingerprint", "checks",
+        "violations", "live_inspection", "approvals", "evidence", "notes"
+      ],
+      "properties": {
+        "schema": { "$ref": "#/$defs/schema_id" },
+        "kind": { "const": "receipt" },
+        "profile": { "enum": ["generic-postgres", "financial-postgres"] },
+        "profile_schema": { "$ref": "#/$defs/schema_id" },
+        "generated_at_utc": { "type": "string", "format": "date-time" },
+        "observed_at_utc": { "type": "string", "format": "date-time" },
+        "project": { "type": "string", "minLength": 1 },
+        "repo": { "type": "string", "minLength": 1 },
+        "source_sha": { "$ref": "#/$defs/sha40_or_unresolved" },
+        "baseline_sha": { "$ref": "#/$defs/sha40_or_unresolved" },
+        "status": { "$ref": "#/$defs/finite_status" },
+        "verdict": { "enum": ["PASS", "FAIL", "BLOCKED", "INCOMPLETE"] },
+        "scope": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": ["mode", "live_execution_performed", "live_db_mutated", "financial_rules_are_policy_only"],
+          "properties": {
+            "mode": { "enum": ["static_analysis_only", "catalog_snapshot", "live_read_only", "none"] },
+            "live_execution_performed": { "const": false },
+            "live_db_mutated": { "const": false },
+            "financial_rules_are_policy_only": { "const": true }
+          }
+        },
+        "registry": {
+          "type": "array",
+          "items": { "$ref": "#/$defs/registry_entry" }
+        },
+        "migration_validation": { "$ref": "#/$defs/migration_validation" },
+        "upgrade_compatibility": { "$ref": "#/$defs/upgrade_compatibility" },
+        "catalogs": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": ["expected", "reproduced", "observed"],
+          "properties": {
+            "expected": { "$ref": "#/$defs/catalog_state" },
+            "reproduced": { "$ref": "#/$defs/catalog_state" },
+            "observed": { "$ref": "#/$defs/catalog_state" }
+          }
+        },
+        "catalog_fingerprint": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": ["algorithm", "catalog_schema", "expected", "reproduced", "observed", "match"],
+          "properties": {
+            "algorithm": { "const": "sha256" },
+            "catalog_schema": { "const": "alphadev.postgres-catalog/1" },
+            "expected": { "type": ["string", "null"], "pattern": "^[0-9a-f]{64}$" },
+            "reproduced": { "type": ["string", "null"], "pattern": "^[0-9a-f]{64}$" },
+            "observed": { "type": ["string", "null"], "pattern": "^[0-9a-f]{64}$" },
+            "match": {
+              "type": "object",
+              "additionalProperties": false,
+              "required": ["expected_reproduced", "expected_observed", "reproduced_observed"],
+              "properties": {
+                "expected_reproduced": { "type": ["boolean", "null"] },
+                "expected_observed": { "type": ["boolean", "null"] },
+                "reproduced_observed": { "type": ["boolean", "null"] }
+              }
+            }
+          }
+        },
+        "checks": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "additionalProperties": false,
+            "required": ["id", "status", "violations", "evidence"],
+            "properties": {
+              "id": { "type": "string", "minLength": 1 },
+              "status": { "enum": ["PASS", "FAIL", "NOT_RUN", "UNKNOWN"] },
+              "violations": { "type": "integer", "minimum": 0 },
+              "evidence": { "type": ["string", "null"] }
+            }
+          }
+        },
+        "violations": {
+          "type": "array",
+          "items": { "$ref": "#/$defs/violation" }
+        },
+        "live_inspection": { "$ref": "#/$defs/live_inspection" },
+        "approvals": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": ["provided", "used", "invalid"],
+          "properties": {
+            "provided": { "type": "integer", "minimum": 0 },
+            "used": {
+              "type": "array",
+              "items": {
+                "type": "object",
+                "additionalProperties": false,
+                "required": ["migration_version", "path", "approval_ref", "approved_by"],
+                "properties": {
+                  "migration_version": { "type": "integer", "minimum": 1 },
+                  "path": { "type": "string" },
+                  "approval_ref": { "type": "string" },
+                  "approved_by": { "type": "string" }
+                }
+              }
+            },
+            "invalid": { "type": "array", "items": { "type": "string" } }
+          }
+        },
+        "evidence": {
+          "type": "array",
+          "minItems": 1,
+          "items": {
+            "type": "object",
+            "additionalProperties": false,
+            "required": ["kind", "reference", "sha256"],
+            "properties": {
+              "kind": { "type": "string", "minLength": 1 },
+              "reference": { "type": "string", "minLength": 1 },
+              "sha256": { "type": ["string", "null"], "pattern": "^[0-9a-f]{64}$" }
+            }
+          }
+        },
+        "notes": { "type": "array", "items": { "type": "string" } }
+      }
+    }
+  }
+}

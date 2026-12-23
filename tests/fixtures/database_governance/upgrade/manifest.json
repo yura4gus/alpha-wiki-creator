@@ -1,0 +1,15 @@
+{
+  "schema": "alphadev.migration-manifest/1",
+  "base_revision": "1",
+  "target_revision": "2",
+  "schema_version": "2",
+  "migrations": [
+    {
+      "version": 2,
+      "path": "migrations/0002_add_display_name.sql",
+      "name": "add_display_name",
+      "revision_id": "0002",
+      "sha256": "1f42bfd9cb67b59635dfd9581bc89c277697991e82290b88a03ff562ce7ca01e"
+    }
+  ]
+}

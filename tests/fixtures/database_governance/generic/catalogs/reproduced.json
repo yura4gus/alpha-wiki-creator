@@ -1,0 +1,73 @@
+{
+  "functions": {},
+  "grants": [],
+  "schema": "alphadev.postgres-catalog/1",
+  "schema_version": "2",
+  "tables": {
+    "public.accounts": {
+      "columns": [
+        {
+          "name": "id",
+          "not_null": true,
+          "position": 1,
+          "type": "text"
+        },
+        {
+          "name": "tenant_id",
+          "not_null": true,
+          "position": 2,
+          "type": "text"
+        },
+        {
+          "name": "email",
+          "not_null": true,
+          "position": 3,
+          "type": "text"
+        },
+        {
+          "name": "status",
+          "not_null": true,
+          "position": 4,
+          "type": "text"
+        },
+        {
+          "name": "display_name",
+          "not_null": false,
+          "position": 5,
+          "type": "text"
+        }
+      ],
+      "constraints": [
+        {
+          "columns": [
+            "id"
+          ],
+          "expression": null,
+          "kind": "primary_key",
+          "name": "accounts_pkey",
+          "references": null
+        },
+        {
+          "columns": [],
+          "expression": "status = 'active' OR status = 'disabled'",
+          "kind": "check",
+          "name": "accounts_status_check",
+          "references": null
+        }
+      ],
+      "indexes": [
+        {
+          "columns": [
+            "tenant_id",
+            "status"
+          ],
+          "name": "accounts_tenant_status_idx",
+          "unique": false,
+          "where": null
+        }
+      ],
+      "rls_enabled": false,
+      "triggers": []
+    }
+  }
+}

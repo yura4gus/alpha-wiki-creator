@@ -1,0 +1,301 @@
+{
+  "functions": {
+    "public.x2b_post_ledger(text,text,text,bigint)": {
+      "name": "public.x2b_post_ledger",
+      "search_path": "pg_catalog",
+      "security_definer": true,
+      "signature": "public.x2b_post_ledger(text,text,text,bigint)"
+    },
+    "public.x2b_writer_guard()": {
+      "name": "public.x2b_writer_guard",
+      "search_path": "pg_catalog",
+      "security_definer": false,
+      "signature": "public.x2b_writer_guard()"
+    }
+  },
+  "grants": [
+    {
+      "object": "public.x2b_post_ledger(text,text,text,bigint)",
+      "object_type": "function",
+      "privileges": [
+        "EXECUTE"
+      ],
+      "role": "x2b_financial_app"
+    },
+    {
+      "object": "public.ledger_postings",
+      "object_type": "table",
+      "privileges": [
+        "SELECT"
+      ],
+      "role": "x2b_financial_app"
+    }
+  ],
+  "schema": "alphadev.postgres-catalog/1",
+  "schema_version": "2",
+  "tables": {
+    "public.ledger_accounts": {
+      "columns": [
+        {
+          "name": "id",
+          "not_null": true,
+          "position": 1,
+          "type": "text"
+        },
+        {
+          "name": "tenant_id",
+          "not_null": true,
+          "position": 2,
+          "type": "text"
+        },
+        {
+          "name": "asset",
+          "not_null": true,
+          "position": 3,
+          "type": "text"
+        },
+        {
+          "name": "balance_minor",
+          "not_null": true,
+          "position": 4,
+          "type": "bigint"
+        }
+      ],
+      "constraints": [
+        {
+          "columns": [],
+          "expression": "balance_minor >= 0",
+          "kind": "check",
+          "name": "ledger_accounts_balance_check",
+          "references": null
+        },
+        {
+          "columns": [
+            "id"
+          ],
+          "expression": null,
+          "kind": "primary_key",
+          "name": "ledger_accounts_pkey",
+          "references": null
+        }
+      ],
+      "indexes": [],
+      "rls_enabled": false,
+      "triggers": []
+    },
+    "public.ledger_batches": {
+      "columns": [
+        {
+          "name": "id",
+          "not_null": true,
+          "position": 1,
+          "type": "text"
+        },
+        {
+          "name": "tenant_id",
+          "not_null": true,
+          "position": 2,
+          "type": "text"
+        },
+        {
+          "name": "idempotency_key",
+          "not_null": true,
+          "position": 3,
+          "type": "text"
+        }
+      ],
+      "constraints": [
+        {
+          "columns": [
+            "id"
+          ],
+          "expression": null,
+          "kind": "primary_key",
+          "name": "ledger_batches_pkey",
+          "references": null
+        }
+      ],
+      "indexes": [],
+      "rls_enabled": false,
+      "triggers": []
+    },
+    "public.ledger_holds": {
+      "columns": [
+        {
+          "name": "id",
+          "not_null": true,
+          "position": 1,
+          "type": "text"
+        },
+        {
+          "name": "tenant_id",
+          "not_null": true,
+          "position": 2,
+          "type": "text"
+        },
+        {
+          "name": "account_id",
+          "not_null": true,
+          "position": 3,
+          "type": "text"
+        },
+        {
+          "name": "amount_minor",
+          "not_null": true,
+          "position": 4,
+          "type": "bigint"
+        },
+        {
+          "name": "state",
+          "not_null": true,
+          "position": 5,
+          "type": "text"
+        },
+        {
+          "name": "expires_at",
+          "not_null": false,
+          "position": 6,
+          "type": "timestamptz"
+        }
+      ],
+      "constraints": [
+        {
+          "columns": [
+            "account_id"
+          ],
+          "expression": null,
+          "kind": "foreign_key",
+          "name": "ledger_holds_account_fk",
+          "references": "public.ledger_accounts(id)"
+        },
+        {
+          "columns": [],
+          "expression": "amount_minor > 0",
+          "kind": "check",
+          "name": "ledger_holds_amount_positive",
+          "references": null
+        },
+        {
+          "columns": [
+            "id"
+          ],
+          "expression": null,
+          "kind": "primary_key",
+          "name": "ledger_holds_pkey",
+          "references": null
+        }
+      ],
+      "indexes": [
+        {
+          "columns": [
+            "expires_at"
+          ],
+          "name": "ledger_holds_expires_idx",
+          "unique": false,
+          "where": null
+        }
+      ],
+      "rls_enabled": true,
+      "triggers": [
+        {
+          "name": "ledger_holds_writer_guard",
+          "table": "public.ledger_holds"
+        }
+      ]
+    },
+    "public.ledger_postings": {
+      "columns": [
+        {
+          "name": "id",
+          "not_null": true,
+          "position": 1,
+          "type": "text"
+        },
+        {
+          "name": "tenant_id",
+          "not_null": true,
+          "position": 2,
+          "type": "text"
+        },
+        {
+          "name": "idempotency_key",
+          "not_null": true,
+          "position": 3,
+          "type": "text"
+        },
+        {
+          "name": "batch_id",
+          "not_null": true,
+          "position": 4,
+          "type": "text"
+        },
+        {
+          "name": "account_id",
+          "not_null": true,
+          "position": 5,
+          "type": "text"
+        },
+        {
+          "name": "amount_minor",
+          "not_null": true,
+          "position": 6,
+          "type": "bigint"
+        }
+      ],
+      "constraints": [
+        {
+          "columns": [
+            "account_id"
+          ],
+          "expression": null,
+          "kind": "foreign_key",
+          "name": "ledger_postings_account_fk",
+          "references": "public.ledger_accounts(id)"
+        },
+        {
+          "columns": [],
+          "expression": "amount_minor > 0",
+          "kind": "check",
+          "name": "ledger_postings_amount_positive",
+          "references": null
+        },
+        {
+          "columns": [
+            "batch_id"
+          ],
+          "expression": null,
+          "kind": "foreign_key",
+          "name": "ledger_postings_batch_fk",
+          "references": "public.ledger_batches(id)"
+        },
+        {
+          "columns": [
+            "id"
+          ],
+          "expression": null,
+          "kind": "primary_key",
+          "name": "ledger_postings_pkey",
+          "references": null
+        }
+      ],
+      "indexes": [
+        {
+          "columns": [
+            "tenant_id",
+            "idempotency_key"
+          ],
+          "name": "ledger_postings_idempotency_uq",
+          "unique": true,
+          "where": null
+        }
+      ],
+      "rls_enabled": true,
+      "triggers": [
+        {
+          "name": "ledger_postings_writer_guard",
+          "table": "public.ledger_postings"
+        }
+      ]
+    }
+  }
+}
