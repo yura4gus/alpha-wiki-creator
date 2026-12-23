@@ -30,3 +30,36 @@ variant `max`. **n=1 per arm — screening evidence, not statistical proof.**
 
 Root: `/private/var/folders/y8/615f29r920b7rjkmk6lz6lfh0000gn/T/opencode/bench-x2b-69-20261223/`:
 `BENCH-00/report.md`, `BENCH-06/report.md`, `BENCH-06/comparison.json`, `evidence/oracle-arm-{a,b,c}.json`, `evidence/session-arm-{a,b,c}.json`, `task-brief.md`, `contexts/`, `worktrees/`, `oracle/`.
+
+
+## Quality First reassessment (2026-12-23)
+
+Original measurements above are preserved unchanged. Under the Quality First weights
+([`QUALITY_METRICS.md`](QUALITY_METRICS.md)) the resource delta is only the 5% secondary block;
+quality/context/outcome/discipline represent 95%.
+
+| Criterion | Native A | Alpha-Wiki + OpenFlowKit B | Alpha-Wiki + OpenFlowKit + SCIP C |
+|---|---|---|---|
+| Task accuracy (oracle) | 9/9 | 9/9 | 8/9 (`C07` docs regex only) |
+| Independent blind review | ACCEPT #2 | **ACCEPT #1** | ACCEPT #3 |
+| Robustness / parser strictness | Good | **Best** | Below B (parser `any`, `-ldflags`, thinner edge tests) |
+| Added / deleted LOC | +491 / −19 | **+425 / −22** | +401 / −22 |
+| Context retention across sessions | NOT_TESTED | NOT_TESTED | NOT_TESTED |
+| Rework iterations after review | NOT_MEASURED (single pass) | NOT_MEASURED (single pass) | NOT_MEASURED (single pass + oracle doc fail) |
+| Long-term quality / regression | NOT_TESTED | NOT_TESTED | NOT_TESTED |
+| Wall-clock (secondary 5%) | **340.5 s** | 484.8 s | 356.8 s |
+| Uncached input (secondary) | **123,501** | 167,531 | 143,370 |
+
+- **Quality verdict (preliminary):** Arm B leads quality implementation (oracle pass, blind
+  review #1, smaller diff than A, strongest metadata/parser robustness). Arm A is #2 quality,
+  Arm C #3 (oracle docs failure + weaker robustness). Context retention, rework and long-term
+  quality are unmeasured — final quality advantage is not proven from one task.
+- **Resource verdict:** Arm A leads speed/tokens/tool calls; C second; B third. Provider cost
+  is `UNKNOWN`.
+- **Combined decision:** do not declare Native the best engineering solution from wall-clock/
+  token metrics alone. `RETAIN_NATIVE_BASELINE` from the earlier resource-oriented reading is
+  superseded for quality assessment: X2B-69 is provisional **quality lead B**, resource lead A,
+  and **overall provider decision remains `INSUFFICIENT_EVIDENCE` pending longitudinal
+  multi-session benchmark** ([`LONGITUDINAL_BENCHMARK.md`](LONGITUDINAL_BENCHMARK.md)).
+- **Tracks:** QUAL-03 reassessment done; QUAL-04 rubric defined in `QUALITY_METRICS.md`;
+  QUAL-05/06 tracking contract defined in schema; QUAL-07..11/13 not run.

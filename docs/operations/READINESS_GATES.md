@@ -52,3 +52,27 @@ Gate status vocabulary: `NOT_RUN`, `RUNNING`, `PASS`, `FAIL`, `BLOCKED`, `NOT_AP
 | Agent Factory not polled | `EX-02 / NEEDS_OWNER` | AW-02/AW-03; 0 pollers | `spannercg-v3-evidence-20261223/A8/exception-receipt-EX02-agent-factory.json` | Restore Railway runtime/worker placement and pollers |
 
 Non-waivable gates remain financial safety, secret protection, exact SHA binding, evidence integrity, mandatory tests, required independent review, production authorization, critical false-safe, and unauthorized external effects (roadmap §34.4).
+
+
+## Quality First acceptance (2026-12-23 owner correction)
+
+Primary acceptance is quality/context/goal completion, not speed or token economy. Weights:
+task accuracy & goal completion 25%; code & architecture quality 20%; context retention &
+application 20%; product/business quality 15%; rework minimization 10%; autonomy & discipline
+5%; speed/resources 5%. Metrics Q01–Q15 and critical rejection gates are defined in
+[`QUALITY_METRICS.md`](QUALITY_METRICS.md); the machine contract is
+`contracts/engineering-quality.schema.json`.
+
+- Quality verdict and resource verdict must be reported separately; a faster/cheaper result
+  cannot override a weaker quality/review outcome.
+- Critical failure of financial integrity, security, architecture, mandatory acceptance,
+  exact SHA/evidence integrity, mandatory tests, required independent review, production
+  authorization, critical false-safe or unauthorized external effects results in **REJECT**
+  regardless of score.
+- X2B-69 reassessment: provisional quality lead B (Alpha-Wiki + OpenFlowKit), resource lead A
+  (Native); overall provider decision `INSUFFICIENT_EVIDENCE` until longitudinal benchmark.
+- `LONGITUDINAL_BENCHMARK` status: **NOT_RUN**; multi-session context retention, rework,
+  regression prevention, business/product end-to-end acceptance and release acceptance remain
+  unproven. `CONTROLLED_OPERATIONAL_READY` remains **NOT ACHIEVED**.
+- Existing G01–G15 ledger statuses above remain in force; G05 provider selection is now
+  governed by Quality First weights and must not be marked PASS from resource metrics alone.

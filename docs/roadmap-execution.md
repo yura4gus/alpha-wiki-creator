@@ -2359,3 +2359,30 @@ SCIP remain optional; SpannerCG arm D blocked EX-02. BENCH-07 deferred pending
 owner disposition of existing Draft MR `!449`; do not duplicate MR or provision
 CI digest from benchmark. Repeat on three different real tasks before
 generalizing; n=1 is not statistical proof and provider cost is `UNKNOWN`.
+
+
+### 34.11 Quality First Methodology Correction
+
+Date: 2026-12-23. Owner correction: Alpha-Wiki is an engineering memory, discipline and
+quality system, not a token-saving tool. Speed, tokens, tool calls and cost are secondary;
+95% of qualification weight is task accuracy/goal completion (25%), code/architecture quality
+(20%), context retention/application (20%), product/business quality (15%), rework
+minimization (10%) and autonomy/discipline (5%); speed/resources are 5%. Critical failures in
+financial integrity, security, architecture, mandatory acceptance, exact SHA/evidence
+integrity, mandatory tests, required independent review, production authorization, critical
+false-safe or unauthorized external effects reject regardless of score.
+
+New canonical contracts: `docs/operations/QUALITY_METRICS.md` (Q01–Q15, weights, critical
+rejection, verdict rules), `docs/operations/LONGITUDINAL_BENCHMARK.md` (six-session
+architecture→implementation→requirements-change→agent-switch/recovery→QA→release acceptance),
+`contracts/engineering-quality.schema.json`. Backlog `QUAL-01`–`QUAL-13` is recorded in
+`docs/operations/ENGINEERING_BACKLOG.md`.
+
+X2B-69 original measurements are preserved unchanged; reassessment in
+`docs/operations/BENCHMARK_RESULTS_X2B-69.md` separates preliminary quality lead (B:
+Alpha-Wiki + OpenFlowKit — oracle 9/9, blind review #1, +425/−22 LOC vs Native +491/−19) from
+resource lead (A: Native — fastest/lowest tokens). The previous resource-oriented
+`RETAIN_NATIVE_BASELINE` reading is superseded for quality assessment; overall provider
+selection is `INSUFFICIENT_EVIDENCE` pending the longitudinal benchmark. No longitudinal,
+quality-goal or final qualification result is claimed; the methodology update itself is not
+evidence of improved quality.

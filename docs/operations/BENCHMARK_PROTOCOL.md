@@ -2,12 +2,30 @@
 
 Purpose: measure whether the Alpha-Wiki engineering system improves real development outcomes versus ordinary agent methods. This refines roadmap §33–34 and [`CODE_INTELLIGENCE.md`](CODE_INTELLIGENCE.md); it is not a new architecture.
 
+## Quality First correction (2026-12-23)
+
+Owner methodology correction: Alpha-Wiki is an engineering memory/discipline/quality system,
+not a token-saving tool. The assessment weights are: task accuracy & goal completion 25%,
+code & architecture quality 20%, context retention/application 20%, product/business quality
+15%, rework minimization 10%, autonomy/discipline 5%, speed/resources 5%. **95% is quality,
+context and outcome; only 5% is speed/resources.** Critical failures (financial integrity,
+security, architecture, mandatory acceptance, SHA/evidence integrity, mandatory tests,
+required independent review, production authorization, critical false-safe, unauthorized
+external effects) reject regardless of score.
+
+Primary metrics Q01–Q15 and verdict rules are in [`QUALITY_METRICS.md`](QUALITY_METRICS.md);
+machine contract: [`contracts/engineering-quality.schema.json`](../../contracts/engineering-quality.schema.json).
+Multi-session quality validation is in [`LONGITUDINAL_BENCHMARK.md`](LONGITUDINAL_BENCHMARK.md).
+Report quality verdict and resource verdict separately; n=1 speed/token advantages must not
+override quality/review results. Higher resource usage is allowed when it demonstrably raises
+accepted quality. This correction is methodology, not a completed qualification result.
+
 ## Current state
 
 - Methodology: prepared in this document.
 - Source session: `ses_d6759af04ffekF92Xynw4uwC13` (X2B FBO / business-operations execution context).
 - Task selection / freeze: **BENCH-00 to confirm and freeze**; candidate is live X2B issue `X2B-69` (CI/CD `security:source` toolchain derivative, baseline `46d46a847127ac7b65807cdd8cbedde67cf09688`). BENCH-00 must verify the live issue/MR state and confirm the task is still suitable before arms run.
-- First pilot **COMPLETE** (2026-12-23): X2B-69 A/B/C run; A PASS 9/9, B PASS 9/9, C FAIL 8/9 (C07 docs wording); blind review all ACCEPT; decision `RETAIN_NATIVE_BASELINE` for this task class; result [`BENCHMARK_RESULTS_X2B-69.md`](BENCHMARK_RESULTS_X2B-69.md). SpannerCG arm D is **NOT ADMITTED** until `SPANNERCG_INTEGRITY_PASS` (currently blocked EX-02 by live Omni recovery).
+- First pilot measurements **COMPLETE** (2026-12-23): X2B-69 A/B/C run; A PASS 9/9, B PASS 9/9, C FAIL 8/9 (C07 docs wording); blind review all ACCEPT, ranking B>A>C; Quality First reassessment in [`BENCHMARK_RESULTS_X2B-69.md`](BENCHMARK_RESULTS_X2B-69.md) separates quality lead (B) from resource lead (A); overall provider decision requires longitudinal benchmark. SpannerCG arm D is **NOT ADMITTED** until `SPANNERCG_INTEGRITY_PASS` (blocked EX-02).
 
 ## Task selection
 

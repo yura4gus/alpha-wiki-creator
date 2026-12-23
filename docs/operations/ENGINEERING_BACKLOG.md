@@ -85,3 +85,27 @@ Plan: [`CONTROL_CENTER.md`](CONTROL_CENTER.md). MVP is a local CLI + JSON dashbo
 | CC-14 | Benchmark & economics view | YES if receipts exist | **UI_READY / NOT_RUN** | displays `NOT_RUN` until benchmark receipts exist; old non-protocol artifacts ignored |
 | CC-15 | Live qualification / reconciliation | LATER | **NOT_RUN** | live APIs remain `UNKNOWN`; no mock claims |
 | CC-16 | Operator controls | LATER | **NOT_RUN** | deferred; must use existing APIs only |
+
+
+## Track G — Quality First Engineering Qualification (QUAL)
+
+Weights/metrics: [`QUALITY_METRICS.md`](QUALITY_METRICS.md); longitudinal protocol:
+[`LONGITUDINAL_BENCHMARK.md`](LONGITUDINAL_BENCHMARK.md); schema:
+`contracts/engineering-quality.schema.json`. Status 2026-12-23: methodology correction, not a
+completed qualification result.
+
+| ID | Task | Status | Definition of Done / evidence |
+|---|---|---|---|
+| QUAL-01 | Revise `BENCHMARK_PROTOCOL.md` for Quality First | **DONE** | weights, secondary resources, quality/resource split, links to quality metrics/longitudinal |
+| QUAL-02 | Update `READINESS_GATES.md` | **DONE** | Quality First acceptance + automatic rejection + longitudinal NOT_RUN |
+| QUAL-03 | Recalculate X2B-69 without speed priority | **DONE** | reassessment in `BENCHMARK_RESULTS_X2B-69.md`; original measurements unchanged; quality lead B, resource lead A, overall insufficient evidence |
+| QUAL-04 | Independent code-quality rubric | **DONE** | Q03/Q04/Q05/Q14 rubric & verdict rules in `QUALITY_METRICS.md`; critical/major/minor definitions |
+| QUAL-05 | First-pass acceptance tracking | **CONTRACT_READY / IMPLEMENTATION_PENDING** | Q02 definition + schema fields; dashboard/collector integration pending (QUAL-12) |
+| QUAL-06 | Rework iteration tracking | **CONTRACT_READY / IMPLEMENTATION_PENDING** | Q09 definition + schema fields; dashboard/collector integration pending |
+| QUAL-07 | Multi-session context benchmark | **NOT_RUN** | protocol prepared in `LONGITUDINAL_BENCHMARK.md`; run six-session sequence on real tasks |
+| QUAL-08 | Preserve architecture decisions | **NOT_RUN** | S1/S2 decisions applied in S3/S4 without loss; evidence per task |
+| QUAL-09 | Prevent repeated errors | **NOT_RUN** | verify prior findings/decisions prevent recurrence across sessions |
+| QUAL-10 | X2B end-to-end business acceptance | **NOT_RUN** | real business scenario E2E with runtime evidence; no financial writes |
+| QUAL-11 | 4Prime end-to-end product acceptance | **NOT_RUN** | real user-journey E2E (onboarding/cards/API) with browser evidence |
+| QUAL-12 | Add Quality Metrics to Control Center | **IN_PROGRESS** | Quality Overview primary screen; metrics linked to evidence/task/session/SHA/review |
+| QUAL-13 | Independent final qualification | **NOT_RUN** | quality verdict + resource verdict + gate ledger; no single-benchmark overclaim |

@@ -2,6 +2,17 @@
 
 Purpose: give the operator one controlled view of progress, results, facts, logs, agents, files, tasks, milestones, roadmap, code changes, commits, deployments, statuses and aggregated release blockers across projects. This is an operator surface over existing authorities, not a new task manager, memory store or heavy observability stack.
 
+## Quality First primary screen (owner correction 2026-12-23)
+
+The primary operator view is **Engineering Quality Center**, not activity or token spend:
+Goal completion, First-pass acceptance, Context retention, Code quality, Rework iterations,
+Product quality, Regression rate, Operator interventions. Activity/resource cards (agents,
+commits, LOC +/−, deployments, tokens, cost, duration) are secondary. All quality values must
+link to task ID, project, source/candidate SHA, session ID, independent review receipt and
+evidence path; missing data is `UNKNOWN` or `NOT_RUN`. Metric definitions/weights are in
+[`QUALITY_METRICS.md`](QUALITY_METRICS.md); machine contract
+`contracts/engineering-quality.schema.json`. QUAL-12 tracks implementation.
+
 ## Scope and principles
 
 - **Reuse existing sources**: OpenCode sessions/events, ITSPlan/X-Plan, GitLab/GitHub, Agent Factory/Temporal, Railway, Harness², Alpha-Wiki/Document Worker, SCIP/SpannerCG index metrics, and existing evidence roots/receipts.

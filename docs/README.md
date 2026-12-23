@@ -48,6 +48,8 @@ For first-run use, start with [`quickstart.md`](quickstart.md). The `superpowers
 - [`operations/EVIDENCE_INDEX.json`](operations/EVIDENCE_INDEX.json) — evidence references, SHAs, MRs, pipelines
 - [`operations/BENCHMARK_PROTOCOL.md`](operations/BENCHMARK_PROTOCOL.md) — real engineering benchmark protocol and metrics
 - [`operations/CONTROL_CENTER.md`](operations/CONTROL_CENTER.md) — operator dashboard/control center MVP plan
+- [`operations/QUALITY_METRICS.md`](operations/QUALITY_METRICS.md) — Quality First weights, metrics and verdict contract
+- [`operations/LONGITUDINAL_BENCHMARK.md`](operations/LONGITUDINAL_BENCHMARK.md) — multi-session quality benchmark protocol
 
 ## ADRs
 

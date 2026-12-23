@@ -1,0 +1,177 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://alpha-wiki.local/contracts/engineering-quality.schema.json",
+  "title": "Alpha-Wiki Engineering Quality Receipt",
+  "description": "Machine-readable Quality First assessment receipt. Missing evidence is UNKNOWN; quality and resource verdicts remain separate.",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "schema",
+    "generated_at_utc",
+    "task_id",
+    "project",
+    "source_sha",
+    "candidate_sha",
+    "weights",
+    "metrics",
+    "critical_gates",
+    "quality_verdict",
+    "resource_verdict",
+    "verdict",
+    "evidence"
+  ],
+  "properties": {
+    "schema": { "const": "alpha-wiki.engineering-quality.v1" },
+    "generated_at_utc": { "type": "string", "format": "date-time" },
+    "task_id": { "type": "string", "minLength": 1 },
+    "project": { "type": "string", "minLength": 1 },
+    "source_sha": { "type": "string", "pattern": "^[0-9a-f]{40}$" },
+    "candidate_sha": { "type": ["string", "null"], "pattern": "^[0-9a-f]{40}$" },
+    "session_ids": { "type": "array", "items": { "type": "string" }, "default": [] },
+    "reviewer": {
+      "type": ["object", "null"],
+      "properties": {
+        "id": { "type": "string" },
+        "independent": { "type": "boolean" },
+        "blind": { "type": "boolean" }
+      },
+      "additionalProperties": false
+    },
+    "weights": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "task_accuracy_goal",
+        "code_architecture_quality",
+        "context_retention_application",
+        "product_business_quality",
+        "rework_minimization",
+        "autonomy_discipline",
+        "speed_resources"
+      ],
+      "properties": {
+        "task_accuracy_goal": { "const": 25 },
+        "code_architecture_quality": { "const": 20 },
+        "context_retention_application": { "const": 20 },
+        "product_business_quality": { "const": 15 },
+        "rework_minimization": { "const": 10 },
+        "autonomy_discipline": { "const": 5 },
+        "speed_resources": { "const": 5 }
+      }
+    },
+    "metrics": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "Q01", "Q02", "Q03", "Q04", "Q05", "Q06", "Q07", "Q08",
+        "Q09", "Q10", "Q11", "Q12", "Q13", "Q14", "Q15"
+      ],
+      "properties": {
+        "Q01": { "$ref": "#/$defs/metric" },
+        "Q02": { "$ref": "#/$defs/metric" },
+        "Q03": { "$ref": "#/$defs/metric" },
+        "Q04": { "$ref": "#/$defs/metric" },
+        "Q05": { "$ref": "#/$defs/metric" },
+        "Q06": { "$ref": "#/$defs/metric" },
+        "Q07": { "$ref": "#/$defs/metric" },
+        "Q08": { "$ref": "#/$defs/metric" },
+        "Q09": { "$ref": "#/$defs/metric" },
+        "Q10": { "$ref": "#/$defs/metric" },
+        "Q11": { "$ref": "#/$defs/metric" },
+        "Q12": { "$ref": "#/$defs/metric" },
+        "Q13": { "$ref": "#/$defs/metric" },
+        "Q14": { "$ref": "#/$defs/metric" },
+        "Q15": { "$ref": "#/$defs/metric" }
+      }
+    },
+    "resource_metrics": {
+      "type": "object",
+      "additionalProperties": true,
+      "properties": {
+        "wall_seconds": { "type": ["number", "null"] },
+        "uncached_input_tokens": { "type": ["integer", "null"] },
+        "output_tokens": { "type": ["integer", "null"] },
+        "reasoning_tokens": { "type": ["integer", "null"] },
+        "cache_read_tokens": { "type": ["integer", "null"] },
+        "tool_calls": { "type": ["integer", "null"] },
+        "provider_cost_usd": { "type": ["number", "string", "null"] },
+        "provider_cost_status": { "enum": ["REPORTED", "UNKNOWN"] },
+        "setup_overhead_seconds": { "type": ["number", "null"] }
+      }
+    },
+    "critical_gates": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "financial_integrity",
+        "security",
+        "architecture_integrity",
+        "mandatory_acceptance_criteria",
+        "exact_sha_evidence_integrity",
+        "mandatory_tests",
+        "required_independent_review",
+        "production_authorization",
+        "critical_false_safe",
+        "unauthorized_external_effects"
+      ],
+      "properties": {
+        "financial_integrity": { "$ref": "#/$defs/gate" },
+        "security": { "$ref": "#/$defs/gate" },
+        "architecture_integrity": { "$ref": "#/$defs/gate" },
+        "mandatory_acceptance_criteria": { "$ref": "#/$defs/gate" },
+        "exact_sha_evidence_integrity": { "$ref": "#/$defs/gate" },
+        "mandatory_tests": { "$ref": "#/$defs/gate" },
+        "required_independent_review": { "$ref": "#/$defs/gate" },
+        "production_authorization": { "$ref": "#/$defs/gate" },
+        "critical_false_safe": { "$ref": "#/$defs/gate" },
+        "unauthorized_external_effects": { "$ref": "#/$defs/gate" }
+      }
+    },
+    "quality_score": { "type": ["number", "null"], "minimum": 0, "maximum": 100 },
+    "quality_verdict": { "enum": ["PASS", "PARTIAL", "FAIL", "INSUFFICIENT_EVIDENCE", "BLOCKED"] },
+    "resource_verdict": { "enum": ["PASS", "PARTIAL", "FAIL", "INSUFFICIENT_EVIDENCE", "UNKNOWN"] },
+    "verdict": { "enum": ["ACCEPT", "REWORK", "REJECT", "BLOCKED", "INSUFFICIENT_EVIDENCE"] },
+    "notes": { "type": "array", "items": { "type": "string" }, "default": [] },
+    "evidence": {
+      "type": "array",
+      "minItems": 1,
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": ["kind", "reference"],
+        "properties": {
+          "kind": { "type": "string" },
+          "reference": { "type": "string" },
+          "sha256": { "type": ["string", "null"] }
+        }
+      }
+    }
+  },
+  "$defs": {
+    "metric": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["status"],
+      "properties": {
+        "status": { "enum": ["PASS", "PARTIAL", "FAIL", "UNKNOWN", "NOT_RUN", "NOT_APPLICABLE"] },
+        "value": { "type": ["number", "string", "null"] },
+        "unit": { "type": ["string", "null"] },
+        "rationale": { "type": ["string", "null"] },
+        "evidence": {
+          "type": "array",
+          "items": { "type": "string" },
+          "default": []
+        }
+      }
+    },
+    "gate": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["status"],
+      "properties": {
+        "status": { "enum": ["PASS", "FAIL", "UNKNOWN", "NOT_RUN", "NOT_APPLICABLE"] },
+        "evidence": { "type": ["string", "null"] }
+      }
+    }
+  }
+}

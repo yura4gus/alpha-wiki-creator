@@ -29,6 +29,9 @@ These operational docs are maintained in place; link to them instead of copying 
 - [`docs/operations/EVIDENCE_INDEX.json`](docs/operations/EVIDENCE_INDEX.json) — evidence paths, SHA/MR/pipeline references.
 - [`docs/operations/BENCHMARK_PROTOCOL.md`](docs/operations/BENCHMARK_PROTOCOL.md) — real engineering A/B/C/D benchmark protocol and metrics.
 - [`docs/operations/CONTROL_CENTER.md`](docs/operations/CONTROL_CENTER.md) — operator dashboard/control center MVP plan and modules.
+- [`docs/operations/QUALITY_METRICS.md`](docs/operations/QUALITY_METRICS.md) — Quality First weights, Q01–Q15 metrics, critical rejection and verdict rules.
+- [`docs/operations/LONGITUDINAL_BENCHMARK.md`](docs/operations/LONGITUDINAL_BENCHMARK.md) — six-session quality/context benchmark protocol.
+- [`contracts/engineering-quality.schema.json`](contracts/engineering-quality.schema.json) — machine-readable quality receipt schema.
 
 `docs/roadmap-execution.md` remains the only active roadmap; these files report operational state and backlog within roadmap §33–34.
 

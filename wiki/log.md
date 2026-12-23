@@ -105,3 +105,5 @@
 ## [2026-12-23] document-update | Add real engineering benchmark protocol (BENCH-00..07) and Engineering Control Center operator dashboard plan (CC-01..16); link from AGENTS/docs index and record roadmap 34.9 | documents=`AGENTS.md`, `docs/README.md`, `docs/roadmap-execution.md` | change=6fd471af53790766f6bc
 
 ## [2026-12-23] document-update | Record first real engineering benchmark result for X2B-69: native baseline fastest/lowest tokens, B ranked best review but slower, C oracle 8/9 docs wording, SpannerCG D blocked; decision RETAIN_NATIVE_BASELINE for task class; BENCH-07 deferred | documents=`docs/roadmap-execution.md` | change=aea656bd7919eca974c7
+
+## [2026-12-23] document-update | Adopt Quality First methodology: weights 95% quality/context/outcome + 5% speed/resources, Q01-Q15 metrics, critical rejection, longitudinal six-session protocol, quality schema, X2B-69 reassessment separating quality lead B from resource lead A, QUAL-01..13 backlog | documents=`AGENTS.md`, `docs/README.md`, `docs/roadmap-execution.md` | change=337afcc9edc5a1dbbb27
