@@ -107,5 +107,5 @@ completed qualification result.
 | QUAL-09 | Prevent repeated errors | **NOT_RUN** | verify prior findings/decisions prevent recurrence across sessions |
 | QUAL-10 | X2B end-to-end business acceptance | **NOT_RUN** | real business scenario E2E with runtime evidence; no financial writes |
 | QUAL-11 | 4Prime end-to-end product acceptance | **NOT_RUN** | real user-journey E2E (onboarding/cards/API) with browser evidence |
-| QUAL-12 | Add Quality Metrics to Control Center | **IN_PROGRESS** | Quality Overview primary screen; metrics linked to evidence/task/session/SHA/review |
+| QUAL-12 | Add Quality Metrics to Control Center | **DONE (MVP)** | Quality Overview primary screen implemented in commit `82b5703` (from `e9e2190`); 14/14 dashboard tests PASS; `--quality-root`/`--quality-receipt`; 8 cards + Q01–Q15; no real quality receipts yet -> `NOT_RUN` honest |
 | QUAL-13 | Independent final qualification | **NOT_RUN** | quality verdict + resource verdict + gate ledger; no single-benchmark overclaim |
