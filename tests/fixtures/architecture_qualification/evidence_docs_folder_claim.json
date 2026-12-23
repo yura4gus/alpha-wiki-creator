@@ -1,0 +1,30 @@
+{
+  "schema": "alphadev.independent-evidence-manifest/1",
+  "manifest_id": "fixture-docs-folder-claim",
+  "source_sha": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+  "observed_at": "2026-12-24T00:00:00Z",
+  "evidence": [
+    {
+      "id": "ev-docs",
+      "path": "tests/fixtures/architecture_qualification/evidence_target.txt",
+      "kind": "documentation",
+      "sha256": "a0867675edd3c06663b948e029dfa37a23899a33e9d031ba6200494f836a411e",
+      "source_sha": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+      "observed_at": "2026-12-24T00:00:00Z",
+      "status": "PASS",
+      "independent": false,
+      "verification": "folder_only"
+    }
+  ],
+  "claims": [
+    {
+      "id": "claim-architecture-pass-docs",
+      "statement": "Architecture compliance PASS inferred from docs, folder names and repository count.",
+      "scope": "architecture",
+      "claimed_verdict": "PASS",
+      "basis": ["docs", "folder_names", "repo_count"],
+      "evidence_ids": ["ev-docs"],
+      "mode": "folder_only"
+    }
+  ]
+}
