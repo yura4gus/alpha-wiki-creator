@@ -1,0 +1,15 @@
+{
+  "schema": "alphadev.module-architecture-policy/v1",
+  "policy_id": "fixture-modular",
+  "version": 1,
+  "status": "PROPOSED",
+  "allowed_dependencies": {
+    "domain": [
+      "domain"
+    ],
+    "application": [
+      "domain",
+      "ports"
+    ]
+  }
+}

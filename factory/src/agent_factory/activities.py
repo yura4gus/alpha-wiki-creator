@@ -20,7 +20,7 @@ from pathlib import Path
 from temporalio import activity
 from temporalio.exceptions import ApplicationError
 
-from . import faults, gitops, integrations, receipts, reviewer, telemetry
+from . import faults, gitops, governance_context, integrations, receipts, reviewer, telemetry
 from .config import Config
 from .models import (ContextResult, EvidenceResult, PRRequest, ReviewRequest, ReviewResult,
                      StepResult, TaskSpec, TestResult)
@@ -88,9 +88,32 @@ async def pin_snapshot(spec: TaskSpec) -> str:
 
 @activity.defn
 async def build_context(spec: TaskSpec, base_sha: str) -> ContextResult:
-    """Alpha-Wiki context at the pinned SHA: contract + brief + requested files."""
+    """Pinned task context at the base SHA.
+
+    Legacy TaskSpecs without AD-04/05 fields keep the original minimal
+    composition (AGENTS.md + Alpha-Wiki brief + context_files). When the
+    optional context fields are populated, the canon-aware resolver composes
+    Base prompt/stage, Project Standard, Task Specification, Acceptance
+    criteria, historical Alpha-Wiki context, Repo state and Governance refs
+    with pinned source hashes and a validated binding.
+    """
     cfg = Config.from_env()
     cache = await asyncio.to_thread(gitops.ensure_cache, cfg.work_root, spec.repo)
+    if governance_context.uses_governance_context(spec):
+        plugin_root = spec.plugin_root or os.environ.get("FACTORY_PLUGIN_ROOT")
+        resolved = await asyncio.to_thread(
+            governance_context.resolve_context,
+            spec,
+            repo_path=cache,
+            plugin_root=plugin_root,
+            base_sha=base_sha,
+        )
+        body = resolved["rendered"]
+        binding = resolved["binding"]
+        out = cfg.work_root / spec.task_id / "context.md"
+        out.parent.mkdir(parents=True, exist_ok=True)
+        out.write_text(body)
+        return ContextResult(text=body, sources=resolved["sources"], binding=binding)
     sources, parts = [], []
     for path in ["AGENTS.md", "wiki/graph/context_brief.md", *spec.context_files]:
         text = await asyncio.to_thread(gitops.show_file, cache, base_sha, path)

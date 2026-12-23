@@ -35,6 +35,24 @@ class TaskSpec:
     # their receipts; it never runs Harness² or OpenFlowKit itself.
     harness2_evaluation: Optional[str] = None  # path to scripts/harness2_alpha_wiki.py output
     openflowkit_report: Optional[str] = None  # path to scripts/openflowkit_pilot.py report.json
+    # Canon-aware context binding inputs (AD-04/AD-05). Optional and backward
+    # compatible: omitted values preserve the legacy build_context behavior.
+    prompt_stage: str = "implement"  # startup/plan/implement/review/test/release/handoff/recover
+    task_brief: str = ""
+    project_profile: Optional[dict] = None
+    acceptance_criteria: list[str] = field(default_factory=list)
+    required_tests: list[str] = field(default_factory=list)
+    canon_refs: list[dict] = field(default_factory=list)
+    authorization: Optional[dict] = None
+    agent_id: Optional[str] = None
+    role_id: Optional[str] = None
+    team_id: Optional[str] = None
+    run_id: Optional[str] = None
+    session_id: Optional[str] = None
+    parent_session_id: Optional[str] = None
+    checkpoint_ref: Optional[str] = None
+    handoff_ref: Optional[str] = None
+    candidate_sha: Optional[str] = None
 
 
 @dataclass
@@ -46,6 +64,7 @@ class Pinned:
 class ContextResult:
     text: str
     sources: list[dict]
+    binding: Optional[dict] = None
 
 
 @dataclass

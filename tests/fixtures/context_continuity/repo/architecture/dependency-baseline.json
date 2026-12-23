@@ -1,0 +1,18 @@
+{
+  "schema": "alphadev.module-architecture-baseline/v1",
+  "status": "MEASURED",
+  "baseline_violations": [
+    {
+      "key": "edge|fixture->legacy|FORBIDDEN_CROSS_CONTEXT",
+      "kind": "edge",
+      "detail": "fixture baseline debt",
+      "contexts": [
+        "fixture",
+        "legacy"
+      ],
+      "rule_ids": [
+        "FORBIDDEN_CROSS_CONTEXT"
+      ]
+    }
+  ]
+}

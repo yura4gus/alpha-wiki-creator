@@ -76,6 +76,21 @@ def _dependencies(raw: Any) -> list[dict[str, str | None]]:
     return result
 
 
+def _acceptance_criteria(value: Any) -> list[str]:
+    if value is None:
+        return []
+    if not isinstance(value, list):
+        raise XPlanError("issue.acceptance_criteria must be a list of strings")
+    result: list[str] = []
+    for index, item in enumerate(value):
+        if not isinstance(item, str) or not item.strip():
+            raise XPlanError(f"issue.acceptance_criteria[{index}] must be a non-empty string")
+        if len(item) > 2000:
+            raise XPlanError(f"issue.acceptance_criteria[{index}] exceeds 2000 characters")
+        result.append(item.strip())
+    return result
+
+
 def validate_snapshot(doc: Any) -> dict:
     """Validate a read-only xPlan snapshot and return a normalised copy."""
     if not isinstance(doc, Mapping):
@@ -118,6 +133,8 @@ def validate_snapshot(doc: Any) -> dict:
         raise XPlanError("issue.required_delivery_level must be 1 through 6")
     worker = issue.get("worker") or doc.get("worker") or "opencode"
     worker = _text(worker, "issue.worker")
+    acceptance_criteria = _acceptance_criteria(
+        issue.get("acceptance_criteria", issue.get("acceptanceCriteria")))
 
     return {
         "schema": SNAPSHOT_SCHEMA,
@@ -137,6 +154,7 @@ def validate_snapshot(doc: Any) -> dict:
             "dependencies": _dependencies(issue.get("dependencies")),
             "required_delivery_level": required_level,
             "worker": worker,
+            "acceptance_criteria": acceptance_criteria,
         },
         "columns": normalised_columns,
         "run_id": _text(doc.get("run_id"), "run_id"),
@@ -202,6 +220,7 @@ def bind_issue(snapshot: Mapping[str, Any], *, task_id: str | None = None,
             "title": doc["issue"]["title"],
             "description": doc["issue"]["description"],
             "dependencies": doc["issue"]["dependencies"],
+            "acceptance_criteria": doc["issue"]["acceptance_criteria"],
             "revision": doc["issue"]["updatedAt"],
         },
         "binding": binding,
@@ -227,6 +246,9 @@ def task_spec(binding: Mapping[str, Any], *, repo: str, agent_steps: list[list[s
         "xplan": {"binding": binding["binding"], "observed": binding["observed"]},
         **overrides,
     }
+    criteria = (binding.get("requirements") or {}).get("acceptance_criteria") or []
+    if criteria and "acceptance_criteria" not in overrides:
+        spec["acceptance_criteria"] = list(criteria)
     if plugin_root:
         spec["plugin_root"] = plugin_root
     from .client import validate_batch

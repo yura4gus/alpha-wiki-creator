@@ -1,0 +1,462 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://alpha-wiki.local/contracts/agent-context-binding.schema.json",
+  "title": "AlphaDev Canon-Aware Agent Context Binding (v1)",
+  "description": "Versioned, read-only binding for one agent execution context (AD-04/AD-05 V4). Binds persistent identity (agent/role/team/task/run/session), exact repository base/candidate SHA, prompt stage bundle, project standard, Git canon/contract/SQL/architecture/coverage-policy revisions by path@SHA#sha256, required tests, acceptance criteria, authorization, checkpoint/handoff references, unresolved governance violations, historical Alpha-Wiki context (non-authoritative and stale versus current Git canon) and freshness/verification state. Missing references are explicit UNKNOWN/NOT_RUN, never fabricated. Source metadata carries paths, hashes and provenance only; no file bodies, environment values or secrets.",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "schema",
+    "version",
+    "binding_id",
+    "generated_at",
+    "agent_id",
+    "role_id",
+    "team_id",
+    "task_id",
+    "run_id",
+    "session_id",
+    "parent_session_id",
+    "identity_status",
+    "identity_source",
+    "repo",
+    "base_sha",
+    "candidate_sha",
+    "project_profile",
+    "prompt_stage",
+    "prompt_bundle",
+    "project_standard",
+    "canon_refs",
+    "contract_revisions",
+    "sql_schema_revision",
+    "architecture_profile_revision",
+    "coverage_policy_revision",
+    "required_tests",
+    "acceptance_criteria",
+    "acceptance_criteria_status",
+    "authorization",
+    "checkpoint_handoff_ref",
+    "unresolved_governance_violations",
+    "alpha_wiki_context",
+    "repo_state",
+    "freshness",
+    "verification",
+    "sources"
+  ],
+  "properties": {
+    "schema": { "const": "alphadev.agent-context-binding/1" },
+    "version": { "const": 1 },
+    "binding_id": { "type": "string", "pattern": "^acb-[0-9a-f]{16}$" },
+    "generated_at": { "$ref": "#/$defs/timestamp" },
+    "agent_id": { "$ref": "#/$defs/identity_id" },
+    "role_id": { "$ref": "#/$defs/identity_id" },
+    "team_id": { "$ref": "#/$defs/identity_id" },
+    "task_id": { "$ref": "#/$defs/identity_id" },
+    "run_id": { "$ref": "#/$defs/identity_id" },
+    "session_id": { "$ref": "#/$defs/identity_id" },
+    "parent_session_id": { "$ref": "#/$defs/nullable_identity_id" },
+    "identity_status": { "enum": ["RESOLVED", "PARTIAL", "UNKNOWN"] },
+    "identity_source": { "enum": ["task_spec", "xplan", "profile", "mixed", "UNKNOWN"] },
+    "repo": { "type": "string", "minLength": 1, "maxLength": 400 },
+    "base_sha": { "$ref": "#/$defs/sha40" },
+    "candidate_sha": { "$ref": "#/$defs/sha40_or_null" },
+    "project_profile": { "$ref": "#/$defs/project_profile" },
+    "prompt_stage": {
+      "enum": ["startup", "plan", "implement", "review", "test", "release", "handoff", "recover"]
+    },
+    "prompt_bundle": { "$ref": "#/$defs/prompt_bundle" },
+    "project_standard": { "$ref": "#/$defs/revision_block" },
+    "canon_refs": {
+      "type": "array",
+      "items": { "$ref": "#/$defs/ref" }
+    },
+    "contract_revisions": { "$ref": "#/$defs/contract_revisions" },
+    "sql_schema_revision": { "$ref": "#/$defs/revision_block" },
+    "architecture_profile_revision": { "$ref": "#/$defs/revision_block" },
+    "coverage_policy_revision": { "$ref": "#/$defs/revision_block" },
+    "required_tests": {
+      "type": "array",
+      "items": { "type": "string", "minLength": 1, "maxLength": 1000 }
+    },
+    "acceptance_criteria": {
+      "type": "array",
+      "items": { "type": "string", "minLength": 1, "maxLength": 2000 }
+    },
+    "acceptance_criteria_status": { "enum": ["RESOLVED", "UNKNOWN", "NOT_RUN"] },
+    "authorization": { "$ref": "#/$defs/authorization" },
+    "checkpoint_handoff_ref": { "$ref": "#/$defs/checkpoint_handoff_ref" },
+    "unresolved_governance_violations": {
+      "type": "array",
+      "items": { "$ref": "#/$defs/violation" }
+    },
+    "alpha_wiki_context": { "$ref": "#/$defs/alpha_wiki_context" },
+    "repo_state": { "$ref": "#/$defs/repo_state" },
+    "freshness": { "$ref": "#/$defs/freshness" },
+    "verification": { "$ref": "#/$defs/verification" },
+    "sources": {
+      "type": "array",
+      "items": { "$ref": "#/$defs/source" }
+    }
+  },
+  "$defs": {
+    "sha40": { "type": "string", "pattern": "^[0-9a-f]{40}$" },
+    "sha40_or_null": { "type": ["string", "null"], "pattern": "^[0-9a-f]{40}$" },
+    "sha64_or_null": { "type": ["string", "null"], "pattern": "^[0-9a-f]{64}$" },
+    "timestamp": {
+      "type": "string",
+      "pattern": "^\\d{4}-\\d{2}-\\d{2}T\\d{2}:\\d{2}:\\d{2}Z$"
+    },
+    "identity_id": {
+      "type": "string",
+      "minLength": 1,
+      "maxLength": 200,
+      "pattern": "^[^\\u0000-\\u001f\\u007f]+$"
+    },
+    "nullable_identity_id": {
+      "type": ["string", "null"],
+      "minLength": 1,
+      "maxLength": 200,
+      "pattern": "^[^\\u0000-\\u001f\\u007f]+$"
+    },
+    "source_ref": {
+      "type": "string",
+      "description": "Git-native provenance path@SHA#sha256, optional ::SELECTOR for code-owned constants, or explicit UNKNOWN. Never a body or credential.",
+      "pattern": "^(UNKNOWN|[A-Za-z0-9_./-]+(?:::[A-Z_][A-Z0-9_]*)?@[0-9a-f]{40}(?:#sha256:[0-9a-f]{64})?)$",
+      "maxLength": 500
+    },
+    "ref_status": { "enum": ["RESOLVED", "UNKNOWN", "NOT_RUN", "INVALID"] },
+    "freshness_state": { "enum": ["CURRENT", "STALE", "HISTORICAL", "UNKNOWN", "NOT_RUN"] },
+    "verification_status": { "enum": ["PASS", "FAIL", "PARTIAL", "UNKNOWN", "NOT_RUN"] },
+    "ref_kind": {
+      "enum": [
+        "canon",
+        "project_standard",
+        "prompt_registry",
+        "prompt_source",
+        "prompt_wrapper",
+        "prompt_support",
+        "contract",
+        "openapi",
+        "event_contract",
+        "sql_schema",
+        "sql_migration",
+        "sql_function",
+        "architecture_profile",
+        "architecture_policy",
+        "architecture_baseline",
+        "coverage_policy",
+        "wiki_context",
+        "task_context",
+        "xplan"
+      ]
+    },
+    "ref": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "id",
+        "kind",
+        "path",
+        "sha256",
+        "version",
+        "source_ref",
+        "status",
+        "freshness",
+        "authoritative",
+        "detail"
+      ],
+      "properties": {
+        "id": { "type": "string", "minLength": 1, "maxLength": 300 },
+        "kind": { "$ref": "#/$defs/ref_kind" },
+        "path": {
+          "type": ["string", "null"],
+          "minLength": 1,
+          "maxLength": 400
+        },
+        "sha256": { "$ref": "#/$defs/sha64_or_null" },
+        "version": {
+          "type": ["string", "null"],
+          "minLength": 1,
+          "maxLength": 200
+        },
+        "source_ref": { "$ref": "#/$defs/source_ref" },
+        "status": { "$ref": "#/$defs/ref_status" },
+        "freshness": { "$ref": "#/$defs/freshness_state" },
+        "authoritative": { "type": "boolean" },
+        "detail": { "type": ["string", "null"], "maxLength": 500 }
+      }
+    },
+    "revision_block": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["status", "revision", "files", "detail"],
+      "properties": {
+        "status": { "$ref": "#/$defs/ref_status" },
+        "revision": { "$ref": "#/$defs/sha64_or_null" },
+        "files": {
+          "type": "array",
+          "items": { "$ref": "#/$defs/ref" }
+        },
+        "detail": { "type": ["string", "null"], "maxLength": 500 }
+      }
+    },
+    "project_profile": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["profile_id", "version", "path", "sha256", "status", "source", "attributes"],
+      "properties": {
+        "profile_id": { "type": "string", "minLength": 1, "maxLength": 200 },
+        "version": { "type": ["string", "null"], "minLength": 1, "maxLength": 100 },
+        "path": { "type": ["string", "null"], "minLength": 1, "maxLength": 400 },
+        "sha256": { "$ref": "#/$defs/sha64_or_null" },
+        "status": {
+          "enum": ["RESOLVED", "DEFAULT", "UNKNOWN", "NOT_RUN", "INVALID"]
+        },
+        "source": {
+          "enum": ["task_spec", "alphadev_yaml", "merged", "default", "UNKNOWN"]
+        },
+        "attributes": { "type": "object" }
+      }
+    },
+    "prompt_bundle": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "status",
+        "stage",
+        "version",
+        "registry",
+        "primary",
+        "supports",
+        "pointers",
+        "slots",
+        "gaps",
+        "verification",
+        "detail"
+      ],
+      "properties": {
+        "status": { "$ref": "#/$defs/ref_status" },
+        "stage": {
+          "enum": ["startup", "plan", "implement", "review", "test", "release", "handoff", "recover"]
+        },
+        "version": { "type": ["integer", "null"], "minimum": 1 },
+        "registry": { "oneOf": [{ "$ref": "#/$defs/ref" }, { "type": "null" }] },
+        "primary": { "oneOf": [{ "$ref": "#/$defs/ref" }, { "type": "null" }] },
+        "supports": {
+          "type": "array",
+          "items": { "$ref": "#/$defs/ref" }
+        },
+        "pointers": {
+          "type": "array",
+          "items": { "type": "string", "minLength": 1, "maxLength": 300 }
+        },
+        "slots": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "additionalProperties": false,
+            "required": ["slot", "status", "pointers"],
+            "properties": {
+              "slot": { "type": "string", "minLength": 1, "maxLength": 100 },
+              "status": { "enum": ["RESOLVED", "POINTER", "UNKNOWN", "NOT_RUN"] },
+              "pointers": {
+                "type": "array",
+                "items": { "type": "string", "minLength": 1, "maxLength": 300 }
+              }
+            }
+          }
+        },
+        "gaps": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "additionalProperties": false,
+            "required": ["id", "stage", "kind", "status", "note", "mitigation"],
+            "properties": {
+              "id": { "type": "string", "minLength": 1, "maxLength": 40 },
+              "stage": { "type": "string", "minLength": 1, "maxLength": 40 },
+              "kind": { "type": "string", "minLength": 1, "maxLength": 100 },
+              "status": { "enum": ["OPEN", "MITIGATED", "UNKNOWN"] },
+              "note": { "type": "string", "minLength": 1, "maxLength": 500 },
+              "mitigation": { "type": "string", "minLength": 1, "maxLength": 300 }
+            }
+          }
+        },
+        "verification": { "$ref": "#/$defs/verification_status" },
+        "detail": { "type": ["string", "null"], "maxLength": 500 }
+      }
+    },
+    "contract_revisions": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["status", "revision", "openapi", "events", "detail"],
+      "properties": {
+        "status": { "$ref": "#/$defs/ref_status" },
+        "revision": { "$ref": "#/$defs/sha64_or_null" },
+        "openapi": {
+          "type": "array",
+          "items": { "$ref": "#/$defs/ref" }
+        },
+        "events": {
+          "type": "array",
+          "items": { "$ref": "#/$defs/ref" }
+        },
+        "detail": { "type": ["string", "null"], "maxLength": 500 }
+      }
+    },
+    "authorization": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["status", "approved_by", "source", "scope", "details", "detail"],
+      "properties": {
+        "status": { "$ref": "#/$defs/ref_status" },
+        "approved_by": { "type": ["string", "null"], "maxLength": 200 },
+        "source": { "type": ["string", "null"], "maxLength": 100 },
+        "scope": { "type": ["string", "null"], "maxLength": 300 },
+        "details": { "type": "object" },
+        "detail": { "type": ["string", "null"], "maxLength": 500 }
+      }
+    },
+    "checkpoint_handoff_ref": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["checkpoint", "handoff", "status"],
+      "properties": {
+        "checkpoint": { "type": ["string", "null"], "minLength": 1, "maxLength": 200 },
+        "handoff": { "type": ["string", "null"], "minLength": 1, "maxLength": 200 },
+        "status": { "enum": ["RESOLVED", "PARTIAL", "UNKNOWN", "NOT_RUN"] }
+      }
+    },
+    "violation": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["id", "kind", "path", "source_ref", "status", "detail"],
+      "properties": {
+        "id": { "type": "string", "minLength": 1, "maxLength": 300 },
+        "kind": { "type": "string", "minLength": 1, "maxLength": 100 },
+        "path": { "type": ["string", "null"], "minLength": 1, "maxLength": 400 },
+        "source_ref": { "$ref": "#/$defs/source_ref" },
+        "status": { "enum": ["OPEN", "BASELINED", "UNKNOWN"] },
+        "detail": { "type": ["string", "null"], "maxLength": 500 }
+      }
+    },
+    "alpha_wiki_context": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["status", "authority", "freshness", "files", "detail"],
+      "properties": {
+        "status": { "$ref": "#/$defs/ref_status" },
+        "authority": { "const": "HISTORICAL_NON_AUTHORITATIVE" },
+        "freshness": { "$ref": "#/$defs/freshness_state" },
+        "files": {
+          "type": "array",
+          "items": { "$ref": "#/$defs/ref" }
+        },
+        "detail": { "type": ["string", "null"], "maxLength": 500 }
+      }
+    },
+    "repo_state": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "status",
+        "repo",
+        "base_sha",
+        "candidate_sha",
+        "candidate_status",
+        "commit_subject",
+        "commit_time",
+        "detail"
+      ],
+      "properties": {
+        "status": { "$ref": "#/$defs/ref_status" },
+        "repo": { "type": "string", "minLength": 1, "maxLength": 400 },
+        "base_sha": { "$ref": "#/$defs/sha40" },
+        "candidate_sha": { "$ref": "#/$defs/sha40_or_null" },
+        "candidate_status": { "enum": ["PINNED", "NOT_RUN", "UNKNOWN"] },
+        "commit_subject": { "type": ["string", "null"], "maxLength": 300 },
+        "commit_time": { "type": ["string", "null"], "maxLength": 64 },
+        "detail": { "type": ["string", "null"], "maxLength": 500 }
+      }
+    },
+    "freshness": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "status",
+        "canon_status",
+        "wiki_status",
+        "policy",
+        "evaluated_at_sha",
+        "detail"
+      ],
+      "properties": {
+        "status": { "$ref": "#/$defs/freshness_state" },
+        "canon_status": { "$ref": "#/$defs/freshness_state" },
+        "wiki_status": { "$ref": "#/$defs/freshness_state" },
+        "policy": { "const": "current_git_canon_authoritative" },
+        "evaluated_at_sha": { "$ref": "#/$defs/sha40" },
+        "detail": { "type": ["string", "null"], "maxLength": 500 }
+      }
+    },
+    "verification_check": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["id", "status", "required", "detail"],
+      "properties": {
+        "id": { "type": "string", "minLength": 1, "maxLength": 100 },
+        "status": { "$ref": "#/$defs/verification_status" },
+        "required": { "type": "boolean" },
+        "detail": { "type": ["string", "null"], "maxLength": 500 }
+      }
+    },
+    "verification": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["status", "checks", "missing", "warnings"],
+      "properties": {
+        "status": { "$ref": "#/$defs/verification_status" },
+        "checks": {
+          "type": "array",
+          "items": { "$ref": "#/$defs/verification_check" }
+        },
+        "missing": {
+          "type": "array",
+          "items": { "type": "string", "minLength": 1, "maxLength": 300 }
+        },
+        "warnings": {
+          "type": "array",
+          "items": { "type": "string", "minLength": 1, "maxLength": 300 }
+        }
+      }
+    },
+    "source": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "path",
+        "sha256",
+        "git_sha",
+        "git_ref",
+        "source_type",
+        "role",
+        "freshness",
+        "authoritative",
+        "detail"
+      ],
+      "properties": {
+        "path": { "type": "string", "minLength": 1, "maxLength": 400 },
+        "sha256": { "$ref": "#/$defs/sha64_or_null" },
+        "git_sha": { "$ref": "#/$defs/sha40_or_null" },
+        "git_ref": { "$ref": "#/$defs/source_ref" },
+        "source_type": {
+          "enum": ["git", "task_spec", "xplan", "registry", "unknown"]
+        },
+        "role": { "$ref": "#/$defs/ref_kind" },
+        "freshness": { "$ref": "#/$defs/freshness_state" },
+        "authoritative": { "type": "boolean" },
+        "detail": { "type": ["string", "null"], "maxLength": 500 }
+      }
+    }
+  }
+}
