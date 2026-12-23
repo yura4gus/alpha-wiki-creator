@@ -95,6 +95,7 @@ necessary. X-Plan is the operator control plane; no second task manager/roadmap/
 | AD-G5 | Model Performance dataset by task class from real tasks (not one experiment) | NOT_RUN / insufficient evidence |
 | AD-G6 | QUAL-05..13 complete with longitudinal evidence | NOT_RUN |
 | AD-G7 | Standalone Control Center decision | DEFERRED (P2; not a qualification gate) |
+| AD-G8 | Agent engineering: Factory/Ops/Temporal, prompt library, context assembly, task binding, worktrees/recovery, automatic evidence | **AUDIT_DONE / IMPLEMENTATION_PARTIAL** — Factory core verified; Agent Ops runtime NOT_FOUND; prompt library NOT_FOUND; context assembly PARTIAL; live X-Plan binding UNKNOWN; worktree/recovery VERIFIED; runtime EX-02 pollers 0 |
 
 Quality First, critical rejection, exact SHA/evidence linkage and no-mock-data rules remain in force.
 

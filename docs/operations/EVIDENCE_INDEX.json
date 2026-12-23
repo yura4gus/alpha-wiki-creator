@@ -517,6 +517,29 @@
         "alphadev-analytics.schema.json"
       ],
       "notes": "18 sources; OpenCode DB 2,294 sessions (415 roots, 1,879 children; 36 legacy session rows duplicate session_v2 and must be dropped; parent usage owns not child sums); Codex 4,247 threads/711 rollouts; input 2,193,438,226/output 187,862,045/reasoning 192,066,117/cache-read 119,367,508,119/cache-write 3,445,495; cost 309 nonzero $168.328961, 1,985 zero-unknown; no quality receipts; no Factory/Harness²/billing/PG read model; GitLab !429 failed 3240302500, !449 success 3238237214, 4Prime !25 success 3238884646; X-Plan 64 tasks; X2B-69 benchmark under DevOps class n=1; schema alphadev-analytics.snapshot/v1 valid."
+    },
+    {
+      "id": "EV-AD04-AGENT-ENGINEERING-AUDIT",
+      "kind": "agent-engineering-audit",
+      "task_id": "AD-04",
+      "project": "AlphaDev",
+      "status": "DONE",
+      "evidence_path": "/private/var/folders/y8/615f29r920b7rjkmk6lz6lfh0000gn/T/opencode/alphadev-agent-engineering-20261223/",
+      "key_files": [
+        "REPORT.md",
+        "capability-matrix.json",
+        "IMPLEMENTATION_PLAN.md"
+      ],
+      "notes": "45 capabilities: VERIFIED 30, NOT_FOUND 8, CONTRACT_ONLY 5, UNKNOWN 2. Factory TaskWorkflow/BatchWorkflow/launcher/harness coordinator/worktree/recovery/receipts verified in code/tests/historical evidence; runtime EX-02 pollers 0 all queues; Agent Ops runtime NOT_FOUND (only optional AgentOps markdown tools); prompt library NOT_FOUND; context assembly PARTIAL; X-Plan live binding offline verified/live unknown; parent/child session hierarchy partial; automatic evidence partial. Minimal reuse plan: prompt index, context assembly, GET-only X-Plan exporter, receiver/dashboard integration."
+    },
+    {
+      "id": "EV-AD04-2-PROMPT-LIBRARY-IMPL",
+      "kind": "implementation-in-progress",
+      "task_id": "AD-04.2",
+      "project": "AlphaDev",
+      "status": "IN_PROGRESS",
+      "evidence_path": "/private/var/folders/y8/615f29r920b7rjkmk6lz6lfh0000gn/T/opencode/alphadev-agent-engineering-20261223/IMPLEMENTATION_PLAN.md",
+      "notes": "Prompt library index implementation subagent ses_d5b92d7c5ffe4xlD161qu7vw33; isolated branch codex/ad-04-2-prompt-library-20261223; no push/network."
     }
   ]
 }
