@@ -61,7 +61,10 @@
       "kind": "canonical-roadmap",
       "project": "alpha-wiki",
       "status": "CURRENT",
-      "commits": ["dca393c", "0a96847"],
+      "commits": [
+        "dca393c",
+        "0a96847"
+      ],
       "evidence_path": "docs/roadmap-execution.md",
       "notes": "Sections 33-34 define qualification sprint, A1-A6, scope freeze, state model, Exception Gate, DoD, gates G01-G15 and KPI."
     },
@@ -106,7 +109,15 @@
       "mr": "!429",
       "pipeline": "3236275215",
       "evidence_path": "/private/var/folders/y8/615f29r920b7rjkmk6lz6lfh0000gn/T/opencode/spannercg-v2-evidence-20261222/",
-      "key_files": ["INTEGRATION_REPORT.md", "A1", "A2", "A3", "A7", "A8", "A9"],
+      "key_files": [
+        "INTEGRATION_REPORT.md",
+        "A1",
+        "A2",
+        "A3",
+        "A7",
+        "A8",
+        "A9"
+      ],
       "notes": "Prior V2 results; compact MCP -94.3%, isolated SCIP 89.4%/90.2%, 14/14 synthetic, 20/20 sync, smoke non-qualifying; historical only."
     },
     {
@@ -163,7 +174,10 @@
       "project": "x2b-project",
       "status": "REPORT_READY",
       "evidence_path": "/private/var/folders/y8/615f29r920b7rjkmk6lz6lfh0000gn/T/opencode/spannercg-v3-evidence-20261223/A1/",
-      "key_files": ["capability-matrix.json", "CAPABILITY_QUALIFICATION_REPORT.md"],
+      "key_files": [
+        "capability-matrix.json",
+        "CAPABILITY_QUALIFICATION_REPORT.md"
+      ],
       "notes": "Upstream 0.1.19 / PR #39 audit; SpannerCG converts SCIP references/callbacks to calls; no proven complete call graph."
     },
     {
@@ -174,7 +188,12 @@
       "status": "GRAPH_INTEGRITY_FAIL_BLOCKED_EX02",
       "candidate_sha": "bc34a73332f7af9b5498d1e0d69986f5f002926d",
       "evidence_path": "/private/var/folders/y8/615f29r920b7rjkmk6lz6lfh0000gn/T/opencode/spannercg-v3-evidence-20261223/A2/",
-      "key_files": ["REPORT.md", "real-omni/real-omni-report.json", "upstream-six-failures.md", "logs/final-tests.txt"],
+      "key_files": [
+        "REPORT.md",
+        "real-omni/real-omni-report.json",
+        "upstream-six-failures.md",
+        "logs/final-tests.txt"
+      ],
       "notes": "49/49 tests PASS; real disposable-Omni recovery blocked by Docker VM read-only; no real graph mutation."
     },
     {
@@ -185,7 +204,13 @@
       "status": "SCIP_INCREMENTAL_QUALIFIED",
       "candidate_sha": "7aa227fdcebc1a60d91089cff704dd0c264f5705",
       "evidence_path": "/private/var/folders/y8/615f29r920b7rjkmk6lz6lfh0000gn/T/opencode/spannercg-v3-evidence-20261223/A3/",
-      "key_files": ["PROFILING_AND_INCREMENTAL_REPORT.md", "final_graph.json", "final_measure.json", "inventory.json", "unresolved_classification.json"],
+      "key_files": [
+        "PROFILING_AND_INCREMENTAL_REPORT.md",
+        "final_graph.json",
+        "final_measure.json",
+        "inventory.json",
+        "unresolved_classification.json"
+      ],
       "notes": "E1-E10 profiles; 26/26 tests; 21,968 unresolved rows classified; shared-host timings caveat."
     },
     {
@@ -196,7 +221,14 @@
       "status": "COMPACT_MCP_QUALIFIED_LOCAL_ONLY",
       "candidate_sha": "4b856b29cf6652d0957ae44617a863245141eb01",
       "evidence_path": "/private/var/folders/y8/615f29r920b7rjkmk6lz6lfh0000gn/T/opencode/spannercg-v3-evidence-20261223/A4/",
-      "key_files": ["REPORT.md", "acceptance-verification.json", "final-eval.json", "final-warm-mcp34.json", "profile-v3.json", "tests-final.log"],
+      "key_files": [
+        "REPORT.md",
+        "acceptance-verification.json",
+        "final-eval.json",
+        "final-warm-mcp34.json",
+        "profile-v3.json",
+        "tests-final.log"
+      ],
       "notes": "24/24 tests; recall 33/41; tokens 10,018 vs 174,978 (-94.27%); warm MCP E2E P95 216.88 ms; FAST graph calls 0; commit local only, not pushed."
     },
     {
@@ -207,7 +239,13 @@
       "status": "FIXTURE_QUALIFIED_REAL_ARTIFACT_IMPORT_ROLE_OPEN",
       "branch_snapshot": "codex/spannercg-v3-a5-awc-20261223 (uncommitted snapshot of codex/openflowkit-scip-20261223)",
       "evidence_path": "/private/var/folders/y8/615f29r920b7rjkmk6lz6lfh0000gn/T/opencode/spannercg-v3-evidence-20261223/A5/",
-      "key_files": ["REPORT.md", "verify-fixture.json", "real-artifact-verify.json", "routing-provider-evidence.json", "pytest-full-snapshot.log"],
+      "key_files": [
+        "REPORT.md",
+        "verify-fixture.json",
+        "real-artifact-verify.json",
+        "routing-provider-evidence.json",
+        "pytest-full-snapshot.log"
+      ],
       "notes": "Direct SCIP fixture NATIVE_SCIP_QUALIFIED; real merged artifact encodes 0 Import roles -> NATIVE_SCIP_NOT_QUALIFIED (EX-06) until fixed; full Python snapshot 429 passed; no push."
     },
     {
@@ -217,7 +255,11 @@
       "project": "x2b-project / 4prime-app",
       "status": "MIXED_INSUFFICIENT_EVIDENCE",
       "evidence_path": "/private/var/folders/y8/615f29r920b7rjkmk6lz6lfh0000gn/T/opencode/spannercg-v3-evidence-20261223/A6/",
-      "key_files": ["qualification-results.json", "USE_CASE_QUALIFICATION.md", "frozen-ground-truth.json"],
+      "key_files": [
+        "qualification-results.json",
+        "USE_CASE_QUALIFICATION.md",
+        "frozen-ground-truth.json"
+      ],
       "notes": "12 UCs; live SpannerCG unavailable; archived baseline used only for mapped X2B tasks; 4Prime lacks SCIP artifact/SpannerCG graph."
     },
     {
@@ -228,7 +270,10 @@
       "status": "PHASE0_DONE_PHASE1_NOT_RUN",
       "candidate_sha": "d8ff0aad67a4f13acb5b58e5107418d648dd1912",
       "evidence_path": "/private/var/folders/y8/615f29r920b7rjkmk6lz6lfh0000gn/T/opencode/spannercg-v3-evidence-20261223/A7/",
-      "key_files": ["PHASE0_REPORT.md", "work/"],
+      "key_files": [
+        "PHASE0_REPORT.md",
+        "work/"
+      ],
       "notes": "22 deterministic ops x 4 configs; no LLM sessions/spend; Phase 1 budget/auth blockers; INSUFFICIENT_EVIDENCE."
     },
     {
@@ -238,7 +283,14 @@
       "project": "x2b-project / 4prime-app / alpha-wiki-creator",
       "status": "REAL_ENGINEERING_DELIVERY_BLOCKED",
       "evidence_path": "/private/var/folders/y8/615f29r920b7rjkmk6lz6lfh0000gn/T/opencode/spannercg-v3-evidence-20261223/A8/",
-      "key_files": ["REPORT.md", "itsplan-live-readback.json", "exception-receipt-EX01.json", "exception-receipt-EX02-4prime.json", "exception-receipt-EX02-agent-factory.json", "exception-receipt-EX04-x2b69-mr449.json"],
+      "key_files": [
+        "REPORT.md",
+        "itsplan-live-readback.json",
+        "exception-receipt-EX01.json",
+        "exception-receipt-EX02-4prime.json",
+        "exception-receipt-EX02-agent-factory.json",
+        "exception-receipt-EX04-x2b69-mr449.json"
+      ],
       "notes": "X2B-69 Todo covered by open MR !449 (pipeline 3238237214 success); no 4Prime ITSPlan project; ITSPlan API 401; factory pollers 0."
     },
     {
@@ -248,19 +300,23 @@
       "project": "x2b-project",
       "status": "INSUFFICIENT_EVIDENCE",
       "evidence_path": "/private/var/folders/y8/615f29r920b7rjkmk6lz6lfh0000gn/T/opencode/spannercg-v3-evidence-20261223/A9/",
-      "key_files": ["tech_debt_register.json", "adoption_decision_and_gates.json"],
+      "key_files": [
+        "tech_debt_register.json",
+        "adoption_decision_and_gates.json"
+      ],
       "notes": "25 debt entries; v3Decision INSUFFICIENT_EVIDENCE; provisional SELECT_NATIVE_BASELINE; shared Cloud Spanner NO_GO_NOW."
     },
     {
       "id": "EV-X2B-MR429",
       "kind": "merge-request",
       "project": "x2b-project",
-      "status": "DRAFT_OPEN",
-      "source_sha": "7f554ac6932c392a080a6738a706bc0ee57d30b6",
+      "status": "DRAFT_OPEN_CI_PENDING",
+      "source_sha": "3eb6be4e51b6a5ece469f28116cfc82d1279d0c0",
       "mr": "!429",
       "url": "https://gitlab.com/x2b-group/x2b-project/-/merge_requests/429",
-      "pipeline": "3239420834",
-      "nodes": "head 7f554ac69 after normal merge of main 692011630f; conflicts cleared; pipeline pending at last check; V3 commits not yet integrated"
+      "pipeline": "3240302500",
+      "nodes": "head 7f554ac69 after normal merge of main 692011630f; conflicts cleared; pipeline pending at last check; V3 commits not yet integrated",
+      "notes": "Latest candidate 3eb6be4e5 (V2+V3 convergence, 34 files under scripts/ci/**) pushed fast-forward; MR open draft no conflicts; pipeline pending at last check. Previous head 7f554ac69 after main merge."
     },
     {
       "id": "EV-X2B-69-MR449",
@@ -302,6 +358,20 @@
       "status": "IN_PROGRESS",
       "evidence_path": "/private/var/folders/y8/615f29r920b7rjkmk6lz6lfh0000gn/T/opencode/a3-x2b-real-task-20261223/",
       "notes": "Backlog discovery/worktree in progress; final report not received; verify live state before reuse."
+    },
+    {
+      "id": "EV-V3-INTEGRATION-20261223T1709Z",
+      "kind": "code-intelligence-v3-integration",
+      "task_id": "CG-07",
+      "project": "x2b-project",
+      "status": "PUSHED_CI_PENDING",
+      "source_sha": "7f554ac6932c392a080a6738a706bc0ee57d30b6",
+      "candidate_sha": "3eb6be4e51b6a5ece469f28116cfc82d1279d0c0",
+      "mr": "!429",
+      "pipeline": "3240302500",
+      "pipeline_status_at_last_check": "pending",
+      "evidence_path": "/private/var/folders/y8/615f29r920b7rjkmk6lz6lfh0000gn/T/opencode/spannercg-v3-evidence-20261223/integration-20261223T1709Z",
+      "notes": "Fast-forward push; integrated A2 bc34a7333, A3 7aa227fd (10 commits), A7 d8ff0aad6, A4 4b856b29c; 34 files under scripts/ci/**; targeted tests 229 pass + benchmark tests 4 pass + budget gate 13 OK; conflict resolved by taking A4 compact lib/mcp over A1 while retaining A1 integrity stale-gate; A5 snapshot excluded; no live graph/Omni/cloud/Stage/ITSPlan changes."
     }
   ]
 }
