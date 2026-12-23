@@ -372,6 +372,17 @@
       "pipeline_status_at_last_check": "pending",
       "evidence_path": "/private/var/folders/y8/615f29r920b7rjkmk6lz6lfh0000gn/T/opencode/spannercg-v3-evidence-20261223/integration-20261223T1709Z",
       "notes": "Fast-forward push; integrated A2 bc34a7333, A3 7aa227fd (10 commits), A7 d8ff0aad6, A4 4b856b29c; 34 files under scripts/ci/**; targeted tests 229 pass + benchmark tests 4 pass + budget gate 13 OK; conflict resolved by taking A4 compact lib/mcp over A1 while retaining A1 integrity stale-gate; A5 snapshot excluded; no live graph/Omni/cloud/Stage/ITSPlan changes."
+    },
+    {
+      "id": "EV-BENCH-00",
+      "kind": "benchmark-preparation",
+      "task_id": "BENCH-00",
+      "project": "x2b-project",
+      "status": "BENCH_READY",
+      "source_sha": "46d46a847127ac7b65807cdd8cbedde67cf09688",
+      "mr": "!449 (hidden oracle only, not modified)",
+      "evidence_path": "/private/var/folders/y8/615f29r920b7rjkmk6lz6lfh0000gn/T/opencode/bench-x2b-69-20261223/BENCH-00/",
+      "notes": "X2B-69 frozen; worktrees arm-a/b/c + oracle-ref; hidden oracle baseline FAIL 3/9 vs oracle-ref PASS 9/9; arm D blocked EX-02; budget 45 min / 1.5M tokens / 200 tool calls; zero LLM benchmark runs in BENCH-00."
     }
   ]
 }

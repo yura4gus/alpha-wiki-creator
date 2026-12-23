@@ -54,10 +54,10 @@ Protocol: [`BENCHMARK_PROTOCOL.md`](BENCHMARK_PROTOCOL.md). Source session: `ses
 
 | ID | Task | Status (2026-12-23) | Definition of Done / next action |
 |---|---|---|---|
-| BENCH-00 | Task extraction, selection, baseline freeze, arm contexts and acceptance oracle | **IN PROGRESS** (subagent launched) | Verified active task + exact baseline SHA + task brief + oracle + isolated worktrees + model/budget settings |
-| BENCH-01 | Native control arm A | NOT_RUN | Same task/model/budget; diff/commit, tests, evidence manifest, acceptance status |
-| BENCH-02 | Alpha-Wiki Core / OpenFlowKit arm B | NOT_RUN | Same protocol with frozen exact-SHA context packet; no solution leakage |
-| BENCH-03 | Alpha-Wiki + SCIP arm C | NOT_RUN | Same protocol with exact-SHA SCIP artifact/lookup; or explicit blocked/not-admitted reason |
+| BENCH-00 | Task extraction, selection, baseline freeze, arm contexts and acceptance oracle | **DONE — BENCH_READY** | `bench-x2b-69-20261223/BENCH-00/report.md`; X2B-69 Todo verified; baseline `46d46a84…`; worktrees arm-a/b/c; oracle 3/9 baseline vs 9/9 oracle-ref; model `opencode-go/deepseek-v4.1-flash` variant max; cap 45 min / 1.5M tokens / 200 tool calls |
+| BENCH-01 | Native control arm A | **RUNNING** (`ses_d5bfa234cffeve3NU0D1aQjq9b`) | Isolated worktree at `46d46a84…`; same task brief/model/budget; no extra system context |
+| BENCH-02 | Alpha-Wiki Core / OpenFlowKit arm B | **RUNNING** (`ses_d5bfa2293ffeufJCh19UJvmBTf`) | Exact-baseline Alpha-Wiki packet + OpenFlowKit artifact (setup 85.8 s; report DRIFT caveat for 4 model units); same task brief/budget |
+| BENCH-03 | Alpha-Wiki + SCIP arm C | **RUNNING** (`ses_d5bfa228effe3ytZEji2dTMPU8`) | Exact-SHA SCIP artifact ready; lookup-only limitation (`imports` role absent, `NATIVE_SCIP_NOT_QUALIFIED`); same task brief/budget |
 | BENCH-04 | Alpha-Wiki + SpannerCG V3 arm D | **BLOCKED** (EX-02) | Not admitted until `SPANNERCG_INTEGRITY_PASS`; never substitute V2 results |
 | BENCH-05 | Independent blind review / acceptance | NOT_RUN | Reviewer sees candidate outputs and frozen oracle, not arm identity; pass/fail + rework findings |
 | BENCH-06 | Comparison / economics | NOT_RUN | Token/time/cost/correctness table, decision per provider rule; no P95 claim from one run |
