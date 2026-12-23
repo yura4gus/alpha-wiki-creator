@@ -9,9 +9,12 @@ The dashboard aggregates existing local sources only:
 - the local OpenCode SQLite database via a read-only connection
 - local evidence receipts and exception receipts with bounded scanning
 - local CI/deployment snapshot files when present
+- local Engineering Quality receipts (``alpha-wiki.engineering-quality.v1``)
 
 It never calls remote APIs, never writes to any source, never prints secrets,
-and represents unavailable values as ``UNKNOWN``. Standard library only.
+and represents unavailable values as ``UNKNOWN``/``NOT_RUN``. Standard library only.
+The primary human view is the Engineering Quality Overview; activity/resource
+metrics are secondary and never drive quality verdicts.
 """
 
 from __future__ import annotations
@@ -2505,6 +2508,857 @@ def build_timeline(code: dict[str, Any], tasks: dict[str, Any],
 
 
 # ---------------------------------------------------------------------------
+# Engineering Quality receipts (Quality First primary view)
+# ---------------------------------------------------------------------------
+
+QUALITY_SCHEMA = "alpha-wiki.engineering-quality.v1"
+QUALITY_METRIC_IDS = tuple(f"Q{index:02d}" for index in range(1, 16))
+QUALITY_METRIC_NAMES = {
+    "Q01": "Task Accuracy",
+    "Q02": "First-Pass Acceptance",
+    "Q03": "Code Quality",
+    "Q04": "Architecture Compliance",
+    "Q05": "Code Conciseness",
+    "Q06": "Product Quality",
+    "Q07": "Context Retention",
+    "Q08": "Context Accuracy",
+    "Q09": "Iteration Count",
+    "Q10": "Regression Prevention",
+    "Q11": "Knowledge Reuse",
+    "Q12": "Goal Completion",
+    "Q13": "Operator Intervention",
+    "Q14": "Technical Debt Delta",
+    "Q15": "Engineering Continuity",
+}
+QUALITY_METRIC_STATUSES = ("PASS", "PARTIAL", "FAIL", "UNKNOWN", "NOT_RUN", "NOT_APPLICABLE")
+QUALITY_GATE_NAMES = (
+    "financial_integrity",
+    "security",
+    "architecture_integrity",
+    "mandatory_acceptance_criteria",
+    "exact_sha_evidence_integrity",
+    "mandatory_tests",
+    "required_independent_review",
+    "production_authorization",
+    "critical_false_safe",
+    "unauthorized_external_effects",
+)
+QUALITY_GATE_STATUSES = ("PASS", "FAIL", "UNKNOWN", "NOT_RUN", "NOT_APPLICABLE")
+QUALITY_VERDICT_VALUES = ("PASS", "PARTIAL", "FAIL", "INSUFFICIENT_EVIDENCE", "BLOCKED")
+QUALITY_RESOURCE_VERDICT_VALUES = ("PASS", "PARTIAL", "FAIL", "INSUFFICIENT_EVIDENCE", "UNKNOWN")
+QUALITY_OVERALL_VERDICT_VALUES = ("ACCEPT", "REWORK", "REJECT", "BLOCKED", "INSUFFICIENT_EVIDENCE")
+QUALITY_CARD_SPECS = (
+    {"id": "goal_completion", "label": "Goal completion",
+     "primary_metric": "Q12", "related_metrics": ("Q01",)},
+    {"id": "first_pass_acceptance", "label": "First-pass acceptance",
+     "primary_metric": "Q02", "related_metrics": ()},
+    {"id": "context_retention", "label": "Context retention",
+     "primary_metric": "Q07", "related_metrics": ("Q08", "Q11", "Q15")},
+    {"id": "code_quality", "label": "Code quality",
+     "primary_metric": "Q03", "related_metrics": ("Q04", "Q05", "Q14")},
+    {"id": "rework_iterations", "label": "Rework iterations",
+     "primary_metric": "Q09", "related_metrics": ()},
+    {"id": "product_quality", "label": "Product quality",
+     "primary_metric": "Q06", "related_metrics": ()},
+    {"id": "regression_rate", "label": "Regression rate",
+     "primary_metric": "Q10", "related_metrics": ()},
+    {"id": "operator_interventions", "label": "Operator interventions",
+     "primary_metric": "Q13", "related_metrics": ()},
+)
+
+
+def _as_path_list(value: Any) -> list[Path]:
+    if value is None:
+        return []
+    if isinstance(value, (list, tuple)):
+        return [Path(item) for item in value if str(item)]
+    return [Path(value)]
+
+
+def _quality_project_name(value: str) -> str:
+    normalized = _project_name(value)
+    if normalized != UNKNOWN:
+        return normalized
+    tokens = _project_token(value)
+    if len(tokens) == 1 and tokens[0] != "ALL":
+        return tokens[0]
+    text = (value or "").strip()
+    return text if text else UNKNOWN
+
+
+def _quality_display_path(path: Path, *roots: Path | None) -> str:
+    try:
+        resolved = path.resolve()
+    except OSError:
+        resolved = path
+    for root in roots:
+        if root is None:
+            continue
+        try:
+            base = Path(root).resolve()
+            if resolved.is_relative_to(base):
+                relative = resolved.relative_to(base)
+                return str(relative) if str(relative) != "." else path.name
+        except (ValueError, OSError):
+            continue
+    return str(path)
+
+
+def validate_quality_receipt(data: Any) -> list[str]:
+    """Validate the minimal engineering-quality receipt contract fields."""
+    errors: list[str] = []
+    if not isinstance(data, dict):
+        return ["receipt must be a JSON object"]
+    if data.get("schema") != QUALITY_SCHEMA:
+        errors.append(
+            f"unsupported schema {data.get('schema')!r}; expected {QUALITY_SCHEMA}")
+    task_value = _first_text(data.get("task_id"), data.get("task"))
+    if not task_value:
+        if "task_id" not in data and "task" not in data:
+            errors.append("missing required field: task_id")
+        else:
+            errors.append("task_id must be a non-empty string")
+    project_value = data.get("project")
+    if "project" not in data:
+        errors.append("missing required field: project")
+    elif not isinstance(project_value, str) or not project_value.strip():
+        errors.append("project must be a non-empty string")
+    if "source_sha" not in data:
+        errors.append("missing required field: source_sha")
+    elif not isinstance(data.get("source_sha"), str) or not data.get("source_sha", "").strip():
+        errors.append("source_sha must be a non-empty string")
+    if "candidate_sha" not in data:
+        errors.append("missing required field: candidate_sha")
+    else:
+        candidate = data.get("candidate_sha")
+        if candidate is not None and (
+                not isinstance(candidate, str) or not candidate.strip()):
+            errors.append("candidate_sha must be a string or null")
+    metrics = data.get("metrics")
+    if "metrics" not in data:
+        errors.append("missing required field: metrics")
+    elif not isinstance(metrics, dict):
+        errors.append("metrics must be an object")
+    else:
+        for qid in QUALITY_METRIC_IDS:
+            if qid not in metrics:
+                continue
+            entry = metrics.get(qid)
+            if not isinstance(entry, dict):
+                errors.append(f"metrics.{qid} must be an object")
+                continue
+            status = str(entry.get("status") or "").strip().upper()
+            if status not in QUALITY_METRIC_STATUSES:
+                errors.append(f"metrics.{qid}.status invalid: {entry.get('status')!r}")
+    gates = data.get("critical_gates")
+    if "critical_gates" not in data:
+        errors.append("missing required field: critical_gates")
+    elif not isinstance(gates, dict):
+        errors.append("critical_gates must be an object")
+    else:
+        for gate in sorted(gates):
+            info = gates.get(gate)
+            if not isinstance(info, dict):
+                errors.append(f"critical_gates.{gate} must be an object")
+                continue
+            status = str(info.get("status") or "").strip().upper()
+            if status not in QUALITY_GATE_STATUSES:
+                errors.append(f"critical_gates.{gate}.status invalid: {info.get('status')!r}")
+    for field, allowed in (
+        ("quality_verdict", QUALITY_VERDICT_VALUES),
+        ("resource_verdict", QUALITY_RESOURCE_VERDICT_VALUES),
+        ("verdict", QUALITY_OVERALL_VERDICT_VALUES),
+    ):
+        if field not in data:
+            errors.append(f"missing required field: {field}")
+            continue
+        value = data.get(field)
+        if not isinstance(value, str) or value not in allowed:
+            errors.append(
+                f"{field} invalid: {value!r} (expected one of {', '.join(allowed)})")
+    evidence = data.get("evidence")
+    if "evidence" not in data:
+        errors.append("missing required field: evidence")
+    elif not isinstance(evidence, list) or not evidence:
+        errors.append("evidence must be a non-empty array")
+    else:
+        for index, item in enumerate(evidence):
+            if not isinstance(item, dict):
+                errors.append(f"evidence[{index}] must be an object")
+                continue
+            if not _first_text(item.get("kind")):
+                errors.append(f"evidence[{index}].kind must be a non-empty string")
+            if not _first_text(item.get("reference")):
+                errors.append(f"evidence[{index}].reference must be a non-empty string")
+    return errors
+
+
+def _normalize_quality_metrics(raw_metrics: Any) -> dict[str, dict[str, Any]]:
+    source = raw_metrics if isinstance(raw_metrics, dict) else {}
+    metrics: dict[str, dict[str, Any]] = {}
+    for qid in QUALITY_METRIC_IDS:
+        raw = source.get(qid)
+        if isinstance(raw, dict):
+            status = str(raw.get("status") or "UNKNOWN").strip().upper()
+            if status not in QUALITY_METRIC_STATUSES:
+                status = "UNKNOWN"
+            value = raw.get("value")
+            if isinstance(value, (dict, list)):
+                value = None
+            unit = raw.get("unit")
+            rationale = raw.get("rationale")
+            raw_evidence = raw.get("evidence")
+            if isinstance(raw_evidence, str):
+                raw_evidence = [raw_evidence]
+            evidence = [
+                _sanitize(item, 400) for item in raw_evidence
+                if isinstance(item, str) and item.strip()
+            ] if isinstance(raw_evidence, list) else []
+        else:
+            status, value, unit, rationale, evidence = "UNKNOWN", None, None, None, []
+        metrics[qid] = {
+            "id": qid,
+            "name": QUALITY_METRIC_NAMES[qid],
+            "status": status,
+            "value": value,
+            "unit": unit,
+            "rationale": _sanitize(rationale, 600) if rationale is not None else None,
+            "evidence": evidence,
+        }
+    return metrics
+
+
+def _normalize_quality_gates(
+    raw_gates: Any,
+) -> tuple[dict[str, dict[str, Any]], list[dict[str, Any]]]:
+    source = raw_gates if isinstance(raw_gates, dict) else {}
+    ordered = list(QUALITY_GATE_NAMES) + sorted(
+        gate for gate in source if gate not in QUALITY_GATE_NAMES)
+    gates: dict[str, dict[str, Any]] = {}
+    failures: list[dict[str, Any]] = []
+    for gate in ordered:
+        if gate not in source:
+            continue
+        info = source.get(gate)
+        if isinstance(info, dict):
+            status = str(info.get("status") or "UNKNOWN").strip().upper()
+            if status not in QUALITY_GATE_STATUSES:
+                status = "UNKNOWN"
+            raw_evidence = info.get("evidence")
+            evidence = _sanitize(raw_evidence, 400) if raw_evidence is not None else None
+        else:
+            status, evidence = "UNKNOWN", None
+        gates[gate] = {"status": status, "evidence": evidence}
+        if status == "FAIL":
+            failures.append({"gate": gate, "status": status, "evidence": evidence})
+    return gates, failures
+
+
+def _normalize_quality_receipt(
+    data: dict[str, Any], *, display_path: str, source_path: Path, source_id: str,
+) -> dict[str, Any]:
+    task_id = _first_text(data.get("task_id"), data.get("task"))
+    project = _first_text(data.get("project"))
+    project_normalized = _quality_project_name(project)
+    source_sha = _first_text(data.get("source_sha"))
+    candidate_raw = data.get("candidate_sha")
+    candidate_sha = (
+        candidate_raw.strip()
+        if isinstance(candidate_raw, str) and candidate_raw.strip() else None)
+    metrics = _normalize_quality_metrics(data.get("metrics"))
+    critical_gates, failures = _normalize_quality_gates(data.get("critical_gates"))
+    sessions_raw = data.get("session_ids")
+    session_ids = sorted({
+        _sanitize(item, 160) for item in sessions_raw
+        if isinstance(item, str) and item.strip()
+    }) if isinstance(sessions_raw, list) else []
+    reviewer_raw = data.get("reviewer") if isinstance(data.get("reviewer"), dict) else None
+    reviewer = None
+    if reviewer_raw is not None:
+        independent = reviewer_raw.get("independent")
+        blind = reviewer_raw.get("blind")
+        reviewer = {
+            "id": _sanitize(_first_text(reviewer_raw.get("id")) or UNKNOWN, 120),
+            "independent": independent if isinstance(independent, bool) else UNKNOWN,
+            "blind": blind if isinstance(blind, bool) else UNKNOWN,
+        }
+    evidence_items: list[dict[str, Any]] = []
+    if isinstance(data.get("evidence"), list):
+        for item in data["evidence"]:
+            if isinstance(item, dict):
+                raw_sha = item.get("sha256")
+                evidence_items.append({
+                    "kind": _sanitize(_first_text(item.get("kind")) or UNKNOWN, 80),
+                    "reference": _sanitize(_first_text(item.get("reference")) or UNKNOWN, 600),
+                    "sha256": raw_sha if isinstance(raw_sha, (str, type(None))) else None,
+                })
+    notes_raw = data.get("notes")
+    notes = [
+        _sanitize(item, 400) for item in notes_raw
+        if isinstance(item, str) and item.strip()
+    ] if isinstance(notes_raw, list) else []
+    generated_raw = data.get("generated_at_utc")
+    generated = _normalize_timestamp(generated_raw) if isinstance(generated_raw, str) else None
+    if generated is None and isinstance(generated_raw, str) and generated_raw.strip():
+        generated = generated_raw.strip()
+    quality_score = data.get("quality_score")
+    if isinstance(quality_score, bool) or not isinstance(quality_score, (int, float)):
+        quality_score = None
+    receipt_id = "QR-" + _sha1(
+        f"{display_path}|{task_id}|{project}|{source_sha}")[:10]
+    links = {
+        "task": task_id,
+        "project": project,
+        "project_normalized": project_normalized,
+        "source_sha": source_sha,
+        "candidate_sha": candidate_sha,
+        "sessions": session_ids,
+        "review": (
+            reviewer.get("id") if reviewer and reviewer.get("id") != UNKNOWN else None),
+        "evidence": [
+            item["reference"] for item in evidence_items
+            if item.get("reference") and item["reference"] != UNKNOWN
+        ],
+    }
+    return {
+        "id": receipt_id,
+        "status": "VALID",
+        "valid": True,
+        "path": display_path,
+        "source_path": str(source_path),
+        "source_id": source_id,
+        "schema": data.get("schema"),
+        "generated_at_utc": generated,
+        "task_id": task_id,
+        "project": project,
+        "project_normalized": project_normalized,
+        "source_sha": source_sha,
+        "candidate_sha": candidate_sha,
+        "session_ids": session_ids,
+        "reviewer": reviewer,
+        "metrics": metrics,
+        "critical_gates": critical_gates,
+        "critical_gate_failures": failures,
+        "critical_failure": bool(failures),
+        "quality_score": quality_score,
+        "weights": data.get("weights") if isinstance(data.get("weights"), dict) else None,
+        "quality_verdict": str(data.get("quality_verdict")),
+        "resource_verdict": str(data.get("resource_verdict")),
+        "verdict": str(data.get("verdict")),
+        "resource_metrics": (
+            data.get("resource_metrics")
+            if isinstance(data.get("resource_metrics"), dict) else {}),
+        "notes": notes,
+        "evidence": evidence_items,
+        "links": links,
+    }
+
+
+def _invalid_quality_record(
+    *, display_path: str, source_path: Path | None, source_id: str,
+    errors: list[str], data: Any = None,
+) -> dict[str, Any]:
+    reasons = errors or ["invalid receipt"]
+    record: dict[str, Any] = {
+        "id": "QR-INVALID-" + _sha1(display_path)[:10],
+        "status": "INVALID",
+        "valid": False,
+        "path": display_path,
+        "source_path": str(source_path) if source_path is not None else None,
+        "source_id": source_id,
+        "reason": "; ".join(reasons),
+        "validation_errors": reasons,
+        "note": "Receipt skipped from quality aggregates.",
+    }
+    if isinstance(data, dict):
+        record["schema"] = data.get("schema")
+        record["task_id"] = _first_text(data.get("task_id"), data.get("task")) or None
+        record["project"] = _first_text(data.get("project")) or None
+    return record
+
+
+def _format_quality_value(value: Any, unit: Any) -> str:
+    if value is None:
+        return UNKNOWN
+    text = str(value)
+    if isinstance(unit, str) and unit.strip():
+        return f"{text} {unit.strip()}"
+    return text
+
+
+def _aggregate_metric_status(statuses: list[str]) -> str:
+    if not statuses:
+        return "NOT_RUN"
+    unique = set(statuses)
+    if unique == {"PASS"}:
+        return "PASS"
+    if unique == {"NOT_APPLICABLE"}:
+        return "NOT_APPLICABLE"
+    if unique == {"NOT_RUN"}:
+        return "NOT_RUN"
+    if "FAIL" in unique:
+        return "FAIL"
+    if unique <= {"PASS", "PARTIAL", "NOT_APPLICABLE"}:
+        return "PARTIAL"
+    return "UNKNOWN"
+
+
+def _build_quality_cards(receipts: list[dict[str, Any]]) -> list[dict[str, Any]]:
+    cards: list[dict[str, Any]] = []
+    for spec in QUALITY_CARD_SPECS:
+        qid = spec["primary_metric"]
+        statuses = [receipt["metrics"][qid]["status"] for receipt in receipts]
+        counts: dict[str, int] = {}
+        for status in statuses:
+            counts[status] = counts.get(status, 0) + 1
+        if not receipts:
+            status = "NOT_RUN"
+            value = None
+            unit = None
+            display = "NOT_RUN"
+            measured = False
+            source_status = "NOT_RUN"
+        else:
+            status = _aggregate_metric_status(statuses)
+            measured = status not in ("UNKNOWN", "NOT_RUN", "NOT_APPLICABLE")
+            if len(receipts) == 1:
+                metric = receipts[0]["metrics"][qid]
+                value = metric.get("value")
+                unit = metric.get("unit")
+                display = (
+                    _format_quality_value(value, unit)
+                    if value is not None else status)
+            else:
+                value = None
+                unit = None
+                display = status
+            source_status = "OK"
+        cards.append({
+            "id": spec["id"],
+            "label": spec["label"],
+            "primary_metric": qid,
+            "related_metrics": list(spec["related_metrics"]),
+            "status": status,
+            "value": value,
+            "unit": unit,
+            "display": display,
+            "measured": measured,
+            "source_status": source_status,
+            "receipt_ids": [receipt["id"] for receipt in receipts],
+            "status_counts": {key: counts[key] for key in sorted(counts)},
+        })
+    return cards
+
+
+def _quality_value_counts(
+    receipts: list[dict[str, Any]], field: str,
+) -> dict[str, int]:
+    counts: dict[str, int] = {}
+    for receipt in receipts:
+        value = str(receipt.get(field) or UNKNOWN)
+        counts[value] = counts.get(value, 0) + 1
+    return {key: counts[key] for key in sorted(counts)}
+
+
+def _aggregate_quality_verdicts(receipts: list[dict[str, Any]]) -> dict[str, Any]:
+    if not receipts:
+        return {
+            "quality_verdict": "NOT_RUN",
+            "resource_verdict": "UNKNOWN",
+            "verdict": "NOT_RUN",
+            "quality_verdict_counts": {},
+            "resource_verdict_counts": {},
+            "verdict_counts": {},
+        }
+    quality_values = [receipt["quality_verdict"] for receipt in receipts]
+    critical_failure = any(receipt.get("critical_failure") for receipt in receipts)
+    if critical_failure:
+        quality_aggregate = "FAIL"
+    elif all(value == "PASS" for value in quality_values):
+        quality_aggregate = "PASS"
+    elif "FAIL" in quality_values:
+        quality_aggregate = "FAIL"
+    elif "BLOCKED" in quality_values:
+        quality_aggregate = "BLOCKED"
+    elif "PARTIAL" in quality_values:
+        quality_aggregate = "PARTIAL"
+    else:
+        quality_aggregate = "INSUFFICIENT_EVIDENCE"
+    resource_values = [receipt["resource_verdict"] for receipt in receipts]
+    if all(value == "PASS" for value in resource_values):
+        resource_aggregate = "PASS"
+    elif "FAIL" in resource_values:
+        resource_aggregate = "FAIL"
+    elif "PARTIAL" in resource_values:
+        resource_aggregate = "PARTIAL"
+    elif "UNKNOWN" in resource_values:
+        resource_aggregate = "UNKNOWN"
+    else:
+        resource_aggregate = "INSUFFICIENT_EVIDENCE"
+    verdict_values = [receipt["verdict"] for receipt in receipts]
+    if critical_failure or "REJECT" in verdict_values:
+        verdict_aggregate = "REJECT"
+    elif "BLOCKED" in verdict_values:
+        verdict_aggregate = "BLOCKED"
+    elif "REWORK" in verdict_values:
+        verdict_aggregate = "REWORK"
+    elif all(value == "ACCEPT" for value in verdict_values):
+        verdict_aggregate = "ACCEPT"
+    else:
+        verdict_aggregate = "INSUFFICIENT_EVIDENCE"
+    return {
+        "quality_verdict": quality_aggregate,
+        "resource_verdict": resource_aggregate,
+        "verdict": verdict_aggregate,
+        "quality_verdict_counts": _quality_value_counts(receipts, "quality_verdict"),
+        "resource_verdict_counts": _quality_value_counts(receipts, "resource_verdict"),
+        "verdict_counts": _quality_value_counts(receipts, "verdict"),
+    }
+
+
+def _build_quality_metric_aggregates(
+    receipts: list[dict[str, Any]],
+) -> dict[str, dict[str, Any]]:
+    metrics: dict[str, dict[str, Any]] = {}
+    for qid in QUALITY_METRIC_IDS:
+        statuses = [receipt["metrics"][qid]["status"] for receipt in receipts]
+        counts: dict[str, int] = {}
+        for status in statuses:
+            counts[status] = counts.get(status, 0) + 1
+        metrics[qid] = {
+            "id": qid,
+            "name": QUALITY_METRIC_NAMES[qid],
+            "status": _aggregate_metric_status(statuses),
+            "status_counts": {key: counts[key] for key in sorted(counts)},
+            "receipt_ids": [receipt["id"] for receipt in receipts],
+        }
+    return metrics
+
+
+def _aggregate_critical_failures(
+    receipts: list[dict[str, Any]],
+) -> list[dict[str, Any]]:
+    failures: list[dict[str, Any]] = []
+    for receipt in receipts:
+        for item in receipt.get("critical_gate_failures", []):
+            failures.append({
+                "receipt_id": receipt["id"],
+                "task_id": receipt["task_id"],
+                "project": receipt["project"],
+                "project_normalized": receipt["project_normalized"],
+                "gate": item["gate"],
+                "status": item["status"],
+                "evidence": item.get("evidence"),
+            })
+    failures.sort(key=lambda item: (
+        PROJECT_ORDER.get(item["project_normalized"], 99),
+        item["task_id"], item["gate"], item["receipt_id"]))
+    return failures
+
+
+def collect_quality(
+    repo_root: Path,
+    workspace: Path,
+    project_filter: str,
+    quality_roots: Any = None,
+    quality_receipts: Any = None,
+) -> dict[str, Any]:
+    repo_root = Path(repo_root)
+    workspace = Path(workspace)
+    explicit_mode = quality_roots is not None or quality_receipts is not None
+    roots = _as_path_list(quality_roots) if explicit_mode else []
+    receipt_paths = _as_path_list(quality_receipts) if explicit_mode else []
+
+    targets: list[dict[str, Any]] = []
+    if explicit_mode:
+        seen_roots: set[str] = set()
+        root_index = 0
+        for root in sorted(
+                {str(path): path for path in roots}.values(), key=lambda item: str(item)):
+            key = str(root.resolve()) if root.exists() else str(root)
+            if key in seen_roots:
+                continue
+            seen_roots.add(key)
+            root_index += 1
+            source_id = "quality_root" if root_index == 1 else f"quality_root_{root_index}"
+            targets.append({
+                "id": source_id, "kind": "quality_receipts", "path": root,
+                "mode": "strict", "optional": False, "is_receipt": False,
+            })
+        receipt_index = 0
+        seen_receipts: set[str] = set()
+        for path in sorted(
+                {str(item): item for item in receipt_paths}.values(),
+                key=lambda item: str(item)):
+            key = str(path.resolve()) if path.exists() else str(path)
+            if key in seen_receipts:
+                continue
+            seen_receipts.add(key)
+            receipt_index += 1
+            source_id = (
+                "quality_receipt" if receipt_index == 1
+                else f"quality_receipt_{receipt_index}")
+            targets.append({
+                "id": source_id, "kind": "quality_receipt", "path": path,
+                "mode": "strict", "optional": False, "is_receipt": True,
+            })
+    else:
+        targets.append({
+            "id": "quality_root", "kind": "quality_receipts",
+            "path": repo_root / "docs" / "operations" / "quality",
+            "mode": "strict", "optional": False, "is_receipt": False,
+        })
+        optional_specs = (
+            (workspace / "quality", "strict", "quality_workspace_root", None),
+            (workspace / "benchmark", "schema_filter", "quality_benchmark_evidence", None),
+            (workspace / "benchmarks", "schema_filter", "quality_benchmark_evidence_2", None),
+        )
+        for directory, mode, source_id, name_filter in optional_specs:
+            if directory.is_dir():
+                targets.append({
+                    "id": source_id, "kind": "quality_evidence", "path": directory,
+                    "mode": mode, "optional": True, "is_receipt": False,
+                    "name_filter": name_filter,
+                })
+        receipts_dir = workspace / "receipts"
+        if receipts_dir.is_dir():
+            targets.append({
+                "id": "quality_workspace_receipts", "kind": "quality_evidence",
+                "path": receipts_dir, "mode": "strict", "optional": True,
+                "is_receipt": False,
+                "name_filter": lambda name: "quality" in name.lower(),
+            })
+
+    sources: list[dict[str, Any]] = []
+    source_meta: dict[str, dict[str, Any]] = {}
+    stats: dict[str, dict[str, int]] = {}
+    candidates: list[dict[str, Any]] = []
+
+    for target in targets:
+        source_id = target["id"]
+        path = Path(target["path"])
+        meta = {
+            "id": source_id, "kind": target["kind"], "path": str(path),
+            "status": UNKNOWN, "detail": "",
+        }
+        source_meta[source_id] = meta
+        stats[source_id] = {
+            "scanned": 0, "valid": 0, "invalid": 0, "errors": 0, "skipped": 0}
+        if target["is_receipt"]:
+            if not path.exists() or not path.is_file():
+                meta["status"] = "MISSING" if not path.exists() else "ERROR"
+                meta["detail"] = (
+                    "quality receipt path not found"
+                    if not path.exists() else "quality receipt path is not a file")
+                candidates.append({
+                    "path": path, "source_id": source_id, "mode": "missing_receipt",
+                    "target": target, "display_root": path.parent,
+                })
+                continue
+            candidates.append({
+                "path": path, "source_id": source_id, "mode": "strict",
+                "target": target, "display_root": path.parent,
+            })
+            continue
+        if not path.exists():
+            meta["status"] = "MISSING"
+            meta["detail"] = (
+                "quality receipt root not found" if not target["optional"]
+                else "optional quality evidence root not found")
+            continue
+        if path.is_file():
+            candidates.append({
+                "path": path, "source_id": source_id, "mode": target["mode"],
+                "target": target, "display_root": path.parent,
+            })
+            continue
+        if not path.is_dir():
+            meta["status"] = "ERROR"
+            meta["detail"] = "quality receipt root is not a directory"
+            continue
+        name_filter = target.get("name_filter")
+        if name_filter is not None:
+            files = list(_iter_json_files(
+                path, recursive=True, max_depth=4, max_files=250,
+                name_filter=name_filter))
+        elif target["mode"] == "schema_filter":
+            files = list(_iter_json_files(
+                path, recursive=True, max_depth=4, max_files=80))
+        else:
+            files = list(_iter_json_files(
+                path, recursive=True, max_depth=4, max_files=250))
+        for file_path in files:
+            candidates.append({
+                "path": file_path, "source_id": source_id, "mode": target["mode"],
+                "target": target, "display_root": path,
+            })
+        if not files:
+            meta["status"] = "OK"
+            meta["detail"] = "0 JSON files scanned"
+
+    valid_receipts: list[dict[str, Any]] = []
+    invalid_receipts: list[dict[str, Any]] = []
+    for candidate in sorted(
+            candidates, key=lambda item: (item["source_id"], str(item["path"]))):
+        path = Path(candidate["path"])
+        source_id = candidate["source_id"]
+        display_root = candidate.get("display_root")
+        if candidate["mode"] == "missing_receipt":
+            display = _quality_display_path(path, display_root, repo_root, workspace)
+            invalid_receipts.append(_invalid_quality_record(
+                display_path=display, source_path=path, source_id=source_id,
+                errors=["quality receipt path not found"]))
+            stats[source_id]["invalid"] += 1
+            stats[source_id]["errors"] += 1
+            continue
+        stats[source_id]["scanned"] += 1
+        display = _quality_display_path(path, display_root, repo_root, workspace)
+        try:
+            size = path.stat().st_size
+        except OSError as exc:
+            stats[source_id]["invalid"] += 1
+            stats[source_id]["errors"] += 1
+            invalid_receipts.append(_invalid_quality_record(
+                display_path=display, source_path=path, source_id=source_id,
+                errors=[f"unreadable file: {type(exc).__name__}: {exc}"]))
+            continue
+        if size > 2_000_000:
+            stats[source_id]["invalid"] += 1
+            stats[source_id]["errors"] += 1
+            invalid_receipts.append(_invalid_quality_record(
+                display_path=display, source_path=path, source_id=source_id,
+                errors=[f"file exceeds 2000000 byte bound ({size} bytes)"]))
+            continue
+        try:
+            data = _load_json(path)
+        except (OSError, ValueError) as exc:
+            stats[source_id]["invalid"] += 1
+            stats[source_id]["errors"] += 1
+            invalid_receipts.append(_invalid_quality_record(
+                display_path=display, source_path=path, source_id=source_id,
+                errors=[f"invalid JSON: {type(exc).__name__}: {exc}"]))
+            continue
+        if candidate["mode"] == "schema_filter" and not (
+                isinstance(data, dict) and data.get("schema") == QUALITY_SCHEMA):
+            stats[source_id]["skipped"] += 1
+            continue
+        errors = validate_quality_receipt(data)
+        if errors:
+            stats[source_id]["invalid"] += 1
+            invalid_receipts.append(_invalid_quality_record(
+                display_path=display, source_path=path, source_id=source_id,
+                errors=errors, data=data))
+            continue
+        stats[source_id]["valid"] += 1
+        valid_receipts.append(_normalize_quality_receipt(
+            data, display_path=display, source_path=path, source_id=source_id))
+
+    for target in targets:
+        source_id = target["id"]
+        meta = source_meta[source_id]
+        if meta["status"] in ("MISSING", "ERROR"):
+            sources.append(meta)
+            continue
+        counts = stats[source_id]
+        details = [
+            f"{counts['scanned']} JSON file(s) scanned",
+            f"{counts['valid']} valid",
+            f"{counts['invalid']} invalid",
+        ]
+        if counts["skipped"]:
+            details.append(f"{counts['skipped']} non-quality skipped")
+        meta["detail"] = ", ".join(details)
+        if counts["invalid"] or counts["errors"]:
+            meta["status"] = "PARTIAL" if counts["scanned"] else "ERROR"
+        else:
+            meta["status"] = "OK"
+        sources.append(meta)
+
+    def matches_valid_project(record: dict[str, Any]) -> bool:
+        if project_filter == "all":
+            return True
+        return record["project_normalized"] in (project_filter, "ALL")
+
+    def matches_invalid_project(record: dict[str, Any]) -> bool:
+        if project_filter == "all":
+            return True
+        project = record.get("project")
+        if not project:
+            return True
+        return _quality_project_name(str(project)) in (project_filter, "ALL")
+
+    filtered_valid = sorted(
+        (record for record in valid_receipts if matches_valid_project(record)),
+        key=lambda record: (
+            PROJECT_ORDER.get(record["project_normalized"], 99),
+            record["task_id"], record["candidate_sha"] or "", record["path"]))
+    filtered_invalid = sorted(
+        (record for record in invalid_receipts if matches_invalid_project(record)),
+        key=lambda record: (
+            record.get("project") or "", record.get("task_id") or "", record["path"]))
+    total_valid_before_filter = len(valid_receipts)
+
+    if filtered_valid:
+        quality_status = "OK" if not filtered_invalid else "PARTIAL"
+    elif filtered_invalid:
+        quality_status = "INVALID"
+    else:
+        quality_status = "NOT_RUN"
+
+    cards = _build_quality_cards(filtered_valid)
+    verdicts = _aggregate_quality_verdicts(filtered_valid)
+    aggregates = {
+        "status": "NOT_RUN" if not filtered_valid else "OK",
+        "receipt_count": len(filtered_valid),
+        "cards": cards,
+        "cards_by_id": {card["id"]: card for card in cards},
+        "metrics": _build_quality_metric_aggregates(filtered_valid),
+        "quality_verdict": verdicts["quality_verdict"],
+        "resource_verdict": verdicts["resource_verdict"],
+        "verdict": verdicts["verdict"],
+        "quality_verdict_counts": verdicts["quality_verdict_counts"],
+        "resource_verdict_counts": verdicts["resource_verdict_counts"],
+        "verdict_counts": verdicts["verdict_counts"],
+        "critical_gate_failures": _aggregate_critical_failures(filtered_valid),
+        "note": (
+            "Quality and resource verdicts are reported separately; resource metrics "
+            "(tokens/cost/duration/LOC) are secondary and never drive quality verdicts."),
+    }
+    if filtered_valid:
+        note = (
+            "Quality values derive from valid alpha-wiki.engineering-quality.v1 receipts only; "
+            "resource metrics are secondary and do not drive quality verdicts.")
+        if filtered_invalid:
+            note += (
+                f" {len(filtered_invalid)} invalid receipt(s) marked INVALID and "
+                "excluded from aggregates.")
+    elif filtered_invalid:
+        note = (
+            f"No valid quality receipts for this selection; {len(filtered_invalid)} invalid "
+            "receipt(s) marked INVALID and excluded from aggregates. Values are "
+            "NOT_RUN/UNKNOWN, not fabricated.")
+    elif total_valid_before_filter > 0:
+        note = (
+            f"No quality receipts for project {project_filter}; {total_valid_before_filter} "
+            "receipt(s) exist for other projects. Values are NOT_RUN/UNKNOWN.")
+    else:
+        note = (
+            "No valid engineering-quality receipts found; values are NOT_RUN/UNKNOWN with "
+            "source status shown, never fabricated data.")
+    return {
+        "status": quality_status,
+        "project_filter": project_filter,
+        "sources": sorted(
+            sources, key=lambda source: (source.get("id", ""), source.get("path", ""))),
+        "receipts": filtered_valid + filtered_invalid,
+        "valid_receipt_count": len(filtered_valid),
+        "invalid_receipt_count": len(filtered_invalid),
+        "aggregates": aggregates,
+        "note": note,
+    }
+
+
+# ---------------------------------------------------------------------------
 # Overview / build_dashboard
 # ---------------------------------------------------------------------------
 
@@ -2591,6 +3445,8 @@ def build_dashboard(
     opencode_db: Path | str | None = None,
     repo_specs: list[dict[str, Any]] | None = None,
     workspace_override: Path | str | None = None,
+    quality_root: Path | str | list[Path | str] | None = None,
+    quality_receipt: Path | str | list[Path | str] | None = None,
 ) -> dict[str, Any]:
     if project not in PROJECT_CHOICES:
         raise ValueError(f"unsupported project {project!r}")
@@ -2700,6 +3556,13 @@ def build_dashboard(
 
     benchmark_data = collect_benchmark(root, workspace, tasks_data["backlog"]["tasks"])
     sources.extend(benchmark_data["sources"])
+
+    quality_data = collect_quality(
+        root, workspace, project_filter,
+        quality_roots=quality_root,
+        quality_receipts=quality_receipt,
+    )
+    sources.extend(quality_data["sources"])
 
     timeline = build_timeline(
         code_data, tasks_data, ci_cd_data, blocker_result, workspace, project_filter)
@@ -2816,6 +3679,7 @@ def build_dashboard(
     return {
         "schema": SCHEMA,
         "project_filter": project_filter,
+        "quality": quality_data,
         "projects": project_cards,
         "agents": agents_data,
         "tasks": tasks_section,
@@ -2861,11 +3725,147 @@ def _table(headers: list[str], rows: list[list[Any]], max_widths: list[int] | No
     return lines
 
 
+def _quality_source_summary(quality: dict[str, Any]) -> str:
+    entries = []
+    for source in quality.get("sources", []):
+        entries.append(
+            f"{source.get('id', 'source')}={source.get('status', UNKNOWN)}"
+            f" ({_truncate(source.get('detail', ''), 60)})")
+    return "; ".join(entries) if entries else "no quality sources configured"
+
+
+def _render_quality_section(data: dict[str, Any]) -> list[str]:
+    lines: list[str] = []
+    quality = data.get("quality", {})
+    aggregates = quality.get("aggregates", {})
+    lines.append("Engineering Quality Overview")
+    lines.append(
+        f"  status: {quality.get('status', UNKNOWN)} | "
+        f"source: {_quality_source_summary(quality)} | "
+        f"valid receipts: {quality.get('valid_receipt_count', 0)} | "
+        f"invalid: {quality.get('invalid_receipt_count', 0)}")
+    lines.append(
+        f"  quality verdict: {aggregates.get('quality_verdict', UNKNOWN)} | "
+        f"resource verdict (secondary): {aggregates.get('resource_verdict', UNKNOWN)} | "
+        f"verdict: {aggregates.get('verdict', UNKNOWN)}")
+    note = quality.get("note") or aggregates.get("note")
+    if note:
+        lines.append(f"  note: {_truncate(note, 160)}")
+    cards = aggregates.get("cards", [])
+    card_rows = [
+        [
+            card.get("label", card.get("id", "")),
+            card.get("status", UNKNOWN),
+            card.get("display", card.get("value", UNKNOWN)),
+            card.get("primary_metric", ""),
+            ",".join(card.get("related_metrics", [])),
+        ]
+        for card in cards
+    ]
+    lines.extend(_table(
+        ["Quality card", "Status", "Value", "Primary", "Related"],
+        card_rows, [24, 16, 18, 7, 16]))
+    failures = aggregates.get("critical_gate_failures", [])
+    if failures:
+        lines.append("  Critical gate failures (reject regardless of score):")
+        failure_rows = [
+            [
+                item.get("project", ""), item.get("task_id", ""),
+                item.get("receipt_id", ""), item.get("gate", ""),
+                item.get("status", ""), _truncate(item.get("evidence") or "", 54),
+            ]
+            for item in failures[:20]
+        ]
+        lines.extend(_table(
+            ["Project", "Task", "Receipt", "Gate", "Status", "Evidence"],
+            failure_rows, [10, 12, 18, 34, 8, 56]))
+        if len(failures) > 20:
+            lines.append(f"  ... {len(failures) - 20} more critical gate failures in --json")
+    else:
+        lines.append("  Critical gate failures: none")
+
+    receipts = quality.get("receipts", [])
+    valid_receipts = [receipt for receipt in receipts if receipt.get("valid")]
+    invalid_receipts = [receipt for receipt in receipts if not receipt.get("valid")]
+    if not valid_receipts and not invalid_receipts:
+        lines.append(
+            "  Receipts: NOT_RUN/UNKNOWN — no quality receipt files found for this selection.")
+    for record in invalid_receipts[:10]:
+        lines.append(
+            f"  INVALID receipt: {record.get('path', UNKNOWN)} — "
+            f"{_truncate(record.get('reason', 'invalid receipt'), 140)}")
+    if len(invalid_receipts) > 10:
+        lines.append(f"  ... {len(invalid_receipts) - 10} more invalid receipts in --json")
+    for receipt in valid_receipts[:5]:
+        lines.append(
+            f"  Receipt {receipt.get('id', '')} — task={receipt.get('task_id', UNKNOWN)} "
+            f"project={receipt.get('project', UNKNOWN)}")
+        lines.append(
+            f"    source_sha={receipt.get('source_sha', UNKNOWN)} | "
+            f"candidate_sha={receipt.get('candidate_sha') or UNKNOWN} | "
+            f"sessions={', '.join(receipt.get('session_ids', [])) or UNKNOWN}")
+        reviewer = receipt.get("reviewer") or {}
+        reviewer_text = (
+            f"{reviewer.get('id', UNKNOWN)} "
+            f"(independent={reviewer.get('independent', UNKNOWN)}, "
+            f"blind={reviewer.get('blind', UNKNOWN)})"
+            if reviewer else UNKNOWN)
+        evidence_refs = [
+            item.get("reference", "")
+            for item in receipt.get("evidence", [])
+            if isinstance(item, dict) and item.get("reference")
+        ]
+        lines.append(
+            f"    reviewer={reviewer_text} | "
+            f"evidence={_truncate('; '.join(evidence_refs) or UNKNOWN, 120)}")
+        lines.append(
+            f"    quality_verdict={receipt.get('quality_verdict', UNKNOWN)} | "
+            f"resource_verdict={receipt.get('resource_verdict', UNKNOWN)} (secondary) | "
+            f"verdict={receipt.get('verdict', UNKNOWN)} | "
+            f"critical_failure={receipt.get('critical_failure', False)}")
+        receipt_failures = receipt.get("critical_gate_failures", [])
+        if receipt_failures:
+            lines.append(
+                "    critical gate failures: " + ", ".join(
+                    f"{item.get('gate')}={item.get('status')}"
+                    for item in receipt_failures))
+        else:
+            lines.append("    critical gate failures: none")
+        metric_rows = []
+        metrics = receipt.get("metrics", {})
+        for qid in QUALITY_METRIC_IDS:
+            metric = metrics.get(qid, {})
+            value = metric.get("value")
+            value_text = (
+                _format_quality_value(value, metric.get("unit"))
+                if value is not None else metric.get("status", UNKNOWN))
+            evidence_text = "; ".join(metric.get("evidence", []))
+            if metric.get("rationale"):
+                evidence_text = (
+                    (evidence_text + " | " if evidence_text else "")
+                    + str(metric["rationale"]))
+            metric_rows.append([
+                qid, metric.get("name", QUALITY_METRIC_NAMES.get(qid, "")),
+                metric.get("status", UNKNOWN), _truncate(value_text, 24),
+                _truncate(evidence_text or "—", 60),
+            ])
+        lines.extend(_table(
+            ["Metric", "Name", "Status", "Value", "Evidence / rationale"],
+            metric_rows, [6, 24, 16, 24, 62]))
+    if len(valid_receipts) > 5:
+        lines.append(
+            f"  ... {len(valid_receipts) - 5} more valid receipts "
+            "(with Q01-Q15 detail) in --json")
+    lines.append("")
+    return lines
+
+
 def render_human(data: dict[str, Any]) -> str:
     lines: list[str] = []
     lines.append("Engineering Control Center — local read-only dashboard")
     lines.append(f"Project filter: {data['project_filter']}")
     lines.append("")
+    lines.extend(_render_quality_section(data))
     lines.append("Sources")
     source_rows = []
     for source in data.get("sources", []):
@@ -2877,7 +3877,7 @@ def render_human(data: dict[str, Any]) -> str:
     lines.extend(_table(["Source", "Status", "Path", "Detail"], source_rows, [24, 10, 60, 68]))
     lines.append("")
 
-    lines.append("Overview")
+    lines.append("Overview — activity/resources (secondary)")
     overview_rows = []
     for name, card in sorted(data.get("projects", {}).items()):
         tasks = card.get("tasks", {})
@@ -3176,6 +4176,13 @@ def _build_parser() -> argparse.ArgumentParser:
     parser.add_argument(
         "--repo-root", default=None,
         help="repository root (default: checkout containing this script)")
+    parser.add_argument(
+        "--quality-root", action="append", default=None, metavar="DIR",
+        help="quality receipt root directory (repeatable; default: docs/operations/quality "
+             "plus optional benchmark quality evidence)")
+    parser.add_argument(
+        "--quality-receipt", action="append", default=None, metavar="PATH",
+        help="explicit engineering-quality receipt JSON path (repeatable)")
     return parser
 
 
@@ -3195,6 +4202,8 @@ def main(argv: list[str] | None = None) -> int:
             project=args.project,
             repo_root=repo_root,
             evidence_root=evidence_root,
+            quality_root=args.quality_root,
+            quality_receipt=args.quality_receipt,
         )
         return render_json(data) if args.as_json else render_human(data)
 
