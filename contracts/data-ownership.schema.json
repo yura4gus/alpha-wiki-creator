@@ -1,0 +1,266 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://alpha-wiki.local/contracts/data-ownership.schema.json",
+  "title": "AlphaDev Modular Data Ownership Contract (v1)",
+  "description": "Machine-readable data ownership matrix for the eight AlphaDev PostgreSQL schemas. X-Plan remains the task/backlog authority; analytics reads source modules through read-only module views; runtime module roles never receive cross-module DML grants.",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "schema",
+    "version",
+    "dialect",
+    "minimum_server_version",
+    "task_authority",
+    "module_order",
+    "roles",
+    "migration_policy",
+    "modules",
+    "cross_module_rules",
+    "backup_recovery"
+  ],
+  "properties": {
+    "schema": { "const": "alphadev.data-ownership/v1" },
+    "version": { "type": "integer", "minimum": 1 },
+    "dialect": { "const": "postgresql" },
+    "minimum_server_version": { "type": "integer", "minimum": 15 },
+    "task_authority": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["system", "rule", "writable_tables"],
+      "properties": {
+        "system": { "const": "X-PLAN" },
+        "rule": { "type": "string", "minLength": 20 },
+        "writable_tables": {
+          "type": "array",
+          "maxItems": 0,
+          "items": { "type": "string" }
+        }
+      }
+    },
+    "module_order": {
+      "type": "array",
+      "minItems": 8,
+      "maxItems": 8,
+      "uniqueItems": true,
+      "items": { "$ref": "#/$defs/module_name" }
+    },
+    "roles": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["module_roles", "role_files", "grant_files"],
+      "properties": {
+        "module_roles": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "core",
+            "governance",
+            "factory",
+            "context",
+            "knowledge",
+            "quality",
+            "analytics",
+            "integrations"
+          ],
+          "properties": {
+            "core": { "const": "alphadev_core" },
+            "governance": { "const": "alphadev_governance" },
+            "factory": { "const": "alphadev_factory" },
+            "context": { "const": "alphadev_context" },
+            "knowledge": { "const": "alphadev_knowledge" },
+            "quality": { "const": "alphadev_quality" },
+            "analytics": { "const": "alphadev_analytics" },
+            "integrations": { "const": "alphadev_integrations" }
+          }
+        },
+        "role_files": {
+          "type": "array",
+          "minItems": 1,
+          "uniqueItems": true,
+          "items": {
+            "type": "string",
+            "pattern": "^roles/[0-9]{4}_[a-z0-9_]+\\.sql$"
+          }
+        },
+        "grant_files": {
+          "type": "array",
+          "minItems": 1,
+          "uniqueItems": true,
+          "items": {
+            "type": "string",
+            "pattern": "^grants/[0-9]{4}_[a-z0-9_]+\\.sql$"
+          }
+        }
+      }
+    },
+    "migration_policy": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["path_pattern", "order", "transaction_mode", "forbid_cross_schema_ddl"],
+      "properties": {
+        "path_pattern": {
+          "const": "^[a-z_]+/migrations/[0-9]{4}_[a-z0-9_]+\\.sql$"
+        },
+        "order": { "const": "module_order_then_numeric_prefix" },
+        "transaction_mode": { "const": "single_transaction_per_file" },
+        "forbid_cross_schema_ddl": { "const": true }
+      }
+    },
+    "modules": {
+      "type": "array",
+      "minItems": 8,
+      "maxItems": 8,
+      "items": { "$ref": "#/$defs/module" }
+    },
+    "cross_module_rules": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["foreign_keys", "direct_writes", "analytics_access", "xplan_task_authority"],
+      "properties": {
+        "foreign_keys": { "type": "string", "minLength": 20 },
+        "direct_writes": { "const": "OWN_SCHEMA_ONLY" },
+        "analytics_access": { "const": "READ_ONLY_VIEWS" },
+        "xplan_task_authority": { "const": "EXTERNAL_REF_ONLY" }
+      }
+    },
+    "backup_recovery": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["strategy", "pre_migration", "restore_validation", "production_status"],
+      "properties": {
+        "strategy": { "type": "string", "minLength": 20 },
+        "pre_migration": { "type": "string", "minLength": 20 },
+        "restore_validation": { "type": "string", "minLength": 20 },
+        "production_status": { "const": "DESIGN_ONLY_NOT_APPLIED" }
+      }
+    }
+  },
+  "$defs": {
+    "module_name": {
+      "enum": [
+        "core",
+        "governance",
+        "factory",
+        "context",
+        "knowledge",
+        "quality",
+        "analytics",
+        "integrations"
+      ]
+    },
+    "identifier": {
+      "type": "string",
+      "pattern": "^[a-z_][a-z0-9_]*$"
+    },
+    "qualified_object": {
+      "type": "string",
+      "pattern": "^[a-z_]+\\.[a-z_][a-z0-9_]*$"
+    },
+    "module": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "name",
+        "schema",
+        "role",
+        "migration_dir",
+        "migrations",
+        "tables",
+        "views",
+        "read_consumers",
+        "write_restrictions"
+      ],
+      "properties": {
+        "name": { "$ref": "#/$defs/module_name" },
+        "schema": { "type": "string", "pattern": "^[a-z_][a-z0-9_]*$" },
+        "role": { "type": "string", "pattern": "^alphadev_[a-z0-9_]+$" },
+        "migration_dir": { "type": "string", "pattern": "^[a-z_]+/migrations$" },
+        "migrations": {
+          "type": "array",
+          "minItems": 1,
+          "uniqueItems": true,
+          "items": { "type": "string", "pattern": "^[a-z_]+/migrations/[0-9]{4}_[a-z0-9_]+\\.sql$" }
+        },
+        "tables": {
+          "type": "array",
+          "minItems": 1,
+          "items": { "$ref": "#/$defs/table" }
+        },
+        "views": {
+          "type": "array",
+          "minItems": 1,
+          "items": { "$ref": "#/$defs/view" }
+        },
+        "read_consumers": {
+          "type": "array",
+          "minItems": 1,
+          "items": { "$ref": "#/$defs/read_consumer" }
+        },
+        "write_restrictions": { "type": "string", "minLength": 20 }
+      }
+    },
+    "table": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "name",
+        "columns",
+        "primary_key",
+        "unique_keys",
+        "owner_role",
+        "write_restrictions"
+      ],
+      "properties": {
+        "name": { "$ref": "#/$defs/identifier" },
+        "columns": {
+          "type": "array",
+          "minItems": 1,
+          "uniqueItems": true,
+          "items": { "$ref": "#/$defs/identifier" }
+        },
+        "primary_key": {
+          "type": "array",
+          "minItems": 1,
+          "uniqueItems": true,
+          "items": { "$ref": "#/$defs/identifier" }
+        },
+        "unique_keys": {
+          "type": "array",
+          "items": {
+            "type": "array",
+            "minItems": 1,
+            "uniqueItems": true,
+            "items": { "$ref": "#/$defs/identifier" }
+          }
+        },
+        "owner_role": { "type": "string", "pattern": "^alphadev_[a-z0-9_]+$" },
+        "write_restrictions": { "type": "string", "minLength": 10 }
+      }
+    },
+    "view": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["name", "columns", "description"],
+      "properties": {
+        "name": { "$ref": "#/$defs/identifier" },
+        "columns": {
+          "type": "array",
+          "minItems": 1,
+          "uniqueItems": true,
+          "items": { "$ref": "#/$defs/identifier" }
+        },
+        "description": { "type": "string", "minLength": 10 }
+      }
+    },
+    "read_consumer": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["role", "object", "access"],
+      "properties": {
+        "role": { "enum": ["alphadev_analytics"] },
+        "object": { "$ref": "#/$defs/qualified_object" },
+        "access": { "const": "SELECT" }
+      }
+    }
+  }
+}

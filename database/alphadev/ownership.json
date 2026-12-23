@@ -1,0 +1,558 @@
+{
+  "schema": "alphadev.data-ownership/v1",
+  "version": 1,
+  "dialect": "postgresql",
+  "minimum_server_version": 15,
+  "task_authority": {
+    "system": "X-PLAN",
+    "rule": "X-Plan/ITSPlan remains the only writable task, backlog and roadmap authority. core.external_task_refs stores stable external references and observation timestamps only; no task lifecycle columns are duplicated.",
+    "writable_tables": []
+  },
+  "module_order": [
+    "core",
+    "governance",
+    "factory",
+    "context",
+    "knowledge",
+    "quality",
+    "analytics",
+    "integrations"
+  ],
+  "roles": {
+    "module_roles": {
+      "core": "alphadev_core",
+      "governance": "alphadev_governance",
+      "factory": "alphadev_factory",
+      "context": "alphadev_context",
+      "knowledge": "alphadev_knowledge",
+      "quality": "alphadev_quality",
+      "analytics": "alphadev_analytics",
+      "integrations": "alphadev_integrations"
+    },
+    "role_files": [
+      "roles/0001_roles.sql",
+      "roles/0002_schemas.sql"
+    ],
+    "grant_files": [
+      "grants/0001_module_grants.sql"
+    ]
+  },
+  "migration_policy": {
+    "path_pattern": "^[a-z_]+/migrations/[0-9]{4}_[a-z0-9_]+\\.sql$",
+    "order": "module_order_then_numeric_prefix",
+    "transaction_mode": "single_transaction_per_file",
+    "forbid_cross_schema_ddl": true
+  },
+  "modules": [
+    {
+      "name": "core",
+      "schema": "core",
+      "role": "alphadev_core",
+      "migration_dir": "core/migrations",
+      "migrations": ["core/migrations/0001_init.sql"],
+      "tables": [
+        {
+          "name": "projects",
+          "columns": ["project_id", "project_key", "name", "status", "created_at", "updated_at"],
+          "primary_key": ["project_id"],
+          "unique_keys": [["project_key"]],
+          "owner_role": "alphadev_core",
+          "write_restrictions": "Owned by core; only alphadev_core writes. Analytics reads core.v_analytics_projects."
+        },
+        {
+          "name": "repositories",
+          "columns": ["repository_id", "project_id", "provider", "external_id", "full_path", "default_branch", "created_at"],
+          "primary_key": ["repository_id"],
+          "unique_keys": [["provider", "full_path"]],
+          "owner_role": "alphadev_core",
+          "write_restrictions": "Owned by core; only alphadev_core writes; project_id references core.projects."
+        },
+        {
+          "name": "external_task_refs",
+          "columns": ["task_ref_id", "project_id", "provider", "workspace_key", "project_key", "external_task_id", "identifier", "board_ref", "observed_at"],
+          "primary_key": ["task_ref_id"],
+          "unique_keys": [["provider", "workspace_key", "project_key", "external_task_id", "identifier"]],
+          "owner_role": "alphadev_core",
+          "write_restrictions": "Owned by core; stable X-Plan references only. No writable task state; analytics reads core.v_analytics_task_refs."
+        }
+      ],
+      "views": [
+        {
+          "name": "v_analytics_projects",
+          "columns": ["project_id", "project_key", "name", "status", "updated_at"],
+          "description": "Read-only project identity projection for analytics."
+        },
+        {
+          "name": "v_analytics_task_refs",
+          "columns": ["task_ref_id", "project_id", "provider", "workspace_key", "project_key", "external_task_id", "identifier", "observed_at"],
+          "description": "Read-only external X-Plan task reference projection; no task state."
+        }
+      ],
+      "read_consumers": [
+        {"role": "alphadev_analytics", "object": "core.v_analytics_projects", "access": "SELECT"},
+        {"role": "alphadev_analytics", "object": "core.v_analytics_task_refs", "access": "SELECT"}
+      ],
+      "write_restrictions": "Only alphadev_core may INSERT/UPDATE/DELETE core tables; other modules reference project/repository/task_ref IDs through FKs or stable IDs."
+    },
+    {
+      "name": "governance",
+      "schema": "governance",
+      "role": "alphadev_governance",
+      "migration_dir": "governance/migrations",
+      "migrations": ["governance/migrations/0001_init.sql"],
+      "tables": [
+        {
+          "name": "canons",
+          "columns": ["canon_id", "project_id", "scope", "kind", "path", "title", "status", "created_at"],
+          "primary_key": ["canon_id"],
+          "unique_keys": [["path"]],
+          "owner_role": "alphadev_governance",
+          "write_restrictions": "Owned by governance; only alphadev_governance writes; analytics reads governance.v_analytics_canons."
+        },
+        {
+          "name": "contracts",
+          "columns": ["contract_id", "canon_id", "schema_id", "version", "path", "status", "content_sha256", "created_at"],
+          "primary_key": ["contract_id"],
+          "unique_keys": [["schema_id", "version"]],
+          "owner_role": "alphadev_governance",
+          "write_restrictions": "Owned by governance; only alphadev_governance writes; revisions are versioned by schema_id+version."
+        },
+        {
+          "name": "contract_revisions",
+          "columns": ["revision_id", "contract_id", "revision_no", "content_sha256", "source_path", "source_sha", "created_at"],
+          "primary_key": ["revision_id"],
+          "unique_keys": [["contract_id", "revision_no"], ["contract_id", "content_sha256"]],
+          "owner_role": "alphadev_governance",
+          "write_restrictions": "Owned by governance; only alphadev_governance writes; unique revision number and content digest."
+        },
+        {
+          "name": "consumers",
+          "columns": ["consumer_id", "contract_id", "consumer_name", "consumer_kind", "declared_path", "created_at"],
+          "primary_key": ["consumer_id"],
+          "unique_keys": [["contract_id", "consumer_name"]],
+          "owner_role": "alphadev_governance",
+          "write_restrictions": "Owned by governance; only alphadev_governance writes."
+        },
+        {
+          "name": "checks",
+          "columns": ["check_id", "canon_id", "contract_id", "check_key", "status", "source_sha", "evidence_ref", "observed_at"],
+          "primary_key": ["check_id"],
+          "unique_keys": [["check_key", "source_sha"]],
+          "owner_role": "alphadev_governance",
+          "write_restrictions": "Owned by governance; only alphadev_governance writes; idempotent per check_key+source_sha."
+        },
+        {
+          "name": "exceptions",
+          "columns": ["exception_id", "project_id", "class", "disposition", "component", "failed_gate", "owner_action", "status", "evidence_ref", "opened_at", "resolved_at"],
+          "primary_key": ["exception_id"],
+          "unique_keys": [],
+          "owner_role": "alphadev_governance",
+          "write_restrictions": "Owned by governance; only alphadev_governance writes; project_id references core.projects."
+        },
+        {
+          "name": "evidence_refs",
+          "columns": ["evidence_id", "project_id", "task_ref_id", "kind", "reference", "sha256", "source_sha", "observed_at", "freshness_status"],
+          "primary_key": ["evidence_id"],
+          "unique_keys": [],
+          "owner_role": "alphadev_governance",
+          "write_restrictions": "Owned by governance; only alphadev_governance writes; deduplicated by kind, reference and sha256 via expression index."
+        }
+      ],
+      "views": [
+        {
+          "name": "v_analytics_canons",
+          "columns": ["canon_id", "project_id", "scope", "kind", "path", "status"],
+          "description": "Read-only canon metadata projection for analytics."
+        },
+        {
+          "name": "v_analytics_evidence_refs",
+          "columns": ["evidence_id", "project_id", "task_ref_id", "kind", "reference", "sha256", "source_sha", "observed_at", "freshness_status"],
+          "description": "Read-only evidence reference projection with freshness metadata."
+        }
+      ],
+      "read_consumers": [
+        {"role": "alphadev_analytics", "object": "governance.v_analytics_canons", "access": "SELECT"},
+        {"role": "alphadev_analytics", "object": "governance.v_analytics_evidence_refs", "access": "SELECT"}
+      ],
+      "write_restrictions": "Only alphadev_governance may write governance tables; other modules hold stable text references or FKs to core only."
+    },
+    {
+      "name": "factory",
+      "schema": "factory",
+      "role": "alphadev_factory",
+      "migration_dir": "factory/migrations",
+      "migrations": ["factory/migrations/0001_init.sql"],
+      "tables": [
+        {
+          "name": "model_profiles",
+          "columns": ["model_profile_id", "provider", "model_id", "variant", "reasoning_profile", "created_at"],
+          "primary_key": ["model_profile_id"],
+          "unique_keys": [["provider", "model_id", "variant", "reasoning_profile"]],
+          "owner_role": "alphadev_factory",
+          "write_restrictions": "Owned by factory; only alphadev_factory writes; exact model profile identity is unique including nulls."
+        },
+        {
+          "name": "roles",
+          "columns": ["role_key", "description"],
+          "primary_key": ["role_key"],
+          "unique_keys": [],
+          "owner_role": "alphadev_factory",
+          "write_restrictions": "Owned by factory; seeded minimal role catalog; only alphadev_factory writes."
+        },
+        {
+          "name": "agents",
+          "columns": ["agent_id", "project_id", "display_key", "agent_kind", "status", "created_at"],
+          "primary_key": ["agent_id"],
+          "unique_keys": [["display_key"]],
+          "owner_role": "alphadev_factory",
+          "write_restrictions": "Owned by factory; only alphadev_factory writes; analytics reads factory.v_analytics_agents."
+        },
+        {
+          "name": "teams",
+          "columns": ["team_id", "project_id", "name", "created_at"],
+          "primary_key": ["team_id"],
+          "unique_keys": [["project_id", "name"]],
+          "owner_role": "alphadev_factory",
+          "write_restrictions": "Owned by factory; only alphadev_factory writes; project_id references core.projects."
+        },
+        {
+          "name": "team_members",
+          "columns": ["team_id", "agent_id", "role_key", "joined_at"],
+          "primary_key": ["team_id", "agent_id"],
+          "unique_keys": [],
+          "owner_role": "alphadev_factory",
+          "write_restrictions": "Owned by factory; only alphadev_factory writes; references factory.teams/agents/roles."
+        },
+        {
+          "name": "runs",
+          "columns": ["run_id", "project_id", "task_ref_id", "agent_id", "team_id", "workflow_id", "status", "base_sha", "head_sha", "started_at", "ended_at", "created_at"],
+          "primary_key": ["run_id"],
+          "unique_keys": [["workflow_id"]],
+          "owner_role": "alphadev_factory",
+          "write_restrictions": "Owned by factory; only alphadev_factory writes; task_ref_id references core.external_task_refs; analytics reads factory.v_analytics_runs."
+        },
+        {
+          "name": "sessions",
+          "columns": ["session_id", "run_id", "parent_session_id", "agent_id", "model_profile_id", "provider", "source_session_id", "role_key", "started_at", "ended_at", "created_at"],
+          "primary_key": ["session_id"],
+          "unique_keys": [["provider", "source_session_id"]],
+          "owner_role": "alphadev_factory",
+          "write_restrictions": "Owned by factory; only alphadev_factory writes; unique per provider source session id; analytics reads factory.v_analytics_sessions."
+        },
+        {
+          "name": "acceptance_refs",
+          "columns": ["acceptance_ref_id", "project_id", "task_ref_id", "run_id", "receipt_id", "receipt_kind", "receipt_ref", "verdict", "recorded_at"],
+          "primary_key": ["acceptance_ref_id"],
+          "unique_keys": [],
+          "owner_role": "alphadev_factory",
+          "write_restrictions": "Owned by factory; stores references to acceptance receipts owned by quality; no cross-module FK to quality to preserve module order."
+        }
+      ],
+      "views": [
+        {
+          "name": "v_analytics_agents",
+          "columns": ["agent_id", "project_id", "display_key", "agent_kind", "status"],
+          "description": "Read-only agent profile projection for analytics."
+        },
+        {
+          "name": "v_analytics_runs",
+          "columns": ["run_id", "project_id", "task_ref_id", "agent_id", "team_id", "workflow_id", "status", "base_sha", "head_sha", "started_at", "ended_at", "created_at"],
+          "description": "Read-only agent run projection with exact SHA fields."
+        },
+        {
+          "name": "v_analytics_sessions",
+          "columns": ["session_id", "run_id", "parent_session_id", "agent_id", "model_profile_id", "provider", "source_session_id", "role_key", "started_at", "ended_at"],
+          "description": "Read-only session projection; no message content."
+        }
+      ],
+      "read_consumers": [
+        {"role": "alphadev_analytics", "object": "factory.v_analytics_agents", "access": "SELECT"},
+        {"role": "alphadev_analytics", "object": "factory.v_analytics_runs", "access": "SELECT"},
+        {"role": "alphadev_analytics", "object": "factory.v_analytics_sessions", "access": "SELECT"}
+      ],
+      "write_restrictions": "Only alphadev_factory may write factory tables; policy modules reference runs/sessions by stable IDs or FKs where declared."
+    },
+    {
+      "name": "context",
+      "schema": "context",
+      "role": "alphadev_context",
+      "migration_dir": "context/migrations",
+      "migrations": ["context/migrations/0001_init.sql"],
+      "tables": [
+        {
+          "name": "checkpoints",
+          "columns": ["checkpoint_id", "project_id", "repository_id", "run_id", "session_id", "checkpoint_key", "branch", "head_sha", "worktree_ref", "status", "created_at"],
+          "primary_key": ["checkpoint_id"],
+          "unique_keys": [["run_id", "checkpoint_key"]],
+          "owner_role": "alphadev_context",
+          "write_restrictions": "Owned by context; only alphadev_context writes; run/session references use factory FKs."
+        },
+        {
+          "name": "context_snapshots",
+          "columns": ["snapshot_id", "snapshot_key", "project_id", "task_ref_id", "run_id", "session_id", "content_sha256", "byte_size", "source_count", "sources_json", "freshness", "captured_at"],
+          "primary_key": ["snapshot_id"],
+          "unique_keys": [["snapshot_key"]],
+          "owner_role": "alphadev_context",
+          "write_restrictions": "Owned by context; only alphadev_context writes; deterministic snapshot_key deduplicates ingestion."
+        },
+        {
+          "name": "git_cursors",
+          "columns": ["cursor_id", "repository_id", "ref_name", "observed_sha", "previous_sha", "source", "observed_at"],
+          "primary_key": ["cursor_id"],
+          "unique_keys": [["repository_id", "ref_name", "observed_sha"]],
+          "owner_role": "alphadev_context",
+          "write_restrictions": "Owned by context; only alphadev_context writes; unique per repository+ref+observed SHA."
+        }
+      ],
+      "views": [
+        {
+          "name": "v_analytics_checkpoints",
+          "columns": ["checkpoint_id", "project_id", "repository_id", "run_id", "session_id", "checkpoint_key", "status", "created_at"],
+          "description": "Read-only checkpoint metadata projection for analytics."
+        },
+        {
+          "name": "v_analytics_snapshots",
+          "columns": ["snapshot_id", "snapshot_key", "project_id", "task_ref_id", "run_id", "session_id", "content_sha256", "byte_size", "source_count", "freshness", "captured_at"],
+          "description": "Read-only context snapshot metadata without raw content."
+        }
+      ],
+      "read_consumers": [
+        {"role": "alphadev_analytics", "object": "context.v_analytics_checkpoints", "access": "SELECT"},
+        {"role": "alphadev_analytics", "object": "context.v_analytics_snapshots", "access": "SELECT"}
+      ],
+      "write_restrictions": "Only alphadev_context may write context tables; raw context content is not stored in these metadata tables."
+    },
+    {
+      "name": "knowledge",
+      "schema": "knowledge",
+      "role": "alphadev_knowledge",
+      "migration_dir": "knowledge/migrations",
+      "migrations": ["knowledge/migrations/0001_init.sql"],
+      "tables": [
+        {
+          "name": "documents",
+          "columns": ["document_id", "project_id", "path", "kind", "title", "status", "created_at", "updated_at"],
+          "primary_key": ["document_id"],
+          "unique_keys": [["project_id", "path"]],
+          "owner_role": "alphadev_knowledge",
+          "write_restrictions": "Owned by knowledge; only alphadev_knowledge writes; unique project-relative path."
+        },
+        {
+          "name": "revisions",
+          "columns": ["revision_id", "document_id", "revision_no", "content_sha256", "source_sha", "author_kind", "created_at"],
+          "primary_key": ["revision_id"],
+          "unique_keys": [["document_id", "revision_no"], ["document_id", "content_sha256"]],
+          "owner_role": "alphadev_knowledge",
+          "write_restrictions": "Owned by knowledge; only alphadev_knowledge writes; content digest deduplicates revisions."
+        },
+        {
+          "name": "provenance",
+          "columns": ["provenance_id", "revision_id", "source_kind", "source_ref", "source_sha", "sha256", "extracted_at", "confirmed"],
+          "primary_key": ["provenance_id"],
+          "unique_keys": [["revision_id", "source_kind", "source_ref"]],
+          "owner_role": "alphadev_knowledge",
+          "write_restrictions": "Owned by knowledge; only alphadev_knowledge writes; provenance rows tie revisions to source evidence."
+        },
+        {
+          "name": "known_errors",
+          "columns": ["error_id", "project_id", "signature", "summary", "prevention", "status", "source_sha", "evidence_ref", "created_at", "updated_at"],
+          "primary_key": ["error_id"],
+          "unique_keys": [["project_id", "signature"]],
+          "owner_role": "alphadev_knowledge",
+          "write_restrictions": "Owned by knowledge; only alphadev_knowledge writes; unique project error signature."
+        }
+      ],
+      "views": [
+        {
+          "name": "v_analytics_documents",
+          "columns": ["document_id", "project_id", "path", "kind", "status", "updated_at"],
+          "description": "Read-only document metadata projection for analytics."
+        },
+        {
+          "name": "v_analytics_known_errors",
+          "columns": ["error_id", "project_id", "status", "summary", "prevention", "source_sha", "updated_at"],
+          "description": "Read-only known-error prevention metadata projection."
+        }
+      ],
+      "read_consumers": [
+        {"role": "alphadev_analytics", "object": "knowledge.v_analytics_documents", "access": "SELECT"},
+        {"role": "alphadev_analytics", "object": "knowledge.v_analytics_known_errors", "access": "SELECT"}
+      ],
+      "write_restrictions": "Only alphadev_knowledge may write knowledge tables; wiki and canonical markdown files remain the source of truth until ingested."
+    },
+    {
+      "name": "quality",
+      "schema": "quality",
+      "role": "alphadev_quality",
+      "migration_dir": "quality/migrations",
+      "migrations": ["quality/migrations/0001_init.sql"],
+      "tables": [
+        {
+          "name": "quality_receipts",
+          "columns": ["receipt_id", "project_id", "task_ref_id", "run_id", "schema_version", "source_sha", "candidate_sha", "quality_verdict", "resource_verdict", "overall_verdict", "receipt_json", "receipt_sha256", "observed_at"],
+          "primary_key": ["receipt_id"],
+          "unique_keys": [["receipt_sha256"]],
+          "owner_role": "alphadev_quality",
+          "write_restrictions": "Owned by quality; only alphadev_quality writes; deferred constraint trigger enforces ACCEPT integrity at commit."
+        },
+        {
+          "name": "metric_results",
+          "columns": ["receipt_id", "metric_id", "status", "value_text", "unit", "rationale"],
+          "primary_key": ["receipt_id", "metric_id"],
+          "unique_keys": [],
+          "owner_role": "alphadev_quality",
+          "write_restrictions": "Owned by quality; only alphadev_quality writes; Q01-Q15 only and unmeasured values must be null."
+        },
+        {
+          "name": "critical_gate_results",
+          "columns": ["receipt_id", "gate_name", "status", "rationale"],
+          "primary_key": ["receipt_id", "gate_name"],
+          "unique_keys": [],
+          "owner_role": "alphadev_quality",
+          "write_restrictions": "Owned by quality; only alphadev_quality writes; ACCEPT requires all ten gates with no FAIL."
+        },
+        {
+          "name": "test_runs",
+          "columns": ["test_run_id", "project_id", "run_id", "source_sha", "suite", "status", "passed_tests", "failed_tests", "skipped_tests", "total_tests", "duration_ms", "observed_at"],
+          "primary_key": ["test_run_id"],
+          "unique_keys": [["project_id", "source_sha", "suite", "run_id"]],
+          "owner_role": "alphadev_quality",
+          "write_restrictions": "Owned by quality; only alphadev_quality writes; test totals must balance."
+        },
+        {
+          "name": "coverage_reports",
+          "columns": ["coverage_id", "report_key", "project_id", "run_id", "source_sha", "scope_path", "line_coverage_pct", "branch_coverage_pct", "observed_at"],
+          "primary_key": ["coverage_id"],
+          "unique_keys": [["report_key"]],
+          "owner_role": "alphadev_quality",
+          "write_restrictions": "Owned by quality; only alphadev_quality writes; deterministic report_key deduplicates ingestion."
+        },
+        {
+          "name": "acceptance_evidence",
+          "columns": ["acceptance_id", "project_id", "task_ref_id", "receipt_id", "evidence_kind", "evidence_ref", "source_sha", "verification_status", "accepted", "observed_at"],
+          "primary_key": ["acceptance_id"],
+          "unique_keys": [],
+          "owner_role": "alphadev_quality",
+          "write_restrictions": "Owned by quality; only alphadev_quality writes; evidence deduplicated by kind, reference and source SHA."
+        }
+      ],
+      "views": [
+        {
+          "name": "v_analytics_receipts",
+          "columns": ["receipt_id", "project_id", "task_ref_id", "run_id", "source_sha", "candidate_sha", "quality_verdict", "resource_verdict", "overall_verdict", "observed_at"],
+          "description": "Read-only quality receipt verdict projection for analytics; raw receipt_json is excluded."
+        },
+        {
+          "name": "v_analytics_test_runs",
+          "columns": ["test_run_id", "project_id", "run_id", "source_sha", "suite", "status", "passed_tests", "failed_tests", "skipped_tests", "total_tests", "observed_at"],
+          "description": "Read-only test run summary projection for analytics."
+        }
+      ],
+      "read_consumers": [
+        {"role": "alphadev_analytics", "object": "quality.v_analytics_receipts", "access": "SELECT"},
+        {"role": "alphadev_analytics", "object": "quality.v_analytics_test_runs", "access": "SELECT"}
+      ],
+      "write_restrictions": "Only alphadev_quality may write quality tables; decisions remain owned by X-Plan acceptance and quality receipts reference factory runs by FK."
+    },
+    {
+      "name": "analytics",
+      "schema": "analytics",
+      "role": "alphadev_analytics",
+      "migration_dir": "analytics/migrations",
+      "migrations": ["analytics/migrations/0001_init.sql"],
+      "tables": [
+        {
+          "name": "projection_state",
+          "columns": ["projector_name", "watermark_at", "last_event_id", "status", "source_status", "updated_at"],
+          "primary_key": ["projector_name"],
+          "unique_keys": [],
+          "owner_role": "alphadev_analytics",
+          "write_restrictions": "Owned by analytics; only alphadev_analytics writes; idempotent upsert per projector_name."
+        },
+        {
+          "name": "project_metrics",
+          "columns": ["project_id", "metric_id", "value_numeric", "value_text", "status", "unit", "sample_size", "definition", "source_sha", "computed_at"],
+          "primary_key": ["project_id", "metric_id"],
+          "unique_keys": [],
+          "owner_role": "alphadev_analytics",
+          "write_restrictions": "Owned by analytics; only alphadev_analytics writes; UNKNOWN/NOT_RUN values must be null and idempotent upsert keyed by project_id+metric_id."
+        }
+      ],
+      "views": [
+        {
+          "name": "v_project_metric_consistency",
+          "columns": ["project_id", "metric_id", "expected_value", "projected_value", "consistency"],
+          "description": "Read-only consistency check between projected metrics and source module views."
+        }
+      ],
+      "read_consumers": [
+        {"role": "alphadev_analytics", "object": "analytics.v_project_metric_consistency", "access": "SELECT"}
+      ],
+      "write_restrictions": "Analytics role reads other modules only through granted v_analytics_* views and writes only analytics projection tables."
+    },
+    {
+      "name": "integrations",
+      "schema": "integrations",
+      "role": "alphadev_integrations",
+      "migration_dir": "integrations/migrations",
+      "migrations": ["integrations/migrations/0001_init.sql"],
+      "tables": [
+        {
+          "name": "external_bindings",
+          "columns": ["binding_id", "project_id", "provider", "binding_key", "external_ref", "direction", "enabled", "created_at", "updated_at"],
+          "primary_key": ["binding_id"],
+          "unique_keys": [["provider", "binding_key"]],
+          "owner_role": "alphadev_integrations",
+          "write_restrictions": "Owned by integrations; only alphadev_integrations writes; unique binding per provider."
+        },
+        {
+          "name": "webhook_events",
+          "columns": ["webhook_event_id", "provider", "delivery_id", "event_type", "payload_sha256", "status", "received_at", "processed_at"],
+          "primary_key": ["webhook_event_id"],
+          "unique_keys": [["provider", "delivery_id"]],
+          "owner_role": "alphadev_integrations",
+          "write_restrictions": "Owned by integrations; only alphadev_integrations writes; idempotent per provider+delivery_id."
+        },
+        {
+          "name": "ingestion_events",
+          "columns": ["event_id", "source_kind", "source_event_id", "idempotency_key", "project_id", "payload_sha256", "status", "observed_at", "processed_at"],
+          "primary_key": ["event_id"],
+          "unique_keys": [["idempotency_key"], ["source_kind", "source_event_id"]],
+          "owner_role": "alphadev_integrations",
+          "write_restrictions": "Owned by integrations; only alphadev_integrations writes; idempotent per source_kind+source_event_id and idempotency_key."
+        },
+        {
+          "name": "ingestion_cursors",
+          "columns": ["cursor_id", "source_kind", "cursor_key", "watermark_at", "last_event_id", "updated_at"],
+          "primary_key": ["cursor_id"],
+          "unique_keys": [["source_kind", "cursor_key"]],
+          "owner_role": "alphadev_integrations",
+          "write_restrictions": "Owned by integrations; only alphadev_integrations writes; idempotent upsert per source_kind+cursor_key."
+        }
+      ],
+      "views": [
+        {
+          "name": "v_analytics_cursor_health",
+          "columns": ["cursor_id", "source_kind", "cursor_key", "watermark_at", "last_event_id", "updated_at"],
+          "description": "Read-only ingestion cursor freshness projection for analytics."
+        }
+      ],
+      "read_consumers": [
+        {"role": "alphadev_analytics", "object": "integrations.v_analytics_cursor_health", "access": "SELECT"}
+      ],
+      "write_restrictions": "Only alphadev_integrations may write integrations tables; inbound payloads are referenced by digest, not copied wholesale."
+    }
+  ],
+  "cross_module_rules": {
+    "foreign_keys": "Cross-module FKs reference stable identity columns (project_id, repository_id, task_ref_id, run_id, session_id) declared before the referencing migration; no FK-dependent writes across modules.",
+    "direct_writes": "OWN_SCHEMA_ONLY",
+    "analytics_access": "READ_ONLY_VIEWS",
+    "xplan_task_authority": "EXTERNAL_REF_ONLY"
+  },
+  "backup_recovery": {
+    "strategy": "Disposable replay from empty cluster proves deterministic roles, migrations, grants and constraints; production backups remain the deployment owner's responsibility.",
+    "pre_migration": "Take a full logical/physical backup plus catalog checksum before any future production migration; never run migrations without an owner-approved restore checkpoint.",
+    "restore_validation": "Restore into an isolated cluster, verify schema/role/constraint catalog and run the replay consistency checks before considering a restore valid.",
+    "production_status": "DESIGN_ONLY_NOT_APPLIED"
+  }
+}
