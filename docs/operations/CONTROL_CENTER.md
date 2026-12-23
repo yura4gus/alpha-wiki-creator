@@ -39,6 +39,10 @@ prototype**, not a competing control plane; it may feed AlphaDev Analytics until
 approved four-screen interface. A07.3 adds `contracts/alphadev-analytics.schema.json` and
 `scripts/alphadev_analytics.py` (stdlib-only read-only normalized snapshot `alphadev-analytics.snapshot/v1`)
 as the telemetry read model for the four screens; live API adapters and quality receipts remain partial/NOT_RUN.
+A07.6 adds a read-only governance console `scripts/alphadev_console.py` + `console/`
+(`contracts/console-view-model.schema.json`, Overview/Code/Agents/Models + governance drill-down/Indigo
+light-dark/loopback server); it consumes normalized telemetry/analytics artifacts, keeps
+UNKNOWN/NOT_RUN/STALE explicit, and is not yet wired to live X-Plan/GitLab/Railway/billing APIs.
 
 ## Quality First primary screen (owner correction 2026-12-23)
 

@@ -8,8 +8,8 @@
       "id": "alpha-wiki-creator",
       "url": "https://github.com/yura4gus/alpha-wiki-creator",
       "local": "/Users/yuragus/Documents/GitLab/alpha-wiki-creator",
-      "baseline": "release v0.8.2 (dc9f768); local main contains integrated V4/V5 governance foundation through d15bc5b (plus boundary registration commits; verify live HEAD; ahead of local origin/main 9815492; not pushed)",
-      "active_branch": "main (clean); wave-2 sessions run in isolated worktrees (v5-*-20261224)",
+      "baseline": "release v0.8.2 (dc9f768); local main contains integrated V4/V5 governance foundation + wave-2 modules through 995362d (plus docs; verify live HEAD; ahead of local origin/main 9815492; not pushed)",
+      "active_branch": "main (clean); wave-2 worktrees v5-*-20261224 cleaned/integrated; final independent QA pending",
       "live_remote": "UNKNOWN (no fetch/push)"
     },
     {
@@ -773,6 +773,112 @@
         "validation-rc-fixture-receipt.json"
       ],
       "notes": "contracts/release-bom.schema.json + tools/release_bom.py + 23 tests PASS; draft/RC validation, component/contract/database compatibility, artifact sha256 digests, stale integration receipt/acceptance rejection, extraction plan; local factory/ extraction candidate preserved 25/25 commits with exact messages in temp, main untouched/unchanged; all 11 target repos proposed not created; no remote push/CI setup; fixture artifacts synthetic; real platform candidate/release acceptance NOT_RUN."
+    },
+    {
+      "id": "EV-AD02-SOLID-V5",
+      "kind": "solid-governance-implementation",
+      "task_id": "AD-02-SOLID V5",
+      "project": "AlphaDev",
+      "status": "DONE_LOCAL_PASS_QUALITATIVE_REVIEW_PENDING",
+      "source_sha": "d15bc5b0407399d4ebbd8f1eb9821b9f9b983952",
+      "candidate_sha": "c4726a4",
+      "evidence_path": "/private/var/folders/y8/615f29r920b7rjkmk6lz6lfh0000gn/T/opencode/v5-ad-02-solid-evidence-20261224/",
+      "key_files": [
+        "probe-architecture-only.json",
+        "probe-module-ratchet.json",
+        "validate-policy.json",
+        "test-results.txt",
+        "adapter-contract-compatible.json",
+        "adapter-contract-incompatible.json"
+      ],
+      "notes": "contracts/solid-engineering-policy.schema.json + architecture/solid-policy.json + tools/solid_governance.py + 21 tests PASS; 11 principles/5 profiles; deterministic checks reuse architecture_governance/module_architecture, behavioral adapter ContractSuite proves compatible PASS/incompatible FAIL, exception lifecycle, baseline ratchet; solid_compliance_percentage null; architecture-only repo probe PASS with 5 legacy findings baselined; static limits/qualitative REVIEW_REQUIRED separate; boundary registered 8e50a88; no X2B/4Prime probe."
+    },
+    {
+      "id": "EV-AD02-STD-V4",
+      "kind": "project-standard-bootstrap-implementation",
+      "task_id": "AD-02-STD V4",
+      "project": "AlphaDev",
+      "status": "DONE_LOCAL_PASS_ADOPTION_NOT_APPLIED",
+      "source_sha": "d15bc5b0407399d4ebbd8f1eb9821b9f9b983952",
+      "candidate_sha": "2ab7b5d",
+      "evidence_path": "/private/var/folders/y8/615f29r920b7rjkmk6lz6lfh0000gn/T/opencode/v5-ad-02-std-evidence-20261224/",
+      "key_files": [
+        "SUMMARY.md",
+        "adopt-dry-run-alpha-wiki.json",
+        "validate-alpha-wiki.json"
+      ],
+      "notes": "contracts/engineering-profile.schema.json + tools/project_standard.py + 23 tests PASS; init generates 16 managed artifacts + .alphadev/manifest.json, 15 canon bindings, 9 roles, public-web mandatory SEO, thresholds 80/75/90; idempotent init/adopt; adopt dry-run preserves existing files/untracked/dirty and reports delta/UNKNOWN; render-context resolves GAP-06; real repo validate expected FAIL missing alphadev.yaml/manifest, adopt dry-run PLANNED 15 creates/1 preserved/14 UNKNOWN, zero writes; boundary registered c30c9c7 as platform_composition."
+    },
+    {
+      "id": "EV-AD03-CI-V4",
+      "kind": "ci-governance-gates-implementation",
+      "task_id": "AD-03-CI V4",
+      "project": "AlphaDev",
+      "status": "DONE_LOCAL_PASS_CI_ADOPTION_NOT_RUN",
+      "source_sha": "d15bc5b0407399d4ebbd8f1eb9821b9f9b983952",
+      "candidate_sha": "9b31965",
+      "evidence_path": "/private/var/folders/y8/615f29r920b7rjkmk6lz6lfh0000gn/T/opencode/v5-ad-03-ci-evidence-20261224/",
+      "key_files": [
+        "plan-fast-mr.json",
+        "plan-full-qa.json",
+        "plan-release.json",
+        "evaluate-release-no-evidence.json",
+        "verification.txt"
+      ],
+      "notes": "contracts/ci-governance.schema.json + tools/ci_governance.py + ci/governance-gates.gitlab-ci.yml + 26 tests PASS; Fast MR/Full QA/Release gate ledgers, change-impact selection, fail-closed states, exact-SHA/environment/input-digest evidence reuse, stale/wrong-SHA/regression blockers; template YAML parse OK; no existing pipeline changed; current repo plans all NOT_RUN/UNKNOWN missing evidence (7 fast/9 full/12 release required), release evaluate exit 1; timing fields are design budgets not measured CI; boundary registered de270a5."
+    },
+    {
+      "id": "EV-AD04-AD05-CONTEXT-V4",
+      "kind": "canon-aware-context-continuity-implementation",
+      "task_id": "AD-04/AD-05 V4",
+      "project": "AlphaDev",
+      "status": "DONE_LOCAL_PASS_RUNTIME_NOT_RUN",
+      "source_sha": "d15bc5b0407399d4ebbd8f1eb9821b9f9b983952",
+      "candidate_sha": "36b844d",
+      "evidence_path": "/private/var/folders/y8/615f29r920b7rjkmk6lz6lfh0000gn/T/opencode/v5-ad-04-05-context-evidence-20261224/",
+      "key_files": [
+        "SUMMARY.json"
+      ],
+      "notes": "contracts/agent-context-binding.schema.json + factory/src/agent_factory/governance_context.py + tools/context_continuity.py + 17 tests PASS (7 context+10 continuity); exact pinned SHA path hashes, prompt/stage/project standard/task/acceptance/wiki/repo/governance sources, legacy build_context preserved, checkpoint/handoff, Git delta invalidation/reconciliation, stale contract rejection, acceptance bypass block, historical wiki non-authoritative; existing test_xplan_dry_run/test_worktree_snapshot NOT_RUN because system Python lacks pytest/click; harness coordinator schema mirror and workflow binding receipt follow-up; no live X-Plan writes; boundary registered 8e50a88."
+    },
+    {
+      "id": "EV-AD07-UI-V4",
+      "kind": "governance-console-implementation",
+      "task_id": "AD-07-UI V4",
+      "project": "AlphaDev",
+      "status": "DONE_LOCAL_PASS_LIVE_APIS_NOT_RUN",
+      "source_sha": "d15bc5b0407399d4ebbd8f1eb9821b9f9b983952",
+      "candidate_sha": "7c0a562",
+      "evidence_path": "/private/var/folders/y8/615f29r920b7rjkmk6lz6lfh0000gn/T/opencode/v5-ad-07-ui-evidence-20261224/",
+      "key_files": [
+        "fixture-view-model.json",
+        "real-source-view-model.json",
+        "test-output.txt",
+        "notes.md",
+        "screenshot-overview-light.png",
+        "screenshot-overview-dark.png",
+        "screenshot-code-light.png",
+        "screenshot-agents-light.png",
+        "screenshot-models-light.png",
+        "screenshot-evidence-drawer.png"
+      ],
+      "notes": "contracts/console-view-model.schema.json + scripts/alphadev_console.py + console/{index.html,app.js,styles.css} + 13 tests PASS + node --check; Overview/Code/Agents/Models governance drill-down, Indigo light/dark, progressive details/evidence dialog, loopback-only server, explicit UNKNOWN/NOT_RUN/PARTIAL/STALE/DISCONNECTED, weighted coverage, no scoring/leaderboard; browser screenshots captured from loopback fixture; real-source sample uses real local analytics snapshot + synthetic coverage/quality labeled not qualification; no live X-Plan/GitLab/Railway/billing calls, mobile QA NOT_RUN; boundary registered 995362d."
+    },
+    {
+      "id": "EV-AD08-ARCH-QA-V5",
+      "kind": "independent-architecture-qualification",
+      "task_id": "AD-08-ARCH-QA V5",
+      "project": "AlphaDev",
+      "status": "LOCAL_HARNESS_PASS_NOT_QUALIFIED",
+      "source_sha": "d15bc5b0407399d4ebbd8f1eb9821b9f9b983952",
+      "candidate_sha": "a781070",
+      "evidence_path": "/private/var/folders/y8/615f29r920b7rjkmk6lz6lfh0000gn/T/opencode/v5-ad-08-arch-qa-evidence-20261224/",
+      "key_files": [
+        "qualification-receipt.json",
+        "qualification-summary.txt",
+        "unit-test-architecture_qualification.txt"
+      ],
+      "notes": "contracts/independent-qualification.schema.json + tools/architecture_qualification.py + 16 tests PASS; independent verdict NOT_QUALIFIED / ARCHITECTURE_QUALIFICATION_NOT_ACHIEVED; 23/23 negative controls rejected; 12/12 foundation commits ancestors; 71 base test files preserved; historical 49-test-file baseline reconciled to commit 1e2e18dceb21939977bb65792cb67ae12ac0a72b (no runnable 49-test suite invented); 6 baseline architecture findings + hidden xplan dynamic loader; disposable PG replay PASS; actual full coverage/release BOM candidate/runtime EX-02/ITSPlan/QUAL-13 NOT_RUN/BLOCKED; harness reconciled with boundary registration a17ae7e and test commit 8619add; local component PASS does not confer architecture/platform qualification."
     }
   ]
 }
