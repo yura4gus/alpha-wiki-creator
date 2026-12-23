@@ -1,0 +1,737 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://alpha-wiki.local/contracts/engineering-profile.schema.json",
+  "title": "AlphaDev Unified Engineering Profile (alphadev.engineering-profile/1)",
+  "description": "Versioned, machine-readable project engineering profile (candidate manifest alphadev.yaml) for AlphaDev V4 AD-02-STD. It binds project identity, engineering profile, Git/X-Plan authority, architecture policy, canon paths, API/event draft rules, database governance, quality/coverage thresholds, required tests/commands, security, CI governance gates, acceptance/evidence and nine role profiles. New-project defaults are separated from existing-project incremental adoption; existing files are never overwritten or deleted. Draft contract templates are explicitly marked and are not real API/event specifications.",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "schema_version",
+    "kind",
+    "standard",
+    "bootstrap",
+    "project",
+    "authority",
+    "architecture",
+    "canon_bindings",
+    "contracts",
+    "database",
+    "quality",
+    "testing",
+    "coverage",
+    "security",
+    "ci",
+    "acceptance",
+    "roles"
+  ],
+  "properties": {
+    "schema_version": { "const": "alphadev.engineering-profile/1" },
+    "kind": { "const": "engineering-profile" },
+    "standard": { "$ref": "#/$defs/standard" },
+    "bootstrap": { "$ref": "#/$defs/bootstrap" },
+    "project": { "$ref": "#/$defs/project" },
+    "authority": { "$ref": "#/$defs/authority" },
+    "architecture": { "$ref": "#/$defs/architecture" },
+    "canon_bindings": {
+      "type": "array",
+      "minItems": 1,
+      "items": { "$ref": "#/$defs/canonBinding" }
+    },
+    "contracts": { "$ref": "#/$defs/contracts" },
+    "database": { "$ref": "#/$defs/database" },
+    "quality": { "$ref": "#/$defs/quality" },
+    "testing": { "$ref": "#/$defs/testing" },
+    "coverage": { "$ref": "#/$defs/coverage" },
+    "security": { "$ref": "#/$defs/security" },
+    "ci": { "$ref": "#/$defs/ci" },
+    "acceptance": { "$ref": "#/$defs/acceptance" },
+    "roles": {
+      "type": "array",
+      "minItems": 9,
+      "maxItems": 9,
+      "items": { "$ref": "#/$defs/role" }
+    }
+  },
+  "$defs": {
+    "nonEmptyText": {
+      "type": "string",
+      "minLength": 1,
+      "maxLength": 2000,
+      "pattern": "^[^\\u0000-\\u001f\\u007f]+$"
+    },
+    "shortText": {
+      "type": "string",
+      "minLength": 1,
+      "maxLength": 300,
+      "pattern": "^[^\\u0000-\\u001f\\u007f]+$"
+    },
+    "slug": {
+      "type": "string",
+      "minLength": 1,
+      "maxLength": 63,
+      "pattern": "^[a-z0-9][a-z0-9._-]*$"
+    },
+    "roleId": {
+      "type": "string",
+      "enum": [
+        "product",
+        "engineering",
+        "database",
+        "architecture",
+        "devops",
+        "security",
+        "qa",
+        "ai-knowledge",
+        "growth-seo"
+      ]
+    },
+    "profileName": {
+      "type": "string",
+      "enum": ["backend-hexagonal", "frontend", "documentation", "utility", "public-web"]
+    },
+    "architectureProfileName": {
+      "type": "string",
+      "enum": ["backend-hexagonal", "frontend", "documentation", "utility"]
+    },
+    "relativePath": {
+      "type": "string",
+      "minLength": 1,
+      "maxLength": 400,
+      "not": {
+        "anyOf": [
+          { "pattern": "^/" },
+          { "pattern": "^~" },
+          { "pattern": "^[A-Za-z]:" },
+          { "pattern": "\\\\" },
+          { "pattern": "(^|/)\\.\\.(/|$)" }
+        ]
+      }
+    },
+    "nullableRelativePath": {
+      "oneOf": [
+        { "type": "null" },
+        { "$ref": "#/$defs/relativePath" }
+      ]
+    },
+    "stringList": {
+      "type": "array",
+      "minItems": 1,
+      "items": { "$ref": "#/$defs/shortText" }
+    },
+    "standard": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["id", "name", "version"],
+      "properties": {
+        "id": { "const": "AD-02-STD" },
+        "name": { "const": "AlphaDev Unified Engineering Standard" },
+        "version": {
+          "type": "string",
+          "pattern": "^(0|[1-9][0-9]*)\\.(0|[1-9][0-9]*)\\.(0|[1-9][0-9]*)$"
+        }
+      }
+    },
+    "bootstrap": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "mode",
+        "new_project_defaults",
+        "existing_project_incremental",
+        "managed_manifest",
+        "managed_manifest_schema"
+      ],
+      "properties": {
+        "mode": {
+          "type": "string",
+          "enum": ["new-project", "existing-project-incremental"]
+        },
+        "new_project_defaults": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "apply_profile_defaults",
+            "generate_missing_managed_artifacts",
+            "write_mode",
+            "overwrite_existing",
+            "delete_existing"
+          ],
+          "properties": {
+            "apply_profile_defaults": { "const": true },
+            "generate_missing_managed_artifacts": { "const": true },
+            "write_mode": { "const": "create-all-managed" },
+            "overwrite_existing": { "const": false },
+            "delete_existing": { "const": false }
+          }
+        },
+        "existing_project_incremental": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "scan_manifests_first",
+            "generate_missing_managed_artifacts_only",
+            "preserve_existing_files",
+            "require_explicit_write",
+            "overwrite_existing",
+            "delete_existing",
+            "unknown_paths"
+          ],
+          "properties": {
+            "scan_manifests_first": { "const": true },
+            "generate_missing_managed_artifacts_only": { "const": true },
+            "preserve_existing_files": { "const": true },
+            "require_explicit_write": { "const": true },
+            "overwrite_existing": { "const": false },
+            "delete_existing": { "const": false },
+            "unknown_paths": { "const": "report" }
+          }
+        },
+        "managed_manifest": { "const": ".alphadev/manifest.json" },
+        "managed_manifest_schema": { "const": "alphadev.project-standard-manifest/1" }
+      }
+    },
+    "project": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["id", "name", "repository_id", "profile"],
+      "properties": {
+        "id": { "$ref": "#/$defs/slug" },
+        "name": { "$ref": "#/$defs/shortText" },
+        "repository_id": { "$ref": "#/$defs/slug" },
+        "description": {
+          "type": "string",
+          "maxLength": 1000,
+          "pattern": "^[^\\u0000-\\u001f\\u007f]*$"
+        },
+        "profile": { "$ref": "#/$defs/profileName" }
+      }
+    },
+    "authority": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "git_contracts_authoritative",
+        "planning",
+        "source_rules",
+        "canon_revision_policy"
+      ],
+      "properties": {
+        "git_contracts_authoritative": { "const": true },
+        "planning": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": ["task_authority", "control_plane", "duplicate_task_manager", "rules"],
+          "properties": {
+            "task_authority": { "const": "x-plan" },
+            "control_plane": { "$ref": "#/$defs/shortText" },
+            "duplicate_task_manager": { "const": false },
+            "rules": { "$ref": "#/$defs/stringList" }
+          }
+        },
+        "source_rules": { "$ref": "#/$defs/stringList" },
+        "canon_revision_policy": { "$ref": "#/$defs/nonEmptyText" }
+      }
+    },
+    "overlayMapping": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["overlay_refs", "layer_directories", "notes"],
+      "properties": {
+        "overlay_refs": {
+          "type": "array",
+          "items": { "$ref": "#/$defs/relativePath" }
+        },
+        "layer_directories": {
+          "type": "object",
+          "minProperties": 1,
+          "additionalProperties": {
+            "type": "array",
+            "minItems": 1,
+            "items": { "$ref": "#/$defs/relativePath" }
+          }
+        },
+        "notes": { "$ref": "#/$defs/nonEmptyText" }
+      }
+    },
+    "architecture": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "policy_ref",
+        "schema_version",
+        "architecture_profile",
+        "boundaries_doc",
+        "overlay_mapping",
+        "governance_validator",
+        "rules"
+      ],
+      "properties": {
+        "policy_ref": { "const": "architecture/profile.json" },
+        "schema_version": { "const": "alphadev.engineering-architecture/1" },
+        "architecture_profile": { "$ref": "#/$defs/architectureProfileName" },
+        "boundaries_doc": { "$ref": "#/$defs/relativePath" },
+        "overlay_mapping": { "$ref": "#/$defs/overlayMapping" },
+        "governance_validator": { "$ref": "#/$defs/shortText" },
+        "rules": { "$ref": "#/$defs/stringList" }
+      }
+    },
+    "canonBinding": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["id", "path", "version", "required", "kind"],
+      "properties": {
+        "id": { "$ref": "#/$defs/slug" },
+        "path": { "$ref": "#/$defs/relativePath" },
+        "version": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 40,
+          "pattern": "^[A-Za-z0-9][A-Za-z0-9._+-]*$"
+        },
+        "required": { "type": "boolean" },
+        "kind": {
+          "type": "string",
+          "enum": [
+            "agents_standard",
+            "architecture_profile",
+            "architecture_boundaries",
+            "contract_readme",
+            "openapi_template",
+            "event_schema_template",
+            "database_design",
+            "migration",
+            "coverage_policy",
+            "test_plan",
+            "ci_gates",
+            "roles_profile"
+          ]
+        },
+        "description": { "$ref": "#/$defs/shortText" }
+      }
+    },
+    "contractReport": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "format",
+        "version",
+        "spec_path",
+        "draft_template",
+        "status",
+        "breaking_change_policy",
+        "rules"
+      ],
+      "properties": {
+        "format": { "const": "openapi" },
+        "version": { "$ref": "#/$defs/shortText" },
+        "spec_path": { "$ref": "#/$defs/nullableRelativePath" },
+        "draft_template": { "$ref": "#/$defs/nullableRelativePath" },
+        "status": { "type": "string", "enum": ["draft", "active"] },
+        "breaking_change_policy": { "$ref": "#/$defs/nonEmptyText" },
+        "rules": { "$ref": "#/$defs/stringList" }
+      }
+    },
+    "contractEvent": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "format",
+        "schema_path",
+        "draft_template",
+        "status",
+        "naming_policy",
+        "rules"
+      ],
+      "properties": {
+        "format": { "type": "string", "enum": ["json-schema", "asyncapi"] },
+        "schema_path": { "$ref": "#/$defs/nullableRelativePath" },
+        "draft_template": { "$ref": "#/$defs/nullableRelativePath" },
+        "status": { "type": "string", "enum": ["draft", "active"] },
+        "naming_policy": { "$ref": "#/$defs/nonEmptyText" },
+        "rules": { "$ref": "#/$defs/stringList" }
+      }
+    },
+    "contracts": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["authority", "registry_schema", "api", "events", "rules"],
+      "properties": {
+        "authority": { "const": "git" },
+        "registry_schema": { "const": "alphadev.canon-registry/1" },
+        "api": { "$ref": "#/$defs/contractReport" },
+        "events": { "$ref": "#/$defs/contractEvent" },
+        "rules": { "$ref": "#/$defs/stringList" }
+      }
+    },
+    "migrationRules": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "filename_pattern",
+        "revision_zero_pad",
+        "require_contiguous_from_one",
+        "require_unique_versions",
+        "require_forward_order",
+        "require_transaction_wrapper",
+        "destructive_change_requires_approval",
+        "destructive_change_approval_fields"
+      ],
+      "properties": {
+        "filename_pattern": { "$ref": "#/$defs/nonEmptyText" },
+        "revision_zero_pad": { "type": "integer", "minimum": 1, "maximum": 12 },
+        "require_contiguous_from_one": { "type": "boolean" },
+        "require_unique_versions": { "type": "boolean" },
+        "require_forward_order": { "type": "boolean" },
+        "require_transaction_wrapper": { "type": "boolean" },
+        "destructive_change_requires_approval": { "type": "boolean" },
+        "destructive_change_approval_fields": {
+          "type": "array",
+          "minItems": 1,
+          "uniqueItems": true,
+          "items": { "$ref": "#/$defs/shortText" }
+        }
+      }
+    },
+    "database": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "applicable",
+        "engine",
+        "profile",
+        "migrations_dir",
+        "design_refs",
+        "migration_rules",
+        "rules",
+        "validation_command"
+      ],
+      "properties": {
+        "applicable": { "type": "boolean" },
+        "engine": { "type": "string", "enum": ["postgresql", "none"] },
+        "profile": {
+          "type": "string",
+          "enum": ["generic-postgres", "financial-postgres", "none"]
+        },
+        "migrations_dir": { "$ref": "#/$defs/relativePath" },
+        "design_refs": {
+          "type": "array",
+          "minItems": 1,
+          "items": { "$ref": "#/$defs/relativePath" }
+        },
+        "migration_rules": { "$ref": "#/$defs/migrationRules" },
+        "rules": { "$ref": "#/$defs/stringList" },
+        "validation_command": { "$ref": "#/$defs/nonEmptyText" }
+      }
+    },
+    "thresholds": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "line_minimum",
+        "branch_minimum",
+        "changed_lines_minimum",
+        "regression_allowed"
+      ],
+      "properties": {
+        "line_minimum": {
+          "type": "number",
+          "minimum": 0,
+          "maximum": 100,
+          "default": 80
+        },
+        "branch_minimum": {
+          "type": "number",
+          "minimum": 0,
+          "maximum": 100,
+          "default": 75
+        },
+        "changed_lines_minimum": {
+          "type": "number",
+          "minimum": 0,
+          "maximum": 100,
+          "default": 90
+        },
+        "regression_allowed": { "type": "boolean", "default": false }
+      }
+    },
+    "legacyAdoption": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "applicable",
+        "allow_existing_debt",
+        "baseline_required",
+        "new_changed_lines_gated",
+        "notes"
+      ],
+      "properties": {
+        "applicable": { "type": "boolean" },
+        "allow_existing_debt": { "type": "boolean" },
+        "baseline_required": { "type": "boolean" },
+        "new_changed_lines_gated": { "const": true },
+        "notes": { "$ref": "#/$defs/nonEmptyText" }
+      }
+    },
+    "quality": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "thresholds",
+        "critical_thresholds",
+        "quality_receipt_schema",
+        "coverage_receipt_schema",
+        "coverage_policy_ref",
+        "legacy_adoption",
+        "rules"
+      ],
+      "properties": {
+        "thresholds": { "$ref": "#/$defs/thresholds" },
+        "critical_thresholds": { "$ref": "#/$defs/thresholds" },
+        "quality_receipt_schema": { "const": "alpha-wiki.engineering-quality.v1" },
+        "coverage_receipt_schema": { "const": "alphadev.coverage-receipt/1" },
+        "coverage_policy_ref": { "$ref": "#/$defs/relativePath" },
+        "legacy_adoption": { "$ref": "#/$defs/legacyAdoption" },
+        "rules": { "$ref": "#/$defs/stringList" }
+      }
+    },
+    "requiredCommand": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["id", "command", "required"],
+      "properties": {
+        "id": { "$ref": "#/$defs/slug" },
+        "command": { "$ref": "#/$defs/nonEmptyText" },
+        "required": { "type": "boolean" }
+      }
+    },
+    "testing": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["plan_ref", "required_commands", "rules"],
+      "properties": {
+        "plan_ref": { "$ref": "#/$defs/relativePath" },
+        "required_commands": {
+          "type": "array",
+          "minItems": 1,
+          "items": { "$ref": "#/$defs/requiredCommand" }
+        },
+        "rules": { "$ref": "#/$defs/stringList" }
+      }
+    },
+    "coverage": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "receipt_schema",
+        "policy_ref",
+        "report_formats",
+        "required_metrics",
+        "changed_lines_source",
+        "exact_source_sha",
+        "missing_data_policy",
+        "report_command",
+        "validation_command"
+      ],
+      "properties": {
+        "receipt_schema": { "const": "alphadev.coverage-receipt/1" },
+        "policy_ref": { "$ref": "#/$defs/relativePath" },
+        "report_formats": {
+          "type": "array",
+          "minItems": 1,
+          "uniqueItems": true,
+          "items": {
+            "type": "string",
+            "enum": ["coverage.py-json", "cobertura-xml", "lcov"]
+          }
+        },
+        "required_metrics": {
+          "type": "array",
+          "minItems": 1,
+          "uniqueItems": true,
+          "items": { "type": "string", "enum": ["line", "branch", "changed_lines"] }
+        },
+        "changed_lines_source": {
+          "type": "string",
+          "enum": ["git_diff", "unified_diff", "none"]
+        },
+        "exact_source_sha": { "const": true },
+        "missing_data_policy": { "const": "UNKNOWN" },
+        "report_command": { "$ref": "#/$defs/nonEmptyText" },
+        "validation_command": { "$ref": "#/$defs/nonEmptyText" }
+      }
+    },
+    "security": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "secrets_in_repository",
+        "secret_scan_required",
+        "network_in_tests",
+        "provider_call_policy",
+        "rules"
+      ],
+      "properties": {
+        "secrets_in_repository": { "const": false },
+        "secret_scan_required": { "const": true },
+        "network_in_tests": { "const": false },
+        "provider_call_policy": { "$ref": "#/$defs/nonEmptyText" },
+        "rules": { "$ref": "#/$defs/stringList" }
+      }
+    },
+    "gate": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["id", "validator", "command", "required", "applicable", "stage"],
+      "properties": {
+        "id": { "$ref": "#/$defs/slug" },
+        "validator": {
+          "type": "string",
+          "enum": [
+            "tools.architecture_governance",
+            "tools.canon_registry",
+            "tools.database_governance",
+            "tools.coverage_governance",
+            "tools.module_architecture",
+            "tools.release_bom"
+          ]
+        },
+        "command": { "$ref": "#/$defs/nonEmptyText" },
+        "required": { "type": "boolean" },
+        "applicable": { "type": "boolean" },
+        "stage": {
+          "type": "string",
+          "enum": ["validate", "test", "build", "verify", "release", "receipt"]
+        },
+        "condition_path": { "$ref": "#/$defs/relativePath" }
+      }
+    },
+    "ci": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "provider",
+        "github_adapter",
+        "gate_config_ref",
+        "flow",
+        "governance_gates",
+        "one_build_per_exact_sha",
+        "manual_protected_deploy_only",
+        "no_duplicate_deploy_routes",
+        "rules"
+      ],
+      "properties": {
+        "provider": { "const": "gitlab-first" },
+        "github_adapter": { "type": "string", "enum": ["optional", "not-configured"] },
+        "gate_config_ref": { "$ref": "#/$defs/relativePath" },
+        "flow": {
+          "type": "array",
+          "minItems": 1,
+          "uniqueItems": true,
+          "items": {
+            "type": "string",
+            "enum": [
+              "validate",
+              "test",
+              "build",
+              "verify",
+              "deploy-manual-protected",
+              "receipt"
+            ]
+          }
+        },
+        "governance_gates": {
+          "type": "array",
+          "minItems": 1,
+          "items": { "$ref": "#/$defs/gate" }
+        },
+        "one_build_per_exact_sha": { "const": true },
+        "manual_protected_deploy_only": { "const": true },
+        "no_duplicate_deploy_routes": { "const": true },
+        "rules": { "$ref": "#/$defs/stringList" }
+      }
+    },
+    "acceptance": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "task_authority",
+        "lifecycle",
+        "verification_states",
+        "quality_receipt_schema",
+        "evidence",
+        "rules"
+      ],
+      "properties": {
+        "task_authority": { "const": "x-plan" },
+        "lifecycle": {
+          "const": [
+            "BACKLOG",
+            "READY",
+            "IN_PROGRESS",
+            "IN_REVIEW",
+            "VERIFIED",
+            "ACCEPTED",
+            "BLOCKED"
+          ]
+        },
+        "verification_states": {
+          "const": [
+            "NOT_RUN",
+            "LOCAL_PASS",
+            "CI_PASS",
+            "STAGE_PASS",
+            "PRODUCTION_PASS",
+            "UNKNOWN",
+            "STALE"
+          ]
+        },
+        "quality_receipt_schema": { "const": "alpha-wiki.engineering-quality.v1" },
+        "evidence": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "mode",
+            "exact_sha_required",
+            "unknown_is_not_zero",
+            "separate_surfaces",
+            "rules"
+          ],
+          "properties": {
+            "mode": { "const": "exact-sha-refs" },
+            "exact_sha_required": { "const": true },
+            "unknown_is_not_zero": { "const": true },
+            "separate_surfaces": { "const": true },
+            "rules": { "$ref": "#/$defs/stringList" }
+          }
+        },
+        "rules": { "$ref": "#/$defs/stringList" }
+      }
+    },
+    "role": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "id",
+        "title",
+        "responsibility",
+        "required",
+        "mandatory_for_profiles",
+        "profile_ref"
+      ],
+      "properties": {
+        "id": { "$ref": "#/$defs/roleId" },
+        "title": { "$ref": "#/$defs/shortText" },
+        "responsibility": { "$ref": "#/$defs/shortText" },
+        "required": { "type": "boolean" },
+        "mandatory_for_profiles": {
+          "type": "array",
+          "items": { "$ref": "#/$defs/profileName" }
+        },
+        "profile_ref": {
+          "type": "string",
+          "pattern": "^agents/roles\\.json#[a-z][a-z0-9-]*$"
+        }
+      }
+    }
+  }
+}

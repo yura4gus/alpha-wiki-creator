@@ -1,0 +1,18 @@
+[
+  "AGENTS.md",
+  "agents/roles.json",
+  "alphadev.yaml",
+  "architecture/boundaries.md",
+  "architecture/profile.json",
+  "ci/gates.json",
+  "contracts/README.md",
+  "contracts/templates/event.schema.json.template",
+  "contracts/templates/openapi.yaml.template",
+  "database/README.md",
+  "database/domain-model.md",
+  "database/erd.md",
+  "database/migrations/README.md",
+  "database/schema.sql.template",
+  "quality/coverage-policy.json",
+  "quality/test-plan.json"
+]
