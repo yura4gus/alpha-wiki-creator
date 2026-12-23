@@ -78,3 +78,13 @@ Activity metrics (LOC/commits/files) are not effectiveness proof; the primary ou
 ## Evidence contract
 
 Each run writes a manifest under a benchmark evidence root (outside repo): task ID, project, baseline SHA, candidate SHA/branch, arm, model/config, started/finished UTC, session ID, token/time/cost metrics, changed files/LOC, test/oracle results, reviewer verdict, evidence paths, final status. Results schema will be finalized by BENCH-00 and linked from [`EVIDENCE_INDEX.json`](EVIDENCE_INDEX.json).
+
+
+## AlphaDev Analytics ingestion
+
+Benchmark receipts must map into AlphaDev Analytics unified lineage: project, task class, exact
+provider/model/version/reasoning profile, source/candidate SHA, acceptance outcome, quality metrics,
+usage tokens/cache/reasoning and provider cost (`UNKNOWN` if unreported). Parent/child sessions and
+usage receipts are deduplicated; unique agents, agent runs, sessions and accepted tasks are separate
+counts. X2B-69 (Native / Alpha-Wiki+OFK / +SCIP) is the first real dataset; it is a single
+screening experiment and cannot establish a general model-performance conclusion.

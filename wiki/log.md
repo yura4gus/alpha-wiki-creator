@@ -107,3 +107,5 @@
 ## [2026-12-23] document-update | Record first real engineering benchmark result for X2B-69: native baseline fastest/lowest tokens, B ranked best review but slower, C oracle 8/9 docs wording, SpannerCG D blocked; decision RETAIN_NATIVE_BASELINE for task class; BENCH-07 deferred | documents=`docs/roadmap-execution.md` | change=aea656bd7919eca974c7
 
 ## [2026-12-23] document-update | Adopt Quality First methodology: weights 95% quality/context/outcome + 5% speed/resources, Q01-Q15 metrics, critical rejection, longitudinal six-session protocol, quality schema, X2B-69 reassessment separating quality lead B from resource lead A, QUAL-01..13 backlog | documents=`AGENTS.md`, `docs/README.md`, `docs/roadmap-execution.md` | change=337afcc9edc5a1dbbb27
+
+## [2026-12-23] document-update | Adopt AlphaDev V1 correction: X-Plan as Engineering Control Center, AlphaDev Analytics P1 four-screen analytics, unified engineering standard P0, AD-01..08/A07.1..7 backlog, QUAL-12 scope revised, standalone Control Center P2 deferred; record in-progress audits | documents=`AGENTS.md`, `docs/README.md`, `docs/roadmap-execution.md` | change=fab25d21ddd808d3276f

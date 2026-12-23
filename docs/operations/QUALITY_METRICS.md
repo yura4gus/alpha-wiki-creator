@@ -86,3 +86,16 @@ turn an unverified fact into verified evidence.
 No longitudinal multi-session qualification has been completed yet. X2B-69 is a single-session
 screening; its Quality First reassessment is in [`BENCHMARK_RESULTS_X2B-69.md`](BENCHMARK_RESULTS_X2B-69.md).
 Longitudinal protocol: [`LONGITUDINAL_BENCHMARK.md`](LONGITUDINAL_BENCHMARK.md).
+
+
+## AlphaDev Analytics application
+
+Quality metrics Q01–Q15 are cross-cutting across AlphaDev Analytics screens (Overview, Code, Agents,
+Models). Every score must link to task ID, project, source/candidate SHA, session ID, independent
+reviewer and evidence. Overview shows accepted tasks, first-pass acceptance, completed runs, commits
+and tokens; Code shows code quality/complexity/duplication/architecture/review/regressions; Agents
+shows agent runs/sessions/subagents/recovery/context retention/rework; Models compares providers/
+models/reasoning profiles by task class (Backend, Financial, Frontend, Architecture, Refactoring,
+DevOps, Code review, Long-running). Track unique agents, agent runs, sessions and accepted tasks
+separately; never infer quality from LOC, commit count or token spend. Model-performance conclusions
+require repeated comparable tasks, not one experiment.

@@ -2,6 +2,42 @@
 
 Purpose: give the operator one controlled view of progress, results, facts, logs, agents, files, tasks, milestones, roadmap, code changes, commits, deployments, statuses and aggregated release blockers across projects. This is an operator surface over existing authorities, not a new task manager, memory store or heavy observability stack.
 
+## Strategic correction — AlphaDev V1 (2026-12-23)
+
+Two interfaces with separate responsibilities:
+
+- **X-Plan / ITSPlan — Engineering Control Center:** projects, roadmap, goals/milestones,
+  tasks, agent assignment/execution, context references, code changes (branch/worktree/commit/MR),
+  quality/CI/Harness²/independent review, acceptance criteria/results, blockers, recovery/handoff,
+  release candidate/deployment/smoke. X-Plan is the primary operator control plane; do not build
+  a second task manager, roadmap or backlog. Integrate only via verified X-Plan APIs/custom fields/
+  webhooks/extensions; audit capability before changing X-Plan.
+- **AlphaDev Analytics — Engineering Intelligence:** analytics over the same unified engineering
+  data. Four screens: **Overview** (accepted tasks, first-pass acceptance, completed agent runs,
+  commits, tokens), **Code** (commits/MR/files/LOC/complexity/duplication/architecture violations/
+  review findings/regressions), **Agents** (active/completed agents, sessions, subagents, accepted
+  tasks, recovery, context retention, rework), **Models** (exact provider/model/version/reasoning
+  profile, task class, input/output/reasoning/cache tokens, provider cost with `UNKNOWN`, quality/
+  acceptance/rework). Quality is a cross-cutting dimension, not an isolated metric. Unified filters:
+  project, period, model, task class. UI target: Shadcn UI, Indigo, light/dark, compact typography,
+  progressive disclosure; simple tables first.
+- **Unified engineering data:** Alpha-Wiki (knowledge), Agent Factory (execution), Harness²
+  (verification), OpenFlowKit (workflows/discovery), Temporal (orchestration), Document Worker
+  (synchronization), GitLab/GitHub/OpenCode/Codex/PostgreSQL/Railway feed both interfaces. Do not
+  duplicate sources; reuse existing PostgreSQL/backend/API/CLI read models; no new analytics DB, event
+  broker or microservice without proven need. Data lineage:
+  `Project → Task → Agent Run → Session → Model → Commit → MR/CI → Acceptance/Evidence`.
+  Deduplicate parent/child receipts; preserve provenance/freshness/exact SHA/evidence; `UNKNOWN`
+  is never zero; do not double-count usage; distinguish unique agents vs runs vs sessions vs accepted
+  tasks; LOC/commits/tokens are not quality.
+
+Priorities: P0 Unified Engineering Standard (AD-01..06), X-Plan Native Integration, System
+Qualification QUAL-05..13; P1 AlphaDev Analytics MVP (A07.3–A07.7) and Model Performance by task
+class; P2 standalone full Control Center deferred until demonstrated necessary.
+The current `scripts/operator_dashboard.py` CLI is a **provisional local read-only telemetry/analytics
+prototype**, not a competing control plane; it may feed AlphaDev Analytics until replaced by the
+approved four-screen interface.
+
 ## Quality First primary screen (owner correction 2026-12-23)
 
 The primary operator view is **Engineering Quality Center**, not activity or token spend:

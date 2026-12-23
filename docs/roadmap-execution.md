@@ -2386,3 +2386,37 @@ resource lead (A: Native — fastest/lowest tokens). The previous resource-orien
 selection is `INSUFFICIENT_EVIDENCE` pending the longitudinal benchmark. No longitudinal,
 quality-goal or final qualification result is claimed; the methodology update itself is not
 evidence of improved quality.
+
+
+### 34.12 AlphaDev V1 — X-Plan Native & Engineering Analytics (Owner Correction)
+
+Date: 2026-12-23. Product architecture correction: **X-Plan / ITSPlan is the Engineering Control
+Center** (projects, roadmap, goals/milestones, tasks, agent assignment/execution/sessions/subagents,
+context references, code changes, quality/CI/Harness²/review, acceptance, blockers, recovery/handoff,
+release/deployment/smoke); **AlphaDev Analytics is the Engineering Intelligence interface** for
+development quality, code analytics, agent analytics, model performance and resource usage. Do not
+build a second task manager, backlog, roadmap or analytics database/microservice without proven
+need; do not modify X-Plan without confirmed capability and authority. Existing CLI dashboard
+`scripts/operator_dashboard.py` is a provisional local telemetry/analytics prototype; standalone
+full Control Center is deferred P2.
+
+Priorities: **P0** Unified Engineering Standard (AD-01–AD-06), X-Plan Native Integration
+(A07.1/A07.2), System Qualification QUAL-05–13; **P1** AlphaDev Analytics MVP (A07.3–A07.7:
+Overview, Code, Agents, Models; quality cross-cutting; Shadcn/Indigo light/dark progressive
+disclosure) and Model Performance by task class (Backend, Financial, Frontend, Architecture,
+Refactoring, DevOps, Code review, Long-running); **P2** standalone Control Center deferred.
+
+Unified engineering data lineage: Project → Task → Agent Run → Session → Model → Commit → MR/CI →
+Acceptance/Evidence. Sources: GitLab/GitHub/Git, OpenCode/Codex, Agent Factory/Temporal, X-Plan,
+Harness², Alpha-Wiki/Document Worker, CI artifacts, Railway, provider usage/billing. Reuse existing
+PostgreSQL/backend/API/CLI read models; dedupe parent/child usage; preserve provenance/freshness/
+exact SHA/evidence; `UNKNOWN` is not zero; separate unique agents, agent runs, sessions and accepted
+tasks; LOC/commits/tokens are not quality. Model-performance conclusions require repeated comparable
+tasks, not one experiment.
+
+Backlog: `docs/operations/ENGINEERING_BACKLOG.md` Track H (AD-01–AD-08, A07.1–A07.7); QUAL-12 scope
+revised to X-Plan integration + basic AlphaDev Analytics. DoD: unified standard connects to real
+projects; X-Plan manages tasks and shows engineering execution; Factory/Alpha-Wiki/Harness²/CI/CD
+work together; AlphaDev Analytics collects real code/agent/model/quality metrics; QUAL-05–13 closed
+with evidence on X2B and 4Prime; X-Plan capability verified before integration; standalone Control
+Center deferred. This is a plan/strategy correction, not a qualification result.

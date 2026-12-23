@@ -429,6 +429,30 @@
         "docs/operations/BENCHMARK_RESULTS_X2B-69.md"
       ],
       "notes": "Blind review of anonymized c1/c2/c3; all ACCEPT; comparison/wall/token/tool metrics and decision recorded; BENCH-07 deferred pending owner disposition of MR !449."
+    },
+    {
+      "id": "EV-XPLAN-BOARD-SNAPSHOT-20261223",
+      "kind": "xplan-snapshot",
+      "project": "X2B",
+      "status": "VERIFIED_SNAPSHOT",
+      "evidence_path": "/private/var/folders/y8/615f29r920b7rjkmk6lz6lfh0000gn/T/opencode/post-v46-acceptance-20261223/xplan/board-after-engineering-context-sync.json",
+      "notes": "64 X-Plan tasks snapshot (Backlog 6/Todo 9/In Progress 12/Done 37); live API access historically 401; X-Plan capability audit A07.1 in progress."
+    },
+    {
+      "id": "EV-ALPHADEV-V1-STRATEGY",
+      "kind": "architecture-strategy-correction",
+      "project": "AlphaDev",
+      "status": "PLAN",
+      "evidence_path": "docs/roadmap-execution.md#3412-alphadev-v1--x-plan-native--engineering-analytics-owner-correction",
+      "notes": "X-Plan Engineering Control Center; AlphaDev Analytics four screens (Overview/Code/Agents/Models), quality cross-cutting; AD-01..08, A07.1..7; standalone Control Center P2 deferred."
+    },
+    {
+      "id": "EV-ALPHADEV-AUDITS-IN-PROGRESS",
+      "kind": "delegated-audits",
+      "project": "AlphaDev",
+      "status": "IN_PROGRESS",
+      "evidence_path": "/private/var/folders/y8/615f29r920b7rjkmk6lz6lfh0000gn/T/opencode/alphadev-a07-1-xplan-audit-20261223; /private/var/folders/y8/615f29r920b7rjkmk6lz6lfh0000gn/T/opencode/alphadev-analytics-audit-20261223; /private/var/folders/y8/615f29r920b7rjkmk6lz6lfh0000gn/T/opencode/alphadev-longitudinal-plan-20261223; /private/var/folders/y8/615f29r920b7rjkmk6lz6lfh0000gn/T/opencode/alphadev-standard-audit-20261223",
+      "notes": "A07.1 X-Plan audit ses_d5ba13e01ffeEb7WAPZNcEbE9j; analytics/telemetry audit ses_d5ba13e01ffdLuF52I2DOXnj1C; longitudinal task-chain plan ses_d5ba13e00ffep23ldjOgY3Jkw9; unified standard audit ses_d5ba13e00ffdBB2FDDEMNuiADW. No writes to services/repos."
     }
   ]
 }

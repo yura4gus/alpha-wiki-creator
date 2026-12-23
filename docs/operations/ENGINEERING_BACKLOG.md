@@ -107,5 +107,38 @@ completed qualification result.
 | QUAL-09 | Prevent repeated errors | **NOT_RUN** | verify prior findings/decisions prevent recurrence across sessions |
 | QUAL-10 | X2B end-to-end business acceptance | **NOT_RUN** | real business scenario E2E with runtime evidence; no financial writes |
 | QUAL-11 | 4Prime end-to-end product acceptance | **NOT_RUN** | real user-journey E2E (onboarding/cards/API) with browser evidence |
-| QUAL-12 | Add Quality Metrics to Control Center | **DONE (MVP)** | Quality Overview primary screen implemented in commit `82b5703` (from `e9e2190`); 14/14 dashboard tests PASS; `--quality-root`/`--quality-receipt`; 8 cards + Q01–Q15; no real quality receipts yet -> `NOT_RUN` honest |
+| QUAL-12 | X-Plan integration and basic AlphaDev Analytics; Quality Metrics in Control Center | **PARTIAL — scope revised** | Quality Overview MVP implemented in `82b5703`/`e9e2190` (14/14 tests); under AlphaDev V1 scope now also X-Plan Native integration + four-screen AlphaDev Analytics (A07.1–A07.7); existing CLI is provisional analytics prototype |
 | QUAL-13 | Independent final qualification | **NOT_RUN** | quality verdict + resource verdict + gate ledger; no single-benchmark overclaim |
+
+
+## Track H — AlphaDev V1: X-Plan Native & Engineering Analytics
+
+Strategy: X-Plan/ITSPlan is the primary Engineering Control Center; AlphaDev Analytics is the P1
+Engineering Intelligence interface; existing infrastructure feeds both; no new task manager/roadmap/
+backlog or analytics database/service without proven need. Scope IDs preserved; no parallel backlog.
+
+| ID | Task | Priority | Status (2026-12-23) | Scope / DoD |
+|---|---|---|---|---|
+| AD-01 | Architecture consolidation | P0 | IN_PROGRESS | X-Plan as operator control plane; AlphaDev Analytics boundaries; no duplicate control/backlog; evidence from A07.1/A07.3 |
+| AD-02 | Unified project setup & code standard | P0 | IN_PROGRESS | one standard for X2B/4Prime/AlphaDev; prompts/hooks/quality rules; audit in progress |
+| AD-03 | Unified DevOps & CI/CD (reuse LVH) | P0 | IN_PROGRESS | reuse existing CI/LVH patterns; no duplicate infrastructure; standard audit evidence |
+| AD-04 | Agent engineering | P0 | PARTIAL | Factory/Agent Ops/OpenFlowKit/Temporal + X-Plan binding after audit |
+| AD-05 | Knowledge | P0 | PARTIAL | Alpha-Wiki/Document Worker/context retention; QUAL-05–09 longitudinal evidence |
+| AD-06 | Quality | P0 | IN_PROGRESS | Harness² + QUAL-05..11 real benchmarks/quality gates |
+| AD-07 | Product & Analytics | P1 | IN_PROGRESS | X-Plan extensions + AlphaDev Analytics MVP (A07.1–A07.7) |
+| AD-08 | Independent QA | P0/P1 | NOT_RUN | QUAL-12/13 independent system qualification |
+
+### AD-07 subagents
+
+| ID | Task | Status | Session / outcome |
+|---|---|---|---|
+| A07.1 | X-Plan capability audit (API/custom fields/webhooks/extensions) | IN_PROGRESS | `ses_d5ba13e01ffeEb7WAPZNcEbE9j` — read-only audit |
+| A07.2 | X-Plan agent integration (tasks↔sessions/results) | NOT_RUN | depends A07.1; no unverified X-Plan writes |
+| A07.3 | Native telemetry (Git/CI/Factory/OpenCode/Codex) | IN_PROGRESS | `ses_d5ba13e01ffdLuF52I2DOXnj1C` — data source audit + draft schema |
+| A07.4 | Model usage analytics (tokens/models/reasoning/cost) | IN_PROGRESS | covered by analytics audit session; X2B-69 dataset mapping |
+| A07.5 | Engineering quality analytics (first-pass/rework/code quality) | IN_PROGRESS | covered by analytics audit + QUALITY_METRICS/QUAL-05–06 |
+| A07.6 | Analytics UI (4 screens) | NOT_RUN | P1 after data audit/schema; reuse existing dashboard/read model |
+| A07.7 | Data integrity QA (dedupe/completeness/source reconciliation) | NOT_RUN | after A07.3–A07.5 |
+
+Longitudinal task-chain selection (QUAL-07..11 prep): `ses_d5ba13e00ffep23ldjOgY3Jkw9` — IN_PROGRESS.
+Unified standard audit (AD-02/AD-03): `ses_d5ba13e00ffdBB2FDDEMNuiADW` — IN_PROGRESS.

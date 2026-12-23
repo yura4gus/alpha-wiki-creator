@@ -76,3 +76,24 @@ application 20%; product/business quality 15%; rework minimization 10%; autonomy
   unproven. `CONTROLLED_OPERATIONAL_READY` remains **NOT ACHIEVED**.
 - Existing G01–G15 ledger statuses above remain in force; G05 provider selection is now
   governed by Quality First weights and must not be marked PASS from resource metrics alone.
+
+
+## AlphaDev V1 gates (X-Plan Native + Engineering Analytics correction)
+
+Priorities: **P0** Unified Engineering Standard (AD-01..06), X-Plan Native Integration,
+System Qualification QUAL-05..13; **P1** AlphaDev Analytics MVP (Overview/Code/Agents/Models) and
+Model Performance by task class; **P2** standalone full Control Center deferred until proven
+necessary. X-Plan is the operator control plane; no second task manager/roadmap/backlog. Existing
+`scripts/operator_dashboard.py` is a provisional telemetry/analytics prototype.
+
+| Gate | Requirement | Current status (2026-12-23) |
+|---|---|---|
+| AD-G1 | X-Plan capability audit verified (API/custom fields/webhooks/extensions/lifecycle) | IN_PROGRESS (A07.1) |
+| AD-G2 | X-Plan Native task/agent/evidence integration without duplicate backlog | PLANNED / depends AD-G1 |
+| AD-G3 | Unified project setup/code standard/DevOps/CI evidence | IN_PROGRESS (standard audit) |
+| AD-G4 | AlphaDev Analytics MVP reads real sources with provenance/dedupe/UNKNOWN rules | NOT_RUN (data audit in progress) |
+| AD-G5 | Model Performance dataset by task class from real tasks (not one experiment) | NOT_RUN / insufficient evidence |
+| AD-G6 | QUAL-05..13 complete with longitudinal evidence | NOT_RUN |
+| AD-G7 | Standalone Control Center decision | DEFERRED (P2; not a qualification gate) |
+
+Quality First, critical rejection, exact SHA/evidence linkage and no-mock-data rules remain in force.

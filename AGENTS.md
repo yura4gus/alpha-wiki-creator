@@ -28,7 +28,7 @@ These operational docs are maintained in place; link to them instead of copying 
 - [`docs/operations/CODE_INTELLIGENCE.md`](docs/operations/CODE_INTELLIGENCE.md) — Native / SCIP / SpannerCG capabilities, metrics and limits.
 - [`docs/operations/EVIDENCE_INDEX.json`](docs/operations/EVIDENCE_INDEX.json) — evidence paths, SHA/MR/pipeline references.
 - [`docs/operations/BENCHMARK_PROTOCOL.md`](docs/operations/BENCHMARK_PROTOCOL.md) — real engineering A/B/C/D benchmark protocol and metrics.
-- [`docs/operations/CONTROL_CENTER.md`](docs/operations/CONTROL_CENTER.md) — operator dashboard/control center MVP plan and modules.
+- [`docs/operations/CONTROL_CENTER.md`](docs/operations/CONTROL_CENTER.md) — AlphaDev V1: X-Plan as operator control plane, AlphaDev Analytics (4 screens), metrics and telemetry contract.
 - [`docs/operations/QUALITY_METRICS.md`](docs/operations/QUALITY_METRICS.md) — Quality First weights, Q01–Q15 metrics, critical rejection and verdict rules.
 - [`docs/operations/LONGITUDINAL_BENCHMARK.md`](docs/operations/LONGITUDINAL_BENCHMARK.md) — six-session quality/context benchmark protocol.
 - [`contracts/engineering-quality.schema.json`](contracts/engineering-quality.schema.json) — machine-readable quality receipt schema.
