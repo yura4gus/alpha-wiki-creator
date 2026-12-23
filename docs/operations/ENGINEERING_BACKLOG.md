@@ -102,11 +102,11 @@ completed qualification result.
 | QUAL-04 | Independent code-quality rubric | **DONE** | Q03/Q04/Q05/Q14 rubric & verdict rules in `QUALITY_METRICS.md`; critical/major/minor definitions |
 | QUAL-05 | First-pass acceptance tracking | **CONTRACT_READY / IMPLEMENTATION_PENDING** | Q02 definition + schema fields; dashboard/collector integration pending (QUAL-12) |
 | QUAL-06 | Rework iteration tracking | **CONTRACT_READY / IMPLEMENTATION_PENDING** | Q09 definition + schema fields; dashboard/collector integration pending |
-| QUAL-07 | Multi-session context benchmark | **NOT_RUN** | protocol prepared in `LONGITUDINAL_BENCHMARK.md`; run six-session sequence on real tasks |
-| QUAL-08 | Preserve architecture decisions | **NOT_RUN** | S1/S2 decisions applied in S3/S4 without loss; evidence per task |
-| QUAL-09 | Prevent repeated errors | **NOT_RUN** | verify prior findings/decisions prevent recurrence across sessions |
-| QUAL-10 | X2B end-to-end business acceptance | **NOT_RUN** | real business scenario E2E with runtime evidence; no financial writes |
-| QUAL-11 | 4Prime end-to-end product acceptance | **NOT_RUN** | real user-journey E2E (onboarding/cards/API) with browser evidence |
+| QUAL-07 | Multi-session context benchmark | **PLAN_READY / NOT_RUN** | protocol `LONGITUDINAL_BENCHMARK.md`; task-chain plan `alphadev-longitudinal-plan-20261223`: X2B `x2b-fbo-release-gate-integrity` base `ecc47160…` (tasks #11/#13/#12), 4Prime `4prime-visual-parity-browser-qa` base `65a5fb24…` (CardTopup/Funding/History/Pay/parity); local isolated S1–S6 runnable, live Stage/MR integration blocked; owner/budget approval needed before runs |
+| QUAL-08 | Preserve architecture decisions | **PLANNED / NOT_RUN** | chains define S1 architecture→S3 requirements change→S4 agent-switch context probes; no runs yet |
+| QUAL-09 | Prevent repeated errors | **PLANNED / NOT_RUN** | S4/S5 include known-finding/regression probes on X2B #12 recovery and 4Prime parity; no runs yet |
+| QUAL-10 | X2B end-to-end business acceptance | **CHAIN_SELECTED / NOT_RUN** | `x2b-fbo-release-gate-integrity`: GitLab work items #11/#13/#12, base `ecc47160…`, S1–S6; live Stage/production blocked (HOLD=1, Prod NO-GO, owner GO required), local S1–S5/S6 fixture available |
+| QUAL-11 | 4Prime end-to-end product acceptance | **CHAIN_SELECTED / NOT_RUN** | `4prime-visual-parity-browser-qa`: base `65a5fb24…`, design system `5be006b4…`; CardTopup/Funding/History/Pay visual parity; MR !25 overlap and Draft MR !16 HOLD block live MR integration; local worktrees runnable; live Stage/prod blocked |
 | QUAL-12 | X-Plan integration and basic AlphaDev Analytics; Quality Metrics in Control Center | **PARTIAL — scope revised** | Quality Overview MVP implemented in `82b5703`/`e9e2190` (14/14 tests); under AlphaDev V1 scope now also X-Plan Native integration + four-screen AlphaDev Analytics (A07.1–A07.7); existing CLI is provisional analytics prototype |
 | QUAL-13 | Independent final qualification | **NOT_RUN** | quality verdict + resource verdict + gate ledger; no single-benchmark overclaim |
 
@@ -124,7 +124,7 @@ backlog or analytics database/service without proven need. Scope IDs preserved; 
 | AD-03 | Unified DevOps & CI/CD (reuse LVH) | P0 | **AUDIT_DONE / LVH_UNRESOLVED** | Zero LVH artifacts found in X2B/4Prime/Alpha-Wiki/evidence; owner clarification required; reuse candidate X2B `ci/module` R30.2 + `scripts/ci` + 4Prime pipelines; 4prime-app/design-system/site have `pipeline_succeeds=false`, no protected tags; no new infra |
 | AD-04 | Agent engineering | P0 | **AUDIT_DONE / IMPLEMENTATION_PARTIAL** | Audit `alphadev-agent-engineering-20261223`: 45 capabilities (30 VERIFIED, 8 NOT_FOUND, 5 CONTRACT_ONLY, 2 UNKNOWN); Factory core substantial/verified; Agent Ops runtime NOT_FOUND; prompt library NOT_FOUND; context assembly PARTIAL; X-Plan live binding UNKNOWN/offline verified; worktree/recovery VERIFIED; runtime EX-02 pollers 0; prompt library index implementation launched `ses_d5b92d7c5ffe4xlD161qu7vw33` |
 | AD-05 | Knowledge | P0 | PARTIAL | Alpha-Wiki/Document Worker/context retention; QUAL-05–09 longitudinal evidence |
-| AD-06 | Quality | P0 | IN_PROGRESS | Harness² + QUAL-05..11 real benchmarks/quality gates |
+| AD-06 | Quality | P0 | IN_PROGRESS | Harness² + QUAL-05..11; longitudinal task-chain plan DONE (`alphadev-longitudinal-plan-20261223`), chains selected for X2B/4Prime, runs NOT_RUN; quality reviews/acceptance not yet executed |
 | AD-07 | Product & Analytics | P1 | IN_PROGRESS | A07.1 X-Plan audit DONE; analytics telemetry/source audit DONE (`alphadev-analytics-audit-20261223`); A07.3 normalized collector implementation launched; A07.6 UI pending |
 | AD-08 | Independent QA | P0/P1 | **M0_AUDIT_DONE / QA_NOT_RUN** | M0 runtime baseline audit confirms BLOCKED: Railway EX-02 crash-loop expired JWT, Harness² SSH/Vault unavailable, X-Plan writes owner gate, MR !429 conflicts/failed, 4Prime X-Plan project absent; QUAL-12/13 qualification NOT_RUN |
 
@@ -155,7 +155,7 @@ Current active read-only audits:
 | AD-02 Standards / AD-03 DevOps & CI | `ses_d5ba13e00ffdBB2FDDEMNuiADW` | IN_PROGRESS: unified project setup + LVH/GitLab CI reuse audit |
 | AD-04 Agent Engineering | `ses_d5b9ddf13ffeAjAFDRGxecW8m6` (audit DONE); `ses_d5b92d7c5ffe4xlD161qu7vw33` (prompt library index impl) | audit DONE: 45 capabilities 30 verified/8 not found/5 contract-only/2 unknown; prompt library NOT_FOUND; context partial; runtime EX-02; prompt registry implementation in progress |
 | AD-05 Knowledge | — (queued after audits) | plans for context retention/known-error/knowledge feedback; QUAL-08/09 |
-| AD-06 Quality | `ses_d5ba13e00ffep23ldjOgY3Jkw9` (longitudinal task-chain selection) | IN_PROGRESS task selection; QUAL-05–11 execution NOT_RUN |
+| AD-06 Quality | `ses_d5ba13e00ffep23ldjOgY3Jkw9` (longitudinal task-chain selection) | **DONE (plan) / runs NOT_RUN**; X2B `x2b-fbo-release-gate-integrity` base `ecc47160…`; 4Prime `4prime-visual-parity-browser-qa` base `65a5fb24…`; S1–S6 defined; owner/budget approval needed; live Stage/MR integration blocked |
 | AD-07 X-Plan Native + Analytics | `ses_d5ba13e01ffeEb7WAPZNcEbE9j` (A07.1 X-Plan capability DONE), `ses_d5ba13e01ffdLuF52I2DOXnj1C` (native telemetry/read-model audit DONE) | A07.1/analytics audits DONE; A07.3 collector implementation launched; A07.2/6/7 pending; no X-Plan writes |
 | AD-08 Independent QA | baseline session above; final qualification queued | QUAL-13 NOT_RUN |
 

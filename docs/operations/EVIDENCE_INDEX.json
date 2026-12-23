@@ -557,6 +557,25 @@
         "runtime-baseline.json"
       ],
       "notes": "EX-02 confirmed: 4 queues 0 pollers (19:31:49Z), Railway services Online/old deployments but logs Unauthenticated Jwt expired + worker exited status1; harness :8000 refused. Local tooling OK: document_worker check PASS, status 31 pages/57 edges, doctor PASS, lint 0/0; OpenCode 2.3.0/Codex 0.164.0; local PG x2b-pg-v8 PG16.16 db x2b_infra 323 tables read-only. X-Plan browser readback X2B LIVE_SUBSET X2B-69 Todo; API 1.15.0/450 paths via Keychain; X2B 0 custom fields/webhooks/actions/Git connections/agent runs; no 4Prime project. Alpha-Wiki main 2496254 (at audit time); X2B live main ecc47160, shared ce25f36 dirty 112 behind; MR !429 3eb6be4e5 conflicts+failed; !449 green; 4Prime !25 green +6 open MRs; 2302 OpenCode sessions, 18 running rows = 13 current +5 stale ~9.7h (A2/A3/A4 duplicate/Wave0). Competing state sources; no engineering analytics read model; no new DB/service needed."
+    },
+    {
+      "id": "EV-LONGITUDINAL-TASK-CHAINS",
+      "kind": "longitudinal-benchmark-plan",
+      "task_ids": [
+        "QUAL-07",
+        "QUAL-08",
+        "QUAL-09",
+        "QUAL-10",
+        "QUAL-11"
+      ],
+      "project": "X2B / 4Prime",
+      "status": "PLAN_ONLY / NOT_RUN",
+      "evidence_path": "/private/var/folders/y8/615f29r920b7rjkmk6lz6lfh0000gn/T/opencode/alphadev-longitudinal-plan-20261223/",
+      "key_files": [
+        "REPORT.md",
+        "task-chains.json"
+      ],
+      "notes": "Best X2B chain x2b-fbo-release-gate-integrity: FBO-D/X2B-134 + FBO-R/X2B-126, base ecc4716031ef91ffb3b2f193d4c51541bb273c9a, work items #11/#13/#12, Draft !429 overlap ci-rules.test.mjs; live Stage/prod blocked HOLD=1/owner GO, local S1-S5/S6 fixture available. Best 4Prime chain 4prime-visual-parity-browser-qa: base 65a5fb24575fae3d6eabbe26d5a1b45500edfbc6, design-system 5be006b4..., CardTopup/Funding/History/Pay parity; MR !25 open overlaps, Draft !16 HOLD/conflicts; local worktrees runnable, live integration blocked. No sessions started; no writes."
     }
   ]
 }
