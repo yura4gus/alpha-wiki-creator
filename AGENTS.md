@@ -35,6 +35,18 @@ These operational docs are maintained in place; link to them instead of copying 
 
 `docs/roadmap-execution.md` remains the only active roadmap; these files report operational state and backlog within roadmap §33–34.
 
+## AlphaDev V1 Execution Contract
+
+AlphaDev V1 is the final consolidated engineering platform specification (owner correction 2026-12-23; see `docs/roadmap-execution.md` §34.13). It supersedes prior AlphaDev master prompts while preserving existing task IDs, research, evidence and backlog entries.
+
+- **X-Plan / ITSPlan is the Engineering Control Center** (projects, roadmap, goals/milestones, tasks, agents, execution, acceptance, blockers, delivery). Do not create a second task manager, roadmap manager or backlog.
+- **AlphaDev Analytics is Engineering Intelligence (P1)**: Overview, Code, Agents, Models; quality is cross-cutting; reuse existing PostgreSQL/backend/API/CLI read models; no new analytics DB/service/broker without proven need. `scripts/operator_dashboard.py` is a provisional local analytics prototype, not a control plane.
+- **Execution principle:** `STANDARDIZE → REUSE → SIMPLIFY → INTEGRATE → VERIFY`; **Quality First** applies (Q01–Q15, weights in `docs/operations/QUALITY_METRICS.md`, critical violations reject regardless of score).
+- **Engineering flow:** Setup → Plan → Context → Execute → Verify → Deliver → Accept & Learn.
+- **Ownership directions:** AD-01 Architecture, AD-02 Standards, AD-03 DevOps/CI, AD-04 Agent Engineering, AD-05 Knowledge, AD-06 Quality & Performance, AD-07 Product & Data (X-Plan Native + AlphaDev Analytics), AD-08 Independent QA.
+- **Runtime:** use existing Alpha-Wiki, Agent Factory, Agent Ops, OpenFlowKit, Harness², Temporal, Document Worker, X-Plan, OpenCode/Codex, GitLab/GitHub, PostgreSQL, Railway, native Git/search; SCIP optional and SpannerCG optional only after integrity qualification. No duplicate infrastructure or second sources of truth.
+- **Status/reporting:** task lifecycle `BACKLOG/READY/IN_PROGRESS/IN_REVIEW/VERIFIED/ACCEPTED/BLOCKED`; verification `NOT_RUN/LOCAL_PASS/CI_PASS/STAGE_PASS/PRODUCTION_PASS/UNKNOWN/STALE`; never conflate agent completion/CI pass/merge with acceptance or production; `UNKNOWN` is not zero; LOC/commits/tokens/agents are not quality proof.
+
 ## Mutability
 
 - `raw/**` is source evidence. Do not rewrite it during normal agent work.

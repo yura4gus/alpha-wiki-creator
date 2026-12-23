@@ -2420,3 +2420,46 @@ projects; X-Plan manages tasks and shows engineering execution; Factory/Alpha-Wi
 work together; AlphaDev Analytics collects real code/agent/model/quality metrics; QUAL-05–13 closed
 with evidence on X2B and 4Prime; X-Plan capability verified before integration; standalone Control
 Center deferred. This is a plan/strategy correction, not a qualification result.
+
+
+### 34.13 Final AlphaDev V1 — Unified Engineering Platform Master Specification
+
+Date: 2026-12-23. This final consolidated master specification replaces the previous two AlphaDev master prompts while preserving existing task IDs, research results, engineering artifacts, evidence, roadmap and backlog. Execution principle: **STANDARDIZE → REUSE → SIMPLIFY → INTEGRATE → VERIFY**; **Quality First**.
+
+**Target:** `Controlled Operational Ready` proven on real engineering (X2B and 4Prime), not a new infrastructure program.
+
+#### Architecture and interfaces
+
+- **AlphaDev** — unified engineering platform/standard/integration layer.
+- **X-Plan / ITSPlan — Engineering Operations (P0 primary control plane):** projects, goals, roadmap, milestones, tasks, agent assignment, execution/sessions/subagents, context refs, branch/worktree/commits/MR, CI/tests/Harness²/independent review, acceptance, blockers, recovery/handoff, release/deployment/smoke. No second task manager/roadmap/backlog; extend only through verified X-Plan APIs/custom fields/webhooks/extensions.
+- **AlphaDev Analytics — Engineering Intelligence (P1):** minimal read-only analytics MVP with four screens: **Overview** (projects, unique agents, runs, completed/accepted tasks, first-pass acceptance, commits, MR, deployments, tokens, cost, trend), **Code** (commits/files/LOC by category incl. generated/lockfiles, MR lifecycle, review, tests, complexity/duplication, architecture compliance, regressions), **Agents** (active/unique agents, completed runs, sessions/subagents, accepted tasks, first-pass/rework, recovery, context continuity, trends), **Models** (provider, exact model ID/version/reasoning profile, role, task class, tokens input/output/cache/reasoning, actual cost, accepted outcomes, quality/first-pass/rework/context/model comparison). Global filters: project, repository, period, model, agent role, task class, engineering mode. UI target: Shadcn UI, Indigo, light/dark, compact desktop-first typography, progressive disclosure, explicit loading/empty/stale/error/disconnected states; no decorative charts/artificial readiness percentages. Each metric drills to primary evidence.
+- **Existing stack reused:** Alpha-Wiki (memory/context/rules), Agent Factory (agent creation/assignment/execution), Agent Ops (lifecycle/monitoring/recovery where present), OpenFlowKit (engineering workflows), Harness² (independent verification/acceptance), Document Worker (knowledge synchronization), Temporal (reliable orchestration/recovery), OpenCode/Codex (execution), GitLab/GitHub (code/MR/CI), PostgreSQL (existing data/read models), Railway (existing runtime/deploy), native Git/search (default code discovery), SCIP (optional), SpannerCG (optional only after integrity qualification). No separate interface per internal component; no new event broker/warehouse/microservices/DB without proven need.
+
+#### Unified engineering flow
+
+`1. Setup (AlphaDev standard) → 2. Plan (X-Plan: goal/roadmap/task/acceptance) → 3. Context (Alpha-Wiki rules/knowledge/architecture decisions) → 4. Execute (Factory/OFK/Temporal agents/subagents/code/checkpoints) → 5. Verify (tests/CI/Harness²/independent review) → 6. Deliver (MR/merge/approved deployment) → 7. Accept & Learn (X-Plan acceptance + Alpha-Wiki knowledge feedback)`.
+
+#### Responsible directions (preserve IDs; sub-tasks in backlog)
+
+| ID | Owner | Scope |
+|---|---|---|
+| AD-01 | Architecture Lead | component/runtime/API/repository/read-model audit; remove duplicate responsibility/state; unified identity of project/task/agent/session/model/evidence; restore required runtime integrations; update canonical architecture/roadmap/backlog |
+| AD-02 | Standards Engineer | unified minimal project setup (audit existing manifests first; proposed `alphadev.yaml` example with version/project/profile/git/planning/standard/quality is unapproved until compared to existing contracts); AGENTS.md baseline; code/architecture/Git conventions; quality/agent profiles; idempotent bootstrap/conformance |
+| AD-03 | DevOps Engineer | audit/reuse existing LVH CI templates; central versioned GitLab CI (GitHub Actions compatible adapter only if needed); unified CI flow Validate→Test→Build→Deploy→Verify; Fast MR/Full QA/Deploy profiles; one reproducible build artifact per exact SHA; preserve security/financial/architecture gates; no duplicate deployment routes; never local PASS claimed as production PASS |
+| AD-04 | Agent Engineer | audit existing Factory/Agent Ops/OFK/Temporal; centralized versioned prompt library (`startup/plan/implement/review/test/release/handoff/recover`); automatic context assembly (Base prompt + Project Standard + Task Spec + relevant Alpha-Wiki context + repo state + acceptance criteria); X-Plan task binding; parent/child sessions; worktree/branch ownership; checkpoints/heartbeat/cancel/recovery; automatic execution evidence; no conflicting duplicate agents |
+| AD-05 | Knowledge Engineer | Alpha-Wiki canonical memory; context accuracy/staleness/source SHA; architecture decision retention; multi-session handoff; known-error registry/prevention; knowledge feedback after accepted result; project isolation; no assumptions as verified facts; no wholesale memory dump per session |
+| AD-06 | Quality & Performance Engineer | Harness² independent verification; Quality First weights (25/20/20/15/10/5/5), critical rejection; complete QUAL-05–13; A Native vs B AlphaDev Core mandatory, C +SCIP and D +SpannerCG optional after qualification; longitudinal six-session benchmark; model performance by task class separate from system comparison; preserve X2B-69 as screening only; never change acceptance criteria after results |
+| AD-07 | Product & Data Engineer | X-Plan native capability audit/integration; native telemetry; AlphaDev Analytics four screens; data lineage, dedupe/provenance/freshness/exact SHA/evidence isolation; `UNKNOWN` not zero; no double-count parent/child usage; distinct unique agents/runs/sessions/accepted tasks; model attribution; A07.1–A07.7 |
+| AD-08 | Independent QA Lead | M0 runtime/integration qualification; system acceptance scenarios; verify Factory/Agent Ops/Temporal/X-Plan/Harness²/Document Worker/PostgreSQL/GitLab/GitHub/CI availability; independent exact-SHA acceptance; component vs integrated vs operational readiness distinct; complete QUAL-12/13 |
+
+#### Milestones
+
+M0 Baseline & Runtime (status reconciliation, active workstreams, runtime restore, X-Plan/Factory/Temporal/Harness² verification, source SHA/evidence) → M1 Unified Engineering Standard (project setup/AGENTS/code/CI/prompts/quality profiles) → M2 Integrated Projects (X2B, 4Prime, X-Plan task binding, Factory execution, native telemetry) → M3 Quality Qualification (QUAL-05/06 instrumentation, QUAL-07–09 multi-session, QUAL-10/11 product acceptance, independent benchmark, knowledge feedback, recovery) → M4 Engineering Analytics (Overview/Code/Agents/Models, historical backfill, quality metrics, data integrity QA; may run parallel after telemetry) → M5 Controlled Operational Ready (QUAL-12/13 acceptance, full engineering flow, independent system qualification, roadmap/backlog actualization). Do not mix AlphaDev Core readiness with optional analytics/code-intelligence readiness.
+
+#### Lifecycle and reporting
+
+Task lifecycle: `BACKLOG / READY / IN_PROGRESS / IN_REVIEW / VERIFIED / ACCEPTED / BLOCKED`; verification states: `NOT_RUN / LOCAL_PASS / CI_PASS / STAGE_PASS / PRODUCTION_PASS / UNKNOWN / STALE`. Agent run completion ≠ task completion; CI_PASS ≠ ACCEPTED; merge ≠ production acceptance. Report task ID, project, owner, status, source/candidate SHA, agent/session, MR, CI, acceptance, evidence, blocker, next action; milestone objective/outcomes/accepted/remaining/dependencies/blockers/next; benchmark task class/mode/model/SHA/acceptance/quality/context/rework/resources/review/evidence. No long duplicate reports; use X-Plan/backlog/evidence index; no progress solely by closed task count, commits/LOC/agents/tokens.
+
+#### Final DoD (Controlled Operational Ready)
+
+Unified standard connects real projects (one setup/flow/code rules/CI/prompts/minimal config); working Agent Factory/Agent Ops/OpenFlowKit/Temporal with automatic task binding and recovery; Alpha-Wiki current context, architecture decisions, multi-session continuity, knowledge feedback, known-error prevention; working Harness² independent acceptance, first-pass/rework tracking, real multi-session benchmarks, X2B business acceptance, 4Prime product acceptance, QUAL-05–13 evidence; X-Plan primary operator control plane with tasks linked to agents/code/verifications and blockers with owners/next actions; no second task manager; real analytics data for projects/agents/git/models/quality with correct aggregation/evidence navigation/basic AlphaDev Analytics MVP. This is a plan/contract correction, not evidence of achieved qualification; current gates remain as recorded in `docs/operations/READINESS_GATES.md`.

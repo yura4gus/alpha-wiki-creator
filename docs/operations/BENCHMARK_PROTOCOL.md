@@ -88,3 +88,21 @@ usage tokens/cache/reasoning and provider cost (`UNKNOWN` if unreported). Parent
 usage receipts are deduplicated; unique agents, agent runs, sessions and accepted tasks are separate
 counts. X2B-69 (Native / Alpha-Wiki+OFK / +SCIP) is the first real dataset; it is a single
 screening experiment and cannot establish a general model-performance conclusion.
+
+
+## Final AlphaDev V1 arm definitions (2026-12-23 consolidation)
+
+| Arm | Composition | Admission |
+|---|---|---|
+| A — Native engineering | Native OpenCode/Codex, rg/git/direct reads, repo AGENTS.md | Mandatory baseline |
+| B — AlphaDev Core | Alpha-Wiki + Agent Factory + OpenFlowKit + embedded prompts + AlphaDev project rules/context | Mandatory base comparison |
+| C — AlphaDev Core + SCIP | B + direct SCIP lookup for exact SHA | Optional; does not block core qualification |
+| D — AlphaDev Core + SpannerCG | B/C + qualified Compact MCP/graph | Optional; only after `SPANNERCG_INTEGRITY_PASS`; no V2 substitution |
+
+All arms: identical real task, source SHA, model/reasoning profile, mandatory project rules,
+acceptance criteria, isolated worktrees, comparable resource limits, independent blind review and
+acceptance oracle. Do not change acceptance criteria after results. X2B-69 historical measurements
+remain the first screening experiment (its B label was Alpha-Wiki + OpenFlowKit before the final
+AlphaDev Core composition was consolidated); preserve them unchanged. Model-performance evaluation
+is tracked separately from Native-vs-AlphaDev system comparison. Full longitudinal protocol:
+[`LONGITUDINAL_BENCHMARK.md`](LONGITUDINAL_BENCHMARK.md).

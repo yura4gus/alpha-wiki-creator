@@ -142,3 +142,24 @@ backlog or analytics database/service without proven need. Scope IDs preserved; 
 
 Longitudinal task-chain selection (QUAL-07..11 prep): `ses_d5ba13e00ffep23ldjOgY3Jkw9` — IN_PROGRESS.
 Unified standard audit (AD-02/AD-03): `ses_d5ba13e00ffdBB2FDDEMNuiADW` — IN_PROGRESS.
+
+
+### Track H final master-spec dispatch (2026-12-23)
+
+Final master spec (roadmap §34.13) supersedes prior master prompts; existing IDs/evidence preserved.
+Current active read-only audits:
+
+| Direction | Active session(s) | Status / next |
+|---|---|---|
+| AD-01 Architecture / AD-08 M0 runtime baseline | `ses_d5b9ddf15ffetZdRi1bQiZsJvL` | IN_PROGRESS: responsibility matrix, runtime baseline, blockers, minimal integration plan |
+| AD-02 Standards / AD-03 DevOps & CI | `ses_d5ba13e00ffdBB2FDDEMNuiADW` | IN_PROGRESS: unified project setup + LVH/GitLab CI reuse audit |
+| AD-04 Agent Engineering | `ses_d5b9ddf13ffeAjAFDRGxecW8m6` | IN_PROGRESS: Factory/Ops/OFK/Temporal/prompt/task-binding/worktree/recovery audit |
+| AD-05 Knowledge | — (queued after audits) | plans for context retention/known-error/knowledge feedback; QUAL-08/09 |
+| AD-06 Quality | `ses_d5ba13e00ffep23ldjOgY3Jkw9` (longitudinal task-chain selection) | IN_PROGRESS task selection; QUAL-05–11 execution NOT_RUN |
+| AD-07 X-Plan Native + Analytics | `ses_d5ba13e01ffeEb7WAPZNcEbE9j` (A07.1 X-Plan capability), `ses_d5ba13e01ffdLuF52I2DOXnj1C` (native telemetry/read-model audit) | IN_PROGRESS; no X-Plan writes; A07.2/6/7 after audit |
+| AD-08 Independent QA | baseline session above; final qualification queued | QUAL-13 NOT_RUN |
+
+Rules: no duplicate task manager/backlog/roadmap; no second analytics DB/service; no X-Plan/Stage/
+provider writes from audits; `UNKNOWN` not zero; preserve historical X2B-69 results; P0 standard +
+integration + X-Plan Native + quality qualification + native telemetry; P1 Analytics/Model
+Intelligence; P2 standalone Control Center deferred.

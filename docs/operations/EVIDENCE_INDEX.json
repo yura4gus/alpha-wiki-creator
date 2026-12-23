@@ -452,7 +452,23 @@
       "project": "AlphaDev",
       "status": "IN_PROGRESS",
       "evidence_path": "/private/var/folders/y8/615f29r920b7rjkmk6lz6lfh0000gn/T/opencode/alphadev-a07-1-xplan-audit-20261223; /private/var/folders/y8/615f29r920b7rjkmk6lz6lfh0000gn/T/opencode/alphadev-analytics-audit-20261223; /private/var/folders/y8/615f29r920b7rjkmk6lz6lfh0000gn/T/opencode/alphadev-longitudinal-plan-20261223; /private/var/folders/y8/615f29r920b7rjkmk6lz6lfh0000gn/T/opencode/alphadev-standard-audit-20261223",
-      "notes": "A07.1 X-Plan audit ses_d5ba13e01ffeEb7WAPZNcEbE9j; analytics/telemetry audit ses_d5ba13e01ffdLuF52I2DOXnj1C; longitudinal task-chain plan ses_d5ba13e00ffep23ldjOgY3Jkw9; unified standard audit ses_d5ba13e00ffdBB2FDDEMNuiADW. No writes to services/repos."
+      "notes": "A07.1 X-Plan audit ses_d5ba13e01ffeEb7WAPZNcEbE9j; analytics/telemetry audit ses_d5ba13e01ffdLuF52I2DOXnj1C; longitudinal task-chain plan ses_d5ba13e00ffep23ldjOgY3Jkw9; unified standard audit ses_d5ba13e00ffdBB2FDDEMNuiADW. No writes to services/repos. | Final master spec audits added: AD-01/AD-08 ses_d5b9ddf15ffetZdRi1bQiZsJvL; AD-04 ses_d5b9ddf13ffeAjAFDRGxecW8m6."
+    },
+    {
+      "id": "EV-ALPHADEV-FINAL-V1-MASTER",
+      "kind": "canonical-master-specification",
+      "project": "AlphaDev",
+      "status": "PLAN",
+      "evidence_path": "docs/roadmap-execution.md#3413-final-alphadev-v1--unified-engineering-platform-master-specification",
+      "notes": "Final AlphaDev V1 architecture: X-Plan Engineering Operations control plane; AlphaDev Analytics P1 Engineering Intelligence (Overview/Code/Agents/Models); existing stack reuse; Quality First; AD-01..08; milestones M0-M5; controlled operational ready not yet achieved."
+    },
+    {
+      "id": "EV-ALPHADEV-AD0108-AD04-AUDITS",
+      "kind": "delegated-audits",
+      "project": "AlphaDev",
+      "status": "IN_PROGRESS",
+      "evidence_path": "/private/var/folders/y8/615f29r920b7rjkmk6lz6lfh0000gn/T/opencode/alphadev-architecture-runtime-20261223; /private/var/folders/y8/615f29r920b7rjkmk6lz6lfh0000gn/T/opencode/alphadev-agent-engineering-20261223",
+      "notes": "AD-01/AD-08 architecture/runtime baseline ses_d5b9ddf15ffetZdRi1bQiZsJvL; AD-04 agent engineering audit ses_d5b9ddf13ffeAjAFDRGxecW8m6; read-only, no service/repo mutations."
     }
   ]
 }

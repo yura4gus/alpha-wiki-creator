@@ -59,3 +59,14 @@ These are verified facts, not future assumptions; re-check live at every startup
 - Use isolated worktrees for writers; one owner per shared file; never force-push or merge without explicit owner acceptance.
 - Report every task in the format: `Task ID | Project | Status | Source SHA | Candidate SHA | MR | Pipeline | Evidence path | Started UTC | Finished UTC | Next action`.
 - Gate status vocabulary: `NOT_RUN`, `RUNNING`, `PASS`, `FAIL`, `BLOCKED`, `NOT_APPLICABLE` (with scope justification).
+
+
+## AlphaDev V1 final startup checks
+
+Before execution, reconcile actual state: Git HEAD/remote HEAD/uncommitted changes/worktrees/branches;
+open MR/PR; active and stopped agent sessions; current X-Plan backlog/roadmap/milestones; runtime
+health; QUAL/readiness gates; latest confirmed engineering receipts. Verify four critical points:
+(1) actual X-Plan extension/API capabilities, (2) reuse of existing LVH CI standard, (3) working
+Factory/Temporal/Harness²/Document Worker/PostgreSQL/GitLab/GitHub/runtime availability,
+(4) current QUAL/MR/unfinished task states. Historic PASS is not current runtime PASS. Final master
+spec: `docs/roadmap-execution.md` §34.13; backlog Track H: `docs/operations/ENGINEERING_BACKLOG.md`.

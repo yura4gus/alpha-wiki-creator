@@ -136,3 +136,22 @@ Invariants: idempotent event IDs/dedupe, source timestamp preserved, missing dat
 - Command runs locally without new services and without secrets.
 
 Current state (2026-12-23): **CLI MVP + Quality First overview IMPLEMENTED** — Quality First view added in commit `82b5703` (cherry-picked from `e9e2190`), tests 14/14 PASS; no real quality receipts under `docs/operations/quality` yet, so cards show `NOT_RUN` until longitudinal/quality receipts exist. Base CLI MVP was committed in `76b6b8e` (`feat: add read-only control center CLI MVP and CC-01 discovery`, cherry-picked from `f21f84e`). Implementation map: [`CONTROL_CENTER_MVP.md`](CONTROL_CENTER_MVP.md). Commands: `python3 scripts/operator_dashboard.py [--project all|X2B|4Prime|Alpha-Wiki|AI-Infra] [--json]`. Unit tests: `python3 -m unittest tests.unit.test_operator_dashboard -v` → **8/8 PASS**. Sample local run read 2,280 OpenCode sessions (12 running jobs), 64 X-Plan tasks, 15 gates, 6 exceptions and 4 projects; live ITSPlan/GitHub/GitLab/Railway/Temporal/Factory APIs remain `UNKNOWN`/`BLOCKED` and are reported explicitly. Next: reconcile CC backlog statuses, add optional read-only live collectors when authorized, and connect benchmark receipts after BENCH-00 arms.
+
+
+## Final AlphaDev V1 master specification consolidation (2026-12-23)
+
+This final master spec replaces prior AlphaDev master prompts while preserving task IDs/evidence.
+Architecture: **AlphaDev** unified engineering platform; **X-Plan** Engineering Operations (P0);
+**AlphaDev Analytics** Engineering Intelligence (P1); existing stack under one unified standard:
+Alpha-Wiki memory, Agent Factory execution, Agent Ops lifecycle, OpenFlowKit workflows, Harness²
+verification, Document Worker sync, Temporal orchestration, GitLab/GitHub/OpenCode/Codex/
+PostgreSQL/Railway/native Git; SCIP optional; SpannerCG optional after integrity. No separate UI per
+internal component; no new task manager, roadmap, backlog, analytics DB/broker/service.
+
+Engineering flow: Setup (AlphaDev standard) → Plan (X-Plan) → Context (Alpha-Wiki) → Execute
+(Factory/OFK/Temporal) → Verify (CI/Harness²) → Deliver (MR/merge/approved deployment) → Accept &
+Learn (X-Plan/Alpha-Wiki). Lead directions AD-01..AD-08 and milestones M0..M5 are recorded in
+`docs/roadmap-execution.md` §34.13 and `docs/operations/ENGINEERING_BACKLOG.md` Track H. The current
+`scripts/operator_dashboard.py` remains a provisional local read-only telemetry/analytics prototype;
+AlphaDev Analytics is P1 and standalone Control Center is P2 deferred. Quality First weights/Q01–Q15
+apply across all screens and acceptance; `UNKNOWN` is never zero and every metric links to evidence.

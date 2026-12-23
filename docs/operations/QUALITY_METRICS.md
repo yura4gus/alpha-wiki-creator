@@ -99,3 +99,21 @@ models/reasoning profiles by task class (Backend, Financial, Frontend, Architect
 DevOps, Code review, Long-running). Track unique agents, agent runs, sessions and accepted tasks
 separately; never infer quality from LOC, commit count or token spend. Model-performance conclusions
 require repeated comparable tasks, not one experiment.
+
+
+## Final AlphaDev V1 benchmark rules
+
+- Mandatory base comparison: **A Native engineering** vs **B AlphaDev Core** (Alpha-Wiki + Agent
+  Factory + OpenFlowKit + embedded prompts). **C = B + SCIP** and **D = B + SpannerCG** are optional
+  experiments; D requires `SPANNERCG_INTEGRITY_PASS`. C/D do not block AlphaDev Core qualification.
+- Same real task, source SHA, model/reasoning profile, mandatory project rules, acceptance criteria,
+  isolated worktrees, comparable resource limits, independent blind review and acceptance oracle.
+  Acceptance criteria must not change after results are seen.
+- Primary: requirement accuracy, first-pass acceptance, code/architecture quality, conciseness,
+  product acceptance, context retention, rework cycles, regression prevention, known-error recurrence,
+  operator interventions, goal completion, technical debt delta, engineering continuity.
+- Secondary (5%): wall time, active time, input/output/reasoning/cache tokens, tool calls, CPU/RAM,
+  actual billed cost, cost per accepted outcome. Provider-unreported cost = `UNKNOWN`.
+- Preserve X2B-69 as a single screening experiment; repeat across real task classes. Model
+  performance comparison is separate from Native vs AlphaDev comparison; never mix model and system
+  effects or rank models on incomparable tasks.

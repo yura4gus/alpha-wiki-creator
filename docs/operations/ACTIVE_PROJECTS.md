@@ -24,3 +24,11 @@ Resolve `$W` from the active X2B operator workspace and record the actual path i
 - **4Prime**: no ITSPlan project/issue exists in the accessible workspace and 0 open GitLab issues; historical MR `!25` is a docs-backlog fallback, not an ITSPlan-accepted issue. Owner must create/expose the 4Prime ITSPlan project and bounded issues before claiming “real ITSPlan issue” acceptance.
 - **ITSPlan programmatic access** is `BLOCKED_AUTH` (`/docs` HTTP 401); browser GET-only readback is available but is not write/reconciliation authorization. No writes, no unsafe PATCH.
 - **Production/financial restriction**: no financial production runtime changes or operations during qualification; no production/stage deploy without required owner approval.
+
+
+## AlphaDev V1 connected-project naming
+
+Final product architecture names the engineering platform **AlphaDev** (existing repository remains
+`alpha-wiki-creator`). Connected target projects in the final specification: **X2B**, **4Prime**,
+**AlphaDev**, **AI Infrastructure**. X-Plan is the operator control plane; AlphaDev Analytics is the
+P1 analytics interface. No duplicate backlogs or task managers are created.

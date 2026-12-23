@@ -97,3 +97,21 @@ necessary. X-Plan is the operator control plane; no second task manager/roadmap/
 | AD-G7 | Standalone Control Center decision | DEFERRED (P2; not a qualification gate) |
 
 Quality First, critical rejection, exact SHA/evidence linkage and no-mock-data rules remain in force.
+
+
+## AlphaDev V1 milestones and Controlled Operational Ready
+
+| Milestone | Scope | Current status (2026-12-23) |
+|---|---|---|
+| M0 Baseline & Runtime | reconcile statuses/active workstreams; verify X-Plan/Factory/Temporal/Harness²/Document Worker/PostgreSQL/GitLab/GitHub; source SHA/evidence | IN_PROGRESS (AD-01/AD-08 audit `ses_d5b9ddf15ffetZdRi1bQiZsJvL`) |
+| M1 Unified Engineering Standard | project setup, AGENTS.md/code conventions, CI/CD/LVH, embedded prompts, quality/agent profiles | IN_PROGRESS (AD-02/03 audit) |
+| M2 Integrated Projects | X2B + 4Prime connected; X-Plan task binding; Factory execution; native telemetry | IN_PROGRESS (A07.1/analytics/longitudinal audits); live writes blocked |
+| M3 Quality Qualification | QUAL-05/06 instrumentation; QUAL-07–09 multi-session; QUAL-10/11 product acceptance; independent benchmark; knowledge feedback/recovery | NOT_RUN / INSUFFICIENT_EVIDENCE |
+| M4 Engineering Analytics | AlphaDev Analytics Overview/Code/Agents/Models, historical backfill, quality metrics, data integrity QA | IN_PROGRESS (telemetry audit/draft schema); UI NOT_RUN |
+| M5 Controlled Operational Ready | QUAL-12/13 acceptance, full flow, independent system qualification, roadmap/backlog current | NOT_RUN — NOT ACHIEVED |
+
+AD-01–AD-08 owners/scope and A07.1–A07.7 subagents are in `docs/operations/ENGINEERING_BACKLOG.md`
+Track H; final master spec is roadmap §34.13. P0 is Unified Standard + System Integration + X-Plan
+Native + Quality Qualification + Native Telemetry; P1 AlphaDev Analytics + Model Intelligence;
+P2 standalone Control Center deferred. Existing blockers (Railway EX-02, live Omni EX-02, ITSPlan
+API 401, MR !429 failure, incomplete A2/A3/preflight) remain in force.

@@ -45,3 +45,12 @@ Routing policy: **FAST** uses native search/direct reads with `0` graph calls; *
 Provider decision vocabulary (roadmap §34 / A9): `SELECT_NATIVE_BASELINE`, `SELECT_DIRECT_SCIP`, `SELECT_SPANNERCG_DEEP_ONLY`, `SELECT_ADAPTIVE_SPANNERCG`, `REJECT_SPANNERCG`, `INSUFFICIENT_EVIDENCE`. Current provisional operating default is native baseline; SpannerCG is optional and **not admitted** to real-task execution until `SPANNERCG_INTEGRITY_PASS` (and any required benchmark/security gates) is evidenced.
 
 Do not rerun full 49-integrity, 429-Python or other full suites without changed code or need to confirm an integrated candidate. Use targeted checks and link existing evidence via [`EVIDENCE_INDEX.json`](EVIDENCE_INDEX.json).
+
+
+## Final AlphaDev V1 optional-track rule
+
+Native Git/search is the default. Mandatory qualification compares Native (A) vs AlphaDev Core (B:
+Alpha-Wiki + Agent Factory + OpenFlowKit + embedded prompts). SCIP (C) and SpannerCG (D) are
+optional; D requires `SPANNERCG_INTEGRITY_PASS`. Neither C nor D blocks AlphaDev Core qualification,
+X-Plan Native integration or AlphaDev Analytics. Provider adoption must be justified first by
+accepted engineering quality, not token/time savings alone.
