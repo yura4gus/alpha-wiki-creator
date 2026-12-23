@@ -329,7 +329,8 @@
         "tools.xplan_dry_run",
         "tools.architecture_governance",
         "tools.database_governance",
-        "tools.data_boundaries"
+        "tools.data_boundaries",
+        "tools.canon_registry"
       ],
       "owned_paths": [
         "architecture/**",
