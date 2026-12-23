@@ -99,3 +99,70 @@ Implemented in isolated worktree branch `codex/quality-control-center-20261223` 
 - **Project filter**: applies to quality receipts, cards, metrics and aggregates; a selected project with no receipts shows `NOT_RUN`/`UNKNOWN` and a note rather than another project's data.
 - **Secondary resources**: tokens, cost, duration, LOC, agents, commits and deployments remain in the existing Overview/Agents/Code/CI sections and `resource_metrics`/`resource_verdict` fields; they are excluded from quality card derivation.
 - **Boundary**: no quality receipts were created; no canonical roadmap/backlog or other operations docs were edited in this branch; no network or remote writes.
+
+## 8. AlphaDev Analytics native telemetry snapshot (A07.3, 2026-12-23)
+
+Normalized read-only collector `scripts/alphadev_analytics.py` emits
+`alphadev-analytics.snapshot/v1` validated by `contracts/alphadev-analytics.schema.json`
+(JSON Schema 2020-12; adapted from the A07.3 audit draft). Standard library only; no new DB,
+service, broker, dependency or web UI. Existing `operator_dashboard.py` CLI and tests are
+unchanged.
+
+- **CLI**: `python3 scripts/alphadev_analytics.py [--project all|X2B|4Prime|Alpha-Wiki|AI-Infra]`
+  `[--period FROM..TO] [--model TEXT] [--role ROLE] [--task-class CLASS] [--json]`
+  `[--output PATH] [--now ISO]`. Default is a concise human summary; `--json` writes the
+  deterministic sorted snapshot JSON to stdout; `--output` writes it atomically. Test/fixture
+  overrides: `--repo-root`, `--workspace`, `--opencode-db`, `--codex-db`, `--codex-sessions`,
+  `--benchmark-root`, `--quality-root`, `--xplan-snapshot`, `--no-codex-rollouts`.
+  Optional read-only network flags (off by default, GET only): `--gitlab-live`, `--itsplan-live`.
+- **Lineage/entities**: `Project -> Task -> Agent Run -> Session -> Model -> Commit -> MR/CI ->
+  Acceptance/Evidence`; unlinked task/session/model/commit/MR relations carry explicit
+  `link_status: UNKNOWN` edges with `to_id: UNKNOWN`; no zero-fill or inferred linkage.
+- **OpenCode**: `session_v2` is source of truth; legacy `session` rows overlapping by id are
+  dropped (audit observed 36); root/child/grandchild relation and own session usage only;
+  `0` stored cost is emitted as `reported_cost.status: UNKNOWN`/`value: null` (never `$0`);
+  running subagent jobs are counted from `job.status='running'`/`kind='subagent'`; titles,
+  messages, shell commands and descriptions are never selected or emitted.
+- **Codex**: threads + spawn edges are summaries; `threads.tokens_used` is **excluded** and
+  never published as fact. Structured `token_usage_record` per-response events (deduped by
+  `response_id`/`turn_id`, `input_tokens` converted to uncached `input - cached_input`) are
+  parsed from JSONL and `.jsonl.zst` via safe streaming `zstd -dc` when available; missing
+  rollouts / unavailable zstd stay `UNKNOWN` (`codex_session_files` `PARTIAL`). No message
+  content is emitted.
+- **Git/MR/CI**: local repos/worktrees HEAD/candidate commits deduped by `repository:sha40`;
+  exact diff `--name-status`/`--numstat` files/LOC/category split; worktree paths and dirty
+  counts stored separately from commit stats (dirty never merged into delivered diff);
+  offline A4 MR/pipeline and workspace pipeline evidence included; live GitLab optional GET
+  only; GitHub not queried (`NOT_RUN`).
+- **X-Plan/tasks**: newest verified board snapshot selected by latest `updatedAt` (64 X2B
+  tasks at audit; board Done mapped to `DONE`, `accepted=false` because board Done is not
+  verified acceptance); X2B-69 `READY`/Todo with curated `DevOps` class; A4 evidence task
+  `IN_REVIEW` (`4Prime`); ITSPlan 4Prime absence recorded as `itsplan_4prime` `UNKNOWN`
+  `NOT_FOUND` from read-only reconciliation evidence. Optional `--itsplan-live` runs GET CLI
+  only, never writes.
+- **Benchmark/quality**: X2B-69 BENCH-06 comparison/oracle/blind-review/session exports
+  ingested as three `benchmark_record`s (`n_per_arm=1`, `DevOps`, separate quality/resource/
+  overall verdicts all `INSUFFICIENT_EVIDENCE`, provider cost `UNKNOWN`, caveats preserved);
+  oracle candidate/baseline SHA cross-checks; session exports are evidence only and never
+  added to DB session totals. Quality receipts scan `alpha-wiki.engineering-quality.v1`; with
+  zero receipts Q01–Q15 are `NOT_RUN`, verdicts `NOT_RUN`/`UNKNOWN`/`NOT_RUN`.
+- **Contract adaptations from audit draft**: `task.state` adds `DONE` and `CANCELED` (board
+  Done distinct from verified acceptance); `session.started_at` allows `null` for unknown
+  timestamps; `commit` optional `worktrees`, `project_ids`, `dirty_worktrees`; schema is no
+  longer labelled draft.
+- **Tests**: `tests/unit/test_alphadev_analytics.py` uses stdlib `unittest` (pytest compatible)
+  with temp fixtures: legacy duplicate drop, parent/child own usage, missing source
+  `UNKNOWN`/not 0, cost partial/zero-unknown, Codex `tokens_used` exclusion/dedupe, zstd
+  support + unavailable fallback, X2B-69 n=1 ingestion, project/period/model/role/task-class
+  filters, unlinked session retention + explicit UNKNOWN lineage, deterministic JSON/CLI,
+  quality receipt acceptance, and minimal schema 2020-12 validation. Run:
+  `python3 -m unittest tests.unit.test_alphadev_analytics -v` (13 tests PASS) and
+  `python3 -m unittest tests.unit.test_operator_dashboard -v` (14 tests PASS). A real local
+  sample snapshot summary is written under the operator temp evidence root
+  (`$TMP/a07-3-native-telemetry-20261223-evidence/`), not committed.
+- **Residual UNKNOWN/blocked**: no quality receipts, no provider billing receipts, no
+  Factory/Harness² live state, live GitLab/GitHub/ITSPlan/Temporal/Railway not queried by
+  default (optional flags exist), complexity/duplication/architecture/regression analyzers
+  absent, Codex usage partial because only 701/4247 threads have parsed rollouts, benchmark
+  n=1 screening only. OpenCode/Codex/git live sources change point-in-time; no source,
+  service or DB writes; no new web UI (A07.6 later).
