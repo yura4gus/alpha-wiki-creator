@@ -69,19 +69,19 @@ Plan: [`CONTROL_CENTER.md`](CONTROL_CENTER.md). MVP is a local CLI + JSON dashbo
 
 | ID | Module | MVP | Status (2026-12-23) | Definition of Done |
 |---|---|---|---|---|
-| CC-01 | Architecture / existing UI/API discovery | YES | **IN PROGRESS** (CC-LEAD subagent) | reuse report: Factory UI/API, OpenCode, Git/evidence sources |
-| CC-02 | Normalized local snapshot/data contract | YES | NOT_RUN | deterministic model, source status/UNKNOWN, no mock data |
-| CC-03 | OpenCode local/read-only collector | YES | NOT_RUN | sessions/agents/tokens/tool actions with source/time |
-| CC-04 | Git / GitLab / GitHub collector | YES (git; APIs if authorized) | NOT_RUN | commits/files/LOC/branches/MRs with exact SHA; `UNKNOWN` fallback |
-| CC-05 | ITSPlan / X-Plan collector | YES (verified snapshots/read-only) | NOT_RUN | tasks/projects/milestones from verified snapshot/readback; API 401 -> `UNKNOWN` |
-| CC-06 | Temporal / Agent Factory collector | YES (live if available) | NOT_RUN | queues/workflows/agents or explicit blocker |
-| CC-07 | Deployment collector (Railway/GitLab) | LATER | NOT_RUN | status readback + evidence |
-| CC-08 | Release blocker aggregator | YES | NOT_RUN | deduped blockers, owner, dependency, evidence, next action |
-| CC-09 | CLI / JSON dashboard interface | YES | NOT_RUN | `--project`, `--json`, deterministic sort, tests, no secrets |
-| CC-10 | Overview view | CLI first | NOT_RUN | project cards, counts, statuses, `UNKNOWN` handling |
-| CC-11 | Agent & task drill-down | YES CLI | NOT_RUN | session/task/worktree/MR/evidence links |
-| CC-12 | Code & release monitor | YES CLI | NOT_RUN | git activity, CI/release blockers, deploy status/`UNKNOWN` |
-| CC-13 | Roadmap / milestone monitor | YES | NOT_RUN | gates G01–G15, milestones, critical path from canonical docs |
-| CC-14 | Benchmark & economics view | YES if receipts exist | NOT_RUN | arm comparison and `NOT RUN` state from benchmark evidence |
-| CC-15 | Live qualification / reconciliation | LATER | NOT_RUN | primary-source reconciliation, no mock claims |
-| CC-16 | Operator controls | LATER | NOT_RUN | create/stop agents and assign tasks through existing APIs only |
+| CC-01 | Architecture / existing UI/API discovery | YES | **DONE** | `docs/operations/CONTROL_CENTER_MVP.md`; reuse map and verified source paths; no new service/task registry |
+| CC-02 | Normalized local snapshot/data contract | YES | **MVP_LOCAL** | deterministic `--json` schema implemented (`scripts/operator_dashboard.py`); missing sources -> `UNKNOWN`; no persistent DB |
+| CC-03 | OpenCode local/read-only collector | YES | **MVP_LOCAL / live API UNKNOWN** | read-only SQLite snapshot: 2,280 sessions, 12 running jobs, tokens/cost stored; shell commands omitted; live OpenCode API not queried |
+| CC-04 | Git / GitLab / GitHub collector | YES (git; APIs if authorized) | **MVP_LOCAL / live APIs UNKNOWN** | local git works (9 repos, status/diff/LOC/commits); GitLab/GitHub live APIs not queried; evidence CI snapshots read |
+| CC-05 | ITSPlan / X-Plan collector | YES (verified snapshots/read-only) | **MVP_LOCAL / live API UNKNOWN** | verified X-Plan snapshot: 64 tasks (Backlog 6, Todo 9, In Progress 12, Done 37); ITSPlan API 401 -> `UNKNOWN`; no writes |
+| CC-06 | Temporal / Agent Factory collector | YES (live if available) | **NOT_CONNECTED / UNKNOWN** | live Factory/Temporal APIs not queried; explicit `UNKNOWN`; runtime blockers documented |
+| CC-07 | Deployment collector (Railway/GitLab) | LATER | **NOT_RUN** | evidence-only deployment snapshot; live Railway/GitLab readback deferred |
+| CC-08 | Release blocker aggregator | YES | **MVP_LOCAL** | aggregates `READINESS_GATES` exceptions, `EVIDENCE_INDEX`, exception receipts and bounded `$W/receipts`; dedupe by theme/ID/issue/MR; many owners/deps `UNKNOWN` |
+| CC-09 | CLI / JSON dashboard interface | YES | **DONE_MVP** | `scripts/operator_dashboard.py`; `--project`, `--json`, `--evidence-root`, optional `--watch`; deterministic sorted JSON; 8/8 tests PASS; no network/writes/secrets |
+| CC-10 | Overview view | CLI first | **DONE_MVP** | project cards for 4 projects; local metrics + explicit `UNKNOWN`; cost caveat (stored cost may be 0/unreported) |
+| CC-11 | Agent & task drill-down | YES CLI | **DONE_MVP (local)** | active agents/sessions, parent/child, model, tokens, task table; evidence links; live API `UNKNOWN` |
+| CC-12 | Code & release monitor | YES CLI | **MVP_LOCAL / live deploy UNKNOWN** | git activity + evidence CI snapshots; live pipelines/deployments `UNKNOWN` |
+| CC-13 | Roadmap / milestone monitor | YES | **MVP_LOCAL** | gates G01–G15 (15) + criteria (11) from canonical docs; X-Plan tasks/milestones; no duplicate roadmap |
+| CC-14 | Benchmark & economics view | YES if receipts exist | **UI_READY / NOT_RUN** | displays `NOT_RUN` until benchmark receipts exist; old non-protocol artifacts ignored |
+| CC-15 | Live qualification / reconciliation | LATER | **NOT_RUN** | live APIs remain `UNKNOWN`; no mock claims |
+| CC-16 | Operator controls | LATER | **NOT_RUN** | deferred; must use existing APIs only |
