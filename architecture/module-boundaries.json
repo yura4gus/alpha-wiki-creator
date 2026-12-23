@@ -534,7 +534,8 @@
         "tools.release_check",
         "tools.release_audit",
         "scripts.harness2_alpha_wiki",
-        "tools.coverage_governance"
+        "tools.coverage_governance",
+        "tools.architecture_qualification"
       ],
       "owned_paths": [
         "tools/release_check.py",
