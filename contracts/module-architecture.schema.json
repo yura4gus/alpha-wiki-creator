@@ -1,0 +1,643 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://alpha-wiki.local/contracts/module-architecture.schema.json",
+  "title": "AlphaDev Module Architecture Receipt, Baselines and Boundary Policy",
+  "description": "Machine contract for tools.module_architecture receipts, architecture/dependency-baseline.json, and architecture/module-boundaries.json. Missing data is explicit; check PASS is a dependency-ratchet result only and never a SOLID percentage or overall architecture compliance claim.",
+  "type": "object",
+  "oneOf": [
+    {"$ref": "#/$defs/receipt"},
+    {"$ref": "#/$defs/baseline"},
+    {"$ref": "#/$defs/policy"}
+  ],
+  "$defs": {
+    "relative_path": {
+      "type": "string",
+      "minLength": 1,
+      "description": "Repository-relative POSIX path; absolute host paths are not emitted."
+    },
+    "sha256": {"type": "string", "pattern": "^[0-9a-f]{64}$"},
+    "sha_or_unknown": {"type": "string", "minLength": 1},
+    "non_negative_int": {"type": "integer", "minimum": 0},
+    "string_list": {"type": "array", "items": {"type": "string"}},
+    "location": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["path", "line", "import", "lazy", "type_checking"],
+      "properties": {
+        "path": {"$ref": "#/$defs/relative_path"},
+        "line": {"type": "integer", "minimum": 1},
+        "import": {"type": "string", "minLength": 1},
+        "lazy": {"type": "boolean"},
+        "type_checking": {"type": "boolean"}
+      }
+    },
+    "module": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "module",
+        "path",
+        "context",
+        "context_issue",
+        "context_candidates",
+        "is_package",
+        "lines",
+        "bytes",
+        "entrypoint",
+        "entrypoint_reasons",
+        "internal_imports",
+        "external_imports",
+        "stdlib_imports",
+        "lazy_internal_import_count",
+        "imported_by",
+        "internal_import_count",
+        "imported_by_count"
+      ],
+      "properties": {
+        "module": {"type": "string", "minLength": 1},
+        "path": {"$ref": "#/$defs/relative_path"},
+        "context": {"type": ["string", "null"]},
+        "context_issue": {"type": ["string", "null"]},
+        "context_candidates": {"$ref": "#/$defs/string_list"},
+        "is_package": {"type": "boolean"},
+        "lines": {"$ref": "#/$defs/non_negative_int"},
+        "bytes": {"$ref": "#/$defs/non_negative_int"},
+        "entrypoint": {"type": "boolean"},
+        "entrypoint_reasons": {"$ref": "#/$defs/string_list"},
+        "internal_imports": {"$ref": "#/$defs/string_list"},
+        "external_imports": {"$ref": "#/$defs/string_list"},
+        "stdlib_imports": {"$ref": "#/$defs/string_list"},
+        "lazy_internal_import_count": {"$ref": "#/$defs/non_negative_int"},
+        "imported_by": {"$ref": "#/$defs/string_list"},
+        "internal_import_count": {"$ref": "#/$defs/non_negative_int"},
+        "imported_by_count": {"$ref": "#/$defs/non_negative_int"}
+      }
+    },
+    "package": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["module", "path", "context"],
+      "properties": {
+        "module": {"type": "string", "minLength": 1},
+        "path": {"$ref": "#/$defs/relative_path"},
+        "context": {"type": ["string", "null"]}
+      }
+    },
+    "entrypoint": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["module", "path", "context", "reasons"],
+      "properties": {
+        "module": {"type": "string", "minLength": 1},
+        "path": {"$ref": "#/$defs/relative_path"},
+        "context": {"type": ["string", "null"]},
+        "reasons": {"$ref": "#/$defs/string_list"}
+      }
+    },
+    "internal_edge": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "source",
+        "target",
+        "source_context",
+        "target_context",
+        "locations",
+        "occurrence_count",
+        "lazy"
+      ],
+      "properties": {
+        "source": {"type": "string", "minLength": 1},
+        "target": {"type": "string", "minLength": 1},
+        "source_context": {"type": ["string", "null"]},
+        "target_context": {"type": ["string", "null"]},
+        "locations": {"type": "array", "minItems": 1, "items": {"$ref": "#/$defs/location"}},
+        "occurrence_count": {"type": "integer", "minimum": 1},
+        "lazy": {"type": "boolean"}
+      }
+    },
+    "external_dependency": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["name", "kind", "import_occurrences", "importers"],
+      "properties": {
+        "name": {"type": "string", "minLength": 1},
+        "kind": {"const": "third_party"},
+        "import_occurrences": {"type": "integer", "minimum": 1},
+        "importers": {"$ref": "#/$defs/string_list"}
+      }
+    },
+    "bounded_context_summary": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "id",
+        "name",
+        "target_repo",
+        "layer",
+        "presence",
+        "status",
+        "module_count",
+        "file_count",
+        "lines",
+        "entrypoint_count",
+        "module_names"
+      ],
+      "properties": {
+        "id": {"type": "string", "minLength": 1},
+        "name": {"type": "string", "minLength": 1},
+        "target_repo": {"type": "string", "minLength": 1},
+        "layer": {"type": "integer", "minimum": 0},
+        "presence": {"type": "string"},
+        "status": {"type": "string"},
+        "module_count": {"$ref": "#/$defs/non_negative_int"},
+        "file_count": {"$ref": "#/$defs/non_negative_int"},
+        "lines": {"$ref": "#/$defs/non_negative_int"},
+        "entrypoint_count": {"$ref": "#/$defs/non_negative_int"},
+        "module_names": {"$ref": "#/$defs/string_list"}
+      }
+    },
+    "violation": {
+      "type": "object",
+      "required": ["key", "kind", "rule_ids", "detail"],
+      "properties": {
+        "key": {"type": "string", "minLength": 1},
+        "kind": {"enum": ["edge", "module", "cycle"]},
+        "rule_ids": {"type": "array", "minItems": 1, "items": {"type": "string"}},
+        "detail": {"type": "string"},
+        "source": {"type": "string"},
+        "target": {"type": "string"},
+        "source_context": {"type": "string"},
+        "target_context": {"type": "string"},
+        "locations": {"type": "array", "items": {"$ref": "#/$defs/location"}},
+        "scope": {"enum": ["module", "context"]},
+        "modules": {"$ref": "#/$defs/string_list"},
+        "contexts": {"$ref": "#/$defs/string_list"},
+        "cross_context": {"type": "boolean"},
+        "module": {"type": "string"},
+        "path": {"type": "string"},
+        "context_candidates": {"$ref": "#/$defs/string_list"}
+      },
+      "additionalProperties": true
+    },
+    "cycles": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["module", "context"],
+      "properties": {
+        "module": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "additionalProperties": false,
+            "required": ["modules", "contexts", "cross_context"],
+            "properties": {
+              "modules": {"$ref": "#/$defs/string_list"},
+              "contexts": {"$ref": "#/$defs/string_list"},
+              "cross_context": {"type": "boolean"}
+            }
+          }
+        },
+        "context": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "additionalProperties": false,
+            "required": ["contexts"],
+            "properties": {
+              "contexts": {"$ref": "#/$defs/string_list"}
+            }
+          }
+        }
+      }
+    },
+    "baseline_comparison": {
+      "type": "object",
+      "required": [
+        "baseline_present",
+        "policy_digest_match",
+        "baseline_violation_count",
+        "current_violation_count",
+        "unchanged_violation_count",
+        "new_violation_count",
+        "resolved_violation_count",
+        "new_violation_keys",
+        "resolved_violation_keys",
+        "new_violations",
+        "resolved_violations",
+        "ratchet_ok",
+        "reason"
+      ],
+      "properties": {
+        "baseline_present": {"type": "boolean"},
+        "baseline_path": {"type": "string"},
+        "baseline_schema": {"type": ["string", "null"]},
+        "baseline_policy_digest_sha256": {"type": ["string", "null"]},
+        "current_policy_digest_sha256": {"$ref": "#/$defs/sha256"},
+        "policy_digest_match": {"type": "boolean"},
+        "ignore_policy_digest": {"type": "boolean"},
+        "baseline_violation_count": {"$ref": "#/$defs/non_negative_int"},
+        "current_violation_count": {"$ref": "#/$defs/non_negative_int"},
+        "unchanged_violation_count": {"$ref": "#/$defs/non_negative_int"},
+        "new_violation_count": {"$ref": "#/$defs/non_negative_int"},
+        "resolved_violation_count": {"$ref": "#/$defs/non_negative_int"},
+        "new_violation_keys": {"$ref": "#/$defs/string_list"},
+        "resolved_violation_keys": {"$ref": "#/$defs/string_list"},
+        "new_violations": {"type": "array", "items": {"$ref": "#/$defs/violation"}},
+        "resolved_violations": {"type": "array", "items": {"$ref": "#/$defs/violation"}},
+        "ratchet_ok": {"type": "boolean"},
+        "reason": {"type": "string"}
+      },
+      "additionalProperties": true
+    },
+    "check": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["id", "status", "detail"],
+      "properties": {
+        "id": {"type": "string", "minLength": 1},
+        "status": {"enum": ["PASS", "FAIL"]},
+        "detail": {"type": "string"}
+      }
+    },
+    "receipt": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "schema",
+        "tool",
+        "command",
+        "status",
+        "status_scope",
+        "observed_at",
+        "repository",
+        "policy",
+        "summary",
+        "bounded_contexts",
+        "modules",
+        "packages",
+        "entrypoints",
+        "internal_edges",
+        "external_dependencies",
+        "stdlib_dependencies",
+        "unresolved_internal_imports",
+        "cycles",
+        "violations",
+        "baseline_comparison",
+        "repository_inventory",
+        "checks",
+        "claims",
+        "baseline_output"
+      ],
+      "properties": {
+        "schema": {"const": "alphadev.module-architecture-receipt/v1"},
+        "tool": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": ["name", "version", "stdlib_only"],
+          "properties": {
+            "name": {"const": "tools.module_architecture"},
+            "version": {"type": "string", "minLength": 1},
+            "stdlib_only": {"const": true}
+          }
+        },
+        "command": {"enum": ["inventory", "check", "baseline"]},
+        "status": {"enum": ["INVENTORY", "PASS", "FAIL", "BASELINE_WRITTEN"]},
+        "status_scope": {"const": "dependency-policy-ratchet-only"},
+        "observed_at": {"type": "string", "format": "date-time"},
+        "repository": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": ["commit_sha", "branch", "dirty", "dirty_entry_count", "git_available"],
+          "properties": {
+            "commit_sha": {"$ref": "#/$defs/sha_or_unknown"},
+            "branch": {"type": "string", "minLength": 1},
+            "dirty": {"type": ["boolean", "null"]},
+            "dirty_entry_count": {"type": ["integer", "null"], "minimum": 0},
+            "git_available": {"type": "boolean"}
+          }
+        },
+        "policy": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "path",
+            "schema",
+            "policy_id",
+            "digest_sha256",
+            "scope_roots",
+            "bounded_context_count"
+          ],
+          "properties": {
+            "path": {"type": "string", "minLength": 1},
+            "schema": {"const": "alphadev.module-architecture-policy/v1"},
+            "policy_id": {"type": "string", "minLength": 1},
+            "digest_sha256": {"$ref": "#/$defs/sha256"},
+            "scope_roots": {"$ref": "#/$defs/string_list"},
+            "bounded_context_count": {"type": "integer", "minimum": 1}
+          }
+        },
+        "summary": {
+          "type": "object",
+          "required": [
+            "scope_roots",
+            "file_count",
+            "module_count",
+            "package_count",
+            "entrypoint_count",
+            "module_edge_count",
+            "internal_import_occurrences",
+            "external_dependency_count",
+            "external_import_occurrences",
+            "module_cycle_count",
+            "context_cycle_count",
+            "violation_count"
+          ],
+          "properties": {
+            "scope_roots": {"$ref": "#/$defs/string_list"},
+            "file_count": {"$ref": "#/$defs/non_negative_int"},
+            "module_count": {"$ref": "#/$defs/non_negative_int"},
+            "package_count": {"$ref": "#/$defs/non_negative_int"},
+            "entrypoint_count": {"$ref": "#/$defs/non_negative_int"},
+            "module_edge_count": {"$ref": "#/$defs/non_negative_int"},
+            "internal_import_occurrences": {"$ref": "#/$defs/non_negative_int"},
+            "external_dependency_count": {"$ref": "#/$defs/non_negative_int"},
+            "external_import_occurrences": {"$ref": "#/$defs/non_negative_int"},
+            "stdlib_dependency_count": {"$ref": "#/$defs/non_negative_int"},
+            "unresolved_internal_import_count": {"$ref": "#/$defs/non_negative_int"},
+            "total_lines": {"$ref": "#/$defs/non_negative_int"},
+            "module_cycle_count": {"$ref": "#/$defs/non_negative_int"},
+            "context_cycle_count": {"$ref": "#/$defs/non_negative_int"},
+            "violation_count": {"$ref": "#/$defs/non_negative_int"},
+            "baseline_violation_count": {"$ref": "#/$defs/non_negative_int"},
+            "new_violation_count": {"$ref": "#/$defs/non_negative_int"},
+            "resolved_violation_count": {"$ref": "#/$defs/non_negative_int"},
+            "unchanged_violation_count": {"$ref": "#/$defs/non_negative_int"}
+          },
+          "additionalProperties": true
+        },
+        "bounded_contexts": {"type": "array", "items": {"$ref": "#/$defs/bounded_context_summary"}},
+        "modules": {"type": "array", "items": {"$ref": "#/$defs/module"}},
+        "packages": {"type": "array", "items": {"$ref": "#/$defs/package"}},
+        "entrypoints": {"type": "array", "items": {"$ref": "#/$defs/entrypoint"}},
+        "internal_edges": {"type": "array", "items": {"$ref": "#/$defs/internal_edge"}},
+        "external_dependencies": {"type": "array", "items": {"$ref": "#/$defs/external_dependency"}},
+        "stdlib_dependencies": {"$ref": "#/$defs/string_list"},
+        "unresolved_internal_imports": {"type": "array", "items": {"type": "object"}},
+        "cycles": {"$ref": "#/$defs/cycles"},
+        "violations": {"type": "array", "items": {"$ref": "#/$defs/violation"}},
+        "baseline_comparison": {
+          "oneOf": [{"type": "null"}, {"$ref": "#/$defs/baseline_comparison"}]
+        },
+        "repository_inventory": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "additionalProperties": false,
+            "required": ["id", "paths", "present", "files", "python_files", "bytes"],
+            "properties": {
+              "id": {"type": "string", "minLength": 1},
+              "paths": {"$ref": "#/$defs/string_list"},
+              "present": {"type": "boolean"},
+              "files": {"$ref": "#/$defs/non_negative_int"},
+              "python_files": {"$ref": "#/$defs/non_negative_int"},
+              "bytes": {"$ref": "#/$defs/non_negative_int"}
+            }
+          }
+        },
+        "checks": {"type": "array", "items": {"$ref": "#/$defs/check"}},
+        "claims": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "architecture_compliance_claimed",
+            "solid_compliance_percentage",
+            "claim_scope",
+            "note"
+          ],
+          "properties": {
+            "architecture_compliance_claimed": {"const": false},
+            "solid_compliance_percentage": {"type": "null"},
+            "claim_scope": {"const": "dependency-policy-ratchet-only"},
+            "note": {"type": "string"}
+          }
+        },
+        "baseline_output": {"type": ["string", "null"]}
+      }
+    },
+    "baseline": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "schema",
+        "status",
+        "generated_by",
+        "generated_at",
+        "generated_commit_sha",
+        "policy_path",
+        "policy_schema",
+        "policy_digest_sha256",
+        "scope_roots",
+        "inventory_snapshot",
+        "baseline_violations",
+        "notes"
+      ],
+      "properties": {
+        "schema": {"const": "alphadev.module-architecture-baseline/v1"},
+        "status": {"const": "MEASURED"},
+        "generated_by": {"const": "tools.module_architecture"},
+        "generated_at": {"type": "string", "format": "date-time"},
+        "generated_commit_sha": {"$ref": "#/$defs/sha_or_unknown"},
+        "policy_path": {"type": "string", "minLength": 1},
+        "policy_schema": {"const": "alphadev.module-architecture-policy/v1"},
+        "policy_digest_sha256": {"$ref": "#/$defs/sha256"},
+        "scope_roots": {"$ref": "#/$defs/string_list"},
+        "inventory_snapshot": {
+          "type": "object",
+          "required": [
+            "file_count",
+            "module_count",
+            "package_count",
+            "entrypoint_count",
+            "module_edge_count",
+            "internal_import_occurrences",
+            "external_dependency_count",
+            "external_import_occurrences",
+            "module_cycle_count",
+            "context_cycle_count",
+            "violation_count",
+            "modules_by_context",
+            "path_groups"
+          ],
+          "properties": {
+            "modules_by_context": {
+              "type": "object",
+              "additionalProperties": {"$ref": "#/$defs/non_negative_int"}
+            },
+            "path_groups": {"type": "array", "items": {"type": "object"}}
+          },
+          "additionalProperties": true
+        },
+        "baseline_violations": {"type": "array", "items": {"$ref": "#/$defs/violation"}},
+        "notes": {"$ref": "#/$defs/string_list"}
+      }
+    },
+    "policy": {
+      "type": "object",
+      "additionalProperties": true,
+      "required": [
+        "schema",
+        "policy_id",
+        "version",
+        "status",
+        "scope_roots",
+        "inventory_groups",
+        "layers",
+        "rules",
+        "bounded_contexts",
+        "responsibility_matrix",
+        "target_repositories",
+        "extraction_phases",
+        "migration_risks"
+      ],
+      "properties": {
+        "schema": {"const": "alphadev.module-architecture-policy/v1"},
+        "policy_id": {"type": "string", "minLength": 1},
+        "version": {"type": "integer", "minimum": 1},
+        "status": {"type": "string", "minLength": 1},
+        "architecture_compliance_claimed": {"const": false},
+        "solid_compliance_percentage": {"type": "null"},
+        "scope_roots": {"$ref": "#/$defs/string_list"},
+        "inventory_groups": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "required": ["id", "paths"],
+            "properties": {
+              "id": {"type": "string"},
+              "paths": {"$ref": "#/$defs/string_list"}
+            },
+            "additionalProperties": true
+          }
+        },
+        "layers": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "required": ["layer", "name", "contexts", "rule"],
+            "properties": {
+              "layer": {"type": "integer", "minimum": 0},
+              "name": {"type": "string"},
+              "contexts": {"$ref": "#/$defs/string_list"},
+              "rule": {"type": "string"}
+            },
+            "additionalProperties": true
+          }
+        },
+        "rules": {
+          "type": "object",
+          "required": [
+            "module_ownership",
+            "allowed_dependencies",
+            "layer_rule",
+            "cycle_rule",
+            "baseline_ratchet",
+            "status_semantics",
+            "cycles"
+          ],
+          "properties": {
+            "cycles": {
+              "type": "object",
+              "required": ["module_import_cycles", "context_dependency_cycles"],
+              "properties": {
+                "module_import_cycles": {"type": "boolean"},
+                "context_dependency_cycles": {"type": "boolean"}
+              },
+              "additionalProperties": true
+            },
+            "forbidden_dependency_prefixes": {"type": "array", "items": {"type": "object"}}
+          },
+          "additionalProperties": true
+        },
+        "bounded_contexts": {
+          "type": "array",
+          "minItems": 1,
+          "items": {
+            "type": "object",
+            "required": [
+              "id",
+              "name",
+              "target_repo",
+              "layer",
+              "presence",
+              "status",
+              "responsibilities",
+              "owned_module_patterns",
+              "owned_paths",
+              "allowed_dependencies",
+              "public_interfaces"
+            ],
+            "properties": {
+              "id": {"type": "string", "minLength": 1},
+              "name": {"type": "string", "minLength": 1},
+              "target_repo": {"type": "string", "minLength": 1},
+              "layer": {"type": "integer", "minimum": 0},
+              "presence": {"type": "string"},
+              "status": {"type": "string"},
+              "responsibilities": {"$ref": "#/$defs/string_list"},
+              "owned_module_patterns": {"$ref": "#/$defs/string_list"},
+              "owned_paths": {"$ref": "#/$defs/string_list"},
+              "allowed_dependencies": {"$ref": "#/$defs/string_list"},
+              "public_interfaces": {"$ref": "#/$defs/string_list"}
+            },
+            "additionalProperties": true
+          }
+        },
+        "responsibility_matrix": {"type": "array", "items": {"type": "object"}},
+        "target_repositories": {
+          "type": "array",
+          "minItems": 11,
+          "items": {
+            "type": "object",
+            "required": [
+              "repo",
+              "status",
+              "exists_today",
+              "created_by_this_task",
+              "extraction_phase",
+              "extraction_order",
+              "source_paths",
+              "responsibility",
+              "public_contracts",
+              "depends_on_repos",
+              "keep_co_located_or_extract_later_rationale",
+              "risks"
+            ],
+            "properties": {
+              "repo": {"type": "string", "minLength": 1},
+              "status": {
+                "enum": [
+                  "proposed_not_created",
+                  "existing_repository_target_scope_proposed"
+                ]
+              },
+              "exists_today": {"type": "boolean"},
+              "created_by_this_task": {"const": false},
+              "extraction_phase": {"type": "string", "minLength": 1},
+              "extraction_order": {"type": "integer", "minimum": 1},
+              "source_paths": {"$ref": "#/$defs/string_list"},
+              "responsibility": {"type": "string"},
+              "public_contracts": {"$ref": "#/$defs/string_list"},
+              "depends_on_repos": {"$ref": "#/$defs/string_list"},
+              "keep_co_located_or_extract_later_rationale": {"type": "string"},
+              "risks": {"$ref": "#/$defs/string_list"}
+            },
+            "additionalProperties": true
+          }
+        },
+        "extraction_phases": {"type": "array", "items": {"type": "object"}},
+        "migration_risks": {"type": "array", "items": {"type": "object"}}
+      }
+    }
+  }
+}

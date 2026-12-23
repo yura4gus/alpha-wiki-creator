@@ -1,0 +1,357 @@
+{
+  "baseline_violations": [
+    {
+      "contexts": [
+        "alpha_wiki_knowledge",
+        "engineering_governance"
+      ],
+      "detail": "directed bounded-context dependency cycle: alpha_wiki_knowledge <-> engineering_governance",
+      "key": "cycle:context|alpha_wiki_knowledge,engineering_governance",
+      "kind": "cycle",
+      "rule_ids": [
+        "CONTEXT_CYCLE"
+      ],
+      "scope": "context"
+    },
+    {
+      "contexts": [
+        "engineering_governance"
+      ],
+      "cross_context": false,
+      "detail": "directed module import cycle: tools.document_maintenance -> tools.document_worker",
+      "key": "cycle:module|tools.document_maintenance,tools.document_worker",
+      "kind": "cycle",
+      "modules": [
+        "tools.document_maintenance",
+        "tools.document_worker"
+      ],
+      "rule_ids": [
+        "MODULE_CYCLE"
+      ],
+      "scope": "module"
+    },
+    {
+      "detail": "engineering_governance may not depend on alpha_wiki_knowledge",
+      "key": "edge|tools._agentops->tools.wiki_engine|FORBIDDEN_CROSS_CONTEXT",
+      "kind": "edge",
+      "locations": [
+        {
+          "import": "tools.wiki_engine.parse_page",
+          "lazy": false,
+          "line": 13,
+          "path": "tools/_agentops.py",
+          "type_checking": false
+        }
+      ],
+      "rule_ids": [
+        "FORBIDDEN_CROSS_CONTEXT"
+      ],
+      "source": "tools._agentops",
+      "source_context": "engineering_governance",
+      "target": "tools.wiki_engine",
+      "target_context": "alpha_wiki_knowledge"
+    },
+    {
+      "detail": "engineering_governance may not depend on alpha_wiki_knowledge",
+      "key": "edge|tools.document_maintenance->tools._models|FORBIDDEN_CROSS_CONTEXT",
+      "kind": "edge",
+      "locations": [
+        {
+          "import": "tools._models.LintSeverity",
+          "lazy": true,
+          "line": 333,
+          "path": "tools/document_maintenance.py",
+          "type_checking": false
+        }
+      ],
+      "rule_ids": [
+        "FORBIDDEN_CROSS_CONTEXT"
+      ],
+      "source": "tools.document_maintenance",
+      "source_context": "engineering_governance",
+      "target": "tools._models",
+      "target_context": "alpha_wiki_knowledge"
+    },
+    {
+      "detail": "engineering_governance may not depend on alpha_wiki_knowledge",
+      "key": "edge|tools.document_maintenance->tools.lint|FORBIDDEN_CROSS_CONTEXT",
+      "kind": "edge",
+      "locations": [
+        {
+          "import": "tools.lint._load_config",
+          "lazy": true,
+          "line": 334,
+          "path": "tools/document_maintenance.py",
+          "type_checking": false
+        },
+        {
+          "import": "tools.lint.run_all_checks",
+          "lazy": true,
+          "line": 334,
+          "path": "tools/document_maintenance.py",
+          "type_checking": false
+        }
+      ],
+      "rule_ids": [
+        "FORBIDDEN_CROSS_CONTEXT"
+      ],
+      "source": "tools.document_maintenance",
+      "source_context": "engineering_governance",
+      "target": "tools.lint",
+      "target_context": "alpha_wiki_knowledge"
+    },
+    {
+      "detail": "engineering_governance may not depend on alpha_wiki_knowledge",
+      "key": "edge|tools.document_maintenance->tools.wiki_engine|FORBIDDEN_CROSS_CONTEXT",
+      "kind": "edge",
+      "locations": [
+        {
+          "import": "tools.wiki_engine._coerce_targets",
+          "lazy": true,
+          "line": 152,
+          "path": "tools/document_maintenance.py",
+          "type_checking": false
+        },
+        {
+          "import": "tools.wiki_engine.rebuild_context_brief",
+          "lazy": true,
+          "line": 462,
+          "path": "tools/document_maintenance.py",
+          "type_checking": false
+        },
+        {
+          "import": "tools.wiki_engine.rebuild_edges",
+          "lazy": true,
+          "line": 462,
+          "path": "tools/document_maintenance.py",
+          "type_checking": false
+        },
+        {
+          "import": "tools.wiki_engine.rebuild_open_questions",
+          "lazy": true,
+          "line": 462,
+          "path": "tools/document_maintenance.py",
+          "type_checking": false
+        }
+      ],
+      "rule_ids": [
+        "FORBIDDEN_CROSS_CONTEXT"
+      ],
+      "source": "tools.document_maintenance",
+      "source_context": "engineering_governance",
+      "target": "tools.wiki_engine",
+      "target_context": "alpha_wiki_knowledge"
+    }
+  ],
+  "generated_at": "2026-12-23T21:41:01Z",
+  "generated_by": "tools.module_architecture",
+  "generated_commit_sha": "dbbcb71822effe3149379c2e00f9b9238343a04a",
+  "inventory_snapshot": {
+    "context_cycle_count": 1,
+    "entrypoint_count": 44,
+    "external_dependency_count": 7,
+    "external_import_occurrences": 83,
+    "file_count": 82,
+    "internal_import_occurrences": 395,
+    "lines_by_context": {
+      "agent_factory": 6798,
+      "alpha_wiki_knowledge": 5066,
+      "analytics": 9737,
+      "context_continuity": 135,
+      "engineering_governance": 4620,
+      "integrations": 694,
+      "platform_composition": 987,
+      "quality_intelligence": 546
+    },
+    "module_count": 82,
+    "module_cycle_count": 1,
+    "module_edge_count": 164,
+    "modules_by_context": {
+      "agent_factory": 37,
+      "alpha_wiki_knowledge": 20,
+      "analytics": 2,
+      "context_continuity": 1,
+      "engineering_governance": 9,
+      "integrations": 3,
+      "platform_composition": 7,
+      "quality_intelligence": 3
+    },
+    "package_count": 5,
+    "path_groups": [
+      {
+        "bytes": 407317,
+        "files": 34,
+        "id": "tools",
+        "paths": [
+          "tools"
+        ],
+        "present": true,
+        "python_files": 34
+      },
+      {
+        "bytes": 502109,
+        "files": 12,
+        "id": "scripts",
+        "paths": [
+          "scripts"
+        ],
+        "present": true,
+        "python_files": 11
+      },
+      {
+        "bytes": 278536,
+        "files": 37,
+        "id": "factory_source",
+        "paths": [
+          "factory/src"
+        ],
+        "present": true,
+        "python_files": 37
+      },
+      {
+        "bytes": 309359,
+        "files": 26,
+        "id": "factory_tests",
+        "paths": [
+          "factory/tests"
+        ],
+        "present": true,
+        "python_files": 26
+      },
+      {
+        "bytes": 41306,
+        "files": 11,
+        "id": "factory_packaging",
+        "paths": [
+          "factory/pyproject.toml",
+          "factory/Dockerfile",
+          "factory/deploy",
+          "factory/docker",
+          "factory/harness"
+        ],
+        "present": true,
+        "python_files": 0
+      },
+      {
+        "bytes": 392452,
+        "files": 107,
+        "id": "root_tests",
+        "paths": [
+          "tests"
+        ],
+        "present": true,
+        "python_files": 92
+      },
+      {
+        "bytes": 57485,
+        "files": 3,
+        "id": "contracts",
+        "paths": [
+          "contracts"
+        ],
+        "present": true,
+        "python_files": 0
+      },
+      {
+        "bytes": 111256,
+        "files": 32,
+        "id": "skills_commands",
+        "paths": [
+          "skills",
+          "commands"
+        ],
+        "present": true,
+        "python_files": 0
+      },
+      {
+        "bytes": 128367,
+        "files": 80,
+        "id": "assets_references",
+        "paths": [
+          "assets",
+          "references"
+        ],
+        "present": true,
+        "python_files": 2
+      },
+      {
+        "bytes": 190818,
+        "files": 76,
+        "id": "wiki",
+        "paths": [
+          "wiki"
+        ],
+        "present": true,
+        "python_files": 0
+      },
+      {
+        "bytes": 914639,
+        "files": 60,
+        "id": "docs",
+        "paths": [
+          "docs"
+        ],
+        "present": true,
+        "python_files": 0
+      },
+      {
+        "bytes": 2650,
+        "files": 2,
+        "id": "workflows",
+        "paths": [
+          ".github/workflows"
+        ],
+        "present": true,
+        "python_files": 0
+      },
+      {
+        "bytes": 72133,
+        "files": 2,
+        "id": "architecture",
+        "paths": [
+          "architecture"
+        ],
+        "present": true,
+        "python_files": 0
+      },
+      {
+        "bytes": 18653,
+        "files": 4,
+        "id": "platform_config",
+        "paths": [
+          "pyproject.toml",
+          "AGENTS.md",
+          ".alpha-wiki/config.yaml",
+          ".alpha-wiki/run.py"
+        ],
+        "present": true,
+        "python_files": 1
+      }
+    ],
+    "scope_roots": [
+      "tools",
+      "scripts",
+      "factory/src"
+    ],
+    "stdlib_dependency_count": 36,
+    "total_lines": 28583,
+    "unresolved_internal_import_count": 0,
+    "violation_count": 6
+  },
+  "notes": [
+    "Existing violations are recorded debt for the ratchet; they are not accepted architecture.",
+    "Ratchet keys are stable violation keys; line numbers and paths may move without re-baselining.",
+    "Refresh this baseline only when deliberately accepting/reducing debt or changing the enforcement policy digest.",
+    "check PASS means no new violation keys beyond this baseline; it is not an architecture compliance score."
+  ],
+  "policy_digest_sha256": "4c38de7e57a8d0f7b1d4bc6e3e5f7697b0db3ced6035dfffb4525c2e32c5734d",
+  "policy_path": "architecture/module-boundaries.json",
+  "policy_schema": "alphadev.module-architecture-policy/v1",
+  "schema": "alphadev.module-architecture-baseline/v1",
+  "scope_roots": [
+    "tools",
+    "scripts",
+    "factory/src"
+  ],
+  "status": "MEASURED"
+}
