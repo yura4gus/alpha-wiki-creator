@@ -310,13 +310,14 @@
       "id": "EV-X2B-MR429",
       "kind": "merge-request",
       "project": "x2b-project",
-      "status": "DRAFT_OPEN_CI_PENDING",
+      "status": "PUSHED_CI_FAILED",
       "source_sha": "3eb6be4e51b6a5ece469f28116cfc82d1279d0c0",
       "mr": "!429",
       "url": "https://gitlab.com/x2b-group/x2b-project/-/merge_requests/429",
       "pipeline": "3240302500",
       "nodes": "head 7f554ac69 after normal merge of main 692011630f; conflicts cleared; pipeline pending at last check; V3 commits not yet integrated",
-      "notes": "Latest candidate 3eb6be4e5 (V2+V3 convergence, 34 files under scripts/ci/**) pushed fast-forward; MR open draft no conflicts; pipeline pending at last check. Previous head 7f554ac69 after main merge."
+      "notes": "Latest candidate 3eb6be4e5 (V2+V3 convergence, 34 files under scripts/ci/**) pushed fast-forward; MR open draft no conflicts; pipeline pending at last check. Previous head 7f554ac69 after main merge. | Pipeline 3240302500 result: failed; security:source success, validate failed 2/145 tests (unregistered V3 test files in TI gate groups/units manifest: spannercg-integrity-v3.test.mjs, spannercg-mcp-v3.test.mjs, spannercg-scip-incremental.test.mjs, spannercg-v3-bench/test_v3_bench.test.mjs). Next: update registry and rerun.",
+      "pipeline_status_at_last_check": "failed"
     },
     {
       "id": "EV-X2B-69-MR449",
@@ -364,14 +365,14 @@
       "kind": "code-intelligence-v3-integration",
       "task_id": "CG-07",
       "project": "x2b-project",
-      "status": "PUSHED_CI_PENDING",
+      "status": "PUSHED_CI_FAILED",
       "source_sha": "7f554ac6932c392a080a6738a706bc0ee57d30b6",
       "candidate_sha": "3eb6be4e51b6a5ece469f28116cfc82d1279d0c0",
       "mr": "!429",
       "pipeline": "3240302500",
-      "pipeline_status_at_last_check": "pending",
+      "pipeline_status_at_last_check": "failed",
       "evidence_path": "/private/var/folders/y8/615f29r920b7rjkmk6lz6lfh0000gn/T/opencode/spannercg-v3-evidence-20261223/integration-20261223T1709Z",
-      "notes": "Fast-forward push; integrated A2 bc34a7333, A3 7aa227fd (10 commits), A7 d8ff0aad6, A4 4b856b29c; 34 files under scripts/ci/**; targeted tests 229 pass + benchmark tests 4 pass + budget gate 13 OK; conflict resolved by taking A4 compact lib/mcp over A1 while retaining A1 integrity stale-gate; A5 snapshot excluded; no live graph/Omni/cloud/Stage/ITSPlan changes."
+      "notes": "Fast-forward push; integrated A2 bc34a7333, A3 7aa227fd (10 commits), A7 d8ff0aad6, A4 4b856b29c; 34 files under scripts/ci/**; targeted tests 229 pass + benchmark tests 4 pass + budget gate 13 OK; conflict resolved by taking A4 compact lib/mcp over A1 while retaining A1 integrity stale-gate; A5 snapshot excluded; no live graph/Omni/cloud/Stage/ITSPlan changes. | Pipeline 3240302500 result: failed; security:source success, validate failed 2/145 tests (unregistered V3 test files in TI gate groups/units manifest: spannercg-integrity-v3.test.mjs, spannercg-mcp-v3.test.mjs, spannercg-scip-incremental.test.mjs, spannercg-v3-bench/test_v3_bench.test.mjs). Next: update registry and rerun."
     },
     {
       "id": "EV-BENCH-00",
