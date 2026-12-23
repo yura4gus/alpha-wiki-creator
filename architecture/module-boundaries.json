@@ -606,7 +606,9 @@
         "Future standalone Control Center UI only if proven necessary (P2 deferred)",
         "No console service, frontend, or duplicate control-plane backend is present"
       ],
-      "owned_module_patterns": [],
+      "owned_module_patterns": [
+        "scripts.alphadev_console"
+      ],
       "owned_paths": [],
       "allowed_dependencies": [
         "console",
