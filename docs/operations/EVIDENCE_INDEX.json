@@ -1,6 +1,6 @@
 {
   "schema": "alpha-wiki.operations.evidence-index/v1",
-  "generated_at": "2026-12-23",
+  "generated_at": "2026-12-24",
   "note": "Local evidence references; temp paths live under the operator temp root and may be ephemeral. Re-run startup verification before relying on older entries. Never store credentials in this file.",
   "temp_root": "/private/var/folders/y8/615f29r920b7rjkmk6lz6lfh0000gn/T/opencode",
   "repositories": [
@@ -8,8 +8,9 @@
       "id": "alpha-wiki-creator",
       "url": "https://github.com/yura4gus/alpha-wiki-creator",
       "local": "/Users/yuragus/Documents/GitLab/alpha-wiki-creator",
-      "baseline": "release v0.8.2 (dc9f768); local main 0a96847 (2 ahead of origin/main 9815492)",
-      "active_branch": "codex/openflowkit-scip-20261223 (uncommitted A2 work)"
+      "baseline": "release v0.8.2 (dc9f768); local main contains integrated V4/V5 governance foundation through d15bc5b (plus boundary registration commits; verify live HEAD; ahead of local origin/main 9815492; not pushed)",
+      "active_branch": "main (clean); wave-2 sessions run in isolated worktrees (v5-*-20261224)",
+      "live_remote": "UNKNOWN (no fetch/push)"
     },
     {
       "id": "x2b-project",
@@ -17,25 +18,37 @@
       "gitlab_project_id": 88226300,
       "local_shared_checkout": "/Users/yuragus/Documents/GitLab/4prime",
       "checkout_warning": "dirty shared checkout with mixed remotes; do not modify directly",
-      "current_track": "MR !429 (SpannerCG V2/V3); MR !449 (X2B-69)"
+      "current_track": "MR !429 (SpannerCG V2/V3); MR !449 (X2B-69)",
+      "observed_local_checkout": "ce25f36d6d46891c378bc987c0c28f8065a4e9a5 (dirty; do not modify)",
+      "observed_local_refs": {
+        "gitlab/main": "46d46a847127ac7b65807cdd8cbedde67cf09688",
+        "prior_verified_live_main": "ecc4716031ef91ffb3b2f193d4c51541bb273c9a"
+      },
+      "live_remote": "UNKNOWN (no fetch/API readback)"
     },
     {
       "id": "4prime-app",
       "url": "https://gitlab.com/x2b-group/4prime-app",
       "gitlab_project_id": 88405238,
-      "verified_main": "65a5fb24575fae3d6eabbe26d5a1b45500edfbc6"
+      "verified_main": "65a5fb24575fae3d6eabbe26d5a1b45500edfbc6",
+      "observed_local_checkout": "4001e1b673fbec315ff9dee0875028a601913067 (staging clone behind origin/main 18 commits)",
+      "live_remote": "UNKNOWN"
     },
     {
       "id": "4prime-design-system",
       "url": "https://gitlab.com/x2b-group/4prime-design-system",
       "gitlab_project_id": 88405273,
-      "verified_main": "5be006b4bf33d3e6a63bbac05b44420218f16fd8"
+      "verified_main": "5be006b4bf33d3e6a63bbac05b44420218f16fd8",
+      "observed_local_checkout": "5be006b4bf33d3e6a63bbac05b44420218f16fd8 (pre-existing deleted dist/ files; do not modify)",
+      "live_remote": "UNKNOWN"
     },
     {
       "id": "4prime-site",
       "url": "https://gitlab.com/x2b-group/4prime-site",
       "gitlab_project_id": 90487606,
-      "verified_main": "6fa923cd4c36bcc766fcadddf0bb7a7b8ef40ef1"
+      "verified_main": "6fa923cd4c36bcc766fcadddf0bb7a7b8ef40ef1",
+      "observed_local_checkout": "NOT_FOUND in bounded local search",
+      "live_remote": "UNKNOWN"
     }
   ],
   "entries": [
@@ -613,6 +626,153 @@
         "human-summary.txt"
       ],
       "notes": "contracts/alphadev-analytics.schema.json + scripts/alphadev_analytics.py + tests/unit/test_alphadev_analytics.py; 13 analytics +14 dashboard tests PASS; sample snapshot a07-3-native-telemetry-20261223-evidence: 4 projects/65 tasks/6557 sessions/4679 runs/58 models/27 commits; OpenCode 2310 (415 roots,1895 children,36 legacy dupes dropped,14 running jobs); Codex 4247 threads (701 usage parsed, 709/711 rollouts; token_used excluded); cost $168.328961 partial 309/2310, 2001 UNKNOWN; quality receipts 0 -> NOT_RUN; X2B-69 benchmark ingested n=1 DevOps; source status OK/PARTIAL/NOT_RUN/MISSING documented."
+    },
+    {
+      "id": "EV-V4-BASELINE-RECON",
+      "kind": "read-only-baseline-reconciliation",
+      "task_id": "GOV-00",
+      "project": "AlphaDev",
+      "status": "DONE_READ_ONLY",
+      "source_sha": "dbbcb71822effe3149379c2e00f9b9238343a04a",
+      "evidence_path": "/private/var/folders/y8/615f29r920b7rjkmk6lz6lfh0000gn/T/opencode/v4-baseline-reconciliation-20261223/",
+      "key_files": [
+        "REPORT.md",
+        "baseline.json"
+      ],
+      "notes": "Verified AlphaDev dbbcb71 clean; X2B shared checkout ce25f36d dirty/behind prior live ecc47160; 4Prime app 65a5fb24/design 5be006b4 refs only, site local UNKNOWN; no live DB/coverage/API queries; identified stale canonical baselines and missing canon/contract/architecture/coverage governance; owner/runtime blockers preserved."
+    },
+    {
+      "id": "EV-AD01-ARCH-V4",
+      "kind": "architecture-governance-implementation",
+      "task_id": "AD-01-ARCH V4",
+      "project": "AlphaDev",
+      "status": "DONE_LOCAL_PASS",
+      "source_sha": "dbbcb71822effe3149379c2e00f9b9238343a04a",
+      "candidate_sha": "cbd1a9e",
+      "evidence_path": "/private/var/folders/y8/615f29r920b7rjkmk6lz6lfh0000gn/T/opencode/v4-ad-01-arch-evidence-20261223/",
+      "key_files": [
+        "alphadev-baseline-receipt.json",
+        "x2b-probe-receipt.json",
+        "4prime-probe-receipt.json",
+        "probe-summary.json"
+      ],
+      "notes": "contracts/engineering-architecture.schema.json + tools/architecture_governance.py + 18 tests PASS; profiles backend-hexagonal/frontend/documentation/utility; AlphaDev baseline 82 files/194 edges FAIL with existing cycles (document_maintenance<->document_worker, harness init<->coordinator) and release_smoke application->scripts import; X2B native architecture gate PASS but generic probe PARTIAL (721 unmapped); 4Prime assumed frontend profile diagnostic FAIL (not approved canon); external repos untouched."
+    },
+    {
+      "id": "EV-AD01-DB-V4",
+      "kind": "database-governance-implementation",
+      "task_id": "AD-01-DB V4",
+      "project": "AlphaDev",
+      "status": "DONE_LOCAL_PASS_LIVE_NOT_RUN",
+      "source_sha": "dbbcb71822effe3149379c2e00f9b9238343a04a",
+      "candidate_sha": "e824f52",
+      "evidence_path": "/private/var/folders/y8/615f29r920b7rjkmk6lz6lfh0000gn/T/opencode/v4-ad-01-db-evidence-20261223/",
+      "key_files": [
+        "x2b-database-governance-probe-20261223.json"
+      ],
+      "notes": "contracts/database-governance.schema.json + tools/database_governance.py + 15 tests PASS; generic/financial profiles, migration ordering/upgrade/catalog drift/destructive approval/financial checks; X2B static probe: migrations.ts sha256 97ec13a3..., PG46/source44, 46 contiguous files/manifest hash match; 24 wrapped/22 unwrapped, 82 destructive static findings, 62 parse warnings; no live/reproduced catalog/DSN -> UNKNOWN/NOT_RUN; no DB migration executed."
+    },
+    {
+      "id": "EV-AD02-CONTRACT-V4",
+      "kind": "canon-contract-registry-implementation",
+      "task_id": "AD-02-CONTRACT V4",
+      "project": "AlphaDev",
+      "status": "DONE_LOCAL_PASS",
+      "source_sha": "dbbcb71822effe3149379c2e00f9b9238343a04a",
+      "candidate_sha": "3680b0c",
+      "evidence_path": "/private/var/folders/y8/615f29r920b7rjkmk6lz6lfh0000gn/T/opencode/v4-ad-02-contract-evidence-20261223/",
+      "key_files": [
+        "SUMMARY.md",
+        "alpha-wiki-registry.json",
+        "discovery-summary.json",
+        "x2b-summary.json",
+        "4prime-summary.json"
+      ],
+      "notes": "contracts/canon-registry.schema.json + tools/canon_registry.py + 26 tests (1 skip system Python no PyYAML; 26/26 with runtime PyYAML); idempotent discovery/validation/OpenAPI breaking+additive diff/event schema/stale refs/exceptions; AlphaWiki 51 records (39 yaml_policy, 4 JSON Schema, 7 ADR, 1 AGENTS), owners/consumers UNKNOWN/UNRESOLVED; X2B read-only dirty sample 295 records; 4Prime clean-clone probes; secret/large files skipped; CI enforcement pending."
+    },
+    {
+      "id": "EV-AD06-COVERAGE-V4",
+      "kind": "coverage-governance-implementation",
+      "task_id": "AD-06-COVERAGE V4",
+      "project": "AlphaDev",
+      "status": "DONE_LOCAL_PASS_REAL_PROJECT_COVERAGE_NOT_RUN",
+      "source_sha": "dbbcb71822effe3149379c2e00f9b9238343a04a",
+      "candidate_sha": "109e579",
+      "evidence_path": "/private/var/folders/y8/615f29r920b7rjkmk6lz6lfh0000gn/T/opencode/v4-ad-06-coverage-evidence-20261223/",
+      "key_files": [
+        "EVIDENCE_MANIFEST.json",
+        "README.md",
+        "alpha-wiki-coverage-governance-module.coverage-receipt.json",
+        "alphadev-full-coverage.status.receipt.json",
+        "x2b-coverage.status.receipt.json",
+        "4prime-coverage.status.receipt.json"
+      ],
+      "notes": "contracts/coverage-receipt.schema.json + tools/coverage_governance.py + 25 tests PASS; coverage.py JSON/Cobertura/LCOV, line/branch/changed-line, exact/stale SHA, dedupe, weighted aggregation, thresholds 80/75/90, regression, critical/exclusions; real module-scoped coverage.py report for tool: 1533/2187 lines=70.1%, 762/1258 branches=60.57% -> gate FAIL honestly; full AlphaDev/X2B/4Prime NOT_RUN; fixtures clearly labeled synthetic."
+    },
+    {
+      "id": "EV-AD07-DATA-V4",
+      "kind": "governance-telemetry-read-model-implementation",
+      "task_id": "AD-07-DATA V4",
+      "project": "AlphaDev",
+      "status": "DONE_LOCAL_PASS_FIXTURE_ONLY",
+      "source_sha": "dbbcb71822effe3149379c2e00f9b9238343a04a",
+      "candidate_sha": "36bf4bb",
+      "evidence_path": "/private/var/folders/y8/615f29r920b7rjkmk6lz6lfh0000gn/T/opencode/v4-ad-07-data-evidence-20261223/",
+      "key_files": [
+        "README.md",
+        "governance-telemetry.sample.json",
+        "governance-telemetry.sample.txt"
+      ],
+      "notes": "contracts/governance-telemetry.schema.json + tools/governance_data.py + 11 tests PASS; normalized entities canon/contract/architecture/schema/migration/coverage/governance/evidence; provenance/digest dedupe/freshness/stale/wrong-candidate exclusion/weighted coverage/lineage UNRESOLVED; raw future scoring fields only no composite ranking; synthetic fixtures only; persistence/API/UI/live adapters pending."
+    },
+    {
+      "id": "EV-AD01-MODULAR-V5",
+      "kind": "bounded-context-modularization-implementation",
+      "task_id": "AD-01-MODULAR V5",
+      "project": "AlphaDev",
+      "status": "DONE_LOCAL_PASS_DEBT_OPEN",
+      "source_sha": "dbbcb71822effe3149379c2e00f9b9238343a04a",
+      "candidate_sha": "7db4db2",
+      "evidence_path": "/private/var/folders/y8/615f29r920b7rjkmk6lz6lfh0000gn/T/opencode/v5-ad-01-modular-evidence-20261223/",
+      "key_files": [
+        "current-graph.json",
+        "check.json",
+        "check-output.txt"
+      ],
+      "notes": "contracts/module-architecture.schema.json + architecture/{module-boundaries,dependency-baseline}.json + tools/module_architecture.py + 17 tests PASS; target 11 repos proposed_not_created; initial inventory 82 modules/164 edges/7 external deps/6 baseline violations; after governance module registrations current baseline 89 modules/164 edges/6 violations (1 module cycle document_maintenance<->document_worker, 1 context cycle governance<->wiki, 4 forbidden cross-context edges), 0 new; solid_compliance_percentage null; hidden factory planner path risk; no physical repo split."
+    },
+    {
+      "id": "EV-AD01-DATA-BOUNDARIES-V5",
+      "kind": "modular-postgresql-boundaries-implementation",
+      "task_id": "AD-01-DATA-BOUNDARIES V5",
+      "project": "AlphaDev",
+      "status": "DONE_LOCAL_PASS_DISPOSABLE_REPLAY",
+      "source_sha": "dbbcb71822effe3149379c2e00f9b9238343a04a",
+      "candidate_sha": "de1aba7",
+      "evidence_path": "/private/var/folders/y8/615f29r920b7rjkmk6lz6lfh0000gn/T/opencode/v5-ad-01-data-boundaries-evidence-20261223/",
+      "key_files": [
+        "receipt.json"
+      ],
+      "notes": "contracts/data-ownership.schema.json + database/alphadev/** + tools/data_boundaries.py + 11 tests PASS; 8 module schemas, 37 tables, 15 read-only views, 8 NOLOGIN roles; ownership matrix/ERD/backup notes; disposable PostgreSQL 15.17 replay 21/21 PASS (2 role/schema + 8 migrations + grants; 12 cross-module write/read denials; idempotency; deferred ACCEPT integrity; analytics projection consistency) cluster stopped/removed; no existing/live DB touched; docs/architecture/AD-01-DATA-BOUNDARIES.md; application to Stage/prod pending owner."
+    },
+    {
+      "id": "EV-AD03-MULTIREPO-V5",
+      "kind": "release-bom-multirepo-implementation",
+      "task_id": "AD-03-MULTIREPO V5",
+      "project": "AlphaDev",
+      "status": "DONE_LOCAL_VALIDATOR_PLATFORM_CANDIDATE_NOT_RUN",
+      "source_sha": "dbbcb71822effe3149379c2e00f9b9238343a04a",
+      "candidate_sha": "cf07d04",
+      "evidence_path": "/private/var/folders/y8/615f29r920b7rjkmk6lz6lfh0000gn/T/opencode/v5-ad-03-multirepo-evidence-20261223/",
+      "key_files": [
+        "REPORT.md",
+        "tests-results.txt",
+        "plan-extraction.json",
+        "extraction-candidate.json",
+        "validation-draft-receipt.json",
+        "validation-rc-fixture-receipt.json"
+      ],
+      "notes": "contracts/release-bom.schema.json + tools/release_bom.py + 23 tests PASS; draft/RC validation, component/contract/database compatibility, artifact sha256 digests, stale integration receipt/acceptance rejection, extraction plan; local factory/ extraction candidate preserved 25/25 commits with exact messages in temp, main untouched/unchanged; all 11 target repos proposed not created; no remote push/CI setup; fixture artifacts synthetic; real platform candidate/release acceptance NOT_RUN."
     }
   ]
 }

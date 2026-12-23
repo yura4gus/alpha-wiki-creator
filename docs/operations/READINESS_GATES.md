@@ -116,3 +116,28 @@ Track H; final master spec is roadmap §34.13. P0 is Unified Standard + System I
 Native + Quality Qualification + Native Telemetry; P1 AlphaDev Analytics + Model Intelligence;
 P2 standalone Control Center deferred. Existing blockers (Railway EX-02, live Omni EX-02, ITSPlan
 API 401, MR !429 failure, incomplete A2/A3/preflight) remain in force.
+
+
+## Engineering Governance Core & Modular Architecture gates (V4/V5)
+
+Scope/architecture: `docs/roadmap-execution.md` §34.14; backlog Track I. These gates extend the
+existing AD-G1–G8/M0–M5 ledger rather than replacing it or creating a parallel quality system.
+Statuses are component/local evidence unless stated; `LOCAL_PASS` is not CI/Stage/Production pass.
+
+| Gate | Requirement | Current status (2026-12-24) |
+|---|---|---|
+| GOV-G1 | Git-native canon & contract registry discovers/validates real artifacts and detects breaking/stale contracts | **LOCAL_PASS / INTEGRATION_PENDING** — `3680b0c`; 26 tests PASS (26/26 with PyYAML runtime, 1 skip system Python); AlphaWiki 51 records, owners/consumers `UNKNOWN/UNRESOLVED`; X2B/4Prime read-only probes only; CI enforcement not wired |
+| GOV-G2 | Architecture dependency rules detect forbidden imports, cycles, leakage and scoped exceptions | **LOCAL_VALIDATOR_PASS / BASELINE_FAIL** — `cbd1a9e`; 18 tests PASS; AlphaDev actual baseline FAIL with existing debt (`document_maintenance↔document_worker`, harness cycle, `release_smoke.py` forbidden application→scripts); X2B native check PASS / generic probe PARTIAL; 4Prime assumed-profile FAIL diagnostic; no approved project exceptions yet |
+| GOV-G3 | SQL Database First validation, migration compatibility and runtime drift | **LOCAL_STATIC_PASS / LIVE_NOT_RUN** — `e824f52`; 15 tests PASS; X2B 46 versions/files + manifest hashes match registry, static probe found 22 unwrapped/82 destructive/unapproved findings; no live/reproduced catalog or DSN → runtime `UNKNOWN`; V46 activation untouched |
+| GOV-G4 | Module-owned PostgreSQL schemas, roles, migration replay and cross-module write restrictions | **LOCAL_DISPOSABLE_REPLAY_PASS / LIVE_NOT_RUN** — `de1aba7`; 11 tests PASS; 8 schemas/37 tables/15 views/8 NOLOGIN roles; disposable PostgreSQL 15.17 replay 21/21 PASS (12 cross-module denials, idempotency, deferred acceptance integrity, analytics projection), temp cluster deleted; Stage/Production not applied |
+| GOV-G5 | Real test coverage collection/validation with exact SHA, thresholds, regression and exclusions | **LOCAL_COLLECTOR_PASS / REAL_COVERAGE_NOT_RUN** — `109e579`; 25 tests PASS; real module-scoped coverage of collector tool 70.1% line / 60.57% branch → gate FAIL honestly; full AlphaDev/X2B/4Prime reports absent (`NOT_RUN`); no CI threshold wiring yet |
+| GOV-G6 | Governance telemetry read model with provenance/dedupe/freshness/UNKNOWN semantics | **LOCAL_FIXTURE_PASS / LIVE_ADAPTER_NOT_RUN** — `36bf4bb`; 11 tests PASS; synthetic fixtures only; no DB/API/UI integration; no composite scoring/ranking |
+| GOV-G7 | Bounded contexts, actual dependency graph, baseline ratchet and repository extraction plan | **LOCAL_RATCHET_PASS / DEBT_OPEN** — `7db4db2` + boundary registrations through `d15bc5b`; 17 tests PASS; 89 modules/164 internal edges/7 external deps; 6 baseline violations visible, 0 new; 11 proposed target repos not created; dependencies/debt block extraction; SOLID policy wave in progress |
+| GOV-G8 | Multi-repository release BOM, compatibility/digest validation and local extraction proof | **LOCAL_VALIDATOR_PASS / PLATFORM_CANDIDATE_NOT_RUN** — `cf07d04`; 23 tests PASS; draft/RC fixture valid, invalid BOM/digest/stale receipt rejected; local `factory/` extraction candidate preserved 25/25 commits in temp; no remote repos/push; real platform candidate/integration receipt NOT_RUN |
+| GOV-G9 | Unified project standard, CI gates, canon-aware context/continuity, governance console | **IN_PROGRESS** — wave-2 sessions in isolated worktrees; results not yet integrated/reviewed; no PASS claimed |
+| GOV-G10 | Independent architecture qualification and platform qualification | **NOT_RUN / IN_PROGRESS HARNESS** — AD-08-ARCH-QA session pending; architecture qualification cannot pass from docs/folders/individual pipelines; `CONTROLLED_OPERATIONAL_READY` NOT ACHIEVED |
+
+Non-negotiable rules for GOV gates: exact SHA/evidence; `UNKNOWN` is not zero; `NOT_RUN` is not
+PASS; historical/offline PASS is not current/live PASS; component PASS is not integrated/platform
+PASS; no fabricated coverage/SOLID percentage; no live repo/DB/Stage/Railway/X-Plan writes without
+owner approval. Existing EX-01/EX-02 and MR/V46/LVH blockers remain in force.

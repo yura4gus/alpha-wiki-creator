@@ -2463,3 +2463,60 @@ Task lifecycle: `BACKLOG / READY / IN_PROGRESS / IN_REVIEW / VERIFIED / ACCEPTED
 #### Final DoD (Controlled Operational Ready)
 
 Unified standard connects real projects (one setup/flow/code rules/CI/prompts/minimal config); working Agent Factory/Agent Ops/OpenFlowKit/Temporal with automatic task binding and recovery; Alpha-Wiki current context, architecture decisions, multi-session continuity, knowledge feedback, known-error prevention; working Harness² independent acceptance, first-pass/rework tracking, real multi-session benchmarks, X2B business acceptance, 4Prime product acceptance, QUAL-05–13 evidence; X-Plan primary operator control plane with tasks linked to agents/code/verifications and blockers with owners/next actions; no second task manager; real analytics data for projects/agents/git/models/quality with correct aggregation/evidence navigation/basic AlphaDev Analytics MVP. This is a plan/contract correction, not evidence of achieved qualification; current gates remain as recorded in `docs/operations/READINESS_GATES.md`.
+
+
+### 34.14 Engineering Governance Core & Modular Architecture (V4/V5)
+
+Date: 2026-12-24. V4 (Engineering Governance Core) and V5 (Modular Architecture & SOLID) extend
+§34.11–34.13 without replacing them: preserve all existing task IDs, audits, evidence, commits and
+runtime blockers; no new remote repositories, production/Stage/DB mutations or task manager.
+Execution principle remains **STANDARDIZE → REUSE → SIMPLIFY → INTEGRATE → VERIFY** and Quality First.
+AlphaDev applies the same canon to itself (`AGENTS.md` Engineering Governance Core & Modular
+Architecture Canon) and managed projects.
+
+#### Logical architecture and sources of truth
+
+- **Git** owns versioned canons/policies, OpenAPI/event contracts, architecture rules, SQL design/migrations and ADRs.
+- **X-Plan/ITSPlan** remains the only writable task/backlog authority; local schemas store external refs only.
+- **AlphaWiki** indexes/retrieves versioned context with source SHA/hash; retrieved historical content cannot silently override current Git canon.
+- **PostgreSQL** stores normalized module-owned facts/receipts: schemas `core`, `governance`, `factory`, `context`, `knowledge`, `quality`, `analytics`, `integrations`; one cluster initially; cross-module writes restricted by roles/grants.
+- **Engineering Governance Core** is a logical layer over existing components: canon/contract registry, architecture/SOLID checks, SQL/migration/drift checks, coverage governance, context binding/continuity, independent gates and release BOM. No separate microservice per module.
+- **Target 11 GitLab repositories** (`alphadev-platform`, `alphadev-contracts`, `alphadev-core`, `alphadev-governance`, `alphadev-agent-factory`, `alphadev-context`, `alpha-wiki-creator`, `alphadev-quality`, `alphadev-analytics`, `alphadev-console`, `alphadev-integrations`) are proposed logical targets only; physical extraction follows ownership/contracts/admission (M0–M5 mapping: inventory/preservation → boundaries → public contracts → internal isolation → repository extraction → platform integration). No repo created or pushed.
+- **Release BOM** pins component versions/Git SHAs/artifact digests/contract/database revisions/acceptance evidence; individual component pipelines are not platform qualification.
+
+#### Implemented local foundation (integrated on `main`)
+
+| Task | Integrated commit | Capability / verified local result | Honest gaps |
+|---|---|---|---|
+| AD-01-ARCH V4 | `cbd1a9e` | `tools/architecture_governance.py`, schema/profiles (`backend-hexagonal` default + frontend/docs/utility), AST/Python+JS import graph, cycles/layer/domain-leak checks, scoped exceptions, exact SHA receipts; 18 tests PASS | AlphaDev utility baseline FAILs with existing debt (module cycles `document_maintenance↔document_worker`, `harness/__init__↔coordinator`; `release_smoke.py` imports `scripts.*`); X2B native check PASS but generic probe PARTIAL; 4Prime probe FAIL under assumed profile (not approved canon) |
+| AD-01-DB V4 | `e824f52` | `tools/database_governance.py`, generic/financial profiles, migration ordering/compatibility, expected/reproduced/observed catalog fingerprint + drift, destructive-approval policy, financial writer/RLS/grant checks; 15 tests PASS | X2B static probe only: registry `97ec13a3…` PG46/source44, manifest `d8999daa…`, 46 SQL files hashes match; 24 wrapped/22 unwrapped, 82 destructive static findings, 62 parse warnings; no live/reproduced catalog/DSN → live `NOT_RUN/UNKNOWN`; V46 not executed |
+| AD-02-CONTRACT V4 | `3680b0c` | `tools/canon_registry.py`, `alphadev.canon-registry/1`, deterministic discovery/validation, OpenAPI breaking/additive diff, event schema compat, stale refs, exception lifecycle; 26 tests PASS (system Python skips one PyYAML case; 26/26 with runtime PyYAML) | AlphaWiki sample 51 records (39 yaml, 4 JSON Schema, 7 ADR, 1 AGENTS); owners/consumers default UNKNOWN/UNRESOLVED; YAML validation requires PyYAML runtime; X2B/4Prime probes read-only only (X2B checkout dirty); CI enforcement/telemetry wiring pending |
+| AD-06-COVERAGE V4 | `109e579` | `tools/coverage_governance.py`, `alphadev.coverage-receipt/1`, coverage.py JSON/Cobertura/LCOV parsing, line/branch/changed-line, exact/stale SHA, dedupe, weighted aggregation, thresholds 80/75/90, regression/critical/exclusions; 25 tests PASS | Real module-scoped coverage of `tools/coverage_governance.py`: line 70.1% (1533/2187), branch 60.57% (762/1258) → gate FAIL honestly; full AlphaDev/X2B/4Prime coverage NOT_RUN; CI wiring pending |
+| AD-07-DATA V4 | `36bf4bb` | `tools/governance_data.py`, `alphadev.governance-telemetry/1` normalized read model (canon/contract/architecture/schema/migration/coverage/governance/evidence), provenance/dedupe/freshness/stale-candidate handling, raw future-scoring inputs only; 11 tests PASS | Synthetic fixtures only; no PostgreSQL persistence/API/UI/live adapters yet; no quality/coverage real receipts; no scoring/ranking implemented |
+| AD-01-MODULAR V5 | `7db4db2` (+ boundary mapping `21befc7`, `156878d`, `d15bc5b`) | `tools/module_architecture.py`, bounded contexts/ownership map, target 11-repo map proposed-only, measured dependency graph/ratchet; 17 tests PASS; current inventory 89 Python modules, 164 internal edges, 7 third-party deps; baseline 6 violations (1 module cycle `document_maintenance↔document_worker`, 1 context cycle governance↔wiki, 4 forbidden cross-context edges), 0 new; `solid_compliance_percentage=null` | Existing debt visible; governance↔wiki cycle and hidden Factory `xplan._planner` file-path load block extraction; target repos not created; AD-02-SOLID wave in progress |
+| AD-01-DATA-BOUNDARIES V5 | `de1aba7` | `database/alphadev/**`: 8 module schemas, 37 tables, 15 read-only views, 8 NOLOGIN roles, ownership matrix/ERD, migrations/grants; `tools/data_boundaries.py`; 11 tests PASS; disposable PostgreSQL 15.17 replay PASS 21/21 (12 cross-module writes/reads denied, idempotency/deferred acceptance integrity/analytics projection checks), temp cluster removed | Not applied to Stage/production/existing DB; live backfill/migration runner integration and backup/restore execution pending; target PostgreSQL 15+ verified later |
+| AD-03-MULTIREPO V5 | `cf07d04` | `tools/release_bom.py`, `alphadev.release-bom/1` draft/RC validation, component/contract/database compatibility, artifact digest verification, stale receipt rejection, plan-extraction; 23 tests PASS; local `factory/` extraction candidate in temp preserved 25/25 commits, main untouched | Remote repos/protections/packages/push pending owner; LVH pointer unresolved; compatibility matrix/fixture artifacts synthetic; real assembled platform candidate and integration receipt NOT_RUN |
+
+#### Wave 2 dispatched (isolated worktrees from `d15bc5b`, results pending at time of record)
+
+AD-02-SOLID V5 (`ses_d5b1be1d5ffeWztciu8rLv6f3J`), AD-02-STD V4
+(`ses_d5b1be146ffe19Z2kpdYTNjFru`), AD-03-CI V4 (`ses_d5b1be102ffeeWXtgFpVYi18B7`),
+AD-04/05 CONTEXT V4 (`ses_d5b1be046ffe06BBpoVn1Vtfde`), AD-07-UI V4
+(`ses_d5b1bdff1ffe8LCPsgGUca2v0N`), AD-08-ARCH-QA V5 (`ses_d5b1bdfefffeLwLRoRLwTNJgpa`).
+Final statuses/commits/evidence must be recorded in backlog/evidence index after controller review;
+no wave-2 PASS is claimed by dispatch.
+
+#### Gates / blockers
+
+- Local governance validators are component/local evidence only; `CONTROLLED_OPERATIONAL_READY` is
+  **NOT ACHIEVED** and architecture/platform qualification is **NOT RUN/INSUFFICIENT_EVIDENCE** until
+  wave-2 integration, independent qualification and real project evidence complete.
+- Existing debt remains open: AlphaDev governance↔wiki coupling, `document_maintenance↔document_worker`
+  cycle, hidden Factory planner file-path coupling, no full project coverage receipts, missing
+  event contracts/owners/consumers metadata, OpenAPI version drift in X2B, no live DB catalog.
+- Owner/runtime blockers unchanged: Railway/Temporal EX-02 (0 pollers), Harness²/Omni, ITSPlan API
+  401 EX-01, no 4Prime ITSPlan project, X2B-69/MR !449, MR !429 conflicts/failed validate,
+  4Prime MR !25 review, V46 signed inputs, LVH unresolved. No live resources modified.
+- Priority order: P0 integrate wave 2 + fix/qualify governance gates + real coverage/SQL/contract
+  receipts + independent architecture/quality qualification; P1 AlphaDev Console/analytics views;
+  P2 agent performance scoring/adaptive routing (collect raw data only now).

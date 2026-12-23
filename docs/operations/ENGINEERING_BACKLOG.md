@@ -163,3 +163,32 @@ Rules: no duplicate task manager/backlog/roadmap; no second analytics DB/service
 provider writes from audits; `UNKNOWN` not zero; preserve historical X2B-69 results; P0 standard +
 integration + X-Plan Native + quality qualification + native telemetry; P1 Analytics/Model
 Intelligence; P2 standalone Control Center deferred.
+
+## Track I — Engineering Governance Core & Modular Architecture (GOV, V4/V5)
+
+V4/V5 follow-up implementations extend Track H without replacing earlier task IDs/statuses;
+scope/architecture/gates are in `docs/roadmap-execution.md` §34.14 and AGENTS.md canon. All commits
+are local on `main` (not pushed); remote/live/production actions remain owner-gated.
+
+| ID | Task | Status (2026-12-24) | Evidence / outcome |
+|---|---|---|---|
+| GOV-00 | V4 baseline reconciliation (read-only) | **DONE** | `ses_d5b583194ffeRctT5FVPZrhOMY`; `/private/var/folders/y8/615f29r920b7rjkmk6lz6lfh0000gn/T/opencode/v4-baseline-reconciliation-20261223/{REPORT.md,baseline.json}`: AlphaDev `dbbcb71` clean; X2B checkout `ce25f36d` dirty vs prior live `ecc47160` (remote UNKNOWN); 4Prime app `65a5fb24`/design-system `5be006b4`, site local UNKNOWN; no live DB/coverage; stale docs aligned in this record |
+| AD-01-ARCH V4 | Architecture governance profiles/validator | **DONE local** | `ses_d5b5832e9ffe9fqyLfbgBnog7B`; `cbd1a9e`; `contracts/engineering-architecture.schema.json`, `tools/architecture_governance.py`, 18 tests PASS; real AlphaDev baseline FAIL (existing cycles/leak), X2B native PASS/generic PARTIAL, 4Prime probe diagnostic FAIL; evidence `v4-ad-01-arch-evidence-20261223/` |
+| AD-01-DB V4 | SQL migration/schema/drift governance | **DONE local / live NOT_RUN** | `ses_d5b5832dcffexaGER4uMM4ncly`; `e824f52`; `contracts/database-governance.schema.json`, `tools/database_governance.py`, 15 tests PASS; X2B static probe registry `97ec13a3…` PG46/source44, manifest `d8999daa…`, 46 SQL hashes match, 24 wrapped/22 unwrapped, 82 destructive static findings; no live catalog/DSN; evidence `v4-ad-01-db-evidence-20261223/` |
+| AD-02-CONTRACT V4 | Git-native canon & contract registry | **DONE local / integration pending** | `ses_d5b5832ceffeceBHK1G4CR0D7n`; `3680b0c`; `contracts/canon-registry.schema.json`, `tools/canon_registry.py`, 26 tests PASS (1 skip system PyYAML; 26/26 runtime PyYAML); AlphaWiki 51 records, owners/consumers UNKNOWN/UNRESOLVED; X2B/4Prime read-only samples; evidence `v4-ad-02-contract-evidence-20261223/` |
+| AD-06-COVERAGE V4 | Coverage collector/governance | **DONE local / real project coverage NOT_RUN** | `ses_d5b5832cdffeRGRz7UQFVyShS7`; `109e579`; `contracts/coverage-receipt.schema.json`, `tools/coverage_governance.py`, 25 tests PASS; module-scoped actual coverage of tool 70.1% line/60.57% branch gate FAIL honestly; full AlphaDev/X2B/4Prime NOT_RUN; evidence `v4-ad-06-coverage-evidence-20261223/` |
+| AD-07-DATA V4 | Governance telemetry read model | **DONE local / fixture only** | `ses_d5b583197ffe2U1apbPdZjhVY7`; `36bf4bb`; `contracts/governance-telemetry.schema.json`, `tools/governance_data.py`, 11 tests PASS; provenance/dedupe/freshness/stale handling, raw scoring inputs only, no scoring; synthetic sample evidence `v4-ad-07-data-evidence-20261223/`; DB/API/UI wiring pending |
+| AD-01-MODULAR V5 | Bounded contexts/repository decomposition | **DONE local / repos not created** | `ses_d5b51a0baffeiLzBcvIvTg3Fh8`; `7db4db2` (+ `21befc7`,`156878d`,`d15bc5b`); `contracts/module-architecture.schema.json`, `architecture/{module-boundaries,dependency-baseline}.json`, `tools/module_architecture.py`, 17 tests PASS; inventory now 89 modules/164 edges/7 external deps/6 baseline violations; target 11 repos proposed; risks governance↔wiki cycle + hidden Factory planner file load; evidence `v5-ad-01-modular-evidence-20261223/` |
+| AD-01-DATA-BOUNDARIES V5 | Modular PostgreSQL architecture/ownership | **DONE local / not applied live** | `ses_d5b519e1fffeliqftAa7DMzddB`; `de1aba7`; `contracts/data-ownership.schema.json`, `database/alphadev/**`, `tools/data_boundaries.py`, 11 tests PASS; 8 schemas/37 tables/15 views/8 roles; disposable PG 15.17 replay 21/21 PASS incl. 12 cross-module denials, idempotency, deferred acceptance integrity, analytics projection; temp cluster removed; evidence `v5-ad-01-data-boundaries-evidence-20261223/receipt.json` |
+| AD-03-MULTIREPO V5 | Multi-repo release BOM/extraction | **DONE local validator / platform candidate NOT_RUN** | `ses_d5b519e1dffe7iTchJCRqGscoY`; `cf07d04`; `contracts/release-bom.schema.json`, `tools/release_bom.py`, 23 tests PASS; draft/RC fixtures validate, invalid cases reject; local extraction proof `factory/` → `candidate-alphadev-agent-factory` 25/25 commits preserved, main untouched; no remote repos/push; evidence `v5-ad-03-multirepo-evidence-20261223/` |
+| AD-02-SOLID V5 | SOLID/Hexagonal policy + adapter contracts | **IN_PROGRESS** | `ses_d5b1be1d5ffeWztciu8rLv6f3J`; worktree `v5-ad-02-solid-20261224`; pending integration/review |
+| AD-02-STD V4 | Project setup/bootstrap/adoption standard | **IN_PROGRESS** | `ses_d5b1be146ffe19Z2kpdYTNjFru`; worktree `v5-ad-02-std-20261224`; pending integration/review |
+| AD-03-CI V4 | Governance gates in existing CI | **IN_PROGRESS** | `ses_d5b1be102ffeeWXtgFpVYi18B7`; worktree `v5-ad-03-ci-20261224`; pending integration/review |
+| AD-04/05 V4 | Canon-aware context assembly/continuity | **IN_PROGRESS** | `ses_d5b1be046ffe06BBpoVn1Vtfde`; worktree `v5-ad-04-05-context-20261224`; pending integration/review |
+| AD-07-UI V4 | AlphaDev Console four screens/governance views | **IN_PROGRESS** | `ses_d5b1bdff1ffe8LCPsgGUca2v0N`; worktree `v5-ad-07-ui-20261224`; pending integration/review |
+| AD-08-ARCH-QA V5 | Independent architecture qualification | **IN_PROGRESS / qualification NOT_RUN** | `ses_d5b1bdfefffeLwLRoRLwTNJgpa`; worktree `v5-ad-08-arch-qa-20261224`; independent verdict pending; platform/Controlled Operational Ready not claimed |
+
+Baseline reconciliation doc alignment and this Track I are documentation changes, not qualification
+results; after wave-2 integration rerun checks, update evidence index/gates and append final
+statuses. All prior owner/runtime blockers (EX-01/EX-02, MRs, V46, LVH, full coverage, live DB catalog)
+remain open.

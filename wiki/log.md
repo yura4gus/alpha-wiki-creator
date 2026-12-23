@@ -111,3 +111,5 @@
 ## [2026-12-23] document-update | Adopt AlphaDev V1 correction: X-Plan as Engineering Control Center, AlphaDev Analytics P1 four-screen analytics, unified engineering standard P0, AD-01..08/A07.1..7 backlog, QUAL-12 scope revised, standalone Control Center P2 deferred; record in-progress audits | documents=`AGENTS.md`, `docs/README.md`, `docs/roadmap-execution.md` | change=fab25d21ddd808d3276f
 
 ## [2026-12-23] document-update | Adopt final AlphaDev V1 Unified Engineering Platform master specification: X-Plan Operations, AlphaDev Analytics P1, existing stack reuse, engineering flow, AD-01..08/M0-M5, Quality First, lifecycle/reporting; record active AD-01/08 and AD-04 audits and update canonical operations docs | documents=`AGENTS.md`, `docs/roadmap-execution.md` | change=350c8f48e31022ebbf5a
+
+## [2026-12-24] document-update | Register V4/V5 Engineering Governance Core and modular architecture canon, integrated local validators, gates, backlog, evidence and reconciled baseline | documents=`AGENTS.md`, `docs/roadmap-execution.md` | change=338cdd5e624fdad810d0

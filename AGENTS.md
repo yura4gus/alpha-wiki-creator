@@ -47,6 +47,63 @@ AlphaDev V1 is the final consolidated engineering platform specification (owner 
 - **Runtime:** use existing Alpha-Wiki, Agent Factory, Agent Ops, OpenFlowKit, Harness², Temporal, Document Worker, X-Plan, OpenCode/Codex, GitLab/GitHub, PostgreSQL, Railway, native Git/search; SCIP optional and SpannerCG optional only after integrity qualification. No duplicate infrastructure or second sources of truth.
 - **Status/reporting:** task lifecycle `BACKLOG/READY/IN_PROGRESS/IN_REVIEW/VERIFIED/ACCEPTED/BLOCKED`; verification `NOT_RUN/LOCAL_PASS/CI_PASS/STAGE_PASS/PRODUCTION_PASS/UNKNOWN/STALE`; never conflate agent completion/CI pass/merge with acceptance or production; `UNKNOWN` is not zero; LOC/commits/tokens/agents are not quality proof.
 
+## Engineering Governance Core & Modular Architecture Canon (V4/V5)
+
+AlphaDev applies this canon to itself and managed projects. Canonical scope/status:
+`docs/roadmap-execution.md` §34.14, `docs/operations/ENGINEERING_BACKLOG.md` Track I,
+`docs/operations/READINESS_GATES.md` GOV gates, `architecture/module-boundaries.json`,
+`database/alphadev/README.md`. Git is authoritative for canons/contracts/SQL design; X-Plan
+remains sole task authority; AlphaWiki indexes/retrieves versioned context; PostgreSQL stores
+normalized facts/receipts; AlphaDev Console is read-only. No new infrastructure/DB/service/repo
+is created without proven necessity and required admission.
+
+### Architecture
+
+1. Follow the approved project architecture profile; Hexagonal/Clean Architecture is the default backend profile, with lighter profiles for frontend, documentation and utility repositories.
+2. Keep domain independent of database, HTTP, Temporal, providers and other infrastructure; express application use cases through explicit ports; implement external integrations in adapters; compose/inject in bootstrap roots.
+3. Preserve bounded contexts and module ownership; do not bypass public module contracts, introduce circular dependencies, or create unnecessary microservices/shared packages.
+4. Enforce dependency direction and boundaries with executable architecture tests and an explicit baseline ratchet; existing debt stays visible and new unauthorized violations fail.
+5. Proposed target repositories (`alphadev-platform`, `alphadev-contracts`, `alphadev-core`, `alphadev-governance`, `alphadev-agent-factory`, `alphadev-context`, `alpha-wiki-creator`, `alphadev-quality`, `alphadev-analytics`, `alphadev-console`, `alphadev-integrations`) are logical targets until ownership/contracts and owner approval exist; no physical split or remote creation by implication.
+
+### SOLID
+
+6. S — maintain single responsibility and high cohesion; one primary reason to change per module/class.
+7. O — extend behavior through stable abstractions/extension points where justified, without rewriting core policy.
+8. L — implementations of one interface preserve its declared behavioral contract; verify with shared adapter contract tests.
+9. I — keep interfaces focused on consumer requirements; split oversized abstractions.
+10. D — business logic depends on abstractions, not concrete infrastructure; wiring belongs in composition roots.
+11. Also apply DRY without a giant shared library, KISS, YAGNI, separation of concerns, high cohesion/low coupling. Separate deterministic checks from qualitative review; never fabricate a SOLID compliance percentage.
+
+### Database
+
+12. Design domain model, invariants, ERD and SQL schema before dependent implementation; Git owns versioned SQL/migration contracts.
+13. Each module owns its logical schema, migrations and roles; do not write another module's owned tables without an explicitly approved contract/API/event path.
+14. Validate migration ordering/replay, upgrade compatibility, expected/reproduced/observed schema, catalog fingerprints, constraints/indexes/functions/grants and runtime drift.
+15. Preserve transaction boundaries, financial/domain invariants and least-privilege grants; one PostgreSQL cluster initially; no production/stage mutation without owner authorization and recovery plan.
+
+### Contracts
+
+16. Version public API, event and package contracts in Git; use OpenAPI/JSON Schema/AsyncAPI or project-approved equivalents and keep source vs generated artifacts explicit.
+17. Detect breaking changes against the correct target baseline before integration; require consumer/provider compatibility tests and notify affected agents/tasks.
+18. Preserve contract/canon revisions during checkpoints and compaction; reject stale or incompatible execution context until reconciled.
+19. Keep X-Plan as the only writable task authority; local schemas store external references, not a second task/backlog manager.
+
+### Quality
+
+20. Execute applicable architecture, contract, invariant and coverage tests; collect real native coverage (line/branch/changed-line) with exact SHA and provenance.
+21. Do not infer coverage from passing tests, fabricate numbers, weaken tests or manipulate exclusions to satisfy gates; critical modules use stricter policy.
+22. Preserve exact source/candidate SHA and evidence refs; `UNKNOWN` is not zero, `NOT_RUN` is not PASS, a historical PASS is not current evidence.
+23. Critical architecture/quality changes require independent review/acceptance; no platform qualification from individual component pipelines or documentation alone.
+
+### Repository discipline
+
+24. Preserve existing Git history, uncommitted work, worktrees and prior evidence; never force-push/reset/overwrite active work.
+25. Use isolated worktrees and explicit file ownership; one writer per shared file per wave; controller integrates shared canonical files.
+26. Pin cross-repository/package dependencies; verify compatibility with a versioned Release BOM and exact artifact digests before platform release.
+27. Prepare local extraction candidates and history-preservation proofs before repository extraction; no remote repository creation/push/protected merge without admission.
+28. Exceptions must be explicit, versioned, scoped, approved, owned and time-bounded; expired/out-of-scope exceptions do not suppress failures.
+29. Do not declare completion or qualification without executable evidence, exact SHA, tests/receipts and an honest list of gaps/blockers.
+
 ## Mutability
 
 - `raw/**` is source evidence. Do not rewrite it during normal agent work.
