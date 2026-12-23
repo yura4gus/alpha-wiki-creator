@@ -469,6 +469,19 @@
       "status": "IN_PROGRESS",
       "evidence_path": "/private/var/folders/y8/615f29r920b7rjkmk6lz6lfh0000gn/T/opencode/alphadev-architecture-runtime-20261223; /private/var/folders/y8/615f29r920b7rjkmk6lz6lfh0000gn/T/opencode/alphadev-agent-engineering-20261223",
       "notes": "AD-01/AD-08 architecture/runtime baseline ses_d5b9ddf15ffetZdRi1bQiZsJvL; AD-04 agent engineering audit ses_d5b9ddf13ffeAjAFDRGxecW8m6; read-only, no service/repo mutations."
+    },
+    {
+      "id": "EV-A07-1-XPLAN-AUDIT",
+      "kind": "xplan-capability-audit",
+      "task_id": "A07.1",
+      "project": "AlphaDev / X2B",
+      "status": "DONE",
+      "evidence_path": "/private/var/folders/y8/615f29r920b7rjkmk6lz6lfh0000gn/T/opencode/alphadev-a07-1-xplan-audit-20261223/",
+      "key_files": [
+        "REPORT.md",
+        "capability-matrix.json"
+      ],
+      "notes": "Authenticated GET /docs/json returns OpenAPI 3.0.3 API 1.15.0 450 paths; unauthenticated 401. Native projects/issues/comments/attachments/links/checklists/custom fields API/webhooks/actions/agents/agent-run APIs; X2B 0 custom fields/webhooks/actions/agent runs/Git connections; X2B-69 card missing MR/agent/session/flow/evidence links; owner write approval + GitLab repo connection + webhook/license decisions pending."
     }
   ]
 }

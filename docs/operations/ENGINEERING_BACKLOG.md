@@ -132,7 +132,7 @@ backlog or analytics database/service without proven need. Scope IDs preserved; 
 
 | ID | Task | Status | Session / outcome |
 |---|---|---|---|
-| A07.1 | X-Plan capability audit (API/custom fields/webhooks/extensions) | IN_PROGRESS | `ses_d5ba13e01ffeEb7WAPZNcEbE9j` — read-only audit |
+| A07.1 | X-Plan capability audit (API/custom fields/webhooks/extensions) | **DONE** | `ses_d5ba13e01ffeEb7WAPZNcEbE9j`; report `alphadev-a07-1-xplan-audit-20261223/REPORT.md`: API 1.15.0 OpenAPI 3.0.3 450 paths verified via authenticated GET; native projects/issues/comments/attachments/links/checklists/custom-field API/webhooks/actions/agents/agent-run APIs present; X2B has 0 custom fields/webhooks/actions/agent runs/Git connections; X2B-69 card lacks MR/agent/execution/flow/evidence/next-action links; write approval + Git repo connect + webhook/license decisions needed |
 | A07.2 | X-Plan agent integration (tasks↔sessions/results) | NOT_RUN | depends A07.1; no unverified X-Plan writes |
 | A07.3 | Native telemetry (Git/CI/Factory/OpenCode/Codex) | IN_PROGRESS | `ses_d5ba13e01ffdLuF52I2DOXnj1C` — data source audit + draft schema |
 | A07.4 | Model usage analytics (tokens/models/reasoning/cost) | IN_PROGRESS | covered by analytics audit session; X2B-69 dataset mapping |

@@ -88,7 +88,7 @@ necessary. X-Plan is the operator control plane; no second task manager/roadmap/
 
 | Gate | Requirement | Current status (2026-12-23) |
 |---|---|---|
-| AD-G1 | X-Plan capability audit verified (API/custom fields/webhooks/extensions/lifecycle) | IN_PROGRESS (A07.1) |
+| AD-G1 | X-Plan capability audit verified (API/custom fields/webhooks/extensions/lifecycle) | **PASS (audit)** A07.1; API 1.15.0/450 paths verified read-only; owner writes/repo/webhook config still pending |
 | AD-G2 | X-Plan Native task/agent/evidence integration without duplicate backlog | PLANNED / depends AD-G1 |
 | AD-G3 | Unified project setup/code standard/DevOps/CI evidence | IN_PROGRESS (standard audit) |
 | AD-G4 | AlphaDev Analytics MVP reads real sources with provenance/dedupe/UNKNOWN rules | NOT_RUN (data audit in progress) |
