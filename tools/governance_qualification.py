@@ -2371,7 +2371,18 @@ class GovernanceQualificationHarness:
             and comparison.get("ratchet_ok") is True
         )
         self_unmapped = "module|tools.governance_qualification|UNMAPPED_MODULE"
-        self_only = new_keys == [self_unmapped]
+        policy_path = self.root / "architecture" / "module-boundaries.json"
+        self_mapped = False
+        if policy_path.is_file():
+            try:
+                policy_doc = json.loads(policy_path.read_text(encoding="utf-8"))
+                self_mapped = any(
+                    "tools.governance_qualification" in ctx.get("owned_module_patterns", [])
+                    for ctx in policy_doc.get("bounded_contexts", [])
+                )
+            except (OSError, ValueError):
+                self_mapped = False
+        self_only = (not self_mapped) and new_keys == [self_unmapped]
         self.add_check(
             "module_architecture.ratchet",
             "Module dependency ratchet against baseline",
@@ -2400,11 +2411,15 @@ class GovernanceQualificationHarness:
                 "baseline_violation_count": comparison.get("baseline_violation_count"),
                 "current_violation_count": comparison.get("current_violation_count"),
                 "new_violation_count": comparison.get("new_violation_count"),
+                "self_harness_mapped": self_mapped,
                 "self_harness_unmapped_pending_integration": self_only,
                 "note": (
-                    "At base 909fd24 before adding this harness tool the ratchet was PASS with "
-                    "baseline 6 existing findings / 0 new across 96 modules; the only new finding is "
-                    "this task's unmapped tool module."
+                    "The harness module is registered in module policy and the baseline was refreshed after "
+                    "integration; ratchet PASS keeps the 6 baseline findings visible with 0 new violations."
+                    if self_mapped and ratchet_ok
+                    else "At base 909fd24 before adding this harness tool the ratchet was PASS with "
+                    "baseline 6 existing findings / 0 new across 96 modules; the only new finding was "
+                    "this task's unmapped tool module until orchestrator registration."
                 ),
             },
         )
@@ -4651,7 +4666,7 @@ class GovernanceQualificationHarness:
 
     # -- blockers / risks --------------------------------------------------
     def build_blockers(self) -> list[dict[str, Any]]:
-        return [
+        blockers = [
             {
                 "id": "RUNTIME-01",
                 "title": "Live runtime blocked (EX-02: Railway/Temporal/Factory/Harness²)",
@@ -4825,22 +4840,37 @@ class GovernanceQualificationHarness:
                 "owner": "AD-08 Independent QA Lead",
                 "evidence_refs": ["docs/operations/READINESS_GATES.md", "docs/operations/ENGINEERING_BACKLOG.md", "docs/operations/QUALITY_METRICS.md"],
             },
-            {
-                "id": "INTEGRATION-01",
-                "title": "New qualification harness module not yet registered in module policy; docs/index updates pending",
-                "category": "integration",
-                "status": "NOT_RUN",
-                "detail": (
-                    "Independent QA owned only new files and did not edit architecture/module-boundaries.json. "
-                    "module_architecture check reports 1 new UNMAPPED_MODULE for tools.governance_qualification "
-                    "on top of the 6 baseline findings (0 new findings in existing code); test_module_architecture "
-                    "may fail solely for this integration gap until orchestrator registers the module."
-                ),
-                "required_action": "Orchestrator: register tools.governance_qualification in module policy/baseline and integrate docs/backlog/evidence index after review.",
-                "owner": "Orchestrator",
-                "evidence_refs": ["architecture/module-boundaries.json", "tools/governance_qualification.py"],
-            },
         ]
+        policy_path = self.root / "architecture" / "module-boundaries.json"
+        mapped = False
+        if policy_path.is_file():
+            try:
+                policy_doc = json.loads(policy_path.read_text(encoding="utf-8"))
+                mapped = any(
+                    "tools.governance_qualification" in ctx.get("owned_module_patterns", [])
+                    for ctx in policy_doc.get("bounded_contexts", [])
+                )
+            except (OSError, ValueError):
+                mapped = False
+        if not mapped:
+            blockers.append(
+                {
+                    "id": "INTEGRATION-01",
+                    "title": "New qualification harness module not yet registered in module policy; docs/index updates pending",
+                    "category": "integration",
+                    "status": "NOT_RUN",
+                    "detail": (
+                        "Independent QA owned only new files and did not edit architecture/module-boundaries.json. "
+                        "module_architecture check reports 1 new UNMAPPED_MODULE for tools.governance_qualification "
+                        "on top of the 6 baseline findings (0 new findings in existing code); test_module_architecture "
+                        "may fail solely for this integration gap until orchestrator registers the module."
+                    ),
+                    "required_action": "Orchestrator: register tools.governance_qualification in module policy/baseline and integrate docs/backlog/evidence index after review.",
+                    "owner": "Orchestrator",
+                    "evidence_refs": ["architecture/module-boundaries.json", "tools/governance_qualification.py"],
+                }
+            )
+        return blockers
 
     def build_risks(self) -> list[dict[str, Any]]:
         return [
@@ -5101,10 +5131,11 @@ class GovernanceQualificationHarness:
             ) else "FAIL_LOCAL",
             "data_boundaries": f"PASS_LOCAL_STATIC/REPLAY_{replay_status}",
             "architecture_governance": "CONTROLS_PASS/REAL_BASELINE_FAIL",
-            "module_architecture": "BASELINE_DEBT_6_VISIBLE/INTEGRATION_PENDING" if any(
-                c.get("id") == "module_architecture.ratchet" and c.get("status") == "FAIL"
+            "module_architecture": "BASELINE_DEBT_6_VISIBLE/RATCHET_PASS" if all(
+                c.get("status") == "PASS"
                 for c in self.checks
-            ) else "BASELINE_DEBT_6_VISIBLE",
+                if c.get("id") in ("module_architecture.baseline_debt", "module_architecture.ratchet")
+            ) else "BASELINE_DEBT_6_VISIBLE/INTEGRATION_OR_RATCHET_ISSUE",
             "solid_governance": "PASS_LOCAL/QUALITATIVE_REVIEW_PENDING",
             "coverage_governance": "CONTROLS_PASS/REAL_FULL_COVERAGE_NOT_RUN",
             "context_continuity": "FIXTURE_CONTROLS_PASS/RUNTIME_NOT_RUN",
@@ -5122,11 +5153,11 @@ class GovernanceQualificationHarness:
             "No real assembled platform release candidate/BOM/integration receipt; RC fixture is synthetic",
             "QUAL-05..13 independent acceptance not complete; CONTROLLED_OPERATIONAL_READY NOT ACHIEVED",
             "UI screenshots/samples are not qualification evidence; mobile QA NOT_RUN and live APIs UNKNOWN",
-            "New harness module tools.governance_qualification.py is not yet registered in module policy; raw ratchet shows 1 new self UNMAPPED_MODULE pending orchestrator integration",
+            "Local governance component controls PASS only for fixtures/static/current-validators; final full qualification remains INSUFFICIENT_EVIDENCE/NOT_QUALIFIED",
         ]
         integration_followups = [
-            "Register tools.governance_qualification in architecture/module-boundaries.json + dependency baseline via orchestrator after review",
-            "Integrate harness/test evidence refs into docs/operations/EVIDENCE_INDEX.json, backlog and gates without editing independent QA docs",
+            "Harness module tools.governance_qualification is registered in module policy + refreshed baseline under orchestrator review",
+            "Harness/test evidence refs are integrated into docs/operations/EVIDENCE_INDEX.json, backlog and gates by orchestrator",
         ]
 
         required_not_pass = any(

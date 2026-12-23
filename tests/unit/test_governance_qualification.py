@@ -174,7 +174,7 @@ class QualificationRunTests(unittest.TestCase):
         for expected in (
             "RUNTIME-01", "LIVE-PROJECTS-01", "COVERAGE-01", "ARCH-DEBT-01",
             "ARCH-DEBT-02", "DB-LIVE-01", "SOLID-01", "CONTEXT-01", "STD-01",
-            "UI-01", "RELEASE-01", "ACCEPTANCE-01", "INTEGRATION-01",
+            "UI-01", "RELEASE-01", "ACCEPTANCE-01",
         ):
             self.assertIn(expected, ids)
 
@@ -244,7 +244,7 @@ class QualificationRunTests(unittest.TestCase):
             "architecture.approved_exception": "PASS",
             "architecture.alphadev_baseline": "FAIL",
             "module_architecture.baseline_debt": "PASS",
-            "module_architecture.ratchet": "FAIL",
+            "module_architecture.ratchet": "PASS",
             "module_architecture.dynamic_coupling": "PARTIAL",
             "solid.policy_valid": "PASS",
             "solid.valid_hexagonal": "PASS",
@@ -308,19 +308,20 @@ class QualificationRunTests(unittest.TestCase):
         self.assertIn("FORBIDDEN_DEPENDENCY", arch["details"]["codes"])
         self.assertEqual(arch["details"]["violation_count"], 5)
         ratchet = checks["module_architecture.ratchet"]
-        self.assertEqual(ratchet["details"]["new_violation_keys"], ["module|tools.governance_qualification|UNMAPPED_MODULE"])
-        self.assertTrue(ratchet["details"]["self_harness_unmapped_pending_integration"])
+        self.assertEqual(ratchet["details"]["new_violation_keys"], [])
+        self.assertFalse(ratchet["details"]["self_harness_unmapped_pending_integration"])
+        self.assertTrue(ratchet["details"]["self_harness_mapped"])
         self.assertEqual(ratchet["details"]["baseline_violation_count"], 6)
         dep = self.receipt["dependency_analysis"]
         self.assertEqual(dep["baseline_debt_expected_count"], 6)
         self.assertEqual(dep["baseline_debt_observed_count"], 6)
         self.assertEqual(dep["missing_baseline_debt_keys"], [])
-        self.assertEqual(dep["before"]["module_count"], 96)
+        self.assertEqual(dep["before"]["module_count"], 97)
         self.assertEqual(dep["before"]["module_edge_count"], 169)
         self.assertEqual(dep["before"]["violation_count"], 6)
         self.assertEqual(dep["after"]["module_count"], 97)
-        self.assertEqual(dep["after"]["violation_count"], 7)
-        self.assertEqual(dep["delta"], {"module_count": 1, "module_edge_count": 0, "violation_count": 1})
+        self.assertEqual(dep["after"]["violation_count"], 6)
+        self.assertEqual(dep["delta"], {"module_count": 0, "module_edge_count": 0, "violation_count": 0})
         self.assertEqual(checks["module_architecture.dynamic_coupling"]["details"]["dynamic_coupling"][0]["path"], "factory/src/agent_factory/xplan.py")
         self.assertFalse(checks["module_architecture.dynamic_coupling"]["details"]["dynamic_coupling"][0]["registered_static_edge"])
         # SOLID facts.
