@@ -1,0 +1,37 @@
+# TEST FIXTURE ONLY - synthetic LCOV data for unit tests; NOT real project coverage
+# lcov version: 2.0.test-fixture
+# timestamp: 2026-12-23T10:00:00Z
+TN:unit-fixture
+SF:src/lcov_a.py
+FN:1,alpha
+FN:4,beta
+FNDA:1,alpha
+FNDA:0,beta
+FNF:2
+FNH:1
+DA:1,1
+DA:2,1
+DA:3,1
+DA:4,1
+DA:5,0
+LF:5
+LH:4
+BRDA:5,0,0,1
+BRDA:5,0,1,-
+BRF:2
+BRH:1
+end_of_record
+SF:src/lcov_b.py
+FN:1,gamma
+FNDA:1,gamma
+FNF:1
+FNH:1
+DA:1,1
+DA:2,1
+DA:3,0
+LF:3
+LH:2
+BRDA:3,0,0,0
+BRF:1
+BRH:0
+end_of_record

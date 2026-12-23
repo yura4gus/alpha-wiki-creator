@@ -1,0 +1,6 @@
+{
+  "_fixture_notice": "TEST FIXTURE ONLY - passing test counts are NOT coverage and must never be converted into coverage",
+  "tests_passed": 42,
+  "tests_failed": 0,
+  "tests_total": 42
+}

@@ -1,0 +1,49 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!-- TEST FIXTURE ONLY - synthetic Cobertura XML data for unit tests; NOT real project coverage -->
+<coverage line-rate="0.8333333333333334" branch-rate="0.75" lines-covered="5" lines-valid="6" branches-covered="3" branches-valid="4" version="7.10.7" timestamp="2026-12-23T10:00:00Z">
+  <sources>
+    <source>.</source>
+  </sources>
+  <packages>
+    <package name="src" line-rate="0.8333333333333334" branch-rate="0.75" complexity="0">
+      <classes>
+        <class name="src.mod_a" filename="src/mod_a.py" line-rate="0.75" branch-rate="0.75" complexity="0">
+          <methods>
+            <method name="foo" signature="()" line-rate="1.0" branch-rate="0.0" complexity="0">
+              <lines>
+                <line number="1" hits="1" branch="false"/>
+                <line number="2" hits="1" branch="false"/>
+              </lines>
+            </method>
+            <method name="bar" signature="()" line-rate="0.5" branch-rate="0.0" complexity="0">
+              <lines>
+                <line number="3" hits="1" branch="false"/>
+                <line number="4" hits="0" branch="false"/>
+              </lines>
+            </method>
+          </methods>
+          <lines>
+            <line number="1" hits="1" branch="false"/>
+            <line number="2" hits="1" branch="true" condition-coverage="100% (2/2)"/>
+            <line number="3" hits="1" branch="false"/>
+            <line number="4" hits="0" branch="true" condition-coverage="50% (1/2)"/>
+          </lines>
+        </class>
+        <class name="src.mod_b" filename="src/mod_b.py" line-rate="1.0" branch-rate="0.0" complexity="0">
+          <methods>
+            <method name="baz" signature="()" line-rate="1.0" branch-rate="0.0" complexity="0">
+              <lines>
+                <line number="1" hits="1" branch="false"/>
+                <line number="2" hits="1" branch="false"/>
+              </lines>
+            </method>
+          </methods>
+          <lines>
+            <line number="1" hits="1" branch="false"/>
+            <line number="2" hits="1" branch="false"/>
+          </lines>
+        </class>
+      </classes>
+    </package>
+  </packages>
+</coverage>

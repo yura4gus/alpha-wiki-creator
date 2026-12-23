@@ -1,0 +1,31 @@
+# TEST FIXTURE ONLY - synthetic LCOV data with repeated SF records; NOT real project coverage
+# lcov version: 2.0.test-fixture
+# timestamp: 2026-12-23T10:00:00Z
+SF:src/dup.py
+FN:1,one
+FNDA:1,one
+FNF:1
+FNH:1
+DA:1,1
+DA:2,0
+LF:2
+LH:1
+BRDA:1,0,0,1
+BRDA:2,0,0,-
+BRF:2
+BRH:1
+end_of_record
+SF:src/dup.py
+FN:1,two
+FNDA:0,two
+FNF:1
+FNH:0
+DA:2,1
+DA:3,0
+LF:2
+LH:1
+BRDA:2,0,0,1
+BRDA:3,0,0,0
+BRF:2
+BRH:1
+end_of_record

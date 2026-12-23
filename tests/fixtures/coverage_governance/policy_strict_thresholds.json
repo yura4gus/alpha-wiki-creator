@@ -1,0 +1,23 @@
+{
+  "_fixture_notice": "TEST FIXTURE ONLY - synthetic strict policy profile for threshold failure tests",
+  "profile_id": "test-strict-thresholds",
+  "thresholds": {
+    "line_minimum": 90,
+    "branch_minimum": 90,
+    "changed_lines_minimum": null,
+    "regression_allowed": false
+  },
+  "critical": {
+    "patterns": [],
+    "thresholds": {
+      "line_minimum": 90,
+      "branch_minimum": 90,
+      "changed_lines_minimum": null,
+      "regression_allowed": false
+    }
+  },
+  "exclusions": {
+    "allowed_patterns": [],
+    "approved": []
+  }
+}

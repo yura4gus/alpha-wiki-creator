@@ -1,0 +1,552 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://alpha-wiki.local/contracts/coverage-receipt.schema.json",
+  "title": "AlphaDev Coverage Governance Receipt (v1)",
+  "description": "Versioned machine-readable coverage governance receipt. Metrics are derived only from native coverage report artifacts, retain numerator/denominator counts, and are aggregated by weighted counts (never by averaging incompatible percentages). Missing or unsupported data is UNKNOWN/PARTIAL/NOT_RUN, never zero.",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "schema",
+    "receipt_id",
+    "project_id",
+    "repository_id",
+    "source_sha",
+    "baseline_sha",
+    "pipeline_id",
+    "test_suite",
+    "tool",
+    "summary",
+    "breakouts",
+    "changed_lines",
+    "exclusions",
+    "policy",
+    "critical_modules",
+    "baseline_delta",
+    "regression_flag",
+    "gate_checks",
+    "gate_status",
+    "status",
+    "artifact_ref",
+    "artifact_sha256",
+    "evidence_ref",
+    "observed_at_utc",
+    "freshness",
+    "verification",
+    "duplicates",
+    "diagnostics"
+  ],
+  "properties": {
+    "schema": { "const": "alphadev.coverage-receipt/1" },
+    "receipt_id": { "type": "string", "pattern": "^cr-[0-9a-f]{16}$" },
+    "project_id": { "type": "string", "minLength": 1 },
+    "repository_id": { "type": "string", "minLength": 1 },
+    "source_sha": { "$ref": "#/$defs/sha40" },
+    "baseline_sha": { "$ref": "#/$defs/sha40" },
+    "pipeline_id": { "type": ["string", "null"] },
+    "test_suite": { "type": "string", "minLength": 1 },
+    "tool": { "$ref": "#/$defs/tool" },
+    "summary": { "$ref": "#/$defs/summary" },
+    "breakouts": { "$ref": "#/$defs/breakouts" },
+    "changed_lines": { "$ref": "#/$defs/changed_lines" },
+    "exclusions": { "$ref": "#/$defs/exclusions" },
+    "policy": { "$ref": "#/$defs/policy" },
+    "critical_modules": {
+      "type": "array",
+      "items": { "$ref": "#/$defs/critical_module" }
+    },
+    "baseline_delta": { "$ref": "#/$defs/baseline_delta" },
+    "regression_flag": { "type": "boolean" },
+    "gate_checks": {
+      "type": "array",
+      "items": { "$ref": "#/$defs/gate_check" }
+    },
+    "gate_status": { "$ref": "#/$defs/receipt_status" },
+    "status": { "$ref": "#/$defs/receipt_status" },
+    "artifact_ref": { "type": ["string", "null"] },
+    "artifact_sha256": {
+      "type": ["string", "null"],
+      "pattern": "^[0-9a-f]{64}$"
+    },
+    "evidence_ref": { "type": ["string", "null"] },
+    "observed_at_utc": {
+      "type": "string",
+      "format": "date-time",
+      "pattern": "^[0-9]{4}-[0-9]{2}-[0-9]{2}T[0-9]{2}:[0-9]{2}:[0-9]{2}Z$"
+    },
+    "freshness": { "$ref": "#/$defs/freshness" },
+    "verification": { "$ref": "#/$defs/verification" },
+    "duplicates": {
+      "type": "array",
+      "items": { "$ref": "#/$defs/duplicate" }
+    },
+    "diagnostics": {
+      "type": "array",
+      "items": { "type": "string" }
+    }
+  },
+  "$defs": {
+    "sha40": {
+      "type": ["string", "null"],
+      "pattern": "^[0-9a-f]{40}$"
+    },
+    "receipt_status": {
+      "enum": ["PASS", "FAIL", "PARTIAL", "NOT_RUN", "UNKNOWN", "BLOCKED"]
+    },
+    "metric_status": {
+      "enum": ["VALUE", "PARTIAL", "UNKNOWN", "NOT_RUN", "NOT_APPLICABLE"]
+    },
+    "metric": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "status",
+        "numerator",
+        "denominator",
+        "covered",
+        "total",
+        "percentage"
+      ],
+      "properties": {
+        "status": { "$ref": "#/$defs/metric_status" },
+        "numerator": { "type": ["integer", "null"], "minimum": 0 },
+        "denominator": { "type": ["integer", "null"], "minimum": 0 },
+        "covered": { "type": ["integer", "null"], "minimum": 0 },
+        "total": { "type": ["integer", "null"], "minimum": 0 },
+        "percentage": {
+          "type": ["number", "null"],
+          "minimum": 0,
+          "maximum": 100
+        }
+      }
+    },
+    "summary": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "status",
+        "unit",
+        "numerator",
+        "denominator",
+        "covered",
+        "total",
+        "percentage"
+      ],
+      "properties": {
+        "status": { "$ref": "#/$defs/metric_status" },
+        "unit": { "enum": ["lines"] },
+        "numerator": { "type": ["integer", "null"], "minimum": 0 },
+        "denominator": { "type": ["integer", "null"], "minimum": 0 },
+        "covered": { "type": ["integer", "null"], "minimum": 0 },
+        "total": { "type": ["integer", "null"], "minimum": 0 },
+        "percentage": {
+          "type": ["number", "null"],
+          "minimum": 0,
+          "maximum": 100
+        }
+      }
+    },
+    "breakouts": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["line", "branch", "function"],
+      "properties": {
+        "line": { "$ref": "#/$defs/metric" },
+        "branch": { "$ref": "#/$defs/metric" },
+        "function": { "$ref": "#/$defs/metric" }
+      }
+    },
+    "tool": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["name", "version", "format"],
+      "properties": {
+        "name": { "type": "string", "minLength": 1 },
+        "version": { "type": ["string", "null"] },
+        "format": {
+          "enum": ["coverage.py-json", "cobertura-xml", "lcov", "none"]
+        }
+      }
+    },
+    "changed_line_file": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "path",
+        "status",
+        "changed_lines",
+        "numerator",
+        "denominator",
+        "covered",
+        "total",
+        "percentage",
+        "reason"
+      ],
+      "properties": {
+        "path": { "type": "string", "minLength": 1 },
+        "status": {
+          "enum": ["VALUE", "UNKNOWN", "NOT_APPLICABLE"]
+        },
+        "changed_lines": { "type": "integer", "minimum": 0 },
+        "numerator": { "type": ["integer", "null"], "minimum": 0 },
+        "denominator": { "type": ["integer", "null"], "minimum": 0 },
+        "covered": { "type": ["integer", "null"], "minimum": 0 },
+        "total": { "type": ["integer", "null"], "minimum": 0 },
+        "percentage": {
+          "type": ["number", "null"],
+          "minimum": 0,
+          "maximum": 100
+        },
+        "reason": { "type": ["string", "null"] }
+      }
+    },
+    "changed_lines": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "status",
+        "numerator",
+        "denominator",
+        "covered",
+        "total",
+        "percentage",
+        "source",
+        "changed_files",
+        "files",
+        "unknown_files",
+        "reason"
+      ],
+      "properties": {
+        "status": { "$ref": "#/$defs/metric_status" },
+        "numerator": { "type": ["integer", "null"], "minimum": 0 },
+        "denominator": { "type": ["integer", "null"], "minimum": 0 },
+        "covered": { "type": ["integer", "null"], "minimum": 0 },
+        "total": { "type": ["integer", "null"], "minimum": 0 },
+        "percentage": {
+          "type": ["number", "null"],
+          "minimum": 0,
+          "maximum": 100
+        },
+        "source": { "enum": ["git_diff", "unified_diff", "none"] },
+        "changed_files": { "type": ["integer", "null"], "minimum": 0 },
+        "files": {
+          "type": "array",
+          "items": { "$ref": "#/$defs/changed_line_file" }
+        },
+        "unknown_files": {
+          "type": "array",
+          "items": { "type": "string" }
+        },
+        "reason": { "type": ["string", "null"] }
+      }
+    },
+    "thresholds": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "line_minimum",
+        "branch_minimum",
+        "changed_lines_minimum",
+        "regression_allowed"
+      ],
+      "properties": {
+        "line_minimum": {
+          "type": ["number", "null"],
+          "minimum": 0,
+          "maximum": 100
+        },
+        "branch_minimum": {
+          "type": ["number", "null"],
+          "minimum": 0,
+          "maximum": 100
+        },
+        "changed_lines_minimum": {
+          "type": ["number", "null"],
+          "minimum": 0,
+          "maximum": 100
+        },
+        "regression_allowed": { "type": "boolean" }
+      }
+    },
+    "policy_approval": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "path",
+        "lines",
+        "approved_by",
+        "reason",
+        "reference"
+      ],
+      "properties": {
+        "path": { "type": "string", "minLength": 1 },
+        "lines": {
+          "type": ["array", "null"],
+          "items": { "type": "integer", "minimum": 1 }
+        },
+        "approved_by": { "type": "string", "minLength": 1 },
+        "reason": { "type": "string" },
+        "reference": { "type": "string" }
+      }
+    },
+    "policy": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["profile_id", "thresholds", "critical", "exclusions", "freshness"],
+      "properties": {
+        "profile_id": { "type": "string", "minLength": 1 },
+        "thresholds": { "$ref": "#/$defs/thresholds" },
+        "critical": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": ["patterns", "thresholds"],
+          "properties": {
+            "patterns": {
+              "type": "array",
+              "items": { "type": "string", "minLength": 1 }
+            },
+            "thresholds": { "$ref": "#/$defs/thresholds" }
+          }
+        },
+        "exclusions": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": ["allowed_patterns", "approved"],
+          "properties": {
+            "allowed_patterns": {
+              "type": "array",
+              "items": { "type": "string", "minLength": 1 }
+            },
+            "approved": {
+              "type": "array",
+              "items": { "$ref": "#/$defs/policy_approval" }
+            }
+          }
+        },
+        "freshness": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": ["max_age_seconds"],
+          "properties": {
+            "max_age_seconds": { "type": "number", "minimum": 0 }
+          }
+        }
+      }
+    },
+    "exclusion_file": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "path",
+        "lines",
+        "count",
+        "status",
+        "matched_pattern",
+        "approval_refs"
+      ],
+      "properties": {
+        "path": { "type": "string", "minLength": 1 },
+        "lines": {
+          "type": "array",
+          "items": { "type": "integer", "minimum": 1 }
+        },
+        "count": { "type": "integer", "minimum": 0 },
+        "status": { "enum": ["AUTHORIZED", "UNAUTHORIZED"] },
+        "matched_pattern": { "type": ["string", "null"] },
+        "approval_refs": {
+          "type": "array",
+          "items": { "type": "string" }
+        }
+      }
+    },
+    "exclusion_violation": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["path", "lines", "count", "reason"],
+      "properties": {
+        "path": { "type": "string", "minLength": 1 },
+        "lines": {
+          "type": "array",
+          "items": { "type": "integer", "minimum": 1 }
+        },
+        "count": { "type": "integer", "minimum": 0 },
+        "reason": { "type": "string", "minLength": 1 }
+      }
+    },
+    "exclusions": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "count",
+        "patterns",
+        "policy_authorized",
+        "approvals",
+        "files",
+        "violations"
+      ],
+      "properties": {
+        "count": { "type": "integer", "minimum": 0 },
+        "patterns": {
+          "type": "array",
+          "items": { "type": "string" }
+        },
+        "policy_authorized": { "type": "boolean" },
+        "approvals": {
+          "type": "array",
+          "items": { "$ref": "#/$defs/policy_approval" }
+        },
+        "files": {
+          "type": "array",
+          "items": { "$ref": "#/$defs/exclusion_file" }
+        },
+        "violations": {
+          "type": "array",
+          "items": { "$ref": "#/$defs/exclusion_violation" }
+        }
+      }
+    },
+    "critical_module": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "path",
+        "matched_pattern",
+        "status",
+        "reason",
+        "line",
+        "branch",
+        "changed_lines"
+      ],
+      "properties": {
+        "path": { "type": "string", "minLength": 1 },
+        "matched_pattern": { "type": ["string", "null"] },
+        "status": {
+          "enum": ["PASS", "FAIL", "PARTIAL", "UNKNOWN", "NOT_APPLICABLE"]
+        },
+        "reason": { "type": ["string", "null"] },
+        "line": { "$ref": "#/$defs/metric" },
+        "branch": { "$ref": "#/$defs/metric" },
+        "changed_lines": { "$ref": "#/$defs/metric" }
+      }
+    },
+    "baseline_delta": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "status",
+        "comparable",
+        "baseline_source_sha",
+        "baseline_percentage",
+        "candidate_percentage",
+        "delta_percentage_points",
+        "reason"
+      ],
+      "properties": {
+        "status": {
+          "enum": ["VALUE", "INCOMPARABLE", "UNKNOWN", "NOT_RUN"]
+        },
+        "comparable": { "type": "boolean" },
+        "baseline_source_sha": { "$ref": "#/$defs/sha40" },
+        "baseline_percentage": {
+          "type": ["number", "null"],
+          "minimum": 0,
+          "maximum": 100
+        },
+        "candidate_percentage": {
+          "type": ["number", "null"],
+          "minimum": 0,
+          "maximum": 100
+        },
+        "delta_percentage_points": { "type": ["number", "null"] },
+        "reason": { "type": ["string", "null"] }
+      }
+    },
+    "gate_check": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["id", "status", "actual", "threshold", "detail"],
+      "properties": {
+        "id": { "type": "string", "minLength": 1 },
+        "status": {
+          "enum": [
+            "PASS",
+            "FAIL",
+            "PARTIAL",
+            "UNKNOWN",
+            "NOT_RUN",
+            "NOT_APPLICABLE",
+            "BLOCKED"
+          ]
+        },
+        "actual": { "type": ["number", "string", "boolean", "null"] },
+        "threshold": { "type": ["number", "string", "boolean", "null"] },
+        "detail": { "type": "string" }
+      }
+    },
+    "freshness": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "status",
+        "observed_at_utc",
+        "report_timestamp_utc",
+        "age_seconds",
+        "max_age_seconds",
+        "timestamp_source"
+      ],
+      "properties": {
+        "status": { "enum": ["FRESH", "STALE", "UNKNOWN"] },
+        "observed_at_utc": {
+          "type": "string",
+          "format": "date-time",
+          "pattern": "^[0-9]{4}-[0-9]{2}-[0-9]{2}T[0-9]{2}:[0-9]{2}:[0-9]{2}Z$"
+        },
+        "report_timestamp_utc": {
+          "type": ["string", "null"],
+          "format": "date-time",
+          "pattern": "^[0-9]{4}-[0-9]{2}-[0-9]{2}T[0-9]{2}:[0-9]{2}:[0-9]{2}Z$"
+        },
+        "age_seconds": { "type": ["integer", "null"], "minimum": 0 },
+        "max_age_seconds": { "type": "number", "minimum": 0 },
+        "timestamp_source": {
+          "enum": ["report_metadata", "artifact_mtime", "none"]
+        }
+      }
+    },
+    "verification": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "status",
+        "basis",
+        "report_source_sha",
+        "candidate_source_sha"
+      ],
+      "properties": {
+        "status": {
+          "enum": ["VERIFIED", "MISMATCH", "INVALID", "UNVERIFIED", "NO_REPORT"]
+        },
+        "basis": {
+          "enum": [
+            "report_metadata",
+            "explicit_argument",
+            "report_metadata_and_explicit_argument",
+            "none"
+          ]
+        },
+        "report_source_sha": { "$ref": "#/$defs/sha40" },
+        "candidate_source_sha": { "$ref": "#/$defs/sha40" }
+      }
+    },
+    "duplicate": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["artifact_ref", "sha256", "reason", "selected"],
+      "properties": {
+        "artifact_ref": { "type": "string", "minLength": 1 },
+        "sha256": { "type": "string", "pattern": "^[0-9a-f]{64}$" },
+        "reason": { "type": "string", "minLength": 1 },
+        "selected": { "type": "boolean" }
+      }
+    }
+  }
+}
