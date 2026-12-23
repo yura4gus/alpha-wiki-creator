@@ -1,0 +1,39 @@
+{
+  "schema_version": "alphadev.engineering-architecture/1",
+  "record_type": "profile",
+  "profile": "backend-hexagonal",
+  "project_id": "fixture-circular-dependency",
+  "repository_id": "fixture-circular-dependency",
+  "layers": {
+    "domain": ["domain/**"],
+    "application": ["application/**"],
+    "ports": ["ports/**"],
+    "adapters": ["adapters/**"],
+    "composition": ["composition/**"]
+  },
+  "allowed_dependencies": {
+    "domain": [],
+    "application": ["domain", "ports"],
+    "ports": ["domain"],
+    "adapters": ["domain", "application", "ports"],
+    "composition": ["domain", "application", "ports", "adapters"]
+  },
+  "forbidden_imports": [],
+  "forbidden_boundaries": [],
+  "cycles_policy": {"policy": "forbid", "scope": "module"},
+  "domain_isolation": {
+    "enabled": true,
+    "forbidden_external": ["sqlite3"],
+    "forbid_other_layers": true
+  },
+  "exceptions": [],
+  "validation_method": {
+    "name": "static-import-graph",
+    "languages": ["python"],
+    "source_roots": ["."],
+    "exclude": ["tests/**", "**/__pycache__/**"],
+    "import_roots": ["."],
+    "ignore_type_only": false
+  },
+  "enforcement_level": "blocking"
+}

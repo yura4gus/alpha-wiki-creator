@@ -1,0 +1,446 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://alpha-wiki.local/contracts/engineering-architecture.schema.json",
+  "title": "AlphaDev Engineering Architecture Profile and Validation Receipt",
+  "description": "Versioned machine-readable architecture profile and validation receipt contract for AlphaDev V4 AD-01-ARCH. Profiles declare layers, allowed dependency directions, forbidden boundaries/imports, cycle policy, domain isolation, scoped approved exceptions, validation method and enforcement level. Receipts bind observed results to an exact Git source SHA (or explicit UNKNOWN) and deterministic details.",
+  "oneOf": [
+    { "$ref": "#/$defs/profile" },
+    { "$ref": "#/$defs/receipt" }
+  ],
+  "$defs": {
+    "layer": {
+      "type": "string",
+      "enum": ["domain", "application", "ports", "adapters", "composition"]
+    },
+    "relativePath": {
+      "type": "string",
+      "minLength": 1,
+      "maxLength": 400,
+      "not": {
+        "anyOf": [
+          { "pattern": "^/" },
+          { "pattern": "^~" },
+          { "pattern": "^[A-Za-z]:" },
+          { "pattern": "\\\\" },
+          { "pattern": "(^|/)\\.\\.(/|$)" }
+        ]
+      }
+    },
+    "nonEmptyText": {
+      "type": "string",
+      "minLength": 1,
+      "maxLength": 2000,
+      "pattern": "^[^\\u0000-\\u001f\\u007f]+$"
+    },
+    "patternText": {
+      "type": "string",
+      "minLength": 1,
+      "maxLength": 200,
+      "pattern": "^[^\\u0000-\\u001f\\u007f]+$"
+    },
+    "profile": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "schema_version",
+        "profile",
+        "project_id",
+        "repository_id",
+        "layers",
+        "allowed_dependencies",
+        "forbidden_imports",
+        "forbidden_boundaries",
+        "cycles_policy",
+        "domain_isolation",
+        "exceptions",
+        "validation_method",
+        "enforcement_level"
+      ],
+      "properties": {
+        "schema_version": { "const": "alphadev.engineering-architecture/1" },
+        "record_type": { "const": "profile" },
+        "profile": {
+          "type": "string",
+          "enum": ["backend-hexagonal", "frontend", "documentation", "utility"]
+        },
+        "project_id": { "$ref": "#/$defs/nonEmptyText" },
+        "repository_id": { "$ref": "#/$defs/nonEmptyText" },
+        "layers": {
+          "type": "object",
+          "minProperties": 1,
+          "additionalProperties": false,
+          "propertyNames": {
+            "enum": ["domain", "application", "ports", "adapters", "composition"]
+          },
+          "patternProperties": {
+            "^(domain|application|ports|adapters|composition)$": {
+              "type": "array",
+              "minItems": 1,
+              "uniqueItems": true,
+              "items": { "$ref": "#/$defs/relativePath" }
+            }
+          }
+        },
+        "allowed_dependencies": {
+          "type": "object",
+          "minProperties": 1,
+          "additionalProperties": false,
+          "propertyNames": {
+            "enum": ["domain", "application", "ports", "adapters", "composition"]
+          },
+          "patternProperties": {
+            "^(domain|application|ports|adapters|composition)$": {
+              "type": "array",
+              "uniqueItems": true,
+              "items": { "$ref": "#/$defs/layer" }
+            }
+          }
+        },
+        "forbidden_imports": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "additionalProperties": false,
+            "required": ["layer", "patterns", "reason"],
+            "properties": {
+              "layer": {
+                "oneOf": [
+                  { "const": "*" },
+                  { "$ref": "#/$defs/layer" }
+                ]
+              },
+              "patterns": {
+                "type": "array",
+                "minItems": 1,
+                "uniqueItems": true,
+                "items": { "$ref": "#/$defs/patternText" }
+              },
+              "reason": { "$ref": "#/$defs/nonEmptyText" }
+            }
+          }
+        },
+        "forbidden_boundaries": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "additionalProperties": false,
+            "required": ["from_layer", "to_layer", "reason"],
+            "properties": {
+              "from_layer": { "$ref": "#/$defs/layer" },
+              "to_layer": { "$ref": "#/$defs/layer" },
+              "reason": { "$ref": "#/$defs/nonEmptyText" }
+            }
+          }
+        },
+        "cycles_policy": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": ["policy"],
+          "properties": {
+            "policy": { "type": "string", "enum": ["forbid", "allow"] },
+            "scope": { "type": "string", "enum": ["module", "layer"], "default": "module" }
+          }
+        },
+        "domain_isolation": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": ["enabled"],
+          "properties": {
+            "enabled": { "type": "boolean" },
+            "forbidden_external": {
+              "type": "array",
+              "uniqueItems": true,
+              "items": { "$ref": "#/$defs/patternText" },
+              "default": []
+            },
+            "forbid_other_layers": { "type": "boolean", "default": true }
+          }
+        },
+        "exceptions": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "additionalProperties": false,
+            "required": ["owner", "reason", "scope", "expires_at", "approval_ref"],
+            "properties": {
+              "id": { "$ref": "#/$defs/nonEmptyText" },
+              "owner": { "$ref": "#/$defs/nonEmptyText" },
+              "reason": { "$ref": "#/$defs/nonEmptyText" },
+              "scope": {
+                "type": "object",
+                "additionalProperties": false,
+                "required": ["path", "rule"],
+                "properties": {
+                  "path": { "$ref": "#/$defs/relativePath" },
+                  "rule": { "$ref": "#/$defs/patternText" },
+                  "specifier": { "$ref": "#/$defs/patternText" }
+                }
+              },
+              "expires_at": { "type": "string", "format": "date-time" },
+              "approval_ref": { "$ref": "#/$defs/nonEmptyText" }
+            }
+          }
+        },
+        "validation_method": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": ["name", "languages"],
+          "properties": {
+            "name": { "type": "string", "enum": ["static-import-graph"] },
+            "languages": {
+              "type": "array",
+              "minItems": 1,
+              "uniqueItems": true,
+              "items": {
+                "type": "string",
+                "enum": ["python", "javascript", "typescript"]
+              }
+            },
+            "source_roots": {
+              "type": "array",
+              "minItems": 1,
+              "uniqueItems": true,
+              "items": { "$ref": "#/$defs/relativePath" },
+              "default": ["."]
+            },
+            "exclude": {
+              "type": "array",
+              "uniqueItems": true,
+              "items": { "$ref": "#/$defs/relativePath" },
+              "default": [
+                ".git/**",
+                "node_modules/**",
+                "**/node_modules/**",
+                "**/__pycache__/**",
+                "**/.venv/**",
+                "**/dist/**",
+                "**/build/**",
+                "**/.next/**",
+                "**/coverage/**",
+                "tests/**",
+                "**/tests/**",
+                "**/*.test.*",
+                "**/*.spec.*"
+              ]
+            },
+            "import_roots": {
+              "type": "array",
+              "minItems": 1,
+              "uniqueItems": true,
+              "items": { "$ref": "#/$defs/relativePath" },
+              "default": ["."]
+            },
+            "ignore_type_only": { "type": "boolean", "default": false }
+          }
+        },
+        "enforcement_level": {
+          "type": "string",
+          "enum": ["blocking", "advisory"]
+        }
+      },
+      "allOf": [
+        {
+          "if": { "properties": { "profile": { "const": "backend-hexagonal" } } },
+          "then": {
+            "required": [
+              "layers",
+              "allowed_dependencies"
+            ],
+            "properties": {
+              "layers": {
+                "required": ["domain", "application", "ports", "adapters", "composition"]
+              }
+            }
+          }
+        }
+      ]
+    },
+    "finding": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["code", "path", "rule", "message", "source", "severity"],
+      "properties": {
+        "code": { "$ref": "#/$defs/nonEmptyText" },
+        "path": { "$ref": "#/$defs/nonEmptyText" },
+        "rule": { "$ref": "#/$defs/nonEmptyText" },
+        "message": { "$ref": "#/$defs/nonEmptyText" },
+        "source": { "$ref": "#/$defs/nonEmptyText" },
+        "severity": { "type": "string", "enum": ["error", "unresolved", "warning"] },
+        "line": { "type": "integer", "minimum": 1 },
+        "target": { "$ref": "#/$defs/nonEmptyText" },
+        "specifier": { "$ref": "#/$defs/nonEmptyText" },
+        "cycle": {
+          "type": "array",
+          "minItems": 1,
+          "items": { "type": "string", "minLength": 1 }
+        }
+      }
+    },
+    "receipt": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "schema_version",
+        "record_type",
+        "profile",
+        "project_id",
+        "repository_id",
+        "source_sha",
+        "baseline_sha",
+        "observed_at",
+        "status",
+        "enforcement_level",
+        "violations",
+        "evidence_ref",
+        "details"
+      ],
+      "properties": {
+        "schema_version": { "const": "alphadev.engineering-architecture/1" },
+        "record_type": { "const": "receipt" },
+        "profile": {
+          "type": "string",
+          "enum": ["backend-hexagonal", "frontend", "documentation", "utility"]
+        },
+        "project_id": { "$ref": "#/$defs/nonEmptyText" },
+        "repository_id": { "$ref": "#/$defs/nonEmptyText" },
+        "source_sha": {
+          "oneOf": [
+            { "type": "string", "pattern": "^[0-9a-f]{40}$" },
+            { "const": "UNKNOWN" }
+          ]
+        },
+        "baseline_sha": {
+          "oneOf": [
+            { "type": "string", "pattern": "^[0-9a-f]{40}$" },
+            { "type": "null" }
+          ]
+        },
+        "observed_at": { "type": "string", "format": "date-time" },
+        "status": {
+          "type": "string",
+          "enum": ["PASS", "FAIL", "PARTIAL", "BLOCKED", "NOT_RUN", "UNKNOWN"]
+        },
+        "enforcement_level": {
+          "type": "string",
+          "enum": ["blocking", "advisory"]
+        },
+        "violations": {
+          "type": "array",
+          "items": { "$ref": "#/$defs/finding" }
+        },
+        "evidence_ref": { "$ref": "#/$defs/nonEmptyText" },
+        "details": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "tool",
+            "tool_version",
+            "profile_sha256",
+            "source_state",
+            "baseline_matches_source",
+            "validation_method",
+            "file_count",
+            "source_tree_sha256",
+            "layer_counts",
+            "edge_count",
+            "external_import_count",
+            "unmapped_modules",
+            "unresolved_imports",
+            "cycles",
+            "exceptions",
+            "limitations"
+          ],
+          "properties": {
+            "tool": { "const": "architecture_governance" },
+            "tool_version": { "$ref": "#/$defs/nonEmptyText" },
+            "profile_sha256": { "type": "string", "pattern": "^[0-9a-f]{64}$" },
+            "source_state": { "type": "string", "enum": ["clean", "dirty", "UNKNOWN"] },
+            "baseline_matches_source": { "type": ["boolean", "null"] },
+            "validation_method": {
+              "type": "object",
+              "additionalProperties": false,
+              "required": ["name", "languages", "source_roots", "import_roots", "ignore_type_only"],
+              "properties": {
+                "name": { "type": "string" },
+                "languages": {
+                  "type": "array",
+                  "items": { "type": "string" }
+                },
+                "source_roots": {
+                  "type": "array",
+                  "items": { "type": "string" }
+                },
+                "import_roots": {
+                  "type": "array",
+                  "items": { "type": "string" }
+                },
+                "ignore_type_only": { "type": "boolean" }
+              }
+            },
+            "file_count": { "type": "integer", "minimum": 0 },
+            "source_tree_sha256": { "type": "string", "pattern": "^[0-9a-f]{64}$" },
+            "layer_counts": {
+              "type": "object",
+              "additionalProperties": { "type": "integer", "minimum": 0 }
+            },
+            "edge_count": { "type": "integer", "minimum": 0 },
+            "external_import_count": { "type": "integer", "minimum": 0 },
+            "unmapped_modules": {
+              "type": "array",
+              "items": { "type": "string" }
+            },
+            "unresolved_imports": {
+              "type": "array",
+              "items": {
+                "type": "object",
+                "additionalProperties": false,
+                "required": ["path", "line", "specifier", "reason"],
+                "properties": {
+                  "path": { "type": "string" },
+                  "line": { "type": "integer", "minimum": 1 },
+                  "specifier": { "type": "string" },
+                  "reason": { "type": "string" }
+                }
+              }
+            },
+            "cycles": {
+              "type": "array",
+              "items": {
+                "type": "array",
+                "minItems": 1,
+                "items": { "type": "string" }
+              }
+            },
+            "exceptions": {
+              "type": "object",
+              "additionalProperties": false,
+              "required": ["applied", "suppressed_findings", "expired", "unused"],
+              "properties": {
+                "applied": {
+                  "type": "array",
+                  "items": { "type": "object" }
+                },
+                "suppressed_findings": {
+                  "type": "array",
+                  "items": { "type": "object" }
+                },
+                "expired": {
+                  "type": "array",
+                  "items": { "type": "object" }
+                },
+                "unused": {
+                  "type": "array",
+                  "items": { "type": "object" }
+                }
+              }
+            },
+            "limitations": {
+              "type": "array",
+              "items": { "type": "string" }
+            }
+          }
+        }
+      }
+    }
+  }
+}

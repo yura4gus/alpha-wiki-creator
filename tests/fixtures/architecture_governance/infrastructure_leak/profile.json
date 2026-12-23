@@ -1,0 +1,51 @@
+{
+  "schema_version": "alphadev.engineering-architecture/1",
+  "record_type": "profile",
+  "profile": "backend-hexagonal",
+  "project_id": "fixture-infrastructure-leak",
+  "repository_id": "fixture-infrastructure-leak",
+  "layers": {
+    "domain": ["domain/**"],
+    "application": ["application/**"],
+    "ports": ["ports/**"],
+    "adapters": ["adapters/**"],
+    "composition": ["composition/**"]
+  },
+  "allowed_dependencies": {
+    "domain": [],
+    "application": ["domain", "ports"],
+    "ports": ["domain"],
+    "adapters": ["domain", "application", "ports"],
+    "composition": ["domain", "application", "ports", "adapters"]
+  },
+  "forbidden_imports": [
+    {
+      "layer": "domain",
+      "patterns": ["sqlite3"],
+      "reason": "domain must not import persistence infrastructure"
+    }
+  ],
+  "forbidden_boundaries": [
+    {
+      "from_layer": "domain",
+      "to_layer": "adapters",
+      "reason": "domain must not import infrastructure adapters"
+    }
+  ],
+  "cycles_policy": {"policy": "forbid", "scope": "module"},
+  "domain_isolation": {
+    "enabled": true,
+    "forbidden_external": ["sqlite3"],
+    "forbid_other_layers": true
+  },
+  "exceptions": [],
+  "validation_method": {
+    "name": "static-import-graph",
+    "languages": ["python"],
+    "source_roots": ["."],
+    "exclude": ["tests/**", "**/__pycache__/**"],
+    "import_roots": ["."],
+    "ignore_type_only": false
+  },
+  "enforcement_level": "blocking"
+}

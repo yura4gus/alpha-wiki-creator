@@ -1,0 +1,51 @@
+{
+  "schema_version": "alphadev.engineering-architecture/1",
+  "record_type": "profile",
+  "profile": "backend-hexagonal",
+  "project_id": "fixture-approved-exception",
+  "repository_id": "fixture-approved-exception",
+  "layers": {
+    "domain": ["domain/**"],
+    "application": ["application/**"],
+    "ports": ["ports/**"],
+    "adapters": ["adapters/**"],
+    "composition": ["composition/**"]
+  },
+  "allowed_dependencies": {
+    "domain": [],
+    "application": ["domain", "ports"],
+    "ports": ["domain"],
+    "adapters": ["domain", "application", "ports"],
+    "composition": ["domain", "application", "ports", "adapters"]
+  },
+  "forbidden_imports": [],
+  "forbidden_boundaries": [],
+  "cycles_policy": {"policy": "forbid", "scope": "module"},
+  "domain_isolation": {
+    "enabled": true,
+    "forbidden_external": ["sqlite3"],
+    "forbid_other_layers": true
+  },
+  "exceptions": [
+    {
+      "id": "EX-APP-001",
+      "owner": "Architecture Lead",
+      "reason": "Legacy service still constructs the SQLite adapter during migration",
+      "scope": {
+        "path": "application/service.py",
+        "rule": "FORBIDDEN_DEPENDENCY"
+      },
+      "expires_at": "2099-12-31T23:59:59Z",
+      "approval_ref": "ADR-0001 approved 2026-12-23"
+    }
+  ],
+  "validation_method": {
+    "name": "static-import-graph",
+    "languages": ["python"],
+    "source_roots": ["."],
+    "exclude": ["tests/**", "**/__pycache__/**"],
+    "import_roots": ["."],
+    "ignore_type_only": false
+  },
+  "enforcement_level": "blocking"
+}
