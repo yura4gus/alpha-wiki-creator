@@ -482,6 +482,22 @@
         "capability-matrix.json"
       ],
       "notes": "Authenticated GET /docs/json returns OpenAPI 3.0.3 API 1.15.0 450 paths; unauthenticated 401. Native projects/issues/comments/attachments/links/checklists/custom fields API/webhooks/actions/agents/agent-run APIs; X2B 0 custom fields/webhooks/actions/agent runs/Git connections; X2B-69 card missing MR/agent/session/flow/evidence links; owner write approval + GitLab repo connection + webhook/license decisions pending."
+    },
+    {
+      "id": "EV-AD02-03-STANDARD-AUDIT",
+      "kind": "unified-engineering-standard-audit",
+      "task_ids": [
+        "AD-02",
+        "AD-03"
+      ],
+      "project": "AlphaDev / X2B / 4Prime",
+      "status": "DONE",
+      "evidence_path": "/private/var/folders/y8/615f29r920b7rjkmk6lz6lfh0000gn/T/opencode/alphadev-standard-audit-20261223/",
+      "key_files": [
+        "REPORT.md",
+        "standards-matrix.json"
+      ],
+      "notes": "REPORT sha256 80750e0a...; matrix sha256 6d30bf50...; 17 gaps/10 component recommendations; X2B STRONGEST BASELINE; LVH 0 artifacts; 4Prime pipeline_succeeds=false/no protected tags; minimal thin standard core + GitLab-first CI reuse; no writes."
     }
   ]
 }

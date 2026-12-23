@@ -120,8 +120,8 @@ backlog or analytics database/service without proven need. Scope IDs preserved; 
 | ID | Task | Priority | Status (2026-12-23) | Scope / DoD |
 |---|---|---|---|---|
 | AD-01 | Architecture consolidation | P0 | IN_PROGRESS | X-Plan as operator control plane; AlphaDev Analytics boundaries; no duplicate control/backlog; evidence from A07.1/A07.3 |
-| AD-02 | Unified project setup & code standard | P0 | IN_PROGRESS | one standard for X2B/4Prime/AlphaDev; prompts/hooks/quality rules; audit in progress |
-| AD-03 | Unified DevOps & CI/CD (reuse LVH) | P0 | IN_PROGRESS | reuse existing CI/LVH patterns; no duplicate infrastructure; standard audit evidence |
+| AD-02 | Unified project setup & code standard | P0 | **AUDIT_DONE / IMPLEMENTATION_PENDING** | Audit `alphadev-standard-audit-20261223`: X2B strongest baseline (`AGENTS.md`, `docs/ENGINEERING_STANDARDS.md`, CI lanes); 4Prime repos lack shared AGENTS/prompts/evidence wiring; 17 gaps/10 component recommendations; no unapproved `alphadev.yaml` until manifests compared |
+| AD-03 | Unified DevOps & CI/CD (reuse LVH) | P0 | **AUDIT_DONE / LVH_UNRESOLVED** | Zero LVH artifacts found in X2B/4Prime/Alpha-Wiki/evidence; owner clarification required; reuse candidate X2B `ci/module` R30.2 + `scripts/ci` + 4Prime pipelines; 4prime-app/design-system/site have `pipeline_succeeds=false`, no protected tags; no new infra |
 | AD-04 | Agent engineering | P0 | PARTIAL | Factory/Agent Ops/OpenFlowKit/Temporal + X-Plan binding after audit |
 | AD-05 | Knowledge | P0 | PARTIAL | Alpha-Wiki/Document Worker/context retention; QUAL-05–09 longitudinal evidence |
 | AD-06 | Quality | P0 | IN_PROGRESS | Harness² + QUAL-05..11 real benchmarks/quality gates |
@@ -141,7 +141,7 @@ backlog or analytics database/service without proven need. Scope IDs preserved; 
 | A07.7 | Data integrity QA (dedupe/completeness/source reconciliation) | NOT_RUN | after A07.3–A07.5 |
 
 Longitudinal task-chain selection (QUAL-07..11 prep): `ses_d5ba13e00ffep23ldjOgY3Jkw9` — IN_PROGRESS.
-Unified standard audit (AD-02/AD-03): `ses_d5ba13e00ffdBB2FDDEMNuiADW` — IN_PROGRESS.
+Unified standard audit (AD-02/AD-03): `ses_d5ba13e00ffdBB2FDDEMNuiADW` — **DONE**; report/hashes in `/private/var/folders/y8/615f29r920b7rjkmk6lz6lfh0000gn/T/opencode/alphadev-standard-audit-20261223/`; minimal package: thin standard core in Alpha-Wiki + per-project AGENTS/profiles, GitLab-first CI reuse, prompt index, quality/evidence receipt, owner/admin branch protection settings.
 
 
 ### Track H final master-spec dispatch (2026-12-23)

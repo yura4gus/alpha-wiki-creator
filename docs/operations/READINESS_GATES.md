@@ -90,7 +90,7 @@ necessary. X-Plan is the operator control plane; no second task manager/roadmap/
 |---|---|---|
 | AD-G1 | X-Plan capability audit verified (API/custom fields/webhooks/extensions/lifecycle) | **PASS (audit)** A07.1; API 1.15.0/450 paths verified read-only; owner writes/repo/webhook config still pending |
 | AD-G2 | X-Plan Native task/agent/evidence integration without duplicate backlog | PLANNED / depends AD-G1 |
-| AD-G3 | Unified project setup/code standard/DevOps/CI evidence | IN_PROGRESS (standard audit) |
+| AD-G3 | Unified project setup/code standard/DevOps/CI evidence | **AUDIT_DONE / IMPLEMENTATION_PENDING** — X2B baseline strong; 4Prime gaps; LVH artifacts absent/unresolved; branch-protection gaps on 4Prime repos |
 | AD-G4 | AlphaDev Analytics MVP reads real sources with provenance/dedupe/UNKNOWN rules | NOT_RUN (data audit in progress) |
 | AD-G5 | Model Performance dataset by task class from real tasks (not one experiment) | NOT_RUN / insufficient evidence |
 | AD-G6 | QUAL-05..13 complete with longitudinal evidence | NOT_RUN |
