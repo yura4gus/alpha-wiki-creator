@@ -333,7 +333,8 @@
         "tools.database_governance",
         "tools.data_boundaries",
         "tools.canon_registry",
-        "tools.ci_governance"
+        "tools.ci_governance",
+        "tools.solid_governance"
       ],
       "owned_paths": [
         "architecture/**",
@@ -432,7 +433,8 @@
         "Future task-bound context assembly, parent/child session continuity, handoff and recovery context (AD-04/05; not wired)"
       ],
       "owned_module_patterns": [
-        "tools.worktree_snapshot"
+        "tools.worktree_snapshot",
+        "tools.context_continuity"
       ],
       "owned_paths": [
         "tools/worktree_snapshot.py",

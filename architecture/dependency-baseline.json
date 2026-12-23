@@ -143,35 +143,35 @@
       "target_context": "alpha_wiki_knowledge"
     }
   ],
-  "generated_at": "2026-12-24T01:26:00Z",
+  "generated_at": "2026-12-24T01:30:00Z",
   "generated_by": "tools.module_architecture",
-  "generated_commit_sha": "1df2bf55bd07d52958b1e3d7958f64a5916e3d1b",
+  "generated_commit_sha": "c4726a4e6968795cf8c9a5206b8c0b1209a368dd",
   "inventory_snapshot": {
     "context_cycle_count": 1,
-    "entrypoint_count": 54,
+    "entrypoint_count": 56,
     "external_dependency_count": 7,
     "external_import_occurrences": 85,
-    "file_count": 92,
-    "internal_import_occurrences": 399,
+    "file_count": 95,
+    "internal_import_occurrences": 402,
     "lines_by_context": {
-      "agent_factory": 6798,
+      "agent_factory": 9031,
       "alpha_wiki_knowledge": 5066,
       "analytics": 13917,
-      "context_continuity": 135,
-      "engineering_governance": 22894,
+      "context_continuity": 2272,
+      "engineering_governance": 25585,
       "integrations": 694,
       "platform_composition": 7692,
       "quality_intelligence": 8320
     },
-    "module_count": 92,
+    "module_count": 95,
     "module_cycle_count": 1,
-    "module_edge_count": 166,
+    "module_edge_count": 169,
     "modules_by_context": {
-      "agent_factory": 37,
+      "agent_factory": 38,
       "alpha_wiki_knowledge": 20,
       "analytics": 3,
-      "context_continuity": 1,
-      "engineering_governance": 14,
+      "context_continuity": 2,
+      "engineering_governance": 15,
       "integrations": 3,
       "platform_composition": 9,
       "quality_intelligence": 5
@@ -179,14 +179,14 @@
     "package_count": 5,
     "path_groups": [
       {
-        "bytes": 1985916,
-        "files": 44,
+        "bytes": 2204587,
+        "files": 46,
         "id": "tools",
         "paths": [
           "tools"
         ],
         "present": true,
-        "python_files": 44
+        "python_files": 46
       },
       {
         "bytes": 502109,
@@ -199,14 +199,14 @@
         "python_files": 11
       },
       {
-        "bytes": 278536,
-        "files": 37,
+        "bytes": 380913,
+        "files": 38,
         "id": "factory_source",
         "paths": [
           "factory/src"
         ],
         "present": true,
-        "python_files": 37
+        "python_files": 38
       },
       {
         "bytes": 309359,
@@ -233,18 +233,18 @@
         "python_files": 0
       },
       {
-        "bytes": 945229,
-        "files": 285,
+        "bytes": 1076953,
+        "files": 364,
         "id": "root_tests",
         "paths": [
           "tests"
         ],
         "present": true,
-        "python_files": 140
+        "python_files": 197
       },
       {
-        "bytes": 249851,
-        "files": 13,
+        "bytes": 296552,
+        "files": 15,
         "id": "contracts",
         "paths": [
           "contracts"
@@ -285,8 +285,8 @@
         "python_files": 0
       },
       {
-        "bytes": 1040357,
-        "files": 66,
+        "bytes": 1067196,
+        "files": 68,
         "id": "docs",
         "paths": [
           "docs"
@@ -305,8 +305,8 @@
         "python_files": 0
       },
       {
-        "bytes": 73876,
-        "files": 2,
+        "bytes": 126412,
+        "files": 3,
         "id": "architecture",
         "paths": [
           "architecture"
@@ -334,7 +334,7 @@
       "factory/src"
     ],
     "stdlib_dependency_count": 42,
-    "total_lines": 65516,
+    "total_lines": 72577,
     "unresolved_internal_import_count": 0,
     "violation_count": 6
   },
@@ -344,7 +344,7 @@
     "Refresh this baseline only when deliberately accepting/reducing debt or changing the enforcement policy digest.",
     "check PASS means no new violation keys beyond this baseline; it is not an architecture compliance score."
   ],
-  "policy_digest_sha256": "0f5de9c1f2e64a2326f0c07886eab4ed82f0fe43a6dc38eebb4cd2435b0a5d9e",
+  "policy_digest_sha256": "eb21ff61c35b3d15c1f5fbff79def757c20d331f4f97794c2746b18212a182f9",
   "policy_path": "architecture/module-boundaries.json",
   "policy_schema": "alphadev.module-architecture-policy/v1",
   "schema": "alphadev.module-architecture-baseline/v1",
