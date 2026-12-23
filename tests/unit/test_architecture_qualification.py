@@ -138,7 +138,8 @@ class QualificationReceiptTests(unittest.TestCase):
         self.assertFalse(r["architecture_qualification_achieved"])
         self.assertFalse(r["platform_qualification_achieved"])
         self.assertNotEqual(r["status"], "PASS")
-        self.assertNotEqual(r["local_governance_component"]["status"], "PASS")
+        self.assertIn(r["local_governance_component"]["status"], ("PASS", "PARTIAL"))
+        self.assertIn(r["local_governance_component"]["status"], r["verdict_detail"])
         self.assertIn("LOCAL_GOVERNANCE_COMPONENT_", r["verdict_detail"])
         self.assertIn("ARCHITECTURE_QUALIFICATION_NOT_ACHIEVED", r["verdict_detail"])
         self.assertEqual(r["summary"]["required_checks_not_pass"], sum(
@@ -198,20 +199,23 @@ class QualificationReceiptTests(unittest.TestCase):
         self.assertEqual(analysis["missing_baseline_debt_keys"], [])
         for key in aq.EXPECTED_BASELINE_KEYS:
             self.assertIn(key, analysis["baseline_debt_keys"])
-        self.assertEqual(analysis["after"]["module_count"], analysis["before"]["module_count"] + 1)
-        self.assertEqual(analysis["delta"]["module_count"], 1)
+        policy = json.loads((ROOT / "architecture" / "module-boundaries.json").read_text(encoding="utf-8"))
+        mapped = any(
+            "tools.architecture_qualification" in ctx.get("owned_module_patterns", [])
+            for ctx in policy["bounded_contexts"]
+        )
+        if mapped:
+            self.assertEqual(analysis["delta"]["module_count"], 0)
+            self.assertEqual(analysis["after"]["module_count"], analysis["before"]["module_count"])
+        else:
+            self.assertEqual(analysis["after"]["module_count"], analysis["before"]["module_count"] + 1)
+            self.assertEqual(analysis["delta"]["module_count"], 1)
         self.assertTrue(analysis["dynamic_coupling"])
         coupling = analysis["dynamic_coupling"][0]
         self.assertEqual(coupling["source_module"], "agent_factory.xplan")
         self.assertEqual(coupling["target_module"], "tools.xplan_dry_run")
         self.assertFalse(coupling["registered_static_edge"])
 
-        # New harness module remains unmapped until orchestrator integrates policy.
-        policy = json.loads((ROOT / "architecture" / "module-boundaries.json").read_text(encoding="utf-8"))
-        mapped = any(
-            "tools.architecture_qualification" in ctx.get("owned_module_patterns", [])
-            for ctx in policy["bounded_contexts"]
-        )
         by_id = {c["id"]: c for c in r["checks"]}
         new_keys = by_id["module_architecture.ratchet"]["details"]["new_violation_keys"]
         if not mapped:

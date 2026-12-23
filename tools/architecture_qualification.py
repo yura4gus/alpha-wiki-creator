@@ -2741,11 +2741,16 @@ class QualificationHarness:
 
     # -- remaining qualification dimensions ---------------------------------
     def check_remaining_dimensions(self) -> dict[str, Any]:
-        # SOLID adapter contract tooling is not integrated at base d15bc5b.
+        # This baseline qualification harness revision verifies the foundation at d15bc5b.
+        # Wave-2 SOLID/context tools may exist at current HEAD; do not claim them absent or verified here.
         solid_tools = sorted(
             str(p.relative_to(self.root))
             for p in (self.root / "tools").glob("*solid*")
             if p.is_file()
+        )
+        solid_present = (
+            (self.root / "tools" / "solid_governance.py").is_file()
+            and (self.root / "tests" / "unit" / "test_solid_governance.py").is_file()
         )
         self.add_check(
             "solid.adapter_contracts",
@@ -2754,14 +2759,28 @@ class QualificationHarness:
             "state",
             "NOT_RUN",
             detail=(
-                "SOLID V5 adapter contract tooling is not integrated at base d15bc5b "
-                f"(matching tools={solid_tools}); adapter contract tests NOT_RUN; no SOLID percentage fabricated"
+                (
+                    "SOLID V5 tool/tests are present at current HEAD "
+                    f"(matching tools={solid_tools}) but this baseline harness revision does not execute "
+                    "them; independent final qualification pending; no SOLID percentage fabricated"
+                )
+                if solid_present
+                else "SOLID V5 adapter contract tooling is not integrated (matching tools="
+                f"{solid_tools}); adapter contract tests NOT_RUN; no SOLID percentage fabricated"
             ),
             evidence_refs=["docs/architecture/AD-01-MODULAR.md"],
-            details={"matching_solid_tool_files": solid_tools, "solid_compliance_percentage": None},
+            details={
+                "matching_solid_tool_files": solid_tools,
+                "integrated_tool_found": solid_present,
+                "solid_compliance_percentage": None,
+            },
         )
 
-        # Context continuity / stale contract rejection after agent compaction is not integrated.
+        # Context continuity / stale contract rejection after agent compaction.
+        context_present = (
+            (self.root / "tools" / "context_continuity.py").is_file()
+            and (self.root / "tests" / "unit" / "test_context_continuity.py").is_file()
+        )
         self.add_check(
             "context_continuity.compaction_staleness",
             "Contract/canon freshness enforcement across agent checkpoints and compaction",
@@ -2769,14 +2788,22 @@ class QualificationHarness:
             "state",
             "NOT_RUN",
             detail=(
-                "Stale-contract rejection after agent compaction is not integrated at base d15bc5b "
+                (
+                    "Context continuity/compaction tooling is present at current HEAD but this baseline "
+                    "harness revision does not execute it; independent final qualification pending, not faked"
+                )
+                if context_present
+                else "Stale-contract rejection after agent compaction is not integrated at base d15bc5b "
                 "(only snapshot primitive/prompt index exist); negative test NOT_RUN, not faked"
             ),
             evidence_refs=[
                 "docs/architecture/AD-01-MODULAR.md",
                 "docs/operations/ENGINEERING_BACKLOG.md",
             ],
-            details={"integrated_tool_found": False, "follow_up": "AD-04/AD-05 context continuity"},
+            details={
+                "integrated_tool_found": context_present,
+                "follow_up": "AD-04/AD-05 context continuity",
+            },
         )
 
         readiness_path = self.root / "docs" / "operations" / "READINESS_GATES.md"
@@ -2930,12 +2957,17 @@ class QualificationHarness:
             },
             {
                 "id": "SOLID-01",
-                "title": "SOLID adapter contract qualification tooling not integrated",
+                "title": "SOLID adapter contract qualification not independently executed",
                 "category": "solid",
                 "status": "NOT_RUN",
                 "detail": (
-                    "SOLID V5 adapter contract tool/tests are absent at base d15bc5b; no SOLID compliance "
-                    "percentage is claimed or fabricated."
+                    (
+                        "SOLID V5 tool/tests are present at current HEAD but not independently executed by "
+                        "this baseline harness revision; final qualification pending; no SOLID compliance "
+                        "percentage is claimed or fabricated."
+                    )
+                    if (self.root / "tools" / "solid_governance.py").is_file()
+                    else "SOLID V5 adapter contract tool/tests are absent at base d15bc5b; no SOLID compliance percentage is claimed or fabricated."
                 ),
                 "required_action": "Follow-up: integrate approved adapter contract tests; keep qualitative SOLID review separate from deterministic checks.",
                 "owner": "Architecture Lead",
@@ -2943,12 +2975,16 @@ class QualificationHarness:
             },
             {
                 "id": "CONTEXT-01",
-                "title": "Stale contract enforcement across compaction not integrated",
+                "title": "Stale contract enforcement across compaction not independently verified",
                 "category": "context_continuity",
                 "status": "NOT_RUN",
                 "detail": (
-                    "Context continuity/compaction staleness enforcement tooling is not integrated at "
-                    "base d15bc5b; negative test is NOT_RUN rather than faked."
+                    (
+                        "Context continuity/compaction tooling is present at current HEAD but not "
+                        "independently executed by this baseline harness revision; final qualification pending."
+                    )
+                    if (self.root / "tools" / "context_continuity.py").is_file()
+                    else "Context continuity/compaction staleness enforcement tooling is not integrated at base d15bc5b; negative test is NOT_RUN rather than faked."
                 ),
                 "required_action": "Follow-up AD-04/AD-05: integrate freshness/staleness contract checks across checkpoints and compaction.",
                 "owner": "AD-04/AD-05",
@@ -3056,11 +3092,12 @@ class QualificationHarness:
             },
             {
                 "id": "RISK-GOV-01",
-                "title": "New harness module unmapped until orchestrator policy integration",
+                "title": "Qualification harness module must remain registered in module policy",
                 "severity": "medium",
                 "detail": (
-                    "Independent QA may not edit architecture/module-boundaries.json; module ratchet "
-                    "reports UNMAPPED_MODULE for tools.architecture_qualification until integration."
+                    "tools.architecture_qualification is owned by the orchestrator in "
+                    "architecture/module-boundaries.json; if registration or baseline drifts, the "
+                    "module ratchet reports UNMAPPED_MODULE/new violations and fails closed."
                 ),
                 "evidence_refs": ["architecture/module-boundaries.json"],
             },
@@ -3069,8 +3106,8 @@ class QualificationHarness:
                 "title": "SOLID adapter contract and compaction-staleness gates not integrated",
                 "severity": "medium",
                 "detail": (
-                    "No executable SOLID adapter contract tool or context-compaction staleness gate exists "
-                    "at base d15bc5b; marked NOT_RUN/follow-up rather than faked."
+                    "SOLID adapter contract and context-compaction staleness tools may be present at current "
+                    "HEAD but this baseline harness does not execute them; marked NOT_RUN/follow-up rather than faked."
                 ),
                 "evidence_refs": ["docs/operations/ENGINEERING_BACKLOG.md"],
             },
@@ -3352,9 +3389,9 @@ def qualify(
             ),
             "limitations": [
                 "Existing 6 baseline dependency findings and architecture_governance FAIL remain real debt",
-                "New harness module unmapped pending orchestrator policy integration; existing test_module_architecture baseline test fails on that new UNMAPPED_MODULE key until policy registration",
+                "This baseline harness revision does not independently execute later wave-2 SOLID/context/CI/standard/console tools; they are verified separately and final qualification remains pending",
                 "Runtime EX-02, live projects, full coverage, real release BOM and independent acceptance NOT_RUN/BLOCKED",
-                "SOLID adapter contract and compaction-staleness gates NOT_RUN/follow-up",
+                "SOLID adapter contract and compaction-staleness checks are NOT_RUN in this harness revision",
             ],
             "negative_controls_total": len(harness.negative_controls),
             "negative_controls_rejected": sum(1 for c in harness.negative_controls if c.get("rejected")),
