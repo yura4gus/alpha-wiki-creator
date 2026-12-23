@@ -1,0 +1,141 @@
+{
+  "schema_version": "alphadev.release-bom/1",
+  "release_id": "alphadev-rc-2026.12.24-fixture",
+  "candidate_sha": "c0c0c0c0c0c0c0c0c0c0c0c0c0c0c0c0c0c0c0c0",
+  "components": {
+    "contracts": {
+      "version": "1.0.0",
+      "git_sha": "a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1",
+      "artifact_digest": "sha256:fbab8f94364bbeeda0f0a619d2e0cb4c78086878fc590da8717d9b74a4a1ac35",
+      "dependencies": {}
+    },
+    "core": {
+      "version": "1.0.0",
+      "git_sha": "b2b2b2b2b2b2b2b2b2b2b2b2b2b2b2b2b2b2b2b2",
+      "artifact_digest": "sha256:568152aab2dcce97bdc355bbe06f65af17463113f602c9b2ebc1e439d4f1794e",
+      "dependencies": {
+        "contracts": "==1.0.0"
+      }
+    },
+    "governance": {
+      "version": "1.0.0",
+      "git_sha": "c3c3c3c3c3c3c3c3c3c3c3c3c3c3c3c3c3c3c3c3",
+      "artifact_digest": "sha256:588b41e5a7b78896871556b23be6b619db40095f729a5dc81150f9530ca5b717",
+      "dependencies": {
+        "contracts": "==1.0.0",
+        "core": "==1.0.0"
+      }
+    },
+    "agent_factory": {
+      "version": "1.0.0",
+      "git_sha": "d4d4d4d4d4d4d4d4d4d4d4d4d4d4d4d4d4d4d4d4",
+      "artifact_digest": "sha256:c67a28ab5fa290a79e7be02c91b0b6d69c55027bcc4ed134f512d43a666ae2c7",
+      "dependencies": {
+        "contracts": "==1.0.0",
+        "core": "==1.0.0",
+        "context": "==1.0.0"
+      }
+    },
+    "context": {
+      "version": "1.0.0",
+      "git_sha": "e5e5e5e5e5e5e5e5e5e5e5e5e5e5e5e5e5e5e5e5",
+      "artifact_digest": "sha256:1cbb451843c3de684feafedbd6c8113d136865d3f5dbfbd37131d3c29edbb2af",
+      "dependencies": {
+        "contracts": "==1.0.0",
+        "knowledge": "==1.0.0"
+      }
+    },
+    "knowledge": {
+      "version": "1.0.0",
+      "git_sha": "f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6",
+      "artifact_digest": "sha256:540e5d3d3ef15b444702944dd11b142d97db1ec17a8148af2c4637152d39a512",
+      "dependencies": {
+        "contracts": "==1.0.0"
+      }
+    },
+    "quality": {
+      "version": "1.0.0",
+      "git_sha": "a7a7a7a7a7a7a7a7a7a7a7a7a7a7a7a7a7a7a7a7",
+      "artifact_digest": "sha256:eebc3185987606059b80e07b2d9099f3d8b69821aa4e05562c5160a95a7bf594",
+      "dependencies": {
+        "contracts": "==1.0.0",
+        "core": "==1.0.0",
+        "governance": "==1.0.0"
+      }
+    },
+    "analytics": {
+      "version": "1.0.0",
+      "git_sha": "b8b8b8b8b8b8b8b8b8b8b8b8b8b8b8b8b8b8b8b8",
+      "artifact_digest": "sha256:0131d293adbbf0fe478c292bdf0bfb62e4a5af3514c4fb19678f4d1ff6c4de7b",
+      "dependencies": {
+        "contracts": "==1.0.0",
+        "core": "==1.0.0"
+      }
+    },
+    "console": {
+      "version": "1.0.0",
+      "git_sha": "c9c9c9c9c9c9c9c9c9c9c9c9c9c9c9c9c9c9c9c9",
+      "artifact_digest": "sha256:22c15cb8f89e673c1851d027a5d7d7754544b1d08c26930a1627f2f04c04cba4",
+      "dependencies": {
+        "contracts": "==1.0.0",
+        "analytics": "==1.0.0"
+      }
+    },
+    "integrations": {
+      "version": "1.0.0",
+      "git_sha": "dadadadadadadadadadadadadadadadadadadada",
+      "artifact_digest": "sha256:75946b32de0457b7e812c8f4d9acfd536c8b26121c9252b22fce69a5420eafba",
+      "dependencies": {
+        "contracts": "==1.0.0",
+        "core": "==1.0.0"
+      }
+    },
+    "platform": {
+      "version": "1.0.0",
+      "git_sha": "ebebebebebebebebebebebebebebebebebebebeb",
+      "artifact_digest": "sha256:cff00c1188ada658f0705f13c50858079fcc17074e146af7914bd660e976d761",
+      "dependencies": {
+        "contracts": "==1.0.0",
+        "core": "==1.0.0",
+        "governance": "==1.0.0",
+        "agent_factory": "==1.0.0",
+        "context": "==1.0.0",
+        "knowledge": "==1.0.0",
+        "quality": "==1.0.0",
+        "analytics": "==1.0.0",
+        "console": "==1.0.0",
+        "integrations": "==1.0.0"
+      }
+    }
+  },
+  "compatibility": {
+    "contract_version": "1.0.0",
+    "database_revision": 45,
+    "integration_receipt": {
+      "receipt_id": "rc-2026-12-24-fixture",
+      "candidate_sha": "c0c0c0c0c0c0c0c0c0c0c0c0c0c0c0c0c0c0c0c0",
+      "component_shas": {
+        "contracts": "a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1",
+        "core": "b2b2b2b2b2b2b2b2b2b2b2b2b2b2b2b2b2b2b2b2",
+        "governance": "c3c3c3c3c3c3c3c3c3c3c3c3c3c3c3c3c3c3c3c3",
+        "agent_factory": "d4d4d4d4d4d4d4d4d4d4d4d4d4d4d4d4d4d4d4d4",
+        "context": "e5e5e5e5e5e5e5e5e5e5e5e5e5e5e5e5e5e5e5e5",
+        "knowledge": "f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6",
+        "quality": "a7a7a7a7a7a7a7a7a7a7a7a7a7a7a7a7a7a7a7a7",
+        "analytics": "b8b8b8b8b8b8b8b8b8b8b8b8b8b8b8b8b8b8b8b8",
+        "console": "c9c9c9c9c9c9c9c9c9c9c9c9c9c9c9c9c9c9c9c9",
+        "integrations": "dadadadadadadadadadadadadadadadadadadada",
+        "platform": "ebebebebebebebebebebebebebebebebebebebeb"
+      },
+      "status": "PASS",
+      "evidence_ref": "tests/fixtures/release_bom/artifacts"
+    }
+  },
+  "acceptance": {
+    "status": "PASS",
+    "evidence_refs": [
+      "tests/fixtures/release_bom/release_candidate_bom.json",
+      "evidence:integration-receipt:rc-2026-12-24-fixture"
+    ]
+  }
+}

@@ -1,0 +1,245 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://alpha-wiki.local/contracts/release-bom.schema.json",
+  "title": "AlphaDev Release Bill of Materials (v1)",
+  "description": "Proposed AD-03 multi-repository release BOM contract (alphadev.release-bom/1). Draft BOMs may use nulls for unpinned fields and must use NOT_RUN/UNKNOWN statuses. Release-candidate BOMs must pin every mandatory component to an exact semantic version, exact 40-hex git SHA and sha256 artifact digest, match the supported compatibility matrix, carry an integration receipt binding the exact candidate and component SHAs, and record acceptance PASS with evidence refs. Validation of this contract is not platform acceptance or production qualification.",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "schema_version",
+    "release_id",
+    "components",
+    "compatibility",
+    "acceptance"
+  ],
+  "properties": {
+    "schema_version": {
+      "const": "alphadev.release-bom/1"
+    },
+    "release_id": {
+      "type": "string",
+      "minLength": 1,
+      "pattern": "^[A-Za-z0-9][A-Za-z0-9._-]*$"
+    },
+    "candidate_sha": {
+      "description": "Release candidate source commit. Required as exact 40-hex SHA in release-candidate mode; nullable in draft mode.",
+      "oneOf": [
+        { "type": "null" },
+        { "$ref": "#/$defs/git_sha40" }
+      ]
+    },
+    "components": {
+      "type": "object",
+      "description": "Canonical AlphaDev component map. Draft mode may omit components or use nulls; release-candidate mode requires all eleven canonical components pinned.",
+      "propertyNames": {
+        "enum": [
+          "contracts",
+          "core",
+          "governance",
+          "agent_factory",
+          "context",
+          "knowledge",
+          "quality",
+          "analytics",
+          "console",
+          "integrations",
+          "platform"
+        ]
+      },
+      "additionalProperties": {
+        "$ref": "#/$defs/component"
+      }
+    },
+    "compatibility": {
+      "$ref": "#/$defs/compatibility"
+    },
+    "acceptance": {
+      "$ref": "#/$defs/acceptance"
+    }
+  },
+  "$defs": {
+    "semver": {
+      "type": "string",
+      "pattern": "^(0|[1-9][0-9]*)\\.(0|[1-9][0-9]*)\\.(0|[1-9][0-9]*)(?:-[0-9A-Za-z-]+(?:\\.[0-9A-Za-z-]+)*)?(?:\\+[0-9A-Za-z-]+(?:\\.[0-9A-Za-z-]+)*)?$"
+    },
+    "git_sha40": {
+      "type": "string",
+      "pattern": "^[0-9a-f]{40}$"
+    },
+    "sha256_digest": {
+      "type": "string",
+      "pattern": "^sha256:[0-9a-f]{64}$"
+    },
+    "exact_pin": {
+      "type": "string",
+      "description": "Exact semantic-version pin only; ranges, wildcards, dist-tags, branch refs and URLs are rejected by the validator.",
+      "pattern": "^==(0|[1-9][0-9]*)\\.(0|[1-9][0-9]*)\\.(0|[1-9][0-9]*)(?:-[0-9A-Za-z-]+(?:\\.[0-9A-Za-z-]+)*)?(?:\\+[0-9A-Za-z-]+(?:\\.[0-9A-Za-z-]+)*)?$"
+    },
+    "component": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["version", "git_sha", "artifact_digest", "dependencies"],
+      "properties": {
+        "version": {
+          "description": "Semantic version or null in draft.",
+          "oneOf": [
+            { "type": "null" },
+            { "$ref": "#/$defs/semver" }
+          ]
+        },
+        "git_sha": {
+          "description": "Exact source commit (40 lowercase hex) or null in draft.",
+          "oneOf": [
+            { "type": "null" },
+            { "$ref": "#/$defs/git_sha40" }
+          ]
+        },
+        "artifact_digest": {
+          "description": "Artifact SHA-256 digest (sha256:<64 lowercase hex>) or null in draft.",
+          "oneOf": [
+            { "type": "null" },
+            { "$ref": "#/$defs/sha256_digest" }
+          ]
+        },
+        "artifact_file": {
+          "description": "Optional relative artifact filename under --artifact-root; otherwise <component>.tar.gz (or known artifact extensions) is tried.",
+          "type": "string",
+          "minLength": 1,
+          "pattern": "^(?!/)(?!.*(?:^|/)\\.\\.(?:/|$))[A-Za-z0-9._/-]+$"
+        },
+        "dependencies": {
+          "description": "Exact component dependency pins (component -> ==semver). No cycles and no unpinned entries.",
+          "type": "object",
+          "propertyNames": {
+            "enum": [
+              "contracts",
+              "core",
+              "governance",
+              "agent_factory",
+              "context",
+              "knowledge",
+              "quality",
+              "analytics",
+              "console",
+              "integrations",
+              "platform"
+            ]
+          },
+          "additionalProperties": {
+            "$ref": "#/$defs/exact_pin"
+          }
+        }
+      }
+    },
+    "integration_receipt": {
+      "oneOf": [
+        { "type": "null" },
+        {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "receipt_id",
+            "candidate_sha",
+            "component_shas",
+            "status",
+            "evidence_ref"
+          ],
+          "properties": {
+            "receipt_id": {
+              "oneOf": [
+                { "type": "null" },
+                { "type": "string", "minLength": 1 }
+              ]
+            },
+            "candidate_sha": {
+              "oneOf": [
+                { "type": "null" },
+                { "$ref": "#/$defs/git_sha40" }
+              ]
+            },
+            "component_shas": {
+              "oneOf": [
+                { "type": "null" },
+                {
+                  "type": "object",
+                  "propertyNames": {
+                    "enum": [
+                      "contracts",
+                      "core",
+                      "governance",
+                      "agent_factory",
+                      "context",
+                      "knowledge",
+                      "quality",
+                      "analytics",
+                      "console",
+                      "integrations",
+                      "platform"
+                    ]
+                  },
+                  "additionalProperties": {
+                    "oneOf": [
+                      { "type": "null" },
+                      { "$ref": "#/$defs/git_sha40" }
+                    ]
+                  }
+                }
+              ]
+            },
+            "status": {
+              "enum": ["NOT_RUN", "PARTIAL", "PASS", "FAIL", "UNKNOWN"]
+            },
+            "evidence_ref": {
+              "oneOf": [
+                { "type": "null" },
+                { "type": "string", "minLength": 1 }
+              ]
+            }
+          }
+        }
+      ]
+    },
+    "compatibility": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["contract_version", "database_revision", "integration_receipt"],
+      "properties": {
+        "contract_version": {
+          "description": "Pinned platform contract version; supported matrix is >=1.0.0 <2.0.0 and must match the contracts component version in release-candidate mode.",
+          "oneOf": [
+            { "type": "null" },
+            { "$ref": "#/$defs/semver" }
+          ]
+        },
+        "database_revision": {
+          "description": "Integer database revision; proposed supported matrix is 44..45 inclusive.",
+          "oneOf": [
+            { "type": "null" },
+            { "type": "integer", "minimum": 1 }
+          ]
+        },
+        "integration_receipt": {
+          "$ref": "#/$defs/integration_receipt"
+        }
+      }
+    },
+    "acceptance": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["status", "evidence_refs"],
+      "properties": {
+        "status": {
+          "description": "Release acceptance status. Draft BOMs permit only NOT_RUN/UNKNOWN; release candidates require PASS with evidence refs. UNKNOWN is never PASS.",
+          "enum": ["NOT_RUN", "PARTIAL", "PASS", "FAIL", "UNKNOWN"]
+        },
+        "evidence_refs": {
+          "type": "array",
+          "items": {
+            "type": "string",
+            "minLength": 1
+          }
+        }
+      }
+    }
+  }
+}
