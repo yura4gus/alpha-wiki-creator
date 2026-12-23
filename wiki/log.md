@@ -95,3 +95,5 @@
 ## [2026-11-25] document-update | Record the remote factory sprint: Railway control plane, paid remote coding, BSC 0029 read-only batch, restart recovery and telemetry | documents=`CHANGELOG.md` | change=9eaa21b5dc47662264db
 
 ## [2026-11-25] document-update | Record final remote deployment 4a7d018 and final Railway coding/BSC/restart/telemetry receipts | documents=`docs/roadmap-execution.md` | change=7f5ab4f7e82e37585d95
+
+## [2026-12-23] document-update | Record revised Code Intelligence qualification roadmap: prioritize X2B and 4Prime real engineering pilots, native OpenFlowKit/SCIP, defer BSC and infrastructure development, and add A1-A6 sprint tasks, execution waves and release gates | documents=`docs/roadmap-execution.md` | change=40898186ab4e369cbbb4

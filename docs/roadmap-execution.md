@@ -15,7 +15,7 @@ source_files:
 
 Status: canonical development roadmap
 
-Updated: 2026-11-08
+Updated: 2026-12-23
 
 Alpha-Wiki is repo-native Markdown memory for AI agents and teams. This file is
 the single maintained roadmap and backlog for the Alpha-Wiki product. Dated
@@ -1771,3 +1771,265 @@ in this repository.
 - macOS cannot enforce `RLIMIT_AS`; Linux external compute enforces it.
 - No new tag was created for this pilot; the accepted candidate is the merged
   main SHA and the recorded Railway deployment.
+
+<a id="revised-code-intelligence-20261223"></a>
+
+## 33. Revised Code Intelligence Qualification And Real Engineering Pilots
+
+Date: 2026-12-23. Owner direction: stop infrastructure development. Railway,
+Temporal, ITSPlan, OpenCode and Agent Harness are treated as an already
+configured contour; BSC is deferred from the critical path. Prior SpannerCG V2
+work remains on Draft MR `!429` (branch `codex/spannercg-code-intelligence-20261222`,
+candidate `6a21419dba9869f68d935d324a21e46d6f452b89`); its A1–A10 reports are
+historical evidence, not proof of current state. Live MR, issue, credential,
+graph and service state must be verified at the start of every task.
+
+### 33.1 Current Priorities
+
+| Component | Decision |
+|---|---|
+| Alpha-Wiki Core | Keep |
+| Railway / Temporal | Use existing deployment |
+| ITSPlan / API | Use existing configuration |
+| Agent Factory / OpenCode | Run real tasks |
+| OpenFlowKit | Develop natively |
+| SCIP | Qualify |
+| SpannerCG V2 | Prove integrity and utility |
+| Harness² | Verify on real development |
+| X2B | P0 target project |
+| 4Prime | P0 target project |
+| BSC V1 Certification | DEFERRED |
+
+### 33.2 SpannerCG Role And Qualification
+
+SpannerCG must not become a new central system. Its role is to improve code
+search, dependency and impact-analysis accuracy. The architecture layers are:
+
+| Layer | Responsibility |
+|---|---|
+| Alpha-Wiki | Requirements, ADRs, verified knowledge |
+| OpenFlowKit | Architecture, discovery, impact analysis |
+| Native search | Base search |
+| SCIP | Precise symbols and references |
+| SpannerCG | Optional relationship graph |
+| Agent Factory / Harness² / CI | Execution, verification, evidence |
+
+Qualify SpannerCG inside X2B first; do not port it wholesale into Alpha-Wiki
+before results are proven:
+
+| Qualification level | What must be proven |
+|---|---|
+| Integrity | The graph matches the source code |
+| Utility | The graph helps an agent solve tasks more accurately and faster |
+| Economics | Token/time savings justify infrastructure complexity |
+
+### 33.3 Next Engineering Sprint
+
+#### A1 — SpannerCG V2 Integrity & Recovery (P0)
+
+Repository: `x2b-group/x2b-project`. Source track: MR `!429`, candidate
+`6a21419d`. Do not recreate the existing implementation; verify current state
+and close remaining defects.
+
+Tasks:
+
+- canonical source paths;
+- SCIP indexing for TypeScript, Python and Go;
+- duplicate route disambiguation;
+- mandatory source anchors;
+- incremental indexing;
+- snapshot integrity;
+- stateless sync;
+- interrupted indexing recovery;
+- compact MCP ranking;
+- bounded continuation;
+- check upstream fix PR #39.
+
+Acceptance:
+
+| Check | Requirement |
+|---|---|
+| Synthetic scenarios | 14/14 PASS |
+| Consecutive sync | 20/20 PASS |
+| Canonical paths | 100% |
+| Mandatory anchors | 100% |
+| Unexplained lost relationships | 0 |
+| Incremental vs clean full index | Equivalence |
+| Interrupted recovery | PASS |
+| Fresh installation | PASS |
+| Exact source SHA binding | PASS |
+| Warm MCP P95 | <= 2 seconds |
+
+Save verifiable graph snapshots, digests, symbol/edge statistics and comparison
+results. Outcome: `SPANNERCG_INTEGRITY_PASS` or a list of concrete defects with
+reproducible tests.
+
+#### A2 — Native OpenFlowKit × SCIP (P0)
+
+Repository: `yura4gus/alpha-wiki-creator`.
+
+Code zones: `scripts/openflowkit_pilot.py`, `scripts/openflowkit_smoke.sh`,
+`docs/alphawiki-openflowkit-v1/`, `factory/src/agent_factory/integrations.py`.
+
+Tasks:
+
+1. Extend existing discovery with precise SCIP references.
+2. Verify direct SCIP lookup without SpannerCG and Omni.
+3. Connect SpannerCG as an optional provider if it adds value.
+4. Preserve Architecture Canvas, drift detection and existing evidence contracts.
+5. Implement minimal adaptive routing:
+
+| Mode | Tools |
+|---|---|
+| FAST | Native search, known files |
+| SMART | Alpha-Wiki + OpenFlowKit + SCIP |
+| DEEP | Requirements, ADRs, dependencies, SCIP, SpannerCG if needed |
+
+Acceptance:
+
+- FAST graph calls = 0.
+- Critical anchor recall >= 95%.
+- No mandatory cloud graph database.
+- Work continues when SpannerCG is unavailable.
+- Existing OpenFlowKit baseline does not degrade.
+- No second architecture map or memory system.
+
+#### A3 — X2B Real Engineering Pilot (P0)
+
+Apply the whole system to one real engineering task in X2B using the existing
+ITSPlan, GitLab, Railway Factory and Temporal. Verify live service
+authorization and MR state at start; do not restore old reports as current
+facts.
+
+Candidate task areas: CI/CD and release acceleration (dependency analysis,
+pipeline impact, redundant-check removal); Ledger/Custody contracts (precise
+source references, architectural integrity); backend release verification
+(link requirements, code, tests and runtime evidence). Pick the first pilot
+from a current unclosed ITSPlan issue for CI/CD optimization or release
+verification; do not intervene in financial operations. Context (verify live):
+X2B Backend V46 has an accepted Stage release, PostgreSQL 46/46, protected
+release `backend-v1.0.19`; acceleration goals Full QA <= 15 minutes P95 and
+Fast MR <= 5 minutes.
+
+Acceptance:
+
+- real issue from ITSPlan;
+- Agent Factory execution on Railway;
+- exact references to affected files and symbols;
+- verified dependency impact;
+- real GitLab MR;
+- independent review;
+- CI acceptance for the exact SHA;
+- token and time measurement;
+- frozen receipt;
+- Alpha-Wiki update after result acceptance;
+- do not modify the financial production runtime during agent-system qualification.
+
+#### A4 — 4Prime Real Engineering Pilot (P0)
+
+Prove applicability on a frontend product, not only backend. Choose a current
+backlog issue from: onboarding and screen transitions; design system and
+component reuse; RU/EN parity; API integration contracts; browser regression QA.
+
+Tasks:
+
+1. Locate implementation through Alpha-Wiki, OpenFlowKit and SCIP.
+2. Determine affected components, routes and API contracts.
+3. Prepare a minimal diff.
+4. Run unit, integration and applicable browser tests.
+5. Create a real MR through Agent Factory.
+6. Verify the preview deployment if it is part of the task.
+7. Write verified knowledge back to Alpha-Wiki.
+
+Acceptance:
+
+- real functional task, not a synthetic fixture;
+- no regression of existing user scenarios;
+- RU/EN parity;
+- mobile and desktop QA;
+- GitLab CI PASS;
+- evidence matches the exact application version;
+- no false claims about working financial integrations.
+
+#### A5 — Independent Benchmark & System Integrity (P0)
+
+This track does not develop SpannerCG; it independently verifies whether the
+system needs it. Compare three configurations:
+
+| Configuration | Composition |
+|---|---|
+| A — Baseline | Alpha-Wiki + OpenFlowKit + Native Search |
+| B — SCIP | Baseline + SCIP |
+| C — Graph | Baseline + SCIP + SpannerCG |
+
+Use identical models, source SHA, requirements, budgets and evaluation
+criteria. Benchmark: 2 FAST tasks, 2 SMART tasks, 2 DEEP tasks, 3
+configurations = 18 initial runs. Include real engineering tasks from X2B and
+4Prime.
+
+| Metric | Target |
+|---|---|
+| Critical recall | >= 95% |
+| Mandatory anchors | 100% |
+| Critical false-safe | 0 |
+| SMART/DEEP input tokens | >= 15% reduction |
+| Discovery time | >= 15% reduction |
+| Engineering correctness | No regression |
+| FAST graph calls | 0 |
+| Duplicate effects | 0 |
+
+Decision rule: if SCIP delivers the SpannerCG result with lower complexity, use
+SCIP; if SpannerCG materially improves complex tasks, include it only for DEEP;
+if neither improves baseline, keep both optional; if integrity is unproven,
+SpannerCG is not admitted to production use.
+
+#### A6 — Master Integration & Release (P0)
+
+Close one engineering lifecycle across the existing system:
+
+| Stage | Component |
+|---|---|
+| 01. What to change? | ITSPlan / Alpha-Wiki |
+| 02. Why? | ADR / Business Context |
+| 03. Where is implementation? | OpenFlowKit / SCIP |
+| 04. What is affected? | Dependency Analysis |
+| 05. How to execute? | AgentOps / OpenCode / Temporal |
+| 06. How to prove? | Harness² / Tests / CI |
+| 07. What works? | Runtime Evidence |
+| 08. What to remember? | Alpha-Wiki / Document Worker |
+
+Tasks: reuse existing Railway, Temporal and ITSPlan settings; verify their
+availability with one startup preflight without reconfiguration; combine A1–A5
+results; close existing roadmap H2 and CAN items using actual evidence; run
+integration QA; prepare the next release candidate; update existing Railway
+deployments after release gates pass.
+
+### 33.4 Execution Order
+
+Wave 1 — Qualification and start of real work: A1 SpannerCG Integrity; A2
+OpenFlowKit + SCIP; A3 X2B real task on current baseline; A4 4Prime real task
+on current baseline.
+
+Wave 2 — Comparison: A5 independent benchmark; compare X2B and 4Prime results;
+decide whether SpannerCG is needed.
+
+Wave 3 — Release: A6 integration, regression QA, release; update the existing
+control plane.
+
+### 33.5 Final Release Gates
+
+- [ ] `SPANNERCG_INTEGRITY_QUALIFIED`
+- [ ] `CODE_INTELLIGENCE_PROVIDER_SELECTED`
+- [ ] `X2B_REAL_TASK_DELIVERED`
+- [ ] `4PRIME_REAL_TASK_DELIVERED`
+- [ ] `ENGINEERING_LIFECYCLE_E2E_PASS`
+- [ ] `INDEPENDENT_BENCHMARK_COMPLETE`
+- [ ] `VERIFIED_KNOWLEDGE_UPDATE_PASS`
+- [ ] `RAILWAY_RUNTIME_REGRESSION_PASS`
+- [ ] `RELEASE_CANDIDATE_ACCEPTED`
+
+BSC V1 is outside this release scope. Preserve all BatchWorkflow, checkpoint,
+DQ and certification-matrix work for a future return to that track. The main
+outcome of the sprint is not the number of components built, but two actually
+completed engineering tasks with proven integrity, measured effectiveness and
+a clear decision on SpannerCG's role.
