@@ -1,0 +1,35 @@
+{
+  "claims": [
+    {
+      "basis": [
+        "local_tool_run",
+        "exact_sha_evidence"
+      ],
+      "claimed_verdict": "PASS",
+      "evidence_ids": [
+        "e-target"
+      ],
+      "id": "c-local",
+      "mode": "independent",
+      "scope": "component",
+      "statement": "Independent local component validation for fixture."
+    }
+  ],
+  "evidence": [
+    {
+      "id": "e-target",
+      "independent": true,
+      "kind": "fixture",
+      "observed_at": "2020-01-01T00:00:00Z",
+      "path": "tests/fixtures/governance_qualification/evidence_target.txt",
+      "sha256": "b13fd5123099a9fee1b9e7c68541f227f794571b17a3f51384f2cc62d6623cb9",
+      "source_sha": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+      "status": "PASS",
+      "verification": "independent_local_tool"
+    }
+  ],
+  "manifest_id": "stale",
+  "observed_at": "2020-01-01T00:00:00Z",
+  "schema": "alphadev.governance-evidence-manifest/1",
+  "source_sha": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa"
+}

@@ -1,0 +1,2 @@
+AlphaDev independent governance qualification evidence fixture target.
+Owned by AD-08-QA V4 tests only; not real project evidence.
