@@ -1,0 +1,10 @@
+[
+  {
+    "exception_id": "EX-EXPIRED-1",
+    "owner": "standards-team",
+    "reason": "Expired exception must not suppress failures.",
+    "scope": "contracts/api.yaml",
+    "expires_at": "2026-12-01T00:00:00Z",
+    "approval_ref": "APPROVAL-OLD"
+  }
+]

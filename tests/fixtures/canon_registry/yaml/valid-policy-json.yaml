@@ -1,0 +1,13 @@
+{
+  "owner": "standards-team",
+  "version": "1.0.0",
+  "consumers": ["service-a", "service-b"],
+  "exception_policy": {
+    "policy_ref": "docs/policy/exceptions.md",
+    "exceptions_allowed": true
+  },
+  "rules": {
+    "require_review": true,
+    "max_lines": 400
+  }
+}

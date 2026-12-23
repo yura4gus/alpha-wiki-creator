@@ -1,0 +1,22 @@
+{
+  "openapi": "3.0.3",
+  "info": {
+    "title": "Broken API"
+  },
+  "paths": {
+    "/pets": {
+      "get": {
+        "operationId": "listPets",
+        "parameters": [
+          {
+            "name": "petId",
+            "in": "path",
+            "required": false,
+            "schema": { "type": "string" }
+          }
+        ]
+      }
+    }
+  },
+  "components": "not-an-object"
+}

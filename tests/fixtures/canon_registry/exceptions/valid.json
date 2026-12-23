@@ -1,0 +1,11 @@
+[
+  {
+    "exception_id": "EX-FUTURE-1",
+    "owner": "standards-team",
+    "reason": "Scoped migration exception for checked fixture path.",
+    "scope": "contracts/api.yaml",
+    "expires_at": "2026-12-31T23:59:59Z",
+    "approval_ref": "APPROVAL-123",
+    "codes": ["API_PATH_REMOVED"]
+  }
+]

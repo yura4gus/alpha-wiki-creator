@@ -1,0 +1,373 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://alpha-wiki.local/contracts/canon-registry.schema.json",
+  "title": "AlphaDev Canon & Contract Registry (v1)",
+  "description": "Versioned, read-only Git-native discovery index for canon/contract records and structural validation receipts. Git remains authoritative; the registry is a derived projection. Missing owners or consumer mappings are explicit UNKNOWN/UNRESOLVED states, never guessed. Validation receipts are validated against $defs.receipt.",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "schema",
+    "version",
+    "generated_at",
+    "project_id",
+    "repository_id",
+    "commit_sha",
+    "generator",
+    "summary",
+    "records",
+    "gaps"
+  ],
+  "properties": {
+    "schema": { "const": "alphadev.canon-registry/1" },
+    "version": { "const": 1 },
+    "generated_at": { "type": "string", "format": "date-time" },
+    "project_id": { "type": "string", "minLength": 1 },
+    "repository_id": { "type": "string", "minLength": 1 },
+    "commit_sha": { "type": "string", "pattern": "^[0-9a-f]{40}$" },
+    "generator": { "$ref": "#/$defs/generator" },
+    "summary": { "$ref": "#/$defs/registry_summary" },
+    "records": {
+      "type": "array",
+      "items": { "$ref": "#/$defs/record" }
+    },
+    "gaps": {
+      "type": "array",
+      "items": { "type": "string" }
+    }
+  },
+  "$defs": {
+    "generator": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["name", "version", "read_only"],
+      "properties": {
+        "name": { "type": "string", "minLength": 1 },
+        "version": { "type": "string", "minLength": 1 },
+        "read_only": { "const": true }
+      }
+    },
+    "contract_type": {
+      "enum": [
+        "yaml_policy",
+        "openapi",
+        "asyncapi",
+        "event_schema",
+        "json_schema",
+        "sql_schema",
+        "migration",
+        "adr",
+        "agents_standard",
+        "coverage_policy",
+        "other"
+      ]
+    },
+    "exception_policy": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["status", "policy_ref", "exceptions_allowed"],
+      "properties": {
+        "status": { "enum": ["UNKNOWN", "DEFINED"] },
+        "policy_ref": { "type": ["string", "null"], "minLength": 1 },
+        "exceptions_allowed": { "type": ["boolean", "null"] }
+      }
+    },
+    "record": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "contract_id",
+        "project_id",
+        "repository_id",
+        "source_path",
+        "commit_sha",
+        "blob_sha",
+        "content_sha256",
+        "contract_type",
+        "owner",
+        "owner_status",
+        "version",
+        "consumers",
+        "consumers_status",
+        "validation_rule",
+        "validation_method",
+        "enforcement_status",
+        "exception_policy",
+        "evidence_refs",
+        "discovered_at"
+      ],
+      "properties": {
+        "contract_id": { "type": "string", "pattern": "^canon-[0-9a-f]{16}$" },
+        "project_id": { "type": "string", "minLength": 1 },
+        "repository_id": { "type": "string", "minLength": 1 },
+        "source_path": { "type": "string", "minLength": 1 },
+        "commit_sha": { "type": "string", "pattern": "^[0-9a-f]{40}$" },
+        "blob_sha": { "type": "string", "pattern": "^[0-9a-f]{40}$" },
+        "content_sha256": { "type": "string", "pattern": "^[0-9a-f]{64}$" },
+        "contract_type": { "$ref": "#/$defs/contract_type" },
+        "owner": { "type": "string", "minLength": 1 },
+        "owner_status": { "enum": ["EXPLICIT", "UNKNOWN"] },
+        "version": { "type": "string", "minLength": 1 },
+        "consumers": {
+          "type": "array",
+          "items": { "type": "string", "minLength": 1 }
+        },
+        "consumers_status": { "enum": ["EXPLICIT", "UNRESOLVED", "UNKNOWN"] },
+        "validation_rule": { "type": "string", "minLength": 1 },
+        "validation_method": { "type": "string", "minLength": 1 },
+        "enforcement_status": {
+          "enum": ["ENFORCED", "PARTIAL", "NOT_ENFORCED", "UNKNOWN"]
+        },
+        "exception_policy": { "$ref": "#/$defs/exception_policy" },
+        "evidence_refs": {
+          "type": "array",
+          "items": { "type": "string", "minLength": 1 }
+        },
+        "discovered_at": { "type": "string", "format": "date-time" },
+        "tracked": { "type": "boolean" },
+        "worktree_status": { "enum": ["CLEAN", "MODIFIED", "UNTRACKED"] }
+      }
+    },
+    "registry_summary": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "record_count",
+        "by_type",
+        "owner_unknown",
+        "consumers_unresolved",
+        "tracked",
+        "untracked",
+        "skipped_secret_like",
+        "skipped_too_large"
+      ],
+      "properties": {
+        "record_count": { "type": "integer", "minimum": 0 },
+        "by_type": {
+          "type": "object",
+          "additionalProperties": { "type": "integer", "minimum": 0 }
+        },
+        "owner_unknown": { "type": "integer", "minimum": 0 },
+        "consumers_unresolved": { "type": "integer", "minimum": 0 },
+        "tracked": { "type": "integer", "minimum": 0 },
+        "untracked": { "type": "integer", "minimum": 0 },
+        "skipped_secret_like": { "type": "integer", "minimum": 0 },
+        "skipped_too_large": { "type": "integer", "minimum": 0 }
+      }
+    },
+    "violation": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["code", "severity", "path", "rule", "message", "evidence"],
+      "properties": {
+        "code": { "type": "string", "minLength": 1 },
+        "severity": { "enum": ["ERROR", "WARNING", "INFO"] },
+        "path": { "type": "string", "minLength": 1 },
+        "rule": { "type": "string", "minLength": 1 },
+        "message": { "type": "string", "minLength": 1 },
+        "evidence": {
+          "type": "array",
+          "items": { "type": "string" }
+        },
+        "contract_id": { "type": ["string", "null"] },
+        "suppressed_by": { "type": ["string", "null"] }
+      }
+    },
+    "exception_input": {
+      "type": "object",
+      "additionalProperties": true,
+      "required": ["owner", "reason", "scope", "expires_at", "approval_ref"],
+      "properties": {
+        "exception_id": { "type": "string", "minLength": 1 },
+        "id": { "type": "string", "minLength": 1 },
+        "owner": { "type": "string", "minLength": 1 },
+        "reason": { "type": "string", "minLength": 1 },
+        "scope": { "type": "string", "minLength": 1 },
+        "expires_at": { "type": "string", "minLength": 1 },
+        "approval_ref": { "type": "string", "minLength": 1 },
+        "codes": {
+          "type": "array",
+          "items": { "type": "string", "minLength": 1 }
+        },
+        "violation_codes": {
+          "type": "array",
+          "items": { "type": "string", "minLength": 1 }
+        }
+      }
+    },
+    "exceptions_report": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["provided", "applied", "rejected"],
+      "properties": {
+        "provided": { "type": "integer", "minimum": 0 },
+        "applied": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "additionalProperties": false,
+            "required": [
+              "exception_id",
+              "owner",
+              "scope",
+              "expires_at",
+              "approval_ref",
+              "matched_violations"
+            ],
+            "properties": {
+              "exception_id": { "type": "string" },
+              "owner": { "type": "string" },
+              "scope": { "type": "string" },
+              "expires_at": { "type": "string" },
+              "approval_ref": { "type": "string" },
+              "matched_violations": { "type": "integer", "minimum": 0 }
+            }
+          }
+        },
+        "rejected": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "additionalProperties": false,
+            "required": ["index", "code", "message"],
+            "properties": {
+              "index": { "type": "integer", "minimum": 0 },
+              "exception_id": { "type": ["string", "null"] },
+              "code": { "type": "string" },
+              "message": { "type": "string" }
+            }
+          }
+        }
+      }
+    },
+    "receipt_summary": {
+      "type": "object",
+      "additionalProperties": true,
+      "required": [
+        "records_checked",
+        "violations_total",
+        "errors",
+        "warnings",
+        "info",
+        "suppressed"
+      ],
+      "properties": {
+        "records_checked": { "type": "integer", "minimum": 0 },
+        "violations_total": { "type": "integer", "minimum": 0 },
+        "errors": { "type": "integer", "minimum": 0 },
+        "warnings": { "type": "integer", "minimum": 0 },
+        "info": { "type": "integer", "minimum": 0 },
+        "suppressed": { "type": "integer", "minimum": 0 }
+      }
+    },
+    "change": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "code",
+        "classification",
+        "severity",
+        "path",
+        "rule",
+        "message",
+        "evidence"
+      ],
+      "properties": {
+        "code": { "type": "string", "minLength": 1 },
+        "classification": { "enum": ["BREAKING", "COMPATIBLE", "ADDITIVE"] },
+        "severity": { "enum": ["ERROR", "WARNING", "INFO"] },
+        "path": { "type": "string", "minLength": 1 },
+        "rule": { "type": "string", "minLength": 1 },
+        "message": { "type": "string", "minLength": 1 },
+        "evidence": { "type": "array", "items": { "type": "string" } }
+      }
+    },
+    "diff": {
+      "type": "object",
+      "additionalProperties": true,
+      "required": ["kind", "baseline_sha", "target_sha", "breaking", "changes", "policy"],
+      "properties": {
+        "kind": {
+          "enum": ["openapi", "event_schema", "json_schema", "asyncapi"]
+        },
+        "baseline_sha": { "type": ["string", "null"] },
+        "target_sha": { "type": ["string", "null"] },
+        "breaking": { "type": "boolean" },
+        "changes": {
+          "type": "array",
+          "items": { "$ref": "#/$defs/change" }
+        },
+        "policy": {
+          "type": "object",
+          "additionalProperties": { "type": "boolean" }
+        }
+      }
+    },
+    "registry_metadata": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["schema", "version", "path", "sha256", "commit_sha"],
+      "properties": {
+        "schema": { "type": ["string", "null"] },
+        "version": { "type": ["integer", "null"] },
+        "path": { "type": ["string", "null"] },
+        "sha256": { "type": ["string", "null"] },
+        "commit_sha": { "type": ["string", "null"] }
+      }
+    },
+    "receipt": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "schema",
+        "version",
+        "operation",
+        "observed_at",
+        "project_id",
+        "repository_id",
+        "source_sha",
+        "baseline_sha",
+        "status",
+        "ok",
+        "summary",
+        "violations",
+        "exceptions",
+        "checks"
+      ],
+      "properties": {
+        "schema": { "const": "alphadev.canon-registry-receipt/1" },
+        "version": { "const": 1 },
+        "operation": { "enum": ["validate", "verify", "diff"] },
+        "observed_at": { "type": "string", "format": "date-time" },
+        "project_id": { "type": "string", "minLength": 1 },
+        "repository_id": { "type": "string", "minLength": 1 },
+        "source_sha": { "type": "string", "pattern": "^[0-9a-f]{40}$" },
+        "baseline_sha": {
+          "type": ["string", "null"],
+          "pattern": "^[0-9a-f]{40}$"
+        },
+        "status": {
+          "enum": ["PASS", "FAIL", "PARTIAL", "BLOCKED", "NOT_RUN", "UNKNOWN"]
+        },
+        "ok": { "type": "boolean" },
+        "summary": { "$ref": "#/$defs/receipt_summary" },
+        "violations": {
+          "type": "array",
+          "items": { "$ref": "#/$defs/violation" }
+        },
+        "exceptions": { "$ref": "#/$defs/exceptions_report" },
+        "checks": {
+          "type": "array",
+          "items": { "type": "object" }
+        },
+        "registry": { "$ref": "#/$defs/registry_metadata" },
+        "diff": { "$ref": "#/$defs/diff" },
+        "policy": { "type": "object" },
+        "clients": { "type": "object" },
+        "gaps": {
+          "type": "array",
+          "items": { "type": "string" }
+        }
+      }
+    }
+  }
+}
