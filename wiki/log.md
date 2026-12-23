@@ -97,3 +97,5 @@
 ## [2026-11-25] document-update | Record final remote deployment 4a7d018 and final Railway coding/BSC/restart/telemetry receipts | documents=`docs/roadmap-execution.md` | change=7f5ab4f7e82e37585d95
 
 ## [2026-12-23] document-update | Record revised Code Intelligence qualification roadmap: prioritize X2B and 4Prime real engineering pilots, native OpenFlowKit/SCIP, defer BSC and infrastructure development, and add A1-A6 sprint tasks, execution waves and release gates | documents=`docs/roadmap-execution.md` | change=40898186ab4e369cbbb4
+
+## [2026-12-23] document-update | Record owner revision for Engineering Qualification & Real Delivery: scope freeze, A1-A6 acceptance refinements, task state model, Exception Gate, DoD, G01-G15 gates, KPI, waves, benchmark measurement and final report contract | documents=`docs/roadmap-execution.md` | change=9da9a179aed8c6865022

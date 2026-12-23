@@ -2033,3 +2033,227 @@ DQ and certification-matrix work for a future return to that track. The main
 outcome of the sprint is not the number of components built, but two actually
 completed engineering tasks with proven integrity, measured effectiveness and
 a clear decision on SpannerCG's role.
+
+<a id="engineering-qualification-20261223"></a>
+
+## 34. Engineering Qualification & Real Delivery (Owner Revision)
+
+Date: 2026-12-23. This owner revision refines section 33; where they
+conflict, this section wins. The infrastructure stage is complete within the
+current scope. Railway, Temporal, ITSPlan, Agent Factory, OpenCode and Agent
+Harness are an existing execution environment, not deliverables. The sprint
+must prove that the combined engineering system delivers real changes faster,
+more accurately and with less repeated work.
+
+### 34.1 Scope Freeze
+
+| Decision | Components |
+|---|---|
+| USE_EXISTING | Alpha-Wiki Core, Railway control plane, Agent Factory, Temporal, ITSPlan/API, OpenCode, Agent Harness, Harness², GitLab/GitHub integrations, native hooks, Document Worker |
+| QUALIFY | OpenFlowKit discovery, SCIP TypeScript/Python/Go, SpannerCG V2, Compact MCP, source-bound references, dependency analysis, adaptive discovery, engineering lifecycle, real-task effectiveness |
+| DEFERRED | BSC V1 Certification, new BatchWorkflow capabilities, Shared Cloud Spanner, new orchestration services, new knowledge databases, mass Wiki migration, full expensive benchmark |
+| NO-GO | New mandatory infrastructure services or databases; new engineering platform |
+
+Preserve existing BSC artifacts, checkpoints, DQ and certification matrix. BSC
+is not on this sprint's critical path. Every historical baseline value
+(Alpha-Wiki release/main, X2B MR/pipeline, benchmark numbers, CI status) must
+be re-verified in startup preflight before use.
+
+### 34.2 A1–A6 Sprint Tasks
+
+The task definitions in section 33 remain the work breakdown, with these owner
+revisions:
+
+- **A1 — SpannerCG V2 Integrity & Recovery:** also prove real Omni recovery
+  (previous valid snapshot, candidate snapshot, SHA-256 digests, corruption
+  detection, controlled rollback, fresh installation); compact MCP recall must
+  not be lower than upstream on the original 34-query set; duplicate production
+  entrypoint errors = 0; stale graph must never be served as current; decision
+  is `SPANNERCG_INTEGRITY_PASS` or `SPANNERCG_INTEGRITY_FAIL`; stateless sync
+  stays disabled until a specific pinned fix is qualified.
+- **A2 — Native OpenFlowKit × SCIP:** document existing capability discovery;
+  direct SCIP lookup covers definitions, symbol identity, references,
+  implementations, import relationships, cross-file navigation and canonical
+  paths; do not claim a full call graph where SCIP only provides references;
+  every new source reference carries provenance and exact SHA; configuration
+  stays backward compatible; decision is `NATIVE_SCIP_QUALIFIED` or
+  `NATIVE_SCIP_NOT_QUALIFIED`; SpannerCG stays optional until A5.
+- **A3 — X2B Real Engineering Pilot:** choose a real current ITSPlan issue in
+  order: release verification, CI/CD optimization, test dependency analysis,
+  engineering evidence quality, Ledger/Custody contract verification without
+  financial writes; never synthesize an issue or pick an already completed
+  task; never alter mandatory financial safety tests; record frozen
+  requirements, issue ID, run ID, exact baseline/candidate SHA, evidence
+  manifest, token/time metrics, independent review, CI on exact SHA, ITSPlan
+  reconciliation proposal/readback (no unsafe PATCH; conflict yields
+  `SKIP_CONFLICT`/`STALE_SHA`), and verified-knowledge payload; final state is
+  `X2B_REAL_TASK_ACCEPTED`, `X2B_REAL_TASK_READY_FOR_REVIEW`, or a concrete
+  BLOCKED/FAIL.
+- **A4 — 4Prime Real Engineering Pilot:** choose a bounded real current
+  ITSPlan issue with an objectively verifiable user outcome (onboarding,
+  navigation, design-system reuse, RU/EN parity, API integration contract,
+  browser regression); do not perform a full redesign; freeze issue and
+  acceptance; deliver actual functional improvement with unit/integration and
+  applicable browser tests, RU/EN parity, mobile/desktop QA, design-system
+  reuse, real GitLab MR, exact SHA, required CI, preview evidence if in scope,
+  independent review, token/time receipts, ITSPlan reconciliation and
+  verified-knowledge payload; final state is `4PRIME_REAL_TASK_ACCEPTED`,
+  `4PRIME_REAL_TASK_READY_FOR_REVIEW`, or concrete BLOCKED/FAIL.
+- **A5 — Independent Qualification & Benchmark:** start in Wave 2 after Wave 1
+  results; independent evaluator does not develop evaluated Code Intelligence
+  components. Phase 0 is deterministic qualification (existing 34 MCP queries,
+  critical anchor dataset, duplicate-route regression, canonical path tests,
+  architecture drift fixtures, Harness² challenge/holdout, stale evidence
+  tests). Phase 1 bounded screening is 2 FAST + 2 SMART + 2 DEEP tasks across
+  X2B and 4Prime x 3 configurations (A baseline, B SCIP, C SCIP+SpannerCG) x 1
+  repetition = 18 sessions; real tasks in isolated worktrees with frozen
+  pre-task SHA; benchmark sessions do not create live MRs, deployments or
+  ITSPlan writes; calibration first, then explicit token budget with headroom
+  before each run. Phase 2 targeted confirmation only if screening shows
+  additional benefit. Provider decision: `SELECT_NATIVE_SCIP`,
+  `SELECT_SCIP_WITH_OPTIONAL_GRAPH`, `RETAIN_NATIVE_BASELINE`,
+  `REJECT_UNSAFE_PROVIDER` or `INSUFFICIENT_EVIDENCE`.
+- **A6 — Master Integration, Lifecycle & Release:** master agent owns the
+  common startup preflight, baseline pinning, issue selection, task ownership,
+  isolated worktrees, coordination of A1–A5, duplicate-implementation
+  prevention, evidence verification, Exception Gate management, roadmap
+  updates, H2/CAN acceptance, integration QA, release candidate, runtime
+  regression check and rollout/rollback plan. The eight lifecycle stages
+  (Requirements, Context, Implementation discovery, Impact, Execution,
+  Verification, Runtime evidence, Verified knowledge) are a contract, not
+  eight mandatory tool calls. Update existing Railway deployments only after
+  applicable release approval.
+
+### 34.3 Task State Model
+
+Do not create a new task registry or state machine. Map this logical model to
+existing ITSPlan and Temporal contracts; keep task, execution, verification
+and release states separate:
+
+| Entity | States |
+|---|---|
+| Task | TODO, READY, IN_PROGRESS, VERIFYING, READY_FOR_REVIEW, ACCEPTED, DONE, BLOCKED, NEEDS_OWNER, REWORK_REQUIRED, CANCELLED, DEFERRED |
+| Agent execution | QUEUED, RUNNING, SUCCEEDED, FAILED, CANCELLED |
+| Verification | NOT_RUN, RUNNING, PASS, FAIL, BLOCKED |
+| Release | DRAFT, QUALIFIED, APPROVED, DEPLOYED, VERIFIED |
+| Knowledge | PROPOSED, VERIFIED, SUPERSEDED, STALE |
+
+Invariants: a running agent is not `IN_PROGRESS` without a confirmed run; a
+completed agent run is not `DONE`; a successful MR pipeline is not runtime
+`PASS`; `READY_FOR_REVIEW` is not `ACCEPTED`; `ACCEPTED` is not `DEPLOYED`;
+`DEPLOYED` is not `VERIFIED`; an exception is not `PASS`; missing evidence is
+not success. ITSPlan reconciliation stays read-only if conditional
+revision/`If-Match` update is unavailable; propose state, read back, return
+`SKIP_CONFLICT` on conflict and `STALE_SHA` on stale SHA; never perform an
+unsafe automatic PATCH.
+
+### 34.4 Exception Gate
+
+Exception classes: `EX-01 AUTH_REQUIRED`, `EX-02 EXTERNAL_DEPENDENCY`,
+`EX-03 BUDGET_LIMIT`, `EX-04 STALE_OR_CONFLICT`,
+`EX-05 OPTIONAL_PROVIDER_UNAVAILABLE`, `EX-06 VERIFICATION_FAILED`,
+`EX-07 INTEGRITY_VIOLATION`, `EX-08 SAFETY_OR_PERMISSION`.
+
+Every exception receipt records: exception ID, task ID, run ID, component,
+exact SHA, failed gate, root cause, evidence reference, impact, retry
+eligibility, fallback, owner action, resolution criteria, expiration/review
+point and final disposition. Allowed dispositions: `RETRY` only for
+reproducibly transient failure; `FALLBACK` only if mandatory guarantees stay
+intact; `NEEDS_OWNER` for authorization/budget/owner decision; `BLOCK` where
+continuation would violate integrity, security or mandatory acceptance;
+`DEFER` only for optional capability; `REWORK` for implementation candidate
+defects. Non-waivable gates: financial safety, secret protection, exact SHA
+binding, evidence integrity, mandatory tests, required independent review,
+production authorization, critical false-safe and unauthorized external
+effects. Owner may change task scope but cannot turn an unverified fact into
+verified evidence.
+
+### 34.5 Definition Of Done
+
+Capability DoD: existing implementation checked; purpose documented; source
+provenance verified; deterministic regression PASS; accuracy targets met;
+integrity PASS; fallback PASS; performance measured; security checked;
+additional utility established or capability kept optional; evidence saved;
+existing roadmap updated.
+
+Real-task DoD: real issue; frozen requirements; acceptance criteria; exact
+baseline SHA; agent execution receipt; actual implementation diff; verified
+impact; required tests PASS; independent review accepted; required CI PASS on
+exact SHA; applicable runtime/preview evidence; no unauthorized effects;
+token/time metrics; evidence manifest; verified knowledge update;
+reconciliation receipt; required owner acceptance. If any mandatory criterion
+is open, the task is not DONE.
+
+Sprint DoD: Code Intelligence integrity decision; native SCIP qualification
+decision; provider selection decision; X2B real task accepted; 4Prime real
+task accepted; engineering lifecycle E2E PASS; independent benchmark
+completed; verified knowledge update PASS; existing runtime regression PASS;
+release candidate accepted; existing roadmap updated; all exceptions
+classified. BSC V1 is outside sprint DoD.
+
+### 34.6 Final Qualification Gates And KPI
+
+| Gate | Requirement | Gate | Requirement |
+|---|---|---|---|
+| G01 | `STARTUP_PREFLIGHT_COMPLETE` | G09 | `ENGINEERING_LIFECYCLE_E2E_PASS` |
+| G02 | `CANONICAL_BASELINE_VERIFIED` | G10 | `INDEPENDENT_BENCHMARK_COMPLETE` |
+| G03 | `SPANNERCG_INTEGRITY_QUALIFIED` | G11 | `VERIFIED_KNOWLEDGE_UPDATE_PASS` |
+| G04 | `NATIVE_SCIP_QUALIFIED` | G12 | `ITSPLAN_RECONCILIATION_PASS` |
+| G05 | `CODE_INTELLIGENCE_PROVIDER_SELECTED` | G13 | `RAILWAY_RUNTIME_REGRESSION_PASS` |
+| G06 | `X2B_REAL_TASK_DELIVERED` | G14 | `INTEGRATION_QA_PASS` |
+| G07 | `4PRIME_REAL_TASK_DELIVERED` | G15 | `RELEASE_CANDIDATE_ACCEPTED` |
+| G08 | `INDEPENDENT_REVIEW_ACCEPTED` | | |
+
+Gate statuses: `NOT_RUN`, `RUNNING`, `PASS`, `FAIL`, `BLOCKED`,
+`NOT_APPLICABLE` (requires scope justification). A SpannerCG `FAIL` is not
+rewritten as `PASS`; G05 may still pass with a proven safe native/SCIP
+provider.
+
+KPI targets: real engineering tasks accepted 2/2; mandatory source anchors
+100%; critical recall >= 95%; precision >= 90%; critical false-safe 0;
+unexplained graph loss 0; SMART/DEEP uncached tokens reduction >= 15%;
+SMART/DEEP discovery time reduction >= 15%; FAST regression <= 5%; FAST graph
+calls 0; duplicate external effects 0; token budget overshoot 0; new mandatory
+services 0; new mandatory databases 0.
+
+### 34.7 Execution Waves, Benchmark Measurement And Final Report
+
+Wave 0: master startup preflight, actual baselines, issue selection, roadmap
+and ownership, frozen acceptance. Wave 1: parallel A1 SpannerCG integrity, A2
+native SCIP, A3 X2B real task on existing safe baseline, A4 4Prime real task on
+existing safe baseline; A3/A4 do not wait for SpannerCG. Wave 2: A5
+deterministic qualification, bounded screening, provider comparison,
+economics, provider selection. Wave 3: A6 consolidation, lifecycle evidence,
+Document Worker, ITSPlan reconciliation, integration QA, release candidate.
+Wave 4: release only after applicable gates and owner approval; no Shared
+Cloud Spanner and no automatic live graph sync.
+
+Benchmark measurement includes uncached/cached/total input tokens,
+output/reasoning tokens, actual provider cost if available, discovery and
+end-to-end duration, time to first relevant path, tool calls, graph calls,
+source files read, critical-anchor recall, precision, correctness, rework,
+review findings, critical false-safe, index refresh cost and infrastructure
+overhead. Bounded screening acceptance: critical recall >= 95%, mandatory
+anchors 100%, precision >= 90%, critical false-safe 0, FAST graph calls 0,
+FAST regression <= 5%, SMART/DEEP uncached input reduction >= 15%, SMART/DEEP
+discovery time reduction >= 15%, total input regression <= 5%, engineering
+correctness not worse, duplicate external effects 0, token budget overshoot 0;
+report separately by project, model and task category. 18 sessions are
+screening, not final statistical proof.
+
+Master final report sections: startup baseline; existing capabilities reused;
+new capabilities qualified; SpannerCG integrity results; SCIP accuracy
+results; X2B real delivery; 4Prime real delivery; independent benchmark;
+token/time/cost comparison; Harness² verification results; engineering
+lifecycle evidence; verified knowledge updates; ITSPlan reconciliation;
+exceptions; remaining technical debt; existing roadmap delta; release gate
+ledger; final decisions. Final decision vocabulary:
+`NATIVE_ENGINEERING_GO`; `SCIP_GO`/`SCIP_OPTIONAL`/`SCIP_NO_GO`;
+`SPANNERCG_DEEP_ONLY_GO`/`SPANNERCG_OPTIONAL`/`SPANNERCG_NO_GO`;
+`X2B_DELIVERY_ACCEPTED`/`BLOCKED`; `4PRIME_DELIVERY_ACCEPTED`/`BLOCKED`;
+`RELEASE_CANDIDATE_GO`/`HOLD`; `PUBLIC_RELEASE_GO`/`HOLD`.
+
+The principal sprint result is two accepted real engineering tasks with proven
+correctness and measurable effectiveness, plus verified knowledge accumulated
+so the next agent can perform similar work faster. Infrastructure is not a
+deliverable.
