@@ -36,7 +36,9 @@ Qualification QUAL-05..13; P1 AlphaDev Analytics MVP (A07.3–A07.7) and Model P
 class; P2 standalone full Control Center deferred until demonstrated necessary.
 The current `scripts/operator_dashboard.py` CLI is a **provisional local read-only telemetry/analytics
 prototype**, not a competing control plane; it may feed AlphaDev Analytics until replaced by the
-approved four-screen interface.
+approved four-screen interface. A07.3 adds `contracts/alphadev-analytics.schema.json` and
+`scripts/alphadev_analytics.py` (stdlib-only read-only normalized snapshot `alphadev-analytics.snapshot/v1`)
+as the telemetry read model for the four screens; live API adapters and quality receipts remain partial/NOT_RUN.
 
 ## Quality First primary screen (owner correction 2026-12-23)
 

@@ -597,6 +597,22 @@
         "tests/unit/test_prompt_library.py"
       ],
       "notes": "22/22 tests pass; verify issues [] after updating READINESS_GATES sha; 8 stages, 6-slot bundle pointer metadata, path@SHA verification, stale/missing detection, reviewer PROMPT selector parity. GAP-05 review prompt code-owned; GAP-06 unified project standard undefined; GAP-07 Factory context assembly not wired; GAP-08 X-Plan task binding not wired."
+    },
+    {
+      "id": "EV-A07-3-NATIVE-TELEMETRY",
+      "kind": "native-telemetry-implementation",
+      "task_id": "A07.3",
+      "project": "AlphaDev",
+      "status": "DONE_LOCAL_MVP",
+      "source_sha": "ee09e5d",
+      "candidate_sha": "0529c04",
+      "evidence_path": "/private/var/folders/y8/615f29r920b7rjkmk6lz6lfh0000gn/T/opencode/a07-3-native-telemetry-20261223-evidence/",
+      "key_files": [
+        "snapshot-unfiltered.json",
+        "snapshot-summary.json",
+        "human-summary.txt"
+      ],
+      "notes": "contracts/alphadev-analytics.schema.json + scripts/alphadev_analytics.py + tests/unit/test_alphadev_analytics.py; 13 analytics +14 dashboard tests PASS; sample snapshot a07-3-native-telemetry-20261223-evidence: 4 projects/65 tasks/6557 sessions/4679 runs/58 models/27 commits; OpenCode 2310 (415 roots,1895 children,36 legacy dupes dropped,14 running jobs); Codex 4247 threads (701 usage parsed, 709/711 rollouts; token_used excluded); cost $168.328961 partial 309/2310, 2001 UNKNOWN; quality receipts 0 -> NOT_RUN; X2B-69 benchmark ingested n=1 DevOps; source status OK/PARTIAL/NOT_RUN/MISSING documented."
     }
   ]
 }
