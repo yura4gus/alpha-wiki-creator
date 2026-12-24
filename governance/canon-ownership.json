@@ -28,6 +28,19 @@
       "source_path": ".alpha-wiki/config.yaml"
     },
     {
+      "source_path": ".github/workflows/governance.yml",
+      "content_sha256": "48cc738510d9b334a04344dfa32ceb4ca80e3f92217712ee009f6822421c452d",
+      "owner": "platform_composition",
+      "owner_status": "EXPLICIT",
+      "consumers": [],
+      "consumers_status": "UNRESOLVED",
+      "evidence_refs": [
+        "architecture/module-boundaries.json#bounded_contexts.platform_composition.owned_paths",
+        ".github/workflows/governance.yml"
+      ],
+      "rationale": "GitHub Actions governance workflow; externally executed, repository code does not import it."
+    },
+    {
       "consumers": [],
       "consumers_status": "UNRESOLVED",
       "content_sha256": "6137bbee0a13a02be45c3b43d030091b0b484cd6925a0cd3379f3acf09d4ab19",
@@ -97,7 +110,7 @@
         "tools/governance_qualification.py"
       ],
       "consumers_status": "EXPLICIT",
-      "content_sha256": "6607f6bac397b659ae40c2c465b82135ccd55d9ef2e46e2fadcaa93c9b3c557d",
+      "content_sha256": "c23b451fbccc7350754fe8aac00f71ef0ba0af984ab0f49e5d904101dc13c0c5",
       "evidence_refs": [
         "architecture/module-boundaries.json#bounded_contexts.engineering_governance.owned_paths",
         "tools/module_architecture.py",
@@ -119,7 +132,7 @@
         "tools/governance_qualification.py"
       ],
       "consumers_status": "EXPLICIT",
-      "content_sha256": "68ba2cd6bb2d80cb4f6a3734bcfaaaf3edccbf64d2ab74362333cc8003a25eaa",
+      "content_sha256": "a6d9052f71cdf7b07931c480fd2040f4942cb9a951f3c7a2dca4bdce0cc62111",
       "evidence_refs": [
         "architecture/module-boundaries.json#bounded_contexts.engineering_governance.owned_paths",
         "tools/module_architecture.py",
@@ -156,7 +169,7 @@
         "tools/governance_qualification.py"
       ],
       "consumers_status": "EXPLICIT",
-      "content_sha256": "25ebc420491fab3bb963c0e3054c7dd5aa930c07a4e3891ac99f7ce48ef1b4b3",
+      "content_sha256": "15e5ee19338922ad09eedc2051a4d4853f3544619f400996c617c1b0eee0310e",
       "evidence_refs": [
         "architecture/module-boundaries.json#bounded_contexts.engineering_governance.owned_paths",
         "tools/solid_governance.py",
@@ -841,6 +854,23 @@
       "owner": "shared_contracts",
       "owner_status": "EXPLICIT",
       "source_path": "contracts/release-bom.schema.json"
+    },
+    {
+      "source_path": "contracts/repository-extraction.schema.json",
+      "content_sha256": "8c8c4e695ca6e6a22d925474a4bd1ef25edd57974146a6a6efac16fbc482e1bc",
+      "owner": "shared_contracts",
+      "owner_status": "EXPLICIT",
+      "consumers": [
+        "tools/repo_extraction.py",
+        "tests/unit/test_repo_extraction.py"
+      ],
+      "consumers_status": "EXPLICIT",
+      "evidence_refs": [
+        "architecture/module-boundaries.json#bounded_contexts.shared_contracts.owned_paths",
+        "tools/repo_extraction.py",
+        "tests/unit/test_repo_extraction.py"
+      ],
+      "rationale": "Shared extraction schema consumed by repository extraction tool and its tests."
     },
     {
       "consumers": [
