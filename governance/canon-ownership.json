@@ -1241,6 +1241,42 @@
       "source_path": "docs/ADR-007-optional-agentops-control-layer.md"
     },
     {
+      "source_path": "docs/operations/evidence/v7/collector-coverage-receipt.json",
+      "content_sha256": "c3a98af7ee77d550e27d9559be7b9b394543f87c628446c23a9e1fbcb5a1cde6",
+      "owner": "alphadev_quality",
+      "owner_status": "EXPLICIT",
+      "consumers": [
+        "tools/governance_qualification.py",
+        "tools/coverage_governance.py",
+        "docs/operations/evidence/v7/README.md"
+      ],
+      "consumers_status": "EXPLICIT",
+      "evidence_refs": [
+        "docs/operations/evidence/v7/README.md",
+        "tests/unit/test_coverage_governance.py",
+        "tests/unit/test_coverage_governance_v6.py"
+      ],
+      "rationale": "Durable V7 coverage evidence generated from real module coverage and consumed by qualification/coverage tools."
+    },
+    {
+      "source_path": "docs/operations/evidence/v7/collector-coverage-report.json",
+      "content_sha256": "7b2320f458b14ca701f261adb2615ea70ecd1f4d6d3b850dc3084d3d45e490c5",
+      "owner": "alphadev_quality",
+      "owner_status": "EXPLICIT",
+      "consumers": [
+        "tools/governance_qualification.py",
+        "tools/coverage_governance.py",
+        "docs/operations/evidence/v7/README.md"
+      ],
+      "consumers_status": "EXPLICIT",
+      "evidence_refs": [
+        "docs/operations/evidence/v7/README.md",
+        "tests/unit/test_coverage_governance.py",
+        "tests/unit/test_coverage_governance_v6.py"
+      ],
+      "rationale": "Durable V7 coverage evidence generated from real module coverage and consumed by qualification/coverage tools."
+    },
+    {
       "consumers": [
         "factory/src/agent_factory/harness/coordinator.py",
         "factory/tests/test_harness_units.py"
