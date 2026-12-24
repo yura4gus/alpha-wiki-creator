@@ -88,7 +88,14 @@ class TaskWorkflow:
 
         self._state = "CONTEXT"
         ctx = await workflow.execute_activity(act.build_context, args=[spec, base], **SHORT)
-        await self._rec("context", {"sources": ctx.sources})
+        # Pre-V6 history compatibility: old ContextResult payloads lack
+        # binding_receipt and keep the exact legacy {"sources": ...} entry.
+        binding_receipt = getattr(ctx, "binding_receipt", None)
+        context_entry = {"sources": ctx.sources}
+        if binding_receipt:
+            context_entry["binding"] = binding_receipt
+            result.context_binding = binding_receipt
+        await self._rec("context", context_entry)
 
         checkpoint = base
         for index in range(len(spec.agent_steps)):

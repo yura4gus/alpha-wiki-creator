@@ -49,6 +49,25 @@ class FactoryTaskSpec(BaseModel):
     plugin_root: str | None = None
     harness2_evaluation: str | None = None
     openflowkit_report: str | None = None
+    # Canon-aware context binding inputs (AD-04/AD-05). Mirrors the optional
+    # fields of agent_factory.models.TaskSpec and preserves the legacy
+    # behavior when omitted.
+    prompt_stage: str = "implement"
+    task_brief: str = ""
+    project_profile: dict[str, Any] | None = None
+    acceptance_criteria: list[str] = Field(default_factory=list)
+    required_tests: list[str] = Field(default_factory=list)
+    canon_refs: list[dict[str, Any]] = Field(default_factory=list)
+    authorization: dict[str, Any] | None = None
+    agent_id: str | None = None
+    role_id: str | None = None
+    team_id: str | None = None
+    run_id: str | None = None
+    session_id: str | None = None
+    parent_session_id: str | None = None
+    checkpoint_ref: str | None = None
+    handoff_ref: str | None = None
+    candidate_sha: str | None = None
 
 
 class SubmitTask(BaseModel):

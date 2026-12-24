@@ -30,6 +30,7 @@ from typing import Any, Iterable, Mapping
 
 SCHEMA = "alphadev.agent-context-binding/1"
 BINDING_VERSION = 1
+RECEIPT_SCHEMA = "alphadev.agent-context-binding-receipt/1"
 PROMPT_REGISTRY_PATH = "references/prompts/registry.json"
 PROMPT_STAGES = (
     "startup",
@@ -1808,10 +1809,10 @@ def _render_context(binding: Mapping[str, Any], repo: Path | None, base_sha: str
     if registry:
         lines.append(f"- Registry: {registry.get('source_ref')} (version {registry.get('version')})")
     if bundle.get("pointers"):
-        lines.append("- Pointers: " + " ; ".join(bundle["pointers"][:12]))
+        lines.append("- Pointers: " + " ; ".join(bundle["pointers"]))
     if bundle.get("gaps"):
         lines.append("- Prompt gaps: " + " ; ".join(
-            f"{gap['id']}:{gap['status']}" for gap in bundle["gaps"][:10]))
+            f"{gap['id']}:{gap['status']}" for gap in bundle["gaps"]))
     if bundle.get("detail"):
         lines.append(f"- Detail: {bundle['detail']}")
     if prompt_excerpt:
@@ -1843,7 +1844,9 @@ def _render_context(binding: Mapping[str, Any], repo: Path | None, base_sha: str
         ("required_tests", " ; ".join(binding["required_tests"]) or "UNKNOWN"),
         ("authorization", binding["authorization"]["status"] + (
             f" by {binding['authorization']['approved_by']}"
-            if binding["authorization"].get("approved_by") else "")),
+            if binding["authorization"].get("approved_by") else "") + (
+            f" scope={binding['authorization']['scope']}"
+            if binding["authorization"].get("scope") else "")),
         ("project_profile", binding["project_profile"]["profile_id"]),
     ]
     for key, value in stress_fields:
@@ -1892,7 +1895,7 @@ def _render_context(binding: Mapping[str, Any], repo: Path | None, base_sha: str
     lines.append(
         f"- Contract revisions: {contracts['status']} revision={contracts['revision'] or 'UNKNOWN'} "
         f"openapi={len(contracts['openapi'])} events={len(contracts['events'])}")
-    for ref in [*contracts["openapi"], *contracts["events"]][:12]:
+    for ref in [*contracts["openapi"], *contracts["events"]]:
         lines.append(f"  - {ref['kind']}: {ref['source_ref']} version={ref['version'] or 'UNKNOWN'}")
     for label, block in (
         ("SQL schema revision", binding["sql_schema_revision"]),
@@ -1901,26 +1904,184 @@ def _render_context(binding: Mapping[str, Any], repo: Path | None, base_sha: str
     ):
         lines.append(f"- {label}: {block['status']} revision={block['revision'] or 'UNKNOWN'} "
                      f"files={len(block['files'])}")
-        for ref in block["files"][:12]:
+        for ref in block["files"]:
             lines.append(f"  - {ref['source_ref']} version={ref['version'] or 'UNKNOWN'}")
         if block.get("detail"):
             lines.append(f"  - detail: {block['detail']}")
     lines.append(f"- Canon refs: {len(binding['canon_refs'])}")
-    for ref in binding["canon_refs"][:20]:
+    for ref in binding["canon_refs"]:
         lines.append(f"  - {ref['id']}: {ref['source_ref']} status={ref['status']} "
-                     f"freshness={ref['freshness']}")
+                     f"freshness={ref['freshness']} authoritative={ref['authoritative']}")
     violations = binding["unresolved_governance_violations"]
     lines.append(f"- Unresolved governance violations: {len(violations)}")
-    for violation in violations[:20]:
+    for violation in violations:
         lines.append(f"  - {violation['id']} [{violation['status']}]: "
                      f"{violation['detail'] or 'UNKNOWN'} ({violation['source_ref']})")
     lines.append("")
     lines.append("## Sources")
-    for source in binding["sources"][:80]:
+    for source in binding["sources"]:
         lines.append(f"- {source['role']}: {source['path']} {source['git_ref']} "
                      f"freshness={source['freshness']} authoritative={source['authoritative']}")
     body = "\n".join(lines)
     return sanitize_text(body, MAX_RENDER_CHARS)
+
+
+def _receipt_ref(ref: Any) -> dict[str, Any] | None:
+    if not isinstance(ref, Mapping):
+        return None
+    return {
+        "id": ref.get("id"),
+        "kind": ref.get("kind"),
+        "path": ref.get("path"),
+        "sha256": ref.get("sha256"),
+        "version": ref.get("version"),
+        "source_ref": ref.get("source_ref"),
+        "status": ref.get("status"),
+        "freshness": ref.get("freshness"),
+        "authoritative": bool(ref.get("authoritative")),
+        "detail": ref.get("detail"),
+    }
+
+
+def _receipt_refs(refs: Any) -> list[dict[str, Any]]:
+    if not isinstance(refs, list):
+        return []
+    return [view for view in (_receipt_ref(ref) for ref in refs) if view is not None]
+
+
+def _receipt_block(block: Any) -> dict[str, Any]:
+    if not isinstance(block, Mapping):
+        return {"status": "UNKNOWN", "revision": None, "files": [], "detail": "missing block"}
+    return {
+        "status": block.get("status"),
+        "revision": block.get("revision"),
+        "files": _receipt_refs(block.get("files")),
+        "detail": block.get("detail"),
+    }
+
+
+def _receipt_contracts(block: Any) -> dict[str, Any]:
+    if not isinstance(block, Mapping):
+        return {"status": "UNKNOWN", "revision": None, "openapi": [], "events": [],
+                "detail": "missing block"}
+    return {
+        "status": block.get("status"),
+        "revision": block.get("revision"),
+        "openapi": _receipt_refs(block.get("openapi")),
+        "events": _receipt_refs(block.get("events")),
+        "detail": block.get("detail"),
+    }
+
+
+def binding_receipt(binding: Mapping[str, Any], spec: Any = None) -> dict[str, Any]:
+    """Build a compact, deterministic, secret-free receipt for one binding.
+
+    The receipt identifies the exact binding (same ``binding_digest`` a
+    ``tools.context_continuity`` checkpoint records) and preserves the identity,
+    prompt/project/task/acceptance/authorization fields and pinned canon,
+    contract, SQL, architecture and coverage references without copying bodies.
+    ``sources`` stay in the ContextResult/workflow receipt; only their count is
+    repeated here.
+    """
+    problems = validate_binding(binding)
+    if problems:
+        raise GovernanceContextError("cannot build receipt for invalid binding: " + "; ".join(problems[:5]))
+    profile = binding.get("project_profile") or {}
+    bundle = binding.get("prompt_bundle") or {}
+    wiki = binding.get("alpha_wiki_context") or {}
+    receipt: dict[str, Any] = {
+        "schema": RECEIPT_SCHEMA,
+        "binding_schema": binding.get("schema"),
+        "binding_id": binding.get("binding_id"),
+        "binding_digest": _sha256_text(_canonical_json(binding)),
+        "version": binding.get("version"),
+        "generated_at": binding.get("generated_at"),
+        "identity": {
+            "agent_id": binding.get("agent_id"),
+            "role_id": binding.get("role_id"),
+            "team_id": binding.get("team_id"),
+            "task_id": binding.get("task_id"),
+            "run_id": binding.get("run_id"),
+            "session_id": binding.get("session_id"),
+            "parent_session_id": binding.get("parent_session_id"),
+            "identity_status": binding.get("identity_status"),
+            "identity_source": binding.get("identity_source"),
+        },
+        "repo": binding.get("repo"),
+        "base_sha": binding.get("base_sha"),
+        "candidate_sha": binding.get("candidate_sha"),
+        "project_profile": {
+            "profile_id": profile.get("profile_id"),
+            "version": profile.get("version"),
+            "path": profile.get("path"),
+            "sha256": profile.get("sha256"),
+            "status": profile.get("status"),
+            "source": profile.get("source"),
+            "attributes": _sanitize_value(profile.get("attributes") or {}),
+        },
+        "prompt_stage": binding.get("prompt_stage"),
+        "prompt_bundle": {
+            "status": bundle.get("status"),
+            "stage": bundle.get("stage"),
+            "version": bundle.get("version"),
+            "verification": bundle.get("verification"),
+            "registry": _receipt_ref(bundle.get("registry")),
+            "primary": _receipt_ref(bundle.get("primary")),
+            "supports": _receipt_refs(bundle.get("supports")),
+            "pointers": list(bundle.get("pointers") or []),
+            "gaps": _sanitize_value(bundle.get("gaps") or []),
+            "detail": bundle.get("detail"),
+        },
+        "project_standard": _receipt_block(binding.get("project_standard")),
+        "canon_refs": _receipt_refs(binding.get("canon_refs")),
+        "contract_revisions": _receipt_contracts(binding.get("contract_revisions")),
+        "sql_schema_revision": _receipt_block(binding.get("sql_schema_revision")),
+        "architecture_profile_revision": _receipt_block(
+            binding.get("architecture_profile_revision")),
+        "coverage_policy_revision": _receipt_block(binding.get("coverage_policy_revision")),
+        "required_tests": list(binding.get("required_tests") or []),
+        "acceptance_criteria": list(binding.get("acceptance_criteria") or []),
+        "acceptance_criteria_status": binding.get("acceptance_criteria_status"),
+        "authorization": _sanitize_value(binding.get("authorization") or {}),
+        "checkpoint_handoff_ref": _sanitize_value(
+            binding.get("checkpoint_handoff_ref") or {}),
+        "unresolved_governance_violations": _sanitize_value(
+            binding.get("unresolved_governance_violations") or []),
+        "alpha_wiki_context": {
+            "status": wiki.get("status"),
+            "authority": wiki.get("authority"),
+            "freshness": wiki.get("freshness"),
+            "files": _receipt_refs(wiki.get("files")),
+            "detail": wiki.get("detail"),
+        },
+        "repo_state": _sanitize_value(binding.get("repo_state") or {}),
+        "freshness": _sanitize_value(binding.get("freshness") or {}),
+        "verification": _sanitize_value(binding.get("verification") or {}),
+        "sources_count": len(binding.get("sources") or []),
+    }
+    if spec is not None:
+        def spec_field(name: str, default: Any = None) -> Any:
+            if isinstance(spec, Mapping):
+                return spec.get(name, default)
+            return getattr(spec, name, default)
+
+        owned = spec_field("owned_paths", []) or []
+        command = spec_field("test_command", []) or []
+        context_files = spec_field("context_files", []) or []
+        receipt["task_spec"] = {
+            "task_id": binding.get("task_id"),
+            "prompt_stage": binding.get("prompt_stage"),
+            "owned_paths": [_single_line(item, 400) for item in owned if str(item).strip()],
+            "base_ref": _single_line(spec_field("base_ref", "main"), 200),
+            "test_command": [_single_line(item, 300) for item in command
+                             if str(item).strip()],
+            "task_brief": sanitize_text(spec_field("task_brief", "") or "", 2000),
+            "context_files": [_single_line(item, 400) for item in context_files
+                              if str(item).strip()],
+            "project_profile_input": _sanitize_value(
+                spec_field("project_profile", None) or {}),
+        }
+    return receipt
 
 
 def resolve_context(spec: Any, *, repo_path: str | Path | None = None,
@@ -1940,7 +2101,13 @@ def resolve_context(spec: Any, *, repo_path: str | Path | None = None,
             plugin_path = None
     repo = _resolve_repo_root(spec, repo_path, plugin_path)
     spec_repo = _securely_get(spec, "repo", None)
-    repo_label = _sanitize_repo_ref(repo if repo is not None else (spec_repo or repo_path or "UNKNOWN"))
+    # Keep the stable task-specified repository identity (origin URL/path) in
+    # bindings/checkpoints/handoffs instead of a worker-local cache path.
+    label_source = (
+        spec_repo if isinstance(spec_repo, str) and spec_repo.strip()
+        else (repo if repo is not None else (repo_path or "UNKNOWN"))
+    )
+    repo_label = _sanitize_repo_ref(label_source)
     if base_sha is None:
         if repo is not None:
             base_ref = _securely_get(spec, "base_ref", "main") or "main"
@@ -2011,11 +2178,12 @@ def resolve_context(spec: Any, *, repo_path: str | Path | None = None,
 
     add_sources(standard_sources)
     add_sources(prompt_sources)
-    add_sources(canon_sources)
+    # Specific contract/schema roles are recorded before generic canon aliases.
     add_sources(contract_sources)
     add_sources(sql_sources)
     add_sources(architecture_sources)
     add_sources(coverage_sources)
+    add_sources(canon_sources)
     add_sources(wiki_sources)
 
     checks: list[dict[str, Any]] = []

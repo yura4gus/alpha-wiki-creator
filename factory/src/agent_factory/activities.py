@@ -110,10 +110,12 @@ async def build_context(spec: TaskSpec, base_sha: str) -> ContextResult:
         )
         body = resolved["rendered"]
         binding = resolved["binding"]
+        receipt = governance_context.binding_receipt(binding, spec=spec)
         out = cfg.work_root / spec.task_id / "context.md"
         out.parent.mkdir(parents=True, exist_ok=True)
         out.write_text(body)
-        return ContextResult(text=body, sources=resolved["sources"], binding=binding)
+        return ContextResult(text=body, sources=resolved["sources"], binding=binding,
+                             binding_receipt=receipt)
     sources, parts = [], []
     for path in ["AGENTS.md", "wiki/graph/context_brief.md", *spec.context_files]:
         text = await asyncio.to_thread(gitops.show_file, cache, base_sha, path)

@@ -65,6 +65,9 @@ class ContextResult:
     text: str
     sources: list[dict]
     binding: Optional[dict] = None
+    # Compact deterministic receipt of the binding (sources stay in `sources`).
+    # Optional/defaulted so pre-V6 serialized activity results remain compatible.
+    binding_receipt: Optional[dict] = None
 
 
 @dataclass
@@ -142,3 +145,7 @@ class TaskResult:
     receipt_path: str = ""
     receipt_digest: str = ""
     error: str = ""
+    # Compact canon-aware context binding receipt, when the task supplied the
+    # optional AD-04/05 context inputs. Appended with a default to keep old
+    # serialized TaskResult values readable.
+    context_binding: Optional[dict] = None
