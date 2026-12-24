@@ -1,0 +1,222 @@
+{
+  "schema": "bench.x2b69-comparison/v1",
+  "benchmark_id": "BENCH-06",
+  "generated_at_utc": "2026-12-23T18:08:44Z",
+  "task": {
+    "issue": "X2B-69",
+    "baseline_sha": "46d46a847127ac7b65807cdd8cbedde67cf09688",
+    "task_brief": "task-brief.md"
+  },
+  "model": "opencode-go/deepseek-v4.1-flash variant max",
+  "arms": [
+    {
+      "session_id": "ses_d5bfa234cffeve3NU0D1aQjq9b",
+      "model": {
+        "id": "deepseek-v4.1-flash",
+        "providerID": "opencode-go",
+        "variant": "max"
+      },
+      "wall_seconds": 340.529,
+      "time_to_first_edit_seconds": 182.367,
+      "tokens": {
+        "uncached_input": 123501,
+        "output": 22768,
+        "reasoning": 23972,
+        "cache_read": 2128384,
+        "total_combined_input_output_reasoning": 170241
+      },
+      "provider_cost_reported": 0,
+      "provider_cost_status": "UNKNOWN (stored 0; actual billing not reported)",
+      "tool_calls": 59,
+      "tools": {
+        "read": 6,
+        "shell": 27,
+        "edit": 24,
+        "write": 2
+      },
+      "messages": 29,
+      "arm": "arm-a",
+      "candidate_sha": "5118ea69263bfa9f5c2717cf68f92b16f93ff918",
+      "blind_label": "c2",
+      "oracle": {
+        "status": "PASS",
+        "passed": 9,
+        "total": 9,
+        "file": "evidence/oracle-arm-a.json"
+      },
+      "blind_review": {
+        "arm": "arm-a",
+        "verdict": "ACCEPT",
+        "rank": 2,
+        "notes": "strongest pin validation/accurate docs; minor checksum re-assert absence in final metadata smoke"
+      },
+      "files_changed": 9,
+      "loc_added": 491,
+      "loc_deleted": 19,
+      "setup": {
+        "setup_seconds": 0,
+        "note": "native baseline only"
+      },
+      "delta_vs_arm_a_pct": {
+        "wall_seconds": 0.0,
+        "uncached_input": 0.0,
+        "combined_tokens": 0.0,
+        "tool_calls": 0.0
+      }
+    },
+    {
+      "session_id": "ses_d5bfa2293ffeufJCh19UJvmBTf",
+      "model": {
+        "id": "deepseek-v4.1-flash",
+        "providerID": "opencode-go",
+        "variant": "max"
+      },
+      "wall_seconds": 484.799,
+      "time_to_first_edit_seconds": 249.363,
+      "tokens": {
+        "uncached_input": 167531,
+        "output": 25846,
+        "reasoning": 34409,
+        "cache_read": 3773952,
+        "total_combined_input_output_reasoning": 227786
+      },
+      "provider_cost_reported": 0,
+      "provider_cost_status": "UNKNOWN (stored 0; actual billing not reported)",
+      "tool_calls": 89,
+      "tools": {
+        "read": 20,
+        "shell": 47,
+        "edit": 20,
+        "write": 2
+      },
+      "messages": 37,
+      "arm": "arm-b",
+      "candidate_sha": "b346c8f1f2ae3329e85ff531c0a98bb1ac7c219c",
+      "blind_label": "c1",
+      "oracle": {
+        "status": "PASS",
+        "passed": 9,
+        "total": 9,
+        "file": "evidence/oracle-arm-b.json"
+      },
+      "blind_review": {
+        "arm": "arm-b",
+        "verdict": "ACCEPT",
+        "rank": 1,
+        "notes": "strongest end-to-end metadata verification, strict builder parser, smoke failure tests; minor doc wording/extra-key tolerance"
+      },
+      "files_changed": 9,
+      "loc_added": 425,
+      "loc_deleted": 22,
+      "setup": {
+        "setup_seconds": 85.765,
+        "extra_first_fetch_seconds": 74.952,
+        "note": "OpenFlowKit 0.3.0 discovery at exact SHA; report DRIFT on 4 model units missing package.json (discovery aid only)"
+      },
+      "delta_vs_arm_a_pct": {
+        "wall_seconds": 42.4,
+        "uncached_input": 35.7,
+        "combined_tokens": 33.8,
+        "tool_calls": 50.8
+      }
+    },
+    {
+      "session_id": "ses_d5bfa228effe3ytZEji2dTMPU8",
+      "model": {
+        "id": "deepseek-v4.1-flash",
+        "providerID": "opencode-go",
+        "variant": "max"
+      },
+      "wall_seconds": 356.845,
+      "time_to_first_edit_seconds": 203.878,
+      "tokens": {
+        "uncached_input": 143370,
+        "output": 22350,
+        "reasoning": 25917,
+        "cache_read": 3037440,
+        "total_combined_input_output_reasoning": 191637
+      },
+      "provider_cost_reported": 0,
+      "provider_cost_status": "UNKNOWN (stored 0; actual billing not reported)",
+      "tool_calls": 75,
+      "tools": {
+        "read": 22,
+        "shell": 26,
+        "grep": 6,
+        "edit": 19,
+        "write": 2
+      },
+      "messages": 34,
+      "arm": "arm-c",
+      "candidate_sha": "ed02f314104c0af9dab63a7caa43abe05a9fed88",
+      "blind_label": "c3",
+      "oracle": {
+        "status": "FAIL",
+        "passed": 8,
+        "total": 9,
+        "failed_checks": [
+          "C07_docs_no_overclaim"
+        ],
+        "file": "evidence/oracle-arm-c.json"
+      },
+      "blind_review": {
+        "arm": "arm-c",
+        "verdict": "ACCEPT",
+        "rank": 3,
+        "notes": "functionally compliant; weaker parser any(), forced version ldflags, thinner edge tests"
+      },
+      "files_changed": 9,
+      "loc_added": 401,
+      "loc_deleted": 22,
+      "setup": {
+        "setup_seconds": 111.492,
+        "note": "exact-SHA SCIP generated with @sourcegraph/scip-python 0.6.8; verify NATIVE_SCIP_NOT_QUALIFIED (imports role absent); lookup-only"
+      },
+      "delta_vs_arm_a_pct": {
+        "wall_seconds": 4.8,
+        "uncached_input": 16.1,
+        "combined_tokens": 12.6,
+        "tool_calls": 27.1
+      }
+    }
+  ],
+  "oracle_summary": {
+    "arm-a": "PASS 9/9",
+    "arm-b": "PASS 9/9",
+    "arm-c": "FAIL 8/9 (C07 docs wording; review semantic PASS)"
+  },
+  "blind_review": {
+    "c1": {
+      "arm": "arm-b",
+      "verdict": "ACCEPT",
+      "rank": 1,
+      "notes": "strongest end-to-end metadata verification, strict builder parser, smoke failure tests; minor doc wording/extra-key tolerance"
+    },
+    "c2": {
+      "arm": "arm-a",
+      "verdict": "ACCEPT",
+      "rank": 2,
+      "notes": "strongest pin validation/accurate docs; minor checksum re-assert absence in final metadata smoke"
+    },
+    "c3": {
+      "arm": "arm-c",
+      "verdict": "ACCEPT",
+      "rank": 3,
+      "notes": "functionally compliant; weaker parser any(), forced version ldflags, thinner edge tests"
+    }
+  },
+  "decision": {
+    "pilot_conclusion": "Native baseline Arm A is fastest and lowest-token; Alpha-Wiki+OpenFlowKit Arm B passed oracle and ranked highest on code robustness review but was 42.4% slower, 35.7% higher uncached input and 50.8% more tool calls; Arm C passed 8/9 oracle (docs regex) and was slower/higher-token than A.",
+    "provider_selection_for_this_task_class": "RETAIN_NATIVE_BASELINE",
+    "alpha_wiki_scip_spannercg": "Alpha-Wiki/OpenFlowKit/SCIP remain optional; no measured efficiency gain on this task; SpannerCG D not admitted (EX-02 integrity); reproduce on 3 different tasks before generalizing.",
+    "integration": "BENCH-07 deferred: live MR !449 already exists as hidden oracle / owner review pending; do not create duplicate MR or provision X2B_CI_TOOLCHAIN_IMAGE in benchmark."
+  },
+  "caveats": [
+    "n=1 per arm; screening only, not statistical proof",
+    "provider cost unknown; stored cost 0",
+    "time-to-first-edit is first edit/write tool timestamp, not formal discovery benchmark",
+    "OpenFlowKit report DRIFT for 4 model units; SCIP lookup limitation imports role absent",
+    "oracle C07 regex failed docs wording while blind review passed docs semantically; formal oracle FAIL kept"
+  ],
+  "evidence_root": "/private/var/folders/y8/615f29r920b7rjkmk6lz6lfh0000gn/T/opencode/bench-x2b-69-20261223"
+}

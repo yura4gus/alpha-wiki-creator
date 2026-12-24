@@ -1,0 +1,79 @@
+{
+  "schema": "alpha-wiki.scip-lookup/v1",
+  "provenance": "scip",
+  "source_sha": "46d46a847127ac7b65807cdd8cbedde67cf09688",
+  "artifact": {
+    "path": "/private/var/folders/y8/615f29r920b7rjkmk6lz6lfh0000gn/T/opencode/bench-x2b-69-20261223/contexts/arm-c/scip/index.scip",
+    "sha256": "11ed228408666052e3403257c937646847eb119331053e9c7c16a17080830687",
+    "bytes": 31376173
+  },
+  "query": {
+    "kind": "symbol",
+    "symbol": "scip-python python x2b-project 46d46a847127ac7b65807cdd8cbedde67cf09688 `scripts.ci.publish-toolchain`/build_args()."
+  },
+  "limitations": {
+    "full_call_graph": false,
+    "note": "SCIP provides symbol definitions, references, implementations, import occurrences and cross-file navigation; it does not prove a complete runtime or static call graph."
+  },
+  "found": true,
+  "symbols": [
+    {
+      "symbol": "scip-python python x2b-project 46d46a847127ac7b65807cdd8cbedde67cf09688 `scripts.ci.publish-toolchain`/build_args().",
+      "display_name": "",
+      "kind": "UnspecifiedKind",
+      "definitions": [
+        {
+          "path": "scripts/ci/publish-toolchain.py",
+          "line": 140,
+          "range": [
+            139,
+            4,
+            139,
+            14
+          ],
+          "symbol": "scip-python python x2b-project 46d46a847127ac7b65807cdd8cbedde67cf09688 `scripts.ci.publish-toolchain`/build_args().",
+          "symbol_roles": 1,
+          "roles": [
+            "definition"
+          ],
+          "is_definition": true,
+          "is_reference": false,
+          "is_import": false,
+          "provenance": "scip",
+          "source_sha": "46d46a847127ac7b65807cdd8cbedde67cf09688",
+          "artifact_sha256": "11ed228408666052e3403257c937646847eb119331053e9c7c16a17080830687"
+        }
+      ],
+      "references": [
+        {
+          "path": "scripts/ci/publish-toolchain.py",
+          "line": 210,
+          "range": [
+            209,
+            11,
+            209,
+            21
+          ],
+          "symbol": "scip-python python x2b-project 46d46a847127ac7b65807cdd8cbedde67cf09688 `scripts.ci.publish-toolchain`/build_args().",
+          "symbol_roles": 8,
+          "roles": [
+            "read"
+          ],
+          "is_definition": false,
+          "is_reference": true,
+          "is_import": false,
+          "provenance": "scip",
+          "source_sha": "46d46a847127ac7b65807cdd8cbedde67cf09688",
+          "artifact_sha256": "11ed228408666052e3403257c937646847eb119331053e9c7c16a17080830687"
+        }
+      ],
+      "imports": [],
+      "implementations": [],
+      "relationships": [],
+      "cross_file": false,
+      "provenance": "scip",
+      "source_sha": "46d46a847127ac7b65807cdd8cbedde67cf09688",
+      "artifact_sha256": "11ed228408666052e3403257c937646847eb119331053e9c7c16a17080830687"
+    }
+  ]
+}

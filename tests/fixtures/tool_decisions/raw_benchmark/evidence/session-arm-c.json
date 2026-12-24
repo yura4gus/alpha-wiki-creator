@@ -1,0 +1,21 @@
+{
+  "info": {
+    "id": "ses_d5bfa228effe3ytZEji2dTMPU8",
+    "model": {
+      "id": "deepseek-v4.1-flash",
+      "providerID": "opencode-go",
+      "variant": "max"
+    },
+    "cost": 0,
+    "tokens": {
+      "input": 143370,
+      "output": 22350,
+      "reasoning": 25917,
+      "cache": {
+        "read": 3037440,
+        "write": 0
+      }
+    },
+    "outcome": "succeeded"
+  }
+}

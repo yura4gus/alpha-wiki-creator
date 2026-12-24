@@ -1,0 +1,156 @@
+{
+  "schema": "bench00.alpha-wiki-context-packet/1",
+  "task": "X2B-69",
+  "source_sha": "46d46a847127ac7b65807cdd8cbedde67cf09688",
+  "source_tree": "a94497054c0333bf7c3ff1d87fc743ec3679ec2b",
+  "prepared_at_utc": "2026-12-23T17:39:23Z",
+  "alpha_wiki_files": [
+    {
+      "path": "alpha-wiki/AGENTS.md",
+      "source_path": "AGENTS.md",
+      "source_sha": "46d46a847127ac7b65807cdd8cbedde67cf09688",
+      "sha256": "4242e73f49a4d925f7e526f567e514736f22d2b19cd2d2377d7081ee9d716c8d",
+      "bytes": 26342
+    },
+    {
+      "path": "alpha-wiki/.alpha-wiki/config.yaml",
+      "source_path": ".alpha-wiki/config.yaml",
+      "source_sha": "46d46a847127ac7b65807cdd8cbedde67cf09688",
+      "sha256": "efa860e84f9b1486cf7f5f2d5b1d79251ba6e528eeb77fe45509eefca76ec390",
+      "bytes": 2771
+    },
+    {
+      "path": "alpha-wiki/wiki/graph/context_brief.md",
+      "source_path": "wiki/graph/context_brief.md",
+      "source_sha": "46d46a847127ac7b65807cdd8cbedde67cf09688",
+      "sha256": "8087b7c771e2aabbbf3230840462f6c27023d3610520cd9a84da0641e916cd19",
+      "bytes": 7923
+    },
+    {
+      "path": "alpha-wiki/wiki/index.md",
+      "source_path": "wiki/index.md",
+      "source_sha": "46d46a847127ac7b65807cdd8cbedde67cf09688",
+      "sha256": "ffd3c2584ec4dfe3c9ec6ebf802c7553cbc6090e008959b9ee65660a72883263",
+      "bytes": 4288
+    },
+    {
+      "path": "alpha-wiki/wiki/graph/open_questions.md",
+      "source_path": "wiki/graph/open_questions.md",
+      "source_sha": "46d46a847127ac7b65807cdd8cbedde67cf09688",
+      "sha256": "64593f38d18f08b3db7e1a766e921d3a6855313b7014de25ebd8ec5b67c8a252",
+      "bytes": 21889
+    },
+    {
+      "path": "alpha-wiki/.agents/skills/x2b-engineering-operations/SKILL.md",
+      "source_path": ".agents/skills/x2b-engineering-operations/SKILL.md",
+      "source_sha": "46d46a847127ac7b65807cdd8cbedde67cf09688",
+      "sha256": "8c9a11ce49e13cd5197faa1b634c314f7ce44269ff91a512ae3285cfdde2e77c",
+      "bytes": 7781
+    }
+  ],
+  "openflowkit": {
+    "generator": "/Users/yuragus/Documents/GitLab/alpha-wiki-creator/scripts/openflowkit_pilot.py",
+    "tool": "openflowkit 0.3.0",
+    "command": "python3.12 scripts/openflowkit_pilot.py worktrees/arm-b --sha 46d46a847127ac7b65807cdd8cbedde67cf09688 --out contexts/arm-b/openflowkit",
+    "elapsed_s": 85.765,
+    "started_utc": "2026-12-23T17:30:52Z",
+    "finished_utc": "2026-12-23T17:32:18Z",
+    "result": "DRIFT (4 model units lacked package.json evidence: packages/4prime-ui, packages/temporal-core, packages/ui, sites/macro-site/vendor/contracts; source SHA exact, no changed/missing source drift)",
+    "source_sha": "46d46a847127ac7b65807cdd8cbedde67cf09688",
+    "files": [
+      {
+        "path": "../openflowkit/agentops-state-contract.openflow.json",
+        "sha256": "45dda0d83d753760941f41ba4a9e2d8c0d51dd40b11d7d0227b5f4ca62dc0e1b",
+        "bytes": 5434
+      },
+      {
+        "path": "../openflowkit/agentops-state-contract.svg",
+        "sha256": "c9ed11aea57b7a06a8a015515b74a414455faa5ed50df95cc02977eadfeaa713",
+        "bytes": 2314
+      },
+      {
+        "path": "../openflowkit/architecture-evidence.openflow.json",
+        "sha256": "e3a89fb6fec06ae079d67864f142fbd267229b65ac6fd4da59a036992205e35d",
+        "bytes": 35889
+      },
+      {
+        "path": "../openflowkit/architecture-evidence.svg",
+        "sha256": "fd02848c4cc323e6e344c9dda786b6faceb6c1b6b3c293a7f29e3a75e702d9ae",
+        "bytes": 19170
+      },
+      {
+        "path": "../openflowkit/architecture.openflow.json",
+        "sha256": "f56585234831d97071688581c6cbdc8895bd718d5e6ecc6e55b34839bfb2ac70",
+        "bytes": 107111
+      },
+      {
+        "path": "../openflowkit/architecture.svg",
+        "sha256": "275856bf9673a1fa9db0f0806cf78a7636b084037da602bd8eb95a299a8912c4",
+        "bytes": 22142
+      },
+      {
+        "path": "../openflowkit/discovery.ofk",
+        "sha256": "41b324e2d08c9828cdc1c8037e4bdade6bbead8d54049383d29fbe512e9676f7",
+        "bytes": 5909
+      },
+      {
+        "path": "../openflowkit/discovery.openflow.json",
+        "sha256": "2a3241a9d7b69975641107af8add1cba84c57d2af97d4eb183d988094df57e1c",
+        "bytes": 137697
+      },
+      {
+        "path": "../openflowkit/discovery.svg",
+        "sha256": "8ed10ee569301c3e78cbca90f427f8ee0ee209c3e977d004c53a6657598d7d20",
+        "bytes": 84744
+      },
+      {
+        "path": "../openflowkit/discovery.txt",
+        "sha256": "72b80dc59c60941bd6d24bcd7baeede793f8ac705a0024d6b3f31dee50ae32ad",
+        "bytes": 182
+      },
+      {
+        "path": "../openflowkit/document-maintenance-contract.openflow.json",
+        "sha256": "1201f235b5c2ccf19cbf99b4fd0926d05273b7e0d60575d6f3b9fe85356fce89",
+        "bytes": 26123
+      },
+      {
+        "path": "../openflowkit/document-maintenance-contract.svg",
+        "sha256": "6e2dbfc6b3b106e861d5da3df685bcb670bfb990f624366aaafac5c1055a39a6",
+        "bytes": 14505
+      },
+      {
+        "path": "../openflowkit/map.txt",
+        "sha256": "1eca3730be56f168062ef989feabc62d62ca6002000bd37ad0fd1d294409f998",
+        "bytes": 1219
+      },
+      {
+        "path": "../openflowkit/repo-map.html",
+        "sha256": "b511ea6202c42329b1671e5fe754a27329d71948d93b66c4364e75ff1b689e7d",
+        "bytes": 5743002
+      },
+      {
+        "path": "../openflowkit/report.json",
+        "sha256": "83341fa128f33fa63b24d2966d1a9489b26c45e7f8a6ddacb01e7ad3df48ae77",
+        "bytes": 1959
+      },
+      {
+        "path": "../openflowkit/task-lifecycle.openflow.json",
+        "sha256": "93a8045d13559f51c517d2758b640e7a57313043cbd035262f653708a2c65678",
+        "bytes": 34820
+      },
+      {
+        "path": "../openflowkit/task-lifecycle.svg",
+        "sha256": "2e35d6cd126f54c432de9d4de2c5eb3ca88251c075f9bc0dfaa59cdaa4a6688d",
+        "bytes": 15297
+      }
+    ],
+    "setup_evidence": "evidence/openflowkit-pilot.log and evidence/openflowkit-version.log",
+    "setup_npm_cache_bytes_under": "contexts/arm-b/.npm-cache (setup-only; not arm input)"
+  },
+  "not_included": [
+    "MR !449 patch/description/comments",
+    "oracle checks",
+    "other arm outputs",
+    "BENCH-00 evidence"
+  ]
+}

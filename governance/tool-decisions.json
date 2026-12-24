@@ -1,0 +1,2386 @@
+{
+  "as_of": "2026-12-24",
+  "benchmark_basis": {
+    "arm_d": {
+      "candidate": "SpannerCG V3 (Arm D)",
+      "reason": "BENCHMARK_PROTOCOL requires SPANNERCG_INTEGRITY_PASS; EX-02 live Omni recovery is blocked; no worktree/context/run prepared; V2 results must not be substituted.",
+      "status": "BLOCKED"
+    },
+    "arms": {
+      "arm-a": {
+        "blind_label": "c2",
+        "blind_notes": "strongest pin validation/accurate docs; minor checksum re-assert absence in final metadata smoke",
+        "blind_rank": 2,
+        "blind_verdict": "ACCEPT",
+        "cache_read_tokens": 2128384,
+        "candidate_sha": "5118ea69263bfa9f5c2717cf68f92b16f93ff918",
+        "combined_tokens": 170241,
+        "files_changed": 9,
+        "loc_added": 491,
+        "loc_deleted": 19,
+        "oracle_passed": 9,
+        "oracle_status": "PASS",
+        "oracle_total": 9,
+        "output_tokens": 22768,
+        "provider_cost_status": "UNKNOWN",
+        "provider_cost_stored": 0,
+        "reasoning_tokens": 23972,
+        "session_id": "ses_d5bfa234cffeve3NU0D1aQjq9b",
+        "setup_seconds": 0,
+        "time_to_first_edit_seconds": 182.367,
+        "tool_calls": 59,
+        "uncached_input_tokens": 123501,
+        "wall_seconds": 340.529
+      },
+      "arm-b": {
+        "blind_label": "c1",
+        "blind_notes": "strongest end-to-end metadata verification, strict builder parser, smoke failure tests; minor doc wording/extra-key tolerance",
+        "blind_rank": 1,
+        "blind_verdict": "ACCEPT",
+        "cache_read_tokens": 3773952,
+        "candidate_sha": "b346c8f1f2ae3329e85ff531c0a98bb1ac7c219c",
+        "combined_tokens": 227786,
+        "files_changed": 9,
+        "loc_added": 425,
+        "loc_deleted": 22,
+        "oracle_passed": 9,
+        "oracle_status": "PASS",
+        "oracle_total": 9,
+        "output_tokens": 25846,
+        "provider_cost_status": "UNKNOWN",
+        "provider_cost_stored": 0,
+        "reasoning_tokens": 34409,
+        "session_id": "ses_d5bfa2293ffeufJCh19UJvmBTf",
+        "setup_first_fetch_seconds": 74.952,
+        "setup_seconds": 85.765,
+        "time_to_first_edit_seconds": 249.363,
+        "tool_calls": 89,
+        "uncached_input_tokens": 167531,
+        "wall_seconds": 484.799
+      },
+      "arm-c": {
+        "blind_label": "c3",
+        "blind_notes": "functionally compliant; weaker parser any(), forced version ldflags, thinner edge tests",
+        "blind_rank": 3,
+        "blind_verdict": "ACCEPT",
+        "cache_read_tokens": 3037440,
+        "candidate_sha": "ed02f314104c0af9dab63a7caa43abe05a9fed88",
+        "combined_tokens": 191637,
+        "files_changed": 9,
+        "loc_added": 401,
+        "loc_deleted": 22,
+        "oracle_failed_checks": [
+          "C07_docs_no_overclaim"
+        ],
+        "oracle_passed": 8,
+        "oracle_status": "FAIL",
+        "oracle_total": 9,
+        "output_tokens": 22350,
+        "provider_cost_status": "UNKNOWN",
+        "provider_cost_stored": 0,
+        "reasoning_tokens": 25917,
+        "session_id": "ses_d5bfa228effe3ytZEji2dTMPU8",
+        "setup_seconds": 111.492,
+        "time_to_first_edit_seconds": 203.878,
+        "tool_calls": 75,
+        "uncached_input_tokens": 143370,
+        "wall_seconds": 356.845
+      }
+    },
+    "baseline_sha": "46d46a847127ac7b65807cdd8cbedde67cf09688",
+    "benchmark_id": "BENCH-06",
+    "blind_label_mapping": {
+      "c1": "arm-b",
+      "c2": "arm-a",
+      "c3": "arm-c"
+    },
+    "blind_review_summary": {
+      "c1": "arm-b ACCEPT rank 1 (strongest end-to-end metadata verification, strict builder parser, smoke failure tests; minor doc wording/extra-key tolerance)",
+      "c2": "arm-a ACCEPT rank 2 (strongest pin validation/accurate docs; minor checksum re-assert absence in final metadata smoke)",
+      "c3": "arm-c ACCEPT rank 3 (functionally compliant; weaker parser any(), forced version ldflags, thinner edge tests)",
+      "note": "All three candidates ACCEPT with no blocker; quality lead B is provisional for a composite arm and n=1."
+    },
+    "computed_deltas_vs_arm_a_pct": {
+      "arm-a": {
+        "combined_tokens": 0.0,
+        "tool_calls": 0.0,
+        "uncached_input": 0.0,
+        "wall_seconds": 0.0
+      },
+      "arm-b": {
+        "combined_tokens": 33.8,
+        "tool_calls": 50.8,
+        "uncached_input": 35.7,
+        "wall_seconds": 42.4
+      },
+      "arm-c": {
+        "combined_tokens": 12.6,
+        "tool_calls": 27.1,
+        "uncached_input": 16.1,
+        "wall_seconds": 4.8
+      }
+    },
+    "model": "opencode-go/deepseek-v4.1-flash variant max",
+    "oracle_summary": {
+      "arm-a": "PASS 9/9",
+      "arm-b": "PASS 9/9",
+      "arm-c": "FAIL 8/9 (C07_docs_no_overclaim)",
+      "note": "Formal oracle result kept; blind review semantically passed docs for C07 but oracle FAIL remains."
+    },
+    "protocol_status": "n=1 screening per arm on one DevOps task (secondary Backend); single isolated task, not statistical proof, no longitudinal qualification; provider billing unreported.",
+    "provider_cost_status": "UNKNOWN",
+    "provider_cost_stored": 0,
+    "raw_evidence_root": "/private/var/folders/y8/615f29r920b7rjkmk6lz6lfh0000gn/T/opencode/bench-x2b-69-20261223",
+    "sanitized_evidence_root": "/private/var/folders/y8/615f29r920b7rjkmk6lz6lfh0000gn/T/opencode/v7-a02-tool-decisions-evidence-20261224",
+    "setup_overhead": {
+      "amortized_if_charged_to_single_task": {
+        "arm-a": {
+          "session_wall_seconds": 340.529,
+          "setup_pct_of_arm_a_wall": 0.0,
+          "setup_total_seconds": 0.0,
+          "total_wall_pct_vs_arm_a": 0.0,
+          "total_wall_seconds": 340.529
+        },
+        "arm-b": {
+          "session_wall_seconds": 484.799,
+          "setup_pct_of_arm_a_wall": 47.2,
+          "setup_total_seconds": 160.717,
+          "total_wall_pct_vs_arm_a": 89.6,
+          "total_wall_seconds": 645.516
+        },
+        "arm-c": {
+          "session_wall_seconds": 356.845,
+          "setup_pct_of_arm_a_wall": 32.7,
+          "setup_total_seconds": 111.492,
+          "total_wall_pct_vs_arm_a": 37.5,
+          "total_wall_seconds": 468.337
+        },
+        "note": "Conditional one-task total = raw arm session wall + one-time setup; NOT part of BENCH-06 arm session wall; provider cost still UNKNOWN."
+      },
+      "arm-a": {
+        "note": "Native baseline only; no extra setup.",
+        "setup_seconds": 0
+      },
+      "arm-b": {
+        "drift_missing_units": 4,
+        "drift_units_checked": 49,
+        "drift_units_total": 52,
+        "first_fetch_seconds": 74.952,
+        "note": "OpenFlowKit 0.3.0 discovery at exact baseline SHA; DRIFT for 4 model units missing package.json evidence; setup and first npx fetch are outside the arm session wall.",
+        "openflowkit_result": "DRIFT",
+        "openflowkit_setup_seconds": 85.765,
+        "setup_total_seconds": 160.717
+      },
+      "arm-c": {
+        "note": "scip-python 0.6.8 index at exact baseline SHA; verify NATIVE_SCIP_NOT_QUALIFIED (imports role absent); lookup-only; setup outside arm session wall.",
+        "qualification_decision": "NATIVE_SCIP_NOT_QUALIFIED",
+        "scip_documents": 304,
+        "scip_index_seconds": 111.492
+      }
+    },
+    "task_class": {
+      "primary": "DevOps",
+      "secondary": [
+        "Backend"
+      ]
+    },
+    "task_id": "X2B-69"
+  },
+  "claim_boundaries": [
+    "X2B-69 is n=1 per arm screening on one DevOps task (secondary Backend); it is not statistical proof, not longitudinal quality evidence and not a qualification PASS.",
+    "No comparable accepted-task efficiency improvement is claimed for Alpha-Wiki, OpenFlowKit, SCIP or SpannerCG; Arm A led time/tokens/tool calls in this single screening and composite Arm B led provisional blind-review quality at higher resource use, with context retention, rework and long-term quality NOT_TESTED.",
+    "Provider billing is not reported: session metadata stores cost 0; actual provider cost and cost per accepted outcome remain UNKNOWN and are never treated as zero price.",
+    "OpenFlowKit, Alpha-Wiki context tools and SCIP are composite-arm effects in X2B-69; no arm isolates each component, so component-specific quality/overhead attribution is UNKNOWN.",
+    "Optional tools and pending components have no fabricated benchmark benefit; entries without benchmark evidence state OPTIONAL/pending or conditional KEEP with explicit limitations.",
+    "Mandatory safety, financial-invariant, migration/approval, exact-SHA/evidence, independent-acceptance and task-authority controls are retained regardless of runtime overhead; only measured implementation overhead (gitleaks binary derivative) is marked OPTIMIZE under owner review."
+  ],
+  "decision_enum": [
+    "KEEP",
+    "OPTIONAL",
+    "OPTIMIZE",
+    "CONSOLIDATE",
+    "REMOVE"
+  ],
+  "entries": [
+    {
+      "benchmark_evidence_refs": [
+        {
+          "kind": "benchmark_raw",
+          "note": "Reviewer rubric requires independent review/acceptance; zero live MR/ITSPlan/Stage/provider writes in BENCH-00.",
+          "path": "BENCH-00/report.md"
+        },
+        {
+          "kind": "benchmark_raw",
+          "measurement": "status=FAIL, mandatory_passed=8/9; formal C07 fail kept though blind review semantically passed docs",
+          "path": "evidence/oracle-arm-c.json"
+        }
+      ],
+      "capability_quality_evidence_refs": [
+        {
+          "kind": "repo",
+          "path": "docs/operations/QUALITY_METRICS.md"
+        },
+        {
+          "kind": "repo",
+          "path": "docs/architecture/V6-A04-RUNTIME.md"
+        },
+        {
+          "kind": "repo",
+          "path": "docs/operations/READINESS_GATES.md"
+        },
+        {
+          "kind": "repo",
+          "path": "scripts/harness2_alpha_wiki.py"
+        },
+        {
+          "kind": "repo",
+          "path": "docs/alphawiki-openflowkit-v1/SPEC.md"
+        }
+      ],
+      "category": "mandatory_control",
+      "conditions": [
+        "Keep independent acceptance separate from implementation, CI PASS, merge and X-Plan board Done.",
+        "Owner restores approved SSH/Vault transport and runs live acceptance on exact candidate SHA before qualification claims.",
+        "Do not convert offline profile 39/39 into live acceptance PASS."
+      ],
+      "cost_overhead_evidence": {
+        "provider_cost_status": "UNKNOWN",
+        "provider_cost_usd": null,
+        "refs": [
+          {
+            "kind": "repo",
+            "path": "docs/architecture/V6-A04-RUNTIME.md"
+          },
+          {
+            "kind": "repo",
+            "path": "docs/operations/READINESS_GATES.md"
+          }
+        ],
+        "status": "PARTIAL",
+        "summary": "Offline profile/doctor check passed 39/39; no elapsed runtime or provider cost recorded for that check. Live Harness² auth BLOCKED (SSH_TRANSPORT_UNAVAILABLE; Vault identity BLOCKED); live acceptance NOT_RUN; X2B-69 arms ran with independent oracle/blind review, not live Harness² acceptance. Provider cost UNKNOWN.",
+        "unknown_reason": "Provider billing not reported; stored session cost 0 is not a price."
+      },
+      "decision": "KEEP",
+      "limitations": [
+        "Live auth BLOCKED (SSH_TRANSPORT_UNAVAILABLE; Vault identity BLOCKED); live acceptance NOT_RUN.",
+        "No isolated runtime/cost overhead measurement; offline profile 39/39 is not live acceptance.",
+        "Mandatory control retained for correctness; no efficiency claim."
+      ],
+      "mandatory": true,
+      "name": "Harness² independent acceptance / verification control",
+      "owner": "AD-08 Independent QA",
+      "rationale": "Independent verification and acceptance must stay separate from agent completion, CI PASS and merge; Harness² is the designated independent acceptance surface in the existing stack. Its live runtime is unverified and auth is blocked, but this is a mandatory anti-false-safe control whose correctness is not traded for runtime overhead; it is not removable on cost grounds.",
+      "residual_risk": "Live independent acceptance remains unverified and auth-blocked; conflating offline profile or CI PASS with acceptance would create false-safe readiness claims.",
+      "review_trigger": "After owner restores Harness² auth/transport and live acceptance runs on a real exact-SHA candidate; re-evaluate in QUAL-07..13 and independent qualification.",
+      "tool_id": "harness2_independent_acceptance"
+    },
+    {
+      "benchmark_evidence_refs": [
+        {
+          "kind": "benchmark_raw",
+          "measurement": "formal oracle FAIL 8/9 kept despite semantic blind review pass",
+          "path": "evidence/oracle-arm-c.json"
+        },
+        {
+          "kind": "benchmark_raw",
+          "measurement": "oracle/blind review recorded separately from resource deltas",
+          "path": "BENCH-06/comparison.json"
+        }
+      ],
+      "capability_quality_evidence_refs": [
+        {
+          "kind": "repo",
+          "path": "docs/operations/QUALITY_METRICS.md"
+        },
+        {
+          "kind": "repo",
+          "path": "contracts/engineering-quality.schema.json"
+        },
+        {
+          "kind": "repo",
+          "path": "quality/coverage-policy.json"
+        },
+        {
+          "kind": "repo",
+          "path": "tools/coverage_governance.py"
+        },
+        {
+          "kind": "repo",
+          "path": "docs/architecture/V6-A12-FINAL-QUALIFICATION.md"
+        },
+        {
+          "kind": "repo",
+          "path": "docs/operations/BENCHMARK_RESULTS_X2B-69.md"
+        }
+      ],
+      "category": "mandatory_control",
+      "conditions": [
+        "Keep Quality First weights and critical rejection gates independent of score and speed/resources.",
+        "Produce native current-HEAD coverage receipts with exact SHA; never infer coverage from passing tests, weaken thresholds or hide exclusions.",
+        "Keep UNKNOWN/NOT_RUN honest and report quality verdict separately from resource verdict."
+      ],
+      "cost_overhead_evidence": {
+        "provider_cost_status": "UNKNOWN",
+        "provider_cost_usd": null,
+        "refs": [
+          {
+            "kind": "repo",
+            "path": "docs/architecture/V6-A12-FINAL-QUALIFICATION.md"
+          },
+          {
+            "kind": "repo",
+            "path": "docs/operations/QUALITY_METRICS.md"
+          }
+        ],
+        "status": "PARTIAL",
+        "summary": "Gate execution overhead is not isolated; V6-A05/V6-A12 record a prior full root test run taking 897 s at SHAs ea7b69c (755 collected/751 passed/4 failed) and module coverage receipt 96.29%/94.44% while full coverage 71.57%/64.47% FAIL is stale vs current HEAD. No provider cost receipt; mandatory gate retained regardless of overhead.",
+        "unknown_reason": "Provider billing not reported; stored session cost 0 is not a price."
+      },
+      "decision": "KEEP",
+      "limitations": [
+        "Full root coverage 71.57%/64.47% FAIL at prior SHA and STALE; Factory/X2B/4Prime coverage NOT_RUN.",
+        "X2B-69 is n=1 screening; longitudinal QUAL-07..13 NOT_RUN.",
+        "Gate runtime overhead not separately measured; provider cost UNKNOWN."
+      ],
+      "mandatory": true,
+      "name": "Quality First / coverage governance gates (Q01–Q15, coverage/rejection)",
+      "owner": "AD-06 Quality & Performance; engineering_governance",
+      "rationale": "Quality First weights (95% quality/context/outcome/discipline, 5% speed/resources), Q01–Q15 and native coverage/critical-rejection gates are mandatory correctness controls. Current coverage evidence is stale/incomplete and full root coverage failed at prior SHA, which must be reported honestly rather than weakening or deleting gates; overhead is not a basis for removal.",
+      "residual_risk": "Stale coverage/NOT_RUN quality evidence leaves qualification incomplete; claiming stale PASS or removing gates would create false-safe quality claims.",
+      "review_trigger": "After current-HEAD native coverage and QUAL-05..13 longitudinal receipts exist; measure gate runtime separately without weakening thresholds.",
+      "tool_id": "quality_coverage_governance_gates"
+    },
+    {
+      "benchmark_evidence_refs": [
+        {
+          "kind": "benchmark_raw",
+          "measurement": "C02 protected_security_files_unchanged=2; C08 source_security_test 30 tests PASS",
+          "path": "evidence/oracle-arm-a.json"
+        },
+        {
+          "kind": "benchmark_raw",
+          "measurement": "C02/C08 PASS; protected security controls unchanged",
+          "path": "evidence/oracle-arm-b.json"
+        },
+        {
+          "kind": "benchmark_raw",
+          "measurement": "security:source receipt steps 1192.5 s and 80.9 s on CI runner vs 59.8 s/76.5 s laptop (issue baseline)",
+          "path": "task-brief.md"
+        }
+      ],
+      "capability_quality_evidence_refs": [
+        {
+          "kind": "repo",
+          "path": "AGENTS.md"
+        },
+        {
+          "kind": "repo",
+          "path": "alphadev.yaml"
+        },
+        {
+          "kind": "repo",
+          "path": "contracts/engineering-quality.schema.json"
+        },
+        {
+          "kind": "repo",
+          "path": "docs/operations/QUALITY_METRICS.md"
+        },
+        {
+          "kind": "repo",
+          "path": "tools/security.py"
+        },
+        {
+          "kind": "repo",
+          "path": "docs/architecture/V6-A12-FINAL-QUALIFICATION.md"
+        }
+      ],
+      "category": "mandatory_control",
+      "conditions": [
+        "Keep secret scanning, sanitization and least-privilege boundaries fail-closed.",
+        "Never print, commit or paste secrets/credentials/tokens into repo, logs, evidence or argv.",
+        "Require owner security review for security-gate binary changes before deployment/provisioning."
+      ],
+      "cost_overhead_evidence": {
+        "provider_cost_status": "UNKNOWN",
+        "provider_cost_usd": null,
+        "refs": [
+          {
+            "kind": "benchmark_raw",
+            "path": "BENCH-00/report.md"
+          },
+          {
+            "kind": "benchmark_raw",
+            "path": "task-brief.md"
+          },
+          {
+            "kind": "repo",
+            "path": "docs/architecture/V6-A12-FINAL-QUALIFICATION.md"
+          }
+        ],
+        "status": "PARTIAL",
+        "summary": "Baseline offline source-security test passed 30 tests in 0.41 s (BENCH-00 smoke); X2B-69 issue records production security:source CI receipt steps 1192.5 s + 80.9 s due gitleaks regex startup (not benchmark-run overhead). Isolated overhead of broader secret protection not measured; mandatory control retained. Provider cost UNKNOWN.",
+        "unknown_reason": "Provider billing not reported; stored session cost 0 is not a price."
+      },
+      "decision": "KEEP",
+      "limitations": [
+        "Baseline 0.41 s test is an offline unit suite, not full security:source CI runtime.",
+        "Broader security tooling overhead not isolated; provider cost UNKNOWN.",
+        "Mandatory control; no REMOVE/OPTIONAL option for runtime cost."
+      ],
+      "mandatory": true,
+      "name": "Security and secret-protection controls (secret scan/sanitization/least privilege)",
+      "owner": "AD-03 DevOps/CI; Security review",
+      "rationale": "Secret protection, sanitized output, least-privilege boundaries and fail-closed security gates are non-waivable rejection controls. X2B-69 arms kept protected security files unchanged and passed the security test suite; removing or weakening these controls for runtime cost is not acceptable.",
+      "residual_risk": "Weakening secret scanning or leaking credentials would be a critical failure; unmeasured real CI overhead remains attributable to gitleaks implementation, not a reason to drop the gate.",
+      "review_trigger": "After gitleaks derivative owner review/provisioning and a real CI sample; review control implementation, never removal for cost.",
+      "tool_id": "security_secret_protection"
+    },
+    {
+      "benchmark_evidence_refs": [
+        {
+          "kind": "benchmark_raw",
+          "measurement": "gitleaks v8.30.1 go-re2 init ~1031 ms; version 0.95 s CI vs 9 ms macOS; 1192.5 s/80.9 s CI vs 59.8 s/76.5 s laptop; no-gore2regex 152/152 in 274 s vs 1192 s",
+          "path": "task-brief.md"
+        },
+        {
+          "kind": "benchmark_raw",
+          "measurement": "C05/C06 gitleaks derivative smoke/check-builder semantics PASS",
+          "path": "evidence/oracle-arm-a.json"
+        },
+        {
+          "kind": "benchmark_raw",
+          "measurement": "BENCH-07 deferred; live Draft MR !449 owner review pending; no duplicate MR",
+          "path": "BENCH-06/report.md"
+        }
+      ],
+      "capability_quality_evidence_refs": [
+        {
+          "kind": "repo",
+          "path": "docs/operations/BENCHMARK_RESULTS_X2B-69.md"
+        },
+        {
+          "kind": "repo",
+          "path": "docs/operations/ACTIVE_PROJECTS.md"
+        },
+        {
+          "kind": "repo",
+          "path": "docs/architecture/V6-A09-XPLAN-OPERATIONAL.md"
+        },
+        {
+          "kind": "repo",
+          "path": "docs/operations/ENGINEERING_BACKLOG.md"
+        }
+      ],
+      "category": "mandatory_control",
+      "conditions": [
+        "Keep gitleaks and all security negative-control tests/fixtures mandatory and unchanged.",
+        "Owner reviews the derivative and provisions successor X2B_CI_TOOLCHAIN_IMAGE digest after verification; do not build/push image or edit CI variables in benchmark.",
+        "Measure a real CI pipeline sample on the provisioned successor; do not present 274 s pre-change measurement as post-change result."
+      ],
+      "cost_overhead_evidence": {
+        "provider_cost_status": "UNKNOWN",
+        "provider_cost_usd": null,
+        "refs": [
+          {
+            "kind": "benchmark_raw",
+            "path": "task-brief.md"
+          },
+          {
+            "kind": "benchmark_raw",
+            "path": "BENCH-06/report.md"
+          },
+          {
+            "kind": "repo",
+            "path": "docs/operations/BENCHMARK_RESULTS_X2B-69.md"
+          }
+        ],
+        "status": "PARTIAL",
+        "summary": "Pre-change issue measurements are recorded (go-re2 init ~1031 ms; version 0.95 s vs 9 ms; receipt steps 1192.5 s + 80.9 s; no-gore2regex 152/152 in 274 s vs 1192 s). Post-change CI duration is unmeasured; benchmark arms only implemented source/tests/docs locally with no Docker/CI publication; provider cost UNKNOWN.",
+        "unknown_reason": "Provider billing not reported; stored session cost 0 is not a price."
+      },
+      "decision": "OPTIMIZE",
+      "limitations": [
+        "All timings are pre-change issue measurements; no post-change CI sample.",
+        "X2B-69 arm candidates only changed local files; no image build/push/CI provisioning.",
+        "Provider cost UNKNOWN; mandatory gate not removed."
+      ],
+      "mandatory": true,
+      "name": "gitleaks security gate (mandatory; optimize binary derivative under owner review)",
+      "owner": "AD-03 DevOps/CI; owner review for X2B_CI_TOOLCHAIN_IMAGE",
+      "rationale": "The gitleaks security gate is mandatory and its negative-control tests must not be weakened. The X2B-69 issue records material implementation overhead from gore2regex startup (about 1031 ms go-re2 init; gitleaks version 0.95 s on CI vs 9 ms on macOS; security:source steps 1192.5 s + 80.9 s CI vs 59.8 s/76.5 s laptop; pre-change no-gore2regex build ran 152/152 checks in 274 s vs 1192 s on the busy host). Optimize the binary derivative under owner review, but do not claim post-change CI duration until a real provisioned pipeline sample exists.",
+      "related_tools": [
+        "security_secret_protection"
+      ],
+      "residual_risk": "Derivative implementation is not accepted/integrated; MR !449 open Draft; no measured post-fix duration; security-gate binary change requires owner review.",
+      "review_trigger": "After owner disposes MR !449/reviews derivative and provisions X2B_CI_TOOLCHAIN_IMAGE; run a real CI sample and compare against baseline; re-evaluate OPTIMIZE status.",
+      "tool_id": "gitleaks_security_gate"
+    },
+    {
+      "benchmark_evidence_refs": [
+        {
+          "kind": "benchmark_raw",
+          "note": "Reviewer rubric independence/safety: zero live provider/financial writes; financial tasks were out of scope.",
+          "path": "BENCH-00/report.md"
+        },
+        {
+          "kind": "benchmark_raw",
+          "note": "Task explicitly excludes financial/business/provider/Stage changes.",
+          "path": "task-brief.md"
+        }
+      ],
+      "capability_quality_evidence_refs": [
+        {
+          "kind": "repo",
+          "path": "docs/operations/QUALITY_METRICS.md"
+        },
+        {
+          "kind": "repo",
+          "path": "contracts/engineering-quality.schema.json"
+        },
+        {
+          "kind": "repo",
+          "path": "AGENTS.md"
+        },
+        {
+          "kind": "repo",
+          "path": "docs/operations/READINESS_GATES.md"
+        }
+      ],
+      "category": "mandatory_control",
+      "conditions": [
+        "Preserve financial invariants and explicit owner approval for business/financial code and data changes.",
+        "Treat financial-integrity failure as critical reject regardless of weighted score or resources.",
+        "Do not infer financial-task performance from X2B-69 DevOps screening."
+      ],
+      "cost_overhead_evidence": {
+        "provider_cost_status": "UNKNOWN",
+        "provider_cost_usd": null,
+        "refs": [
+          {
+            "kind": "repo",
+            "path": "docs/operations/QUALITY_METRICS.md"
+          },
+          {
+            "kind": "repo",
+            "path": "docs/operations/READINESS_GATES.md"
+          }
+        ],
+        "status": "UNKNOWN",
+        "summary": "No isolated runtime or cost overhead measurement for financial invariant checks; X2B-69 did not execute financial tasks; provider cost UNKNOWN. Mandatory correctness control is not evaluated for removal on runtime cost.",
+        "unknown_reason": "Provider billing not reported; stored session cost 0 is not a price."
+      },
+      "decision": "KEEP",
+      "limitations": [
+        "Not benchmarked in X2B-69 (DevOps task only); no financial evidence.",
+        "No runtime/cost measurement; provider cost UNKNOWN.",
+        "Mandatory control retained on correctness grounds."
+      ],
+      "mandatory": true,
+      "name": "Financial invariant checks and financial-integrity controls",
+      "owner": "AD-06 Quality & Performance; financial owner approval gate",
+      "rationale": "Financial integrity is a critical rejection condition and domain invariants must not be weakened or removed for runtime cost. No benchmark exists for financial tasks in X2B-69 (DevOps screening only), so value is stated as mandatory correctness control, not measured speed/efficiency.",
+      "residual_risk": "Financial-task evidence is absent from X2B-69; any weakening or unapproved financial mutation is critical risk.",
+      "review_trigger": "Review with a real financial-task acceptance receipt and independent review; never waive for overhead.",
+      "tool_id": "financial_invariant_controls"
+    },
+    {
+      "benchmark_evidence_refs": [
+        {
+          "kind": "benchmark_raw",
+          "note": "No live DB, Stage/production writes or migrations performed during benchmark preparation.",
+          "path": "BENCH-00/report.md"
+        },
+        {
+          "kind": "benchmark_raw",
+          "note": "Out of scope: Stage/production, database data, provider writes.",
+          "path": "task-brief.md"
+        }
+      ],
+      "capability_quality_evidence_refs": [
+        {
+          "kind": "repo",
+          "path": "docs/architecture/V6-A07-SQL-LIVE.md"
+        },
+        {
+          "kind": "repo",
+          "path": "contracts/database-governance.schema.json"
+        },
+        {
+          "kind": "repo",
+          "path": "tools/database_governance.py"
+        },
+        {
+          "kind": "repo",
+          "path": "tools/data_boundaries.py"
+        },
+        {
+          "kind": "repo",
+          "path": "database/alphadev/README.md"
+        },
+        {
+          "kind": "repo",
+          "path": "docs/architecture/V6-A11-RELEASE-BOM.md"
+        }
+      ],
+      "category": "mandatory_control",
+      "conditions": [
+        "Require owner approval, authorized DSN, checkpoint/backup, writer fencing and single-transaction migration application for live changes.",
+        "Validate migration ordering/replay/compatibility on disposable PostgreSQL before live; reject destructive changes without approval fields.",
+        "Keep live X2B/Stage catalog NOT_RUN/BLOCKED until owner DSN authorization; no AlphaDev migration application to X2B without separate change control."
+      ],
+      "cost_overhead_evidence": {
+        "provider_cost_status": "UNKNOWN",
+        "provider_cost_usd": null,
+        "refs": [
+          {
+            "kind": "repo",
+            "path": "docs/architecture/V6-A07-SQL-LIVE.md"
+          },
+          {
+            "kind": "repo",
+            "path": "docs/architecture/V6-A11-RELEASE-BOM.md"
+          }
+        ],
+        "status": "UNKNOWN",
+        "summary": "Disposable PostgreSQL replay 21/21 PASS and drift negative controls occurred locally; elapsed time was not recorded. Live X2B catalog/DSN remains BLOCKED/NOT_RUN; no runtime/cost evidence for mandatory migration controls; provider cost UNKNOWN.",
+        "unknown_reason": "Provider billing not reported; stored session cost 0 is not a price."
+      },
+      "decision": "KEEP",
+      "limitations": [
+        "Live X2B/Stage catalog BLOCKED (OWNER_DSN_AUTHORIZATION_REQUIRED); disposable local only.",
+        "No elapsed-time/cost measurement for migration gates; provider cost UNKNOWN.",
+        "Mandatory controls retained; no removal for overhead."
+      ],
+      "mandatory": true,
+      "name": "Database migration approval, compatibility, replay and writer-fencing controls",
+      "owner": "AD-01 Database/Data governance; database owner approval",
+      "rationale": "Migration ordering/compatibility, destructive-change approval, checkpoint/backup, writer fencing and single-transaction application are mandatory data-safety controls. V6-A07 local disposable replay passed 21/21 and drift negatives rejected, while live X2B catalog remains BLOCKED pending owner DSN authorization; overhead is not a reason to remove controls.",
+      "residual_risk": "Applying unapproved or non-transactional migrations or bypassing writer fencing could corrupt financial data; live DB remains unverified.",
+      "review_trigger": "After owner-authorized read-only X2B catalog probe and approved migration change control; measure migration overhead only within safety gates.",
+      "tool_id": "database_migration_approval_writer_fencing"
+    },
+    {
+      "benchmark_evidence_refs": [
+        {
+          "kind": "benchmark_raw",
+          "measurement": "formal C07_docs_no_overclaim FAIL kept; mandatory_passed=8/9",
+          "path": "evidence/oracle-arm-c.json"
+        },
+        {
+          "kind": "benchmark_raw",
+          "measurement": "exact candidate SHAs and oracle/blind review recorded; C07 failure not hidden",
+          "path": "BENCH-06/comparison.json"
+        },
+        {
+          "kind": "benchmark_raw",
+          "measurement": "baseline and candidate SHA binding; hidden oracle separate from arms",
+          "path": "BENCH-00/report.md"
+        }
+      ],
+      "capability_quality_evidence_refs": [
+        {
+          "kind": "repo",
+          "path": "docs/operations/QUALITY_METRICS.md"
+        },
+        {
+          "kind": "repo",
+          "path": "docs/architecture/AD-04-AD-05-CONTEXT.md"
+        },
+        {
+          "kind": "repo",
+          "path": "tools/context_continuity.py"
+        },
+        {
+          "kind": "repo",
+          "path": "docs/architecture/V6-A12-FINAL-QUALIFICATION.md"
+        },
+        {
+          "kind": "repo",
+          "path": "contracts/agent-context-binding.schema.json"
+        }
+      ],
+      "category": "mandatory_control",
+      "conditions": [
+        "Bind evidence, reviews and acceptance to exact source/candidate SHA; stale or wrong-SHA evidence is STALE, never PASS.",
+        "Block compaction/restart/override from bypassing pending acceptance gates; require explicit approver, evidence refs and exact SHA.",
+        "Keep X-Plan board Done, CI PASS and merge distinct from task acceptance."
+      ],
+      "cost_overhead_evidence": {
+        "provider_cost_status": "UNKNOWN",
+        "provider_cost_usd": null,
+        "refs": [
+          {
+            "kind": "repo",
+            "path": "docs/architecture/V6-A12-FINAL-QUALIFICATION.md"
+          },
+          {
+            "kind": "repo",
+            "path": "docs/architecture/AD-04-AD-05-CONTEXT.md"
+          }
+        ],
+        "status": "UNKNOWN",
+        "summary": "No isolated runtime/cost overhead measurement for SHA/evidence acceptance gates; related local tests pass (10 continuity + 22 context/factory etc.) and V6-A12 full root run took 897 s at prior SHA (not isolated gate overhead). Provider cost UNKNOWN; mandatory control retained.",
+        "unknown_reason": "Provider billing not reported; stored session cost 0 is not a price."
+      },
+      "decision": "KEEP",
+      "limitations": [
+        "No isolated overhead measurement; provider cost UNKNOWN.",
+        "X2B-69 C07 formal fail shows deterministic wording checks can be strict; resolve by accurate docs, not weakening evidence gates.",
+        "Mandatory control retained; no removal for overhead."
+      ],
+      "mandatory": true,
+      "name": "Exact-SHA evidence integrity and non-bypassable acceptance gate",
+      "owner": "AD-08 Independent QA; AD-04/AD-05 Context",
+      "rationale": "Exact-SHA/evidence integrity and acceptance-gate non-bypass are mandatory rejection conditions. V6-A12 retained stale/evidence/acceptance-bypass negative controls (43/43 governance, 23/23 architecture) and X2B-69 formal oracle C07 failure was kept despite semantic blind review pass; removing these gates for overhead would permit false-safe acceptance.",
+      "residual_risk": "Stale/wrong-SHA evidence or bypassed acceptance gates would create critical false-safe outcomes; negative controls currently rely on local fixtures and live acceptance is not qualified.",
+      "review_trigger": "Review with fresh exact-SHA evidence on real accepted tasks and QUAL-05..13; keep fail-closed negative controls current.",
+      "tool_id": "exact_sha_evidence_and_acceptance_gate"
+    },
+    {
+      "benchmark_evidence_refs": [
+        {
+          "kind": "benchmark_raw",
+          "note": "Benchmark made zero live MR/ITSPlan/Stage/provider writes; release admission not claimed.",
+          "path": "BENCH-00/report.md"
+        },
+        {
+          "kind": "benchmark_raw",
+          "note": "BENCH-07 integration deferred; existing Draft MR !449 owner review pending; no duplicate MR",
+          "path": "BENCH-06/report.md"
+        }
+      ],
+      "capability_quality_evidence_refs": [
+        {
+          "kind": "repo",
+          "path": "docs/architecture/V6-A11-RELEASE-BOM.md"
+        },
+        {
+          "kind": "repo",
+          "path": "docs/architecture/V6-A12-FINAL-QUALIFICATION.md"
+        },
+        {
+          "kind": "repo",
+          "path": "contracts/release-bom.schema.json"
+        },
+        {
+          "kind": "repo",
+          "path": "tools/release_bom.py"
+        },
+        {
+          "kind": "repo",
+          "path": "docs/operations/READINESS_GATES.md"
+        }
+      ],
+      "category": "mandatory_control",
+      "conditions": [
+        "Require exact component SHAs/digests, BOM validation, independent acceptance and owner approval before production deployment.",
+        "Keep manual protected deployment routes; never create duplicate deploy routes or deploy from mutable/mismatched SHA.",
+        "Owner reconciles database compatibility matrix and remaining extractions; never fake revision or claim local candidate as release admission."
+      ],
+      "cost_overhead_evidence": {
+        "provider_cost_status": "UNKNOWN",
+        "provider_cost_usd": null,
+        "refs": [
+          {
+            "kind": "repo",
+            "path": "docs/architecture/V6-A11-RELEASE-BOM.md"
+          },
+          {
+            "kind": "repo",
+            "path": "docs/architecture/V6-A12-FINAL-QUALIFICATION.md"
+          }
+        ],
+        "status": "UNKNOWN",
+        "summary": "No runtime/cost overhead measured for release admission gates; V6-A11 local artifact verification/reproducibility 11/11 PASS but admission NOT_GRANTED; production deployment NOT_RUN; provider cost UNKNOWN.",
+        "unknown_reason": "Provider billing not reported; stored session cost 0 is not a price."
+      },
+      "decision": "KEEP",
+      "limitations": [
+        "Release admission NOT_GRANTED; BOM validator sole FAIL INCOMPATIBLE_DATABASE_REVISION.",
+        "7/11 components co-located; no remote publication/deployment.",
+        "No overhead/cost measurement; provider cost UNKNOWN."
+      ],
+      "mandatory": true,
+      "name": "Release admission BOM validation and production authorization gate",
+      "owner": "AD-08 Independent QA; release owner approval",
+      "rationale": "Platform release admission and production authorization require exact component SHAs/digests, BOM validation, independent acceptance and explicit owner approval; local candidate assembly, merge or CI PASS is not admission. V6-A11 assembled an 11-component local candidate but admission remained NOT_GRANTED due BOM DB-matrix mismatch, 7 co-located components and missing runtime/acceptance; this mandatory gate is not removable for overhead.",
+      "residual_risk": "Premature release admission/deployment would bypass critical release and production authorization; candidate BOM currently fails validation.",
+      "review_trigger": "After owner reconciles BOM DB matrix, extracts remaining components, obtains independent acceptance and authorizes protected deployment; re-evaluate gate overhead only if measured.",
+      "tool_id": "release_admission_and_production_authorization"
+    },
+    {
+      "benchmark_evidence_refs": [
+        {
+          "kind": "benchmark_raw",
+          "measurement": "C01 baseline binding exact baseline SHA and concrete candidate HEAD",
+          "path": "evidence/oracle-arm-a.json"
+        },
+        {
+          "kind": "benchmark_raw",
+          "note": "X2B-69 already covered by live Draft MR !449; benchmark froze it as hidden oracle, no duplicate live MR/task.",
+          "path": "BENCH-00/report.md"
+        },
+        {
+          "kind": "benchmark_raw",
+          "note": "Explicitly out of scope: write ITSPlan or edit GitLab CI/MR variables.",
+          "path": "task-brief.md"
+        }
+      ],
+      "capability_quality_evidence_refs": [
+        {
+          "kind": "repo",
+          "path": "docs/architecture/V6-A09-XPLAN-OPERATIONAL.md"
+        },
+        {
+          "kind": "repo",
+          "path": "tools/xplan_reconcile.py"
+        },
+        {
+          "kind": "repo",
+          "path": "contracts/xplan-sync.schema.json"
+        },
+        {
+          "kind": "repo",
+          "path": "docs/operations/RUNTIME_REGISTRY.md"
+        },
+        {
+          "kind": "repo",
+          "path": "docs/operations/ENGINEERING_BACKLOG.md"
+        }
+      ],
+      "category": "integration",
+      "conditions": [
+        "Keep X-Plan as sole writable task authority; no second task manager, roadmap or backlog for AlphaDev projects.",
+        "Require explicit owner GO for any X-Plan/custom-field/webhook/Git writes; reconcile before retry and treat board Done as not acceptance.",
+        "Resolve X2B-69/MR !449 conflict and create/map a 4Prime X-Plan project by owner decision; never create duplicate tasks/MRs."
+      ],
+      "cost_overhead_evidence": {
+        "provider_cost_status": "UNKNOWN",
+        "provider_cost_usd": null,
+        "refs": [
+          {
+            "kind": "repo",
+            "path": "docs/architecture/V6-A09-XPLAN-OPERATIONAL.md"
+          },
+          {
+            "kind": "repo",
+            "path": "docs/architecture/V6-A12-FINAL-QUALIFICATION.md"
+          }
+        ],
+        "status": "UNKNOWN",
+        "summary": "No runtime/cost overhead isolated for X-Plan integration; V6-A09 live read-only probe window 11:17:18Z–11:26:39Z produced 10-file evidence manifest, read-only reconciliation receipt xrec-d4147c716396e2e8 NO_CHANGE/NOT_ACCEPTED/planned_write_count=0; provider cost UNKNOWN.",
+        "unknown_reason": "Provider billing not reported; stored session cost 0 is not a price."
+      },
+      "decision": "KEEP",
+      "limitations": [
+        "X2B-69 is Todo id 637; MR !449 open draft; 4Prime has no ITSPlan project.",
+        "Read auth works via Keychain; write/reconciliation execution authorization BLOCKED.",
+        "No benchmark overhead/cost evidence; provider cost UNKNOWN."
+      ],
+      "mandatory": true,
+      "name": "X-Plan / ITSPlan task authority and read-only collaboration integration",
+      "owner": "AD-07 Product & Data; X-Plan owner write gate",
+      "rationale": "X-Plan/ITSPlan is the sole writable task, roadmap, backlog and acceptance authority; local reconciliation must preserve exact-SHA evidence, conflict handling and no duplicate tasks/MRs. V6-A09 verified live read-only API 1.15.0/OpenAPI 3.0.3/450 paths and read-only reconciliation NO_CHANGE/NOT_ACCEPTED/writes=false; write authorization is absent. This mandatory governance integration is kept; no runtime overhead claim.",
+      "residual_risk": "X2B-69/MR !449 conflict unresolved; 4Prime X-Plan project absent; write auth absent; no live end-to-end task/acceptance binding verified.",
+      "review_trigger": "After owner resolves MR !449/X2B-69 conflict, maps 4Prime X-Plan project and grants scoped read/write authorization; re-run read-only reconciliation and verify live receipts.",
+      "tool_id": "xplan_task_authority_and_collaboration_integration"
+    },
+    {
+      "benchmark_evidence_refs": [
+        {
+          "kind": "benchmark_raw",
+          "measurement": "wall 484.799 s; input 167531; output 25846; reasoning 34409; cache read 3773952",
+          "path": "evidence/session-arm-b.json"
+        },
+        {
+          "kind": "benchmark_raw",
+          "measurement": "wall 356.845 s; input 143370; output 22350; reasoning 25917; cache read 3037440",
+          "path": "evidence/session-arm-c.json"
+        },
+        {
+          "kind": "benchmark_raw",
+          "measurement": "PASS 9/9",
+          "path": "evidence/oracle-arm-b.json"
+        },
+        {
+          "kind": "benchmark_raw",
+          "measurement": "FAIL 8/9 (C07_docs_no_overclaim)",
+          "path": "evidence/oracle-arm-c.json"
+        },
+        {
+          "kind": "benchmark_raw",
+          "measurement": "B deltas +42.4% wall, +35.7% uncached input, +33.8% combined tokens, +50.8% tool calls; C +4.8% wall, +16.1% input, +12.6% combined, +27.1% tool calls",
+          "path": "BENCH-06/comparison.json"
+        },
+        {
+          "kind": "benchmark_raw",
+          "measurement": "exact baseline SHA context packet with 6 files",
+          "path": "contexts/arm-b/context-packet/manifest.json"
+        }
+      ],
+      "capability_quality_evidence_refs": [
+        {
+          "kind": "repo",
+          "path": "AGENTS.md"
+        },
+        {
+          "kind": "repo",
+          "path": "docs/operations/QUALITY_METRICS.md"
+        },
+        {
+          "kind": "repo",
+          "path": "docs/architecture/AD-04-AD-05-CONTEXT.md"
+        },
+        {
+          "kind": "repo",
+          "path": "docs/architecture/V6-A06-CANON-ADOPTION.md"
+        },
+        {
+          "kind": "repo",
+          "path": "tools/wiki_engine.py"
+        },
+        {
+          "kind": "repo",
+          "path": "tools/wiki_search.py"
+        },
+        {
+          "kind": "repo",
+          "path": "docs/operations/ENGINEERING_BACKLOG.md"
+        }
+      ],
+      "category": "context_knowledge",
+      "conditions": [
+        "Retain as AlphaDev Core context/knowledge layer; do not present it as a token-saving optimization.",
+        "Validate quality/context value with longitudinal QUAL-07..13 and an ablation separating Alpha-Wiki from OpenFlowKit/SCIP.",
+        "Keep wiki context historical/non-authoritative and stale until reconciled; preserve bidirectional links/lint."
+      ],
+      "cost_overhead_evidence": {
+        "provider_cost_status": "UNKNOWN",
+        "provider_cost_usd": null,
+        "refs": [
+          {
+            "kind": "benchmark_raw",
+            "path": "BENCH-06/comparison.json"
+          },
+          {
+            "kind": "benchmark_raw",
+            "path": "evidence/session-arm-b.json"
+          },
+          {
+            "kind": "benchmark_raw",
+            "path": "evidence/session-arm-c.json"
+          }
+        ],
+        "status": "PARTIAL",
+        "summary": "Composite Arm B overhead vs A: wall 484.799 s vs 340.529 s (+42.4%), uncached input 167,531 vs 123,501 (+35.7%), combined tokens 227,786 vs 170,241 (+33.8%), tool calls 89 vs 59 (+50.8%); Arm C +4.8% wall/+16.1% input. Alpha-Wiki-only share of run/setup overhead is UNKNOWN because B includes OpenFlowKit and no Alpha-Wiki-only arm ran. Provider cost UNKNOWN.",
+        "unknown_reason": "Provider billing not reported; stored session cost 0 is not a price."
+      },
+      "decision": "KEEP",
+      "limitations": [
+        "Composite arm only; Alpha-Wiki contribution cannot be isolated from OpenFlowKit in X2B-69.",
+        "n=1 DevOps screening; context retention/rework/long-term quality NOT_TESTED; overall provider decision INSUFFICIENT_EVIDENCE.",
+        "No proven token/time savings; provider cost UNKNOWN."
+      ],
+      "mandatory": false,
+      "name": "Alpha-Wiki Core context tools (memory/wiki/context/lint/ingest/context-brief)",
+      "owner": "AD-05 Knowledge; alpha_wiki_knowledge",
+      "rationale": "Alpha-Wiki is the project memory, canon/context assembly and engineering-discipline layer and part of the mandatory AlphaDev Core base comparison. X2B-69 Arm B (Alpha-Wiki + OpenFlowKit composite) had provisional quality lead (oracle 9/9, blind review rank 1, fewer added LOC +425/-22 vs A +491/-19), but attribution cannot isolate Alpha-Wiki from OpenFlowKit; Arm B was slower and higher-token. Keep the context/knowledge function, not an efficiency claim; context retention and longitudinal value remain unproven.",
+      "related_tools": [
+        "openflowkit_discovery_architecture",
+        "scip_direct_lookup",
+        "context_continuity_and_binding"
+      ],
+      "residual_risk": "Quality lead is provisional/composite n=1; context retention, rework and long-term quality NOT_TESTED; 5% resource block observed overhead cannot be dismissed; stale wiki risk if freshness rules not enforced.",
+      "review_trigger": "After longitudinal QUAL-07..13 multi-session benchmark and ablation separating Alpha-Wiki from OpenFlowKit/SCIP; review KEEP with real context-retention evidence.",
+      "tool_id": "alpha_wiki_core_context_tools"
+    },
+    {
+      "benchmark_evidence_refs": [],
+      "capability_quality_evidence_refs": [
+        {
+          "kind": "repo",
+          "path": "docs/architecture/AD-04-AD-05-CONTEXT.md"
+        },
+        {
+          "kind": "repo",
+          "path": "docs/architecture/V6-A08-FACTORY-CONTINUITY.md"
+        },
+        {
+          "kind": "repo",
+          "path": "tools/context_continuity.py"
+        },
+        {
+          "kind": "repo",
+          "path": "factory/src/agent_factory/governance_context.py"
+        },
+        {
+          "kind": "repo",
+          "path": "contracts/agent-context-binding.schema.json"
+        }
+      ],
+      "category": "context_knowledge",
+      "conditions": [
+        "Use pinned Git canon/context refs and reject stale context until reconciliation.",
+        "Preserve checkpoint/handoff seals and acceptance-gate bypass blocking; acceptance requires explicit approver, evidence refs and exact SHA.",
+        "Exercise live Temporal/delta propagation after EX-02 runtime recovery; keep historical wiki non-authoritative."
+      ],
+      "cost_overhead_evidence": {
+        "provider_cost_status": "UNKNOWN",
+        "provider_cost_usd": null,
+        "refs": [
+          {
+            "kind": "repo",
+            "path": "docs/architecture/AD-04-AD-05-CONTEXT.md"
+          },
+          {
+            "kind": "repo",
+            "path": "docs/architecture/V6-A08-FACTORY-CONTINUITY.md"
+          }
+        ],
+        "status": "UNKNOWN",
+        "summary": "No isolated runtime/cost overhead measurement; 17 AD-04/05 tests and 22 context/factory integration tests pass locally; live Temporal/X-Plan/runtime NOT_RUN. Provider cost UNKNOWN.",
+        "unknown_reason": "Provider billing not reported; stored session cost 0 is not a price."
+      },
+      "decision": "KEEP",
+      "limitations": [
+        "Not benchmarked in X2B-69; no benchmark evidence.",
+        "Live Temporal/X-Plan/runtime integration NOT_RUN; runtime propagation listener absent.",
+        "No overhead/cost measurement; provider cost UNKNOWN."
+      ],
+      "mandatory": false,
+      "name": "Context binding, checkpoint/handoff, stale-delta invalidation and acceptance-bypass block",
+      "owner": "AD-04 Agent Engineering; AD-05 Knowledge",
+      "rationale": "Exact-SHA context assembly and continuity binding are needed so stale canon/contracts/SQL/architecture/coverage cannot silently drive work or bypass acceptance after compaction/restart. Local deterministic tests pass (17 + 22 across AD-04/05 and V6-A08), while live Temporal/X-Plan/runtime use is NOT_RUN and no X2B-69 benchmark measured it. Keep for context integrity with runtime/qualification conditions; no efficiency claim.",
+      "residual_risk": "Runtime propagation listener and live X-Plan binding not verified; local tests do not prove multi-session retention or cost efficiency.",
+      "review_trigger": "After live Temporal/X-Plan context continuity run and longitudinal QUAL-07..13 context-retention probes; measure overhead separately.",
+      "tool_id": "context_continuity_and_binding"
+    },
+    {
+      "benchmark_evidence_refs": [],
+      "capability_quality_evidence_refs": [
+        {
+          "kind": "repo",
+          "path": "docs/architecture/V6-A02-ARCH-DEBT.md"
+        },
+        {
+          "kind": "repo",
+          "path": "docs/architecture/V6-A06-CANON-ADOPTION.md"
+        },
+        {
+          "kind": "repo",
+          "path": "docs/architecture/V6-A12-FINAL-QUALIFICATION.md"
+        },
+        {
+          "kind": "repo",
+          "path": "tools/document_worker.py"
+        },
+        {
+          "kind": "repo",
+          "path": "tools/document_maintenance.py"
+        },
+        {
+          "kind": "repo",
+          "path": "tools/document_governance_core.py"
+        },
+        {
+          "kind": "repo",
+          "path": "docs/operations/ENGINEERING_BACKLOG.md"
+        }
+      ],
+      "category": "context_knowledge",
+      "conditions": [
+        "Complete AW-07 stale-plan rejection and idempotent update qualification on current configuration.",
+        "Keep document governance core/primitives/validation single-source; preserve raw evidence immutability and canonical doc/wiki-log change coupling.",
+        "Never create a duplicate knowledge store or edit wiki/graph generated artifacts by hand."
+      ],
+      "cost_overhead_evidence": {
+        "provider_cost_status": "UNKNOWN",
+        "provider_cost_usd": null,
+        "refs": [
+          {
+            "kind": "repo",
+            "path": "docs/architecture/V6-A02-ARCH-DEBT.md"
+          },
+          {
+            "kind": "repo",
+            "path": "docs/operations/ENGINEERING_BACKLOG.md"
+          }
+        ],
+        "status": "UNKNOWN",
+        "summary": "No runtime/cost overhead measurement; V6-A02/A12 report 149 related document/wiki/AgentOps/prompt tests pass and V6-A02 extracted primitives; AW-07 qualification PARTIAL. Provider cost UNKNOWN.",
+        "unknown_reason": "Provider billing not reported; stored session cost 0 is not a price."
+      },
+      "decision": "KEEP",
+      "limitations": [
+        "Not benchmarked in X2B-69; no benchmark evidence.",
+        "AW-07 qualification PARTIAL; V6-A12 notes document worker/maintenance coupling and lazy imports remain.",
+        "No overhead/cost measurement; provider cost UNKNOWN."
+      ],
+      "mandatory": false,
+      "name": "Document Worker / document governance knowledge tools",
+      "owner": "AD-05 Knowledge; engineering_governance",
+      "rationale": "Document Worker and document governance core/primitives/validation maintain canonical documents, wiki sync, stale-plan rejection and journal/checkpoint behavior without creating a duplicate knowledge store. V6-A02 extracted shared primitives and removed cycles with 149 related tests passing; AW-07 current qualification remains PARTIAL and X2B-69 did not benchmark these tools. Keep for knowledge synchronization with qualification conditions.",
+      "residual_risk": "AW-07 qualification partial; document maintenance/worker modules remain large with lazy imports; stale-plan handling not re-qualified at current HEAD.",
+      "review_trigger": "After AW-07 qualification receipt on current configuration; review false-stale behavior, idempotency and document-maintenance runtime overhead.",
+      "tool_id": "document_worker_knowledge_tools"
+    },
+    {
+      "benchmark_evidence_refs": [],
+      "capability_quality_evidence_refs": [
+        {
+          "kind": "repo",
+          "path": "references/prompts/registry.json"
+        },
+        {
+          "kind": "repo",
+          "path": "tools/prompt_library.py"
+        },
+        {
+          "kind": "repo",
+          "path": "docs/architecture/AD-04-AD-05-CONTEXT.md"
+        },
+        {
+          "kind": "repo",
+          "path": "docs/architecture/V6-A08-FACTORY-CONTINUITY.md"
+        },
+        {
+          "kind": "repo",
+          "path": "docs/operations/ENGINEERING_BACKLOG.md"
+        }
+      ],
+      "category": "context_knowledge",
+      "conditions": [
+        "Keep prompt stages versioned in Git with path@SHA/hash references; no untracked/personal prompt drift.",
+        "Exercise prompt registry through Factory/runtime and a real accepted task before claiming utility.",
+        "Evaluate prompt changes with Harness²-style isolated baseline/holdout or longitudinal evidence; no automatic skill publication."
+      ],
+      "cost_overhead_evidence": {
+        "provider_cost_status": "UNKNOWN",
+        "provider_cost_usd": null,
+        "refs": [
+          {
+            "kind": "repo",
+            "path": "docs/operations/ENGINEERING_BACKLOG.md"
+          },
+          {
+            "kind": "repo",
+            "path": "docs/architecture/V6-A08-FACTORY-CONTINUITY.md"
+          }
+        ],
+        "status": "UNKNOWN",
+        "summary": "No runtime/cost overhead measurement; AD-04.2 records 22 tests PASS and V6-A08 registry verification; X2B-69 did not test this component. Provider cost UNKNOWN.",
+        "unknown_reason": "Provider billing not reported; stored session cost 0 is not a price."
+      },
+      "decision": "KEEP",
+      "limitations": [
+        "Not benchmarked in X2B-69; B label predates V1 embedded prompts/Agent Factory consolidation.",
+        "Runtime use and prompt effectiveness NOT_RUN; only local deterministic registry tests.",
+        "No overhead/cost measurement; provider cost UNKNOWN."
+      ],
+      "mandatory": false,
+      "name": "Versioned prompt library and stage registry",
+      "owner": "AD-04 Agent Engineering",
+      "rationale": "A centralized versioned prompt registry (references/prompts/registry.json, tools/prompt_library.py) is needed for reproducible startup/plan/implement/review/test/release/handoff/recover stages and is part of the AlphaDev Core/embedded-prompt direction. AD-04.2 records 22 tests passing and V6-A08 exercises registry verification; X2B-69 Arm B pre-consolidation did not include embedded prompts/Factory, so benefit is unbenchmarked. Keep for reproducibility with runtime/evaluation conditions.",
+      "residual_risk": "Prompt quality/benefit unmeasured; registry exists but live Factory/Temporal prompt resolution not exercised end-to-end; no benchmark evidence.",
+      "review_trigger": "After prompt-library runtime/live evaluation on real tasks and QUAL-07..13 context benchmarks; review with ablation evidence.",
+      "tool_id": "prompt_library"
+    },
+    {
+      "benchmark_evidence_refs": [
+        {
+          "kind": "benchmark_raw",
+          "measurement": "elapsed_s=85.765; exit=1 result DRIFT",
+          "path": "evidence/openflowkit-pilot.log"
+        },
+        {
+          "kind": "benchmark_raw",
+          "measurement": "elapsed_s=74.952; openflowkit 0.3.0",
+          "path": "evidence/openflowkit-version.log"
+        },
+        {
+          "kind": "benchmark_raw",
+          "measurement": "result=DRIFT; units=52; checked=49; missing=4",
+          "path": "contexts/arm-b/openflowkit/report.json"
+        },
+        {
+          "kind": "benchmark_raw",
+          "measurement": "OpenFlowKit exact-baseline artifact at baseline SHA in 85.765 s; openflowkit 0.3.0; result DRIFT with 4 model evidence units missing package.json; source SHA exact",
+          "path": "contexts/arm-b/README.md"
+        },
+        {
+          "kind": "benchmark_raw",
+          "measurement": "wall 484.799 s; input 167531; tool calls not stored in session summary",
+          "path": "evidence/session-arm-b.json"
+        },
+        {
+          "kind": "benchmark_raw",
+          "measurement": "PASS 9/9",
+          "path": "evidence/oracle-arm-b.json"
+        },
+        {
+          "kind": "benchmark_raw",
+          "measurement": "Arm B composite +42.4% wall/+35.7% input/+33.8% combined/+50.8% tool calls; blind rank 1",
+          "path": "BENCH-06/comparison.json"
+        },
+        {
+          "kind": "benchmark_raw",
+          "note": "Packet labels OpenFlowKit map discovery aid only, not authoritative architecture proof.",
+          "path": "BENCH-00/report.md"
+        }
+      ],
+      "capability_quality_evidence_refs": [
+        {
+          "kind": "repo",
+          "path": "scripts/openflowkit_pilot.py"
+        },
+        {
+          "kind": "repo",
+          "path": "docs/alphawiki-openflowkit-v1/README.md"
+        },
+        {
+          "kind": "repo",
+          "path": "docs/alphawiki-openflowkit-v1/SPEC.md"
+        },
+        {
+          "kind": "repo",
+          "path": "docs/operations/CODE_INTELLIGENCE.md"
+        },
+        {
+          "kind": "repo",
+          "path": "docs/operations/ENGINEERING_BACKLOG.md"
+        }
+      ],
+      "category": "context_knowledge",
+      "conditions": [
+        "Use only as optional exact-SHA discovery/Canvas/drift aid; never as authoritative architecture proof or runtime truth.",
+        "Resolve or explicitly scope the 4 drifted model units (missing package.json evidence) before relying on discovery coverage.",
+        "Keep generated output outside source worktrees; run only when architecture discovery/drift is needed and reevaluate after ablation vs Alpha-Wiki-only."
+      ],
+      "cost_overhead_evidence": {
+        "provider_cost_status": "UNKNOWN",
+        "provider_cost_usd": null,
+        "refs": [
+          {
+            "kind": "benchmark_raw",
+            "path": "evidence/openflowkit-pilot.log"
+          },
+          {
+            "kind": "benchmark_raw",
+            "path": "evidence/openflowkit-version.log"
+          },
+          {
+            "kind": "benchmark_raw",
+            "path": "BENCH-06/comparison.json"
+          }
+        ],
+        "status": "PARTIAL",
+        "summary": "Setup 85.765 s at exact SHA plus 74.952 s first npx fetch = 160.717 s one-time; Arm B composite session wall 484.799 s (+42.4%), uncached input 167,531 (+35.7%), combined tokens 227,786 (+33.8%), tool calls 89 (+50.8%) vs Native A. OpenFlowKit-only run/setup share is confounded with Alpha-Wiki; provider cost UNKNOWN.",
+        "unknown_reason": "Provider billing not reported; stored session cost 0 is not a price."
+      },
+      "decision": "OPTIONAL",
+      "limitations": [
+        "Composite Arm B; OpenFlowKit-only quality/overhead attribution UNKNOWN.",
+        "DRIFT on 4 model units missing package.json evidence; first run exit 1; discovery aid only.",
+        "No measured efficiency gain; provider cost UNKNOWN."
+      ],
+      "mandatory": false,
+      "name": "OpenFlowKit 0.3.0 architecture discovery, Canvas and drift",
+      "owner": "AD-01 Architecture; alpha_wiki_knowledge",
+      "rationale": "OpenFlowKit is useful for exact-SHA repository discovery, Canvas visualization and drift evidence, and Arm B (composite with Alpha-Wiki) led blind review rank 1 with oracle 9/9 and smaller added LOC. However the composite cannot isolate OpenFlowKit's contribution, setup took 85.765 s plus 74.952 s first fetch, first report was DRIFT on 4 model units missing package.json evidence, and the Arm B run was slower/higher-token than Native. Keep optional for architecture discovery/drift task classes only; do not treat discovery as authoritative architecture proof or an efficiency win.",
+      "related_tools": [
+        "alpha_wiki_core_context_tools",
+        "scip_direct_lookup"
+      ],
+      "residual_risk": "First-run DRIFT false positives require manual interpretation; setup overhead is material; composite attribution means neither quality lead nor overhead is proven for OpenFlowKit alone.",
+      "review_trigger": "Repeat benchmark on 3+ real tasks including Alpha-Wiki-only vs Alpha-Wiki+OpenFlowKit; resolve DRIFT; review setup amortization and task-class fit before promoting from OPTIONAL.",
+      "tool_id": "openflowkit_discovery_architecture"
+    },
+    {
+      "benchmark_evidence_refs": [
+        {
+          "kind": "benchmark_raw",
+          "measurement": "elapsed_s=111.492; exit=0",
+          "path": "evidence/scip-python-index.log"
+        },
+        {
+          "kind": "benchmark_raw",
+          "measurement": "decision=NATIVE_SCIP_NOT_QUALIFIED; imports count=0; definitions=49779; references=253644; implementations=456; cross_file_navigation=25884; documents=304",
+          "path": "evidence/scip-verify.json"
+        },
+        {
+          "kind": "benchmark_raw",
+          "measurement": "lookup found symbol build_args() at scripts/ci/publish-toolchain.py:140 with references",
+          "path": "evidence/scip-lookup-symbol.json"
+        },
+        {
+          "kind": "benchmark_raw",
+          "measurement": "file lookup found symbols/anchors",
+          "path": "evidence/scip-lookup-file.json"
+        },
+        {
+          "kind": "benchmark_raw",
+          "measurement": "artifact sha256 11ed2284...; bytes 31376173; setup 111.492 s",
+          "path": "contexts/arm-c/scip/manifest.json"
+        },
+        {
+          "kind": "benchmark_raw",
+          "measurement": "FAIL 8/9; failed C07_docs_no_overclaim",
+          "path": "evidence/oracle-arm-c.json"
+        },
+        {
+          "kind": "benchmark_raw",
+          "measurement": "wall 356.845 s; input 143370; output 22350; reasoning 25917; cache read 3037440",
+          "path": "evidence/session-arm-c.json"
+        },
+        {
+          "kind": "benchmark_raw",
+          "measurement": "Arm C +4.8% wall/+16.1% input/+12.6% combined/+27.1% tool calls; blind rank 3",
+          "path": "BENCH-06/comparison.json"
+        }
+      ],
+      "capability_quality_evidence_refs": [
+        {
+          "kind": "repo",
+          "path": "docs/operations/CODE_INTELLIGENCE.md"
+        },
+        {
+          "kind": "repo",
+          "path": "docs/operations/READINESS_GATES.md"
+        },
+        {
+          "kind": "repo",
+          "path": "docs/operations/ENGINEERING_BACKLOG.md"
+        },
+        {
+          "kind": "repo",
+          "path": "docs/operations/BENCHMARK_RESULTS_X2B-69.md"
+        }
+      ],
+      "category": "optional_intelligence",
+      "conditions": [
+        "Admit lookup-only as optional for symbol/reference/implementation/navigation task classes; not required for AlphaDev Core qualification.",
+        "Repair/produce an exact-SHA artifact with real SCIP Import roles and verify NATIVE_SCIP_QUALIFIED before claiming qualification.",
+        "Do not treat SCIP references as a proven complete call graph; verify source and keep native fallback."
+      ],
+      "cost_overhead_evidence": {
+        "provider_cost_status": "UNKNOWN",
+        "provider_cost_usd": null,
+        "refs": [
+          {
+            "kind": "benchmark_raw",
+            "path": "evidence/scip-python-index.log"
+          },
+          {
+            "kind": "benchmark_raw",
+            "path": "evidence/session-arm-c.json"
+          },
+          {
+            "kind": "benchmark_raw",
+            "path": "BENCH-06/comparison.json"
+          },
+          {
+            "kind": "repo",
+            "path": "docs/operations/CODE_INTELLIGENCE.md"
+          }
+        ],
+        "status": "PARTIAL",
+        "summary": "Setup index 111.492 s at exact SHA (31,376,173 bytes; 304 docs); Arm C session overhead vs A +4.8% wall (356.845 vs 340.529 s), +16.1% uncached input (143,370 vs 123,501), +12.6% combined tokens (191,637 vs 170,241), +27.1% tool calls (75 vs 59). Artifact lookup succeeded; provider cost UNKNOWN; qualification not accepted.",
+        "unknown_reason": "Provider billing not reported; stored session cost 0 is not a price."
+      },
+      "decision": "OPTIONAL",
+      "limitations": [
+        "NATIVE_SCIP_NOT_QUALIFIED (EX-06 0 imports roles); lookup-only direct definitions/references/navigation work.",
+        "Arm C oracle FAIL 8/9 (C07_docs_no_overclaim) though blind review semantically passed docs; formal fail kept.",
+        "n=1 screening; no efficiency/quality benefit proven; provider cost UNKNOWN."
+      ],
+      "mandatory": false,
+      "name": "SCIP direct symbol/reference lookup",
+      "owner": "AD-01/AD-04 Code Intelligence",
+      "rationale": "Direct SCIP lookup provides deterministic definitions/references/implementations/cross-file navigation (artifact: 304 docs, 49,779 definitions, 253,644 references, 456 implementations, 25,884 cross-file navigations), but the real artifact is NATIVE_SCIP_NOT_QUALIFIED (EX-06: 0 imports roles), Arm C had oracle FAIL 8/9 (C07 docs regex; formal FAIL kept though blind review semantically passed docs), ranked blind review 3, and was slower/higher-token than Native with 111.492 s setup. Keep OPTIONAL for symbol/reference/navigation task classes after qualification repair; not Core and not an efficiency win.",
+      "related_tools": [
+        "openflowkit_discovery_architecture",
+        "spannercg_optional_graph"
+      ],
+      "residual_risk": "Not qualified (EX-06 imports unavailable); no efficiency gain observed; formal C07 oracle fail; lookup-only and possible parser overhead; full call graph not proven.",
+      "review_trigger": "After CG-04 imports-role qualification and repeated real tasks on symbol-heavy/refactoring task classes; re-evaluate OPTIONAL vs KEEP/REMOVE.",
+      "tool_id": "scip_direct_lookup"
+    },
+    {
+      "benchmark_evidence_refs": [
+        {
+          "kind": "benchmark_raw",
+          "measurement": "BLOCKED; EX-02 live Omni recovery; no worktree/context/run; V2 substitution prohibited",
+          "path": "contexts/arm-d/STATUS.md"
+        },
+        {
+          "kind": "benchmark_raw",
+          "measurement": "Arm D BLOCKED; no worktree/runs prepared; no V2 substitution",
+          "path": "BENCH-00/report.md"
+        },
+        {
+          "kind": "benchmark_raw",
+          "measurement": "arm_contexts.D.status=BLOCKED; prepared=false",
+          "path": "BENCH-00/manifest.json"
+        }
+      ],
+      "capability_quality_evidence_refs": [
+        {
+          "kind": "repo",
+          "path": "docs/operations/CODE_INTELLIGENCE.md"
+        },
+        {
+          "kind": "repo",
+          "path": "docs/operations/READINESS_GATES.md"
+        },
+        {
+          "kind": "repo",
+          "path": "docs/operations/ENGINEERING_BACKLOG.md"
+        },
+        {
+          "kind": "repo",
+          "path": "docs/architecture/V6-A04-RUNTIME.md"
+        },
+        {
+          "kind": "repo",
+          "path": "docs/operations/EVIDENCE_INDEX.json"
+        }
+      ],
+      "category": "optional_intelligence",
+      "conditions": [
+        "Do not admit until SPANNERCG_INTEGRITY_PASS is evidenced (real disposable/live Omni recovery) and security/benchmark gates pass; never substitute V2 results.",
+        "Keep optional DEEP-only; no mandatory cloud/shared graph DB; native/SCIP fallback must work without graph.",
+        "Require repeated accepted real tasks and measured total cost before deciding SELECT_SPANNERCG_DEEP_ONLY vs REJECT; current status INSUFFICIENT_EVIDENCE."
+      ],
+      "cost_overhead_evidence": {
+        "provider_cost_status": "UNKNOWN",
+        "provider_cost_usd": null,
+        "refs": [
+          {
+            "kind": "repo",
+            "path": "docs/operations/CODE_INTELLIGENCE.md"
+          },
+          {
+            "kind": "repo",
+            "path": "docs/operations/ENGINEERING_BACKLOG.md"
+          },
+          {
+            "kind": "repo",
+            "path": "docs/operations/BENCHMARK_RESULTS_X2B-69.md"
+          }
+        ],
+        "status": "UNKNOWN",
+        "summary": "X2B-69 Arm D not run: no real-task benchmark time/token/cost overhead. Prior non-benchmark V3 evidence (via repo summaries) records graph build/benchmark costs and 0 coding graph calls in W-HD-FIX trial, but these are not X2B-69 measurements and not adoption proof; provider cost UNKNOWN.",
+        "unknown_reason": "Provider billing not reported; stored session cost 0 is not a price."
+      },
+      "decision": "OPTIONAL",
+      "limitations": [
+        "X2B-69 Arm D BLOCKED/NOT RUN (EX-02 live Omni recovery; SPANNERCG_INTEGRITY_PASS absent).",
+        "V3 A2 GRAPH_INTEGRITY_FAIL; V3 A9 INSUFFICIENT_EVIDENCE; V3 A10 causal coding benefit INSUFFICIENT_EVIDENCE (not X2B-69 benchmark).",
+        "No X2B-69 overhead/cost measurement; provider cost UNKNOWN."
+      ],
+      "mandatory": false,
+      "name": "SpannerCG optional relationship graph and compact MCP",
+      "owner": "AD-01 Architecture; AD-06 Quality",
+      "rationale": "SpannerCG is an optional DEEP-only relationship graph/compact MCP candidate, not admitted for real execution until SPANNERCG_INTEGRITY_PASS. X2B-69 Arm D was BLOCKED by EX-02 live Omni recovery (no worktree/run; V2 substitution prohibited), V3 A2 reported GRAPH_INTEGRITY_FAIL blocked on real Omni recovery, V3 A9 decision INSUFFICIENT_EVIDENCE/SELECT_NATIVE_BASELINE, and V3 A10 real-task trial found no causal coding benefit (0 graph calls during coding; forced follow-up 6 calls 5/6 hits, no material new files). Keep OPTIONAL pending integrity and repeated real-task evidence; do not claim value or overhead from V2/V3 microbenchmarks.",
+      "related_tools": [
+        "scip_direct_lookup",
+        "openflowkit_discovery_architecture"
+      ],
+      "residual_risk": "Upstream 0.1.19 stateless-sync data-loss defect/local patch; heuristic call edges; live Omni unavailable; no real-task evidence; graph build/maintenance overhead could be high.",
+      "review_trigger": "After owner restores isolated live Omni recovery and SPANNERCG_INTEGRITY_PASS; then admit Arm D under identical protocol on 3+ tasks and evaluate accepted quality first.",
+      "tool_id": "spannercg_optional_graph"
+    },
+    {
+      "benchmark_evidence_refs": [
+        {
+          "kind": "benchmark_raw",
+          "measurement": "input 123501; output 22768; reasoning 23972; cache read 2128384; cost stored 0",
+          "path": "evidence/session-arm-a.json"
+        },
+        {
+          "kind": "benchmark_raw",
+          "measurement": "PASS 9/9",
+          "path": "evidence/oracle-arm-a.json"
+        },
+        {
+          "kind": "benchmark_raw",
+          "measurement": "wall 340.529 s; first edit 182.367 s; tool calls 59; LOC +491/-19; 0% setup",
+          "path": "BENCH-06/comparison.json"
+        },
+        {
+          "kind": "benchmark_raw",
+          "measurement": "n=1 screening; Arm A resource lead; blind review ACCEPT rank 2",
+          "path": "BENCH-06/report.md"
+        }
+      ],
+      "capability_quality_evidence_refs": [
+        {
+          "kind": "repo",
+          "path": "docs/operations/BENCHMARK_PROTOCOL.md"
+        },
+        {
+          "kind": "repo",
+          "path": "docs/operations/CODE_INTELLIGENCE.md"
+        },
+        {
+          "kind": "repo",
+          "path": "docs/operations/QUALITY_METRICS.md"
+        },
+        {
+          "kind": "repo",
+          "path": "docs/operations/BENCHMARK_RESULTS_X2B-69.md"
+        }
+      ],
+      "category": "core_execution",
+      "conditions": [
+        "Keep native Git/search/direct reads always available as baseline and fallback; FAST mode uses 0 graph calls.",
+        "Do not overgeneralize one DevOps run into provider/tool superiority; repeat protocol on 3+ tasks and longitudinal chains.",
+        "Any optional context/intelligence layer must degrade to native search without blocking work."
+      ],
+      "cost_overhead_evidence": {
+        "provider_cost_status": "UNKNOWN",
+        "provider_cost_usd": null,
+        "refs": [
+          {
+            "kind": "benchmark_raw",
+            "path": "BENCH-06/comparison.json"
+          },
+          {
+            "kind": "benchmark_raw",
+            "path": "evidence/session-arm-a.json"
+          }
+        ],
+        "status": "PARTIAL",
+        "summary": "Arm A baseline: wall 340.529 s, first edit 182.367 s, uncached input 123,501, output 22,768, reasoning 23,972, combined 170,241, cache read 2,128,384, tool calls 59, 9 files, +491/-19 LOC, setup 0. Baseline metric only for n=1 DevOps task; provider cost UNKNOWN (stored 0 not a price).",
+        "unknown_reason": "Provider billing not reported; stored session cost 0 is not a price."
+      },
+      "decision": "KEEP",
+      "limitations": [
+        "n=1 DevOps screening only; not statistical proof or general provider selection.",
+        "Provider cost UNKNOWN; time-to-first-edit is first edit/write timestamp, not formal discovery benchmark.",
+        "Mandatory baseline/fallback regardless of benchmark result."
+      ],
+      "mandatory": false,
+      "name": "Native agent baseline: rg/grep, Git and direct file reads",
+      "owner": "AD-04 Agent Engineering; platform_composition",
+      "rationale": "Native search/Git/direct reads are the mandatory benchmark baseline and always-available fallback (FAST mode must make 0 graph calls). In X2B-69 Arm A matched oracle correctness (9/9 PASS), was fastest (340.529 s) and lowest-token/tool-call (123,501 uncached input, 59 tool calls) with no setup overhead. This is n=1 DevOps screening only; keep as baseline/fallback, not a general proof that native is superior across tasks/models.",
+      "residual_risk": "n=1 single task; native resource lead is not universal; no cost measurement; baseline may be insufficient for large cross-file/architecture tasks.",
+      "review_trigger": "Repeat protocol on 3+ real tasks across task classes and models; re-evaluate once provider billing and longitudinal quality evidence exist.",
+      "tool_id": "native_git_search_baseline"
+    },
+    {
+      "benchmark_evidence_refs": [],
+      "capability_quality_evidence_refs": [
+        {
+          "kind": "repo",
+          "path": "docs/architecture/V6-A08-FACTORY-CONTINUITY.md"
+        },
+        {
+          "kind": "repo",
+          "path": "docs/architecture/V6-A04-RUNTIME.md"
+        },
+        {
+          "kind": "repo",
+          "path": "docs/architecture/V6-A11-RELEASE-BOM.md"
+        },
+        {
+          "kind": "repo",
+          "path": "factory/src/agent_factory/workflows.py"
+        },
+        {
+          "kind": "repo",
+          "path": "factory/src/agent_factory/governance_context.py"
+        },
+        {
+          "kind": "repo",
+          "path": "docs/architecture/AD-04-AD-05-CONTEXT.md"
+        }
+      ],
+      "category": "core_execution",
+      "conditions": [
+        "Owner recovers runtime (same-image redeploy/credential/provenance repair), verifies Temporal pollers and harness API 200 before execution qualification.",
+        "Run full Factory harness/Temporal tests and a real accepted task on an exact issue; keep X-Plan read-only binding and acceptance gates.",
+        "Do not add a duplicate orchestration/execution surface (e.g., OpenHands-like stack) without evidence and owner admission."
+      ],
+      "cost_overhead_evidence": {
+        "provider_cost_status": "UNKNOWN",
+        "provider_cost_usd": null,
+        "refs": [
+          {
+            "kind": "repo",
+            "path": "docs/architecture/V6-A04-RUNTIME.md"
+          },
+          {
+            "kind": "repo",
+            "path": "docs/architecture/V6-A08-FACTORY-CONTINUITY.md"
+          },
+          {
+            "kind": "repo",
+            "path": "docs/architecture/V6-A11-RELEASE-BOM.md"
+          }
+        ],
+        "status": "UNKNOWN",
+        "summary": "No runtime/cost overhead measurement; live runtime BLOCKED (Railway deployment CRASHED, Temporal queues 0 pollers, harness /api/agents refused); offline frozen sync NOT_RUN (temporalio 1.36.1 absent cache); local tests pass. Provider cost UNKNOWN.",
+        "unknown_reason": "Provider billing not reported; stored session cost 0 is not a price."
+      },
+      "decision": "KEEP",
+      "limitations": [
+        "Not benchmarked in X2B-69; no Factory arm ran in benchmark.",
+        "Runtime EX-02 BLOCKED; full Factory/Temporal/live tests NOT_RUN; offline sync blocked by missing temporalio cache.",
+        "No overhead/cost measurement; provider cost UNKNOWN.",
+        "No OpenHands-like execution component was identified in this repository; not assessed/fabricated."
+      ],
+      "mandatory": false,
+      "name": "Agent Factory execution components (Temporal workflows, context binding receipt, X-Plan adapter, harness models)",
+      "owner": "AD-04 Agent Engineering; agent_factory",
+      "rationale": "Agent Factory is the existing execution/orchestration layer for agent tasks, context binding receipts, X-Plan task binding and harness coordination; local deterministic integration tests pass (22 + 10 + prompt library 22 per V6-A08), the extracted candidate builds reproducibly, and it is needed for AlphaDev's execution flow. Live runtime is BLOCKED by EX-02 (Railway crash-loop/0 Temporal pollers/refused harness API) and full Factory/Temporal/Docker tests are NOT_RUN; X2B-69 did not use Factory. Keep as core execution component with runtime/recovery conditions; no benchmark value/efficiency claim.",
+      "related_tools": [
+        "temporal_orchestration_service",
+        "opencode_codex_agent_runtime",
+        "xplan_task_authority_and_collaboration_integration"
+      ],
+      "residual_risk": "Live execution/runtime unverified; Temporal pollers 0; harness restart loop; full harness/Temporal/Docker tests NOT_RUN; no X2B-69 benchmark evidence.",
+      "review_trigger": "After owner-authorized runtime recovery and a real Factory-executed accepted task with independent review; re-evaluate in longitudinal benchmark.",
+      "tool_id": "agent_factory_execution_components"
+    },
+    {
+      "benchmark_evidence_refs": [],
+      "capability_quality_evidence_refs": [
+        {
+          "kind": "repo",
+          "path": "docs/architecture/V6-A04-RUNTIME.md"
+        },
+        {
+          "kind": "repo",
+          "path": "docs/operations/RUNTIME_REGISTRY.md"
+        },
+        {
+          "kind": "repo",
+          "path": "docs/architecture/V6-A08-FACTORY-CONTINUITY.md"
+        }
+      ],
+      "category": "core_execution",
+      "conditions": [
+        "Restore existing runtime workers via owner-authorized same-image redeploy/variable refresh; verify pollers on factory-code, factory-coordinator, session-manager.",
+        "Do not add a duplicate workflow/orchestration service; keep bsc-batch external worker deferred as documented.",
+        "Measure orchestration latency/cost when real workflows execute; keep API keys out of logs/evidence."
+      ],
+      "cost_overhead_evidence": {
+        "provider_cost_status": "UNKNOWN",
+        "provider_cost_usd": null,
+        "refs": [
+          {
+            "kind": "repo",
+            "path": "docs/architecture/V6-A04-RUNTIME.md"
+          },
+          {
+            "kind": "repo",
+            "path": "docs/operations/RUNTIME_REGISTRY.md"
+          }
+        ],
+        "status": "PARTIAL",
+        "summary": "V6-A04 read-only probe found active Temporal key (expires 2027-03-23T09:47:31Z), billing PRO/not blocker, but 0 pollers on all 4 queues; Railway currentUsageDollars 154.500849 for existing services (not benchmark-attributable), runtime CRASHED, harness restart loop; provider cost UNKNOWN for benchmark.",
+        "unknown_reason": "Provider billing not reported; stored session cost 0 is not a price."
+      },
+      "decision": "KEEP",
+      "limitations": [
+        "Not benchmarked in X2B-69; no Temporal workflow ran in benchmark.",
+        "Runtime BLOCKED EX-02 (0 pollers, crashed runtime, harness restart loop); live qualification NOT_RUN.",
+        "No benchmark cost/overhead measurement; workspace current usage $154.50 is existing service usage not benchmark attribution; provider cost UNKNOWN."
+      ],
+      "mandatory": false,
+      "name": "Temporal Cloud orchestration service (existing durable workflow runtime)",
+      "owner": "AD-03/AD-04; platform runtime owner",
+      "rationale": "Temporal is the existing durable orchestration backend for Agent Factory workflows and recovery; replacing it or adding a second orchestrator would duplicate infrastructure and conflict with the reuse/no-new-services rule. V6-A04 verified the rotated API key is active and reachable, but all required task queues have 0 pollers and deployments are crashed/restarting; X2B-69 did not use Temporal. Keep existing service with recovery/qualification conditions; no cost/speed claim.",
+      "related_tools": [
+        "agent_factory_execution_components",
+        "railway_runtime_hosting"
+      ],
+      "residual_risk": "All queues 0 pollers; deployment crash/credential stale; live workflow qualification NOT_RUN; cloud usage cost not attributable to benchmark.",
+      "review_trigger": "After owner-authorized runtime recovery and verified pollers/API; then measure real workflow latency/throughput/cost in controlled non-production run.",
+      "tool_id": "temporal_orchestration_service"
+    },
+    {
+      "benchmark_evidence_refs": [
+        {
+          "kind": "benchmark_raw",
+          "measurement": "same model opencode-go/deepseek-v4.1-flash variant max; OpenCode v2.3.0 / agent build; task brief sha256 849cba3b...",
+          "path": "BENCH-00/manifest.json"
+        },
+        {
+          "kind": "benchmark_raw",
+          "measurement": "same model/settings/permissions across A/B/C arms; zero live external effects",
+          "path": "BENCH-00/report.md"
+        },
+        {
+          "kind": "benchmark_raw",
+          "measurement": "info.model providerID=opencode-go id=deepseek-v4.1-flash variant=max; agent=general",
+          "path": "evidence/session-arm-a.json"
+        },
+        {
+          "kind": "benchmark_raw",
+          "measurement": "all 3 arms same model config; provider_cost_reported=0 status UNKNOWN",
+          "path": "BENCH-06/comparison.json"
+        }
+      ],
+      "capability_quality_evidence_refs": [
+        {
+          "kind": "repo",
+          "path": "docs/operations/BENCHMARK_PROTOCOL.md"
+        },
+        {
+          "kind": "repo",
+          "path": "docs/operations/RUNTIME_REGISTRY.md"
+        },
+        {
+          "kind": "repo",
+          "path": "docs/operations/STARTUP.md"
+        }
+      ],
+      "category": "core_execution",
+      "conditions": [
+        "Use identical harness version, model, reasoning profile, permissions and task brief across benchmark arms; record exact config.",
+        "Record actual provider billing receipts when available; stored cost 0 is UNKNOWN, never zero price.",
+        "Keep worktrees isolated and no live network/remote/Stage/provider writes during benchmark; do not mix model and system effects."
+      ],
+      "cost_overhead_evidence": {
+        "provider_cost_status": "UNKNOWN",
+        "provider_cost_usd": null,
+        "refs": [
+          {
+            "kind": "benchmark_raw",
+            "path": "BENCH-06/comparison.json"
+          },
+          {
+            "kind": "benchmark_raw",
+            "path": "evidence/session-arm-a.json"
+          },
+          {
+            "kind": "repo",
+            "path": "docs/operations/RUNTIME_REGISTRY.md"
+          }
+        ],
+        "status": "PARTIAL",
+        "summary": "Execution tokens/time measured per arm (session wall 340.529/484.799/356.845 s; token totals 170,241/227,786/191,637); provider billing not reported (stored 0 -> UNKNOWN); harness overhead itself not isolated; no model-vs-model or harness-vs-harness comparison.",
+        "unknown_reason": "Provider billing not reported; stored session cost 0 is not a price."
+      },
+      "decision": "KEEP",
+      "limitations": [
+        "No harness-vs-harness or model-vs-model comparison in X2B-69.",
+        "Provider billing unreported; stored cost 0 treated as UNKNOWN.",
+        "Benchmark metrics are n=1 screening only; no statistical proof."
+      ],
+      "mandatory": false,
+      "name": "Opencode / Codex native agent execution harness",
+      "owner": "AD-04 Agent Engineering",
+      "rationale": "Opencode and Codex are existing agent execution surfaces in AlphaDev; X2B-69 ran all three arms identically on Opencode v2.3.0 with opencode-go/deepseek-v4.1-flash variant max and recorded exact session/token metrics. The benchmark provides n=1 method screening, not a harness comparison or efficiency proof; keep as execution baseline with model/config pinned per experiment and provider billing recorded when available.",
+      "related_tools": [
+        "native_git_search_baseline",
+        "agent_factory_execution_components"
+      ],
+      "residual_risk": "Only one model/profile tested; provider cost unknown; n=1; no harness comparison; session metadata stored cost 0 is not billing evidence.",
+      "review_trigger": "After provider billing receipts are available and repeated tasks across models/task classes exist; re-evaluate harness/model effects separately.",
+      "tool_id": "opencode_codex_agent_runtime"
+    },
+    {
+      "benchmark_evidence_refs": [],
+      "capability_quality_evidence_refs": [
+        {
+          "kind": "repo",
+          "path": "scripts/harness2_alpha_wiki.py"
+        },
+        {
+          "kind": "repo",
+          "path": "docs/alphawiki-openflowkit-v1/README.md"
+        },
+        {
+          "kind": "repo",
+          "path": "docs/alphawiki-openflowkit-v1/SPEC.md"
+        },
+        {
+          "kind": "repo",
+          "path": "docs/operations/ENGINEERING_BACKLOG.md"
+        }
+      ],
+      "category": "optional_intelligence",
+      "conditions": [
+        "Use only in isolated output directories with the pinned Harness² engine (6868817...); never auto-publish skills or write repo/task state.",
+        "Separate live model experiments and reviewed adoption acceptance from deterministic offline replay; no source-of-truth/execution authority.",
+        "Measure runtime/tokens/cost before any broader adoption; require owner-approved experiment budget and holdout review."
+      ],
+      "cost_overhead_evidence": {
+        "provider_cost_status": "UNKNOWN",
+        "provider_cost_usd": null,
+        "refs": [
+          {
+            "kind": "repo",
+            "path": "docs/alphawiki-openflowkit-v1/README.md"
+          },
+          {
+            "kind": "repo",
+            "path": "docs/operations/ENGINEERING_BACKLOG.md"
+          }
+        ],
+        "status": "UNKNOWN",
+        "summary": "No runtime/cost measurement for a live experiment; deterministic replay uses no model calls and is not cost-benchmarked; live model experiment not run in X2B-69; provider cost UNKNOWN.",
+        "unknown_reason": "Provider billing not reported; stored session cost 0 is not a price."
+      },
+      "decision": "OPTIONAL",
+      "limitations": [
+        "Not benchmarked in X2B-69; no model-call cost/time data.",
+        "Offline deterministic replay is not live model experiment or qualification.",
+        "Mandatory independent acceptance is a separate control; do not substitute offline replay PASS."
+      ],
+      "mandatory": false,
+      "name": "Harness² offline replay / prompt-skill optimization lab (scripts/harness2_alpha_wiki.py)",
+      "owner": "AD-06 Quality & Performance; AD-04 Agent Engineering",
+      "rationale": "The Harness² offline replay adapter is an optional bounded experiment/prompt-skill optimization lab with deterministic executor and source-provenance fixtures; it is not source-of-truth, not a task authority and not an automatic skill publisher. X2B-69 did not run it and no real skill-promotion acceptance or cost evidence exists; keep OPTIONAL for isolated experiments with pinned engine version, separate from mandatory independent acceptance.",
+      "related_tools": [
+        "harness2_independent_acceptance"
+      ],
+      "residual_risk": "No demonstrated quality/cost benefit; separate from mandatory live independent acceptance (auth blocked); risk of confusing offline replay PASS with live acceptance.",
+      "review_trigger": "After a real bounded Harness² experiment produces accepted/rejected candidate evidence and measured quality/cost; review OPTIONAL vs KEEP.",
+      "tool_id": "harness2_offline_replay_optimizer"
+    },
+    {
+      "benchmark_evidence_refs": [],
+      "capability_quality_evidence_refs": [
+        {
+          "kind": "repo",
+          "path": "docs/architecture/V6-A04-RUNTIME.md"
+        },
+        {
+          "kind": "repo",
+          "path": "docs/operations/RUNTIME_REGISTRY.md"
+        },
+        {
+          "kind": "repo",
+          "path": "docs/architecture/V6-A11-RELEASE-BOM.md"
+        }
+      ],
+      "category": "core_execution",
+      "conditions": [
+        "Owner-authorized same-image redeploy/refreshed credentials for existing services; no rebuild/new service unless provenance requires owner-approved rebuild.",
+        "Keep single existing image/topology and manual protected deploy routes; no duplicate deployment routes or provider mutations without owner GO.",
+        "Verify Temporal pollers and harness /api/agents HTTP 200 after recovery; record actual deployment cost only from billing evidence."
+      ],
+      "cost_overhead_evidence": {
+        "provider_cost_status": "UNKNOWN",
+        "provider_cost_usd": null,
+        "refs": [
+          {
+            "kind": "repo",
+            "path": "docs/architecture/V6-A04-RUNTIME.md"
+          },
+          {
+            "kind": "repo",
+            "path": "docs/operations/RUNTIME_REGISTRY.md"
+          }
+        ],
+        "status": "PARTIAL",
+        "summary": "V6-A04 read-only probe: workspace plan PRO (isTrialing=false, hasExhaustedFreePlan=false), currentUsageDollars 154.500849 for existing services; runtime deployment CRASHED since 2026-11-24, harness restart loop; not attributable to X2B-69 benchmark (zero Railway actions during benchmark). Benchmark provider cost UNKNOWN.",
+        "unknown_reason": "Provider billing not reported; stored session cost 0 is not a price."
+      },
+      "decision": "KEEP",
+      "limitations": [
+        "Not benchmarked in X2B-69; no Railway action/cost measurement during benchmark.",
+        "Runtime BLOCKED EX-02; currentUsageDollars is existing service usage not benchmark attribution.",
+        "No efficiency comparison with alternative hosting; provider cost UNKNOWN."
+      ],
+      "mandatory": false,
+      "name": "Railway runtime hosting (existing agent-factory runtime/harness services)",
+      "owner": "AD-03 DevOps; runtime owner",
+      "rationale": "Railway hosts the existing Agent Factory runtime and harness services; AlphaDev rules require reusing the existing single image/topology and manual protected deploy route, with no duplicate deployment routes or new services. V6-A04 read-only probe found billing PRO/not blocker but runtime CRASHED and harness restarting due stale deployment credentials; X2B-69 did not deploy or measure Railway. Keep existing hosting route with recovery conditions; no benchmark efficiency claim.",
+      "related_tools": [
+        "agent_factory_execution_components",
+        "temporal_orchestration_service"
+      ],
+      "residual_risk": "Runtime crash/restart loop blocks all Factory/Temporal execution; stale deployment credential/provenance mismatch; no benchmark cost attribution.",
+      "review_trigger": "After owner-authorized runtime recovery and deployment verification; review with actual billing receipts and runtime reliability evidence.",
+      "tool_id": "railway_runtime_hosting"
+    },
+    {
+      "benchmark_evidence_refs": [],
+      "capability_quality_evidence_refs": [
+        {
+          "kind": "repo",
+          "path": "contracts/alphadev-analytics.schema.json"
+        },
+        {
+          "kind": "repo",
+          "path": "scripts/alphadev_analytics.py"
+        },
+        {
+          "kind": "repo",
+          "path": "docs/operations/CONTROL_CENTER.md"
+        },
+        {
+          "kind": "repo",
+          "path": "docs/operations/CONTROL_CENTER_MVP.md"
+        },
+        {
+          "kind": "repo",
+          "path": "docs/operations/EVIDENCE_INDEX.json"
+        }
+      ],
+      "category": "observability",
+      "conditions": [
+        "Preserve provenance, parent/child dedupe, UNKNOWN/NOT_RUN semantics and no fabricated cost/metrics; never emit session titles/messages/secrets.",
+        "Complete A07.6 UI/A07.7 data integrity QA and owner-authorized live read-only adapters; no new analytics DB/service/broker.",
+        "Keep X2B-69 n=1 benchmark as screening dataset, not model-performance proof; record provider billing separately when available."
+      ],
+      "cost_overhead_evidence": {
+        "provider_cost_status": "UNKNOWN",
+        "provider_cost_usd": null,
+        "refs": [
+          {
+            "kind": "repo",
+            "path": "docs/operations/CONTROL_CENTER_MVP.md"
+          },
+          {
+            "kind": "repo",
+            "path": "docs/operations/EVIDENCE_INDEX.json"
+          }
+        ],
+        "status": "UNKNOWN",
+        "summary": "No runtime/cost overhead measurement for collector; A07.3 sample snapshot observed 4 projects/65 tasks/6557 sessions/4679 runs/58 models/27 commits; 13 analytics + 14 dashboard tests PASS; provider cost partial/UNKNOWN (309 nonzero sources $168.328961; stored 0 = unknown) and live APIs partial NOT_RUN.",
+        "unknown_reason": "Provider billing not reported; stored session cost 0 is not a price."
+      },
+      "decision": "KEEP",
+      "limitations": [
+        "Not benchmarked in X2B-69 as a tool; X2B-69 is ingested as n=1 DevOps dataset only.",
+        "A07.6/A07.7 NOT_RUN; quality receipts 0; live APIs partial/UNKNOWN.",
+        "No overhead/cost measurement; provider cost partial/UNKNOWN (stored 0 not price)."
+      ],
+      "mandatory": false,
+      "name": "AlphaDev Analytics native telemetry collector (alphadev-analytics.snapshot/v1)",
+      "owner": "AD-07 Product & Data",
+      "rationale": "The read-only stdlib collector normalizes OpenCode/Codex/Git/X-Plan/benchmark/quality sources into the versioned alphadev-analytics snapshot without a new DB, service or broker; it is the P1 Engineering Intelligence read model. A07.3 records local MVP tests (13 analytics + 14 dashboard) and a real sample snapshot (4 projects/65 tasks/6557 sessions/4679 runs/58 models/27 commits); live APIs remain partial/NOT_RUN, quality receipts 0 and provider cost partial/UNKNOWN. Keep for observability with data-integrity/live-adapter conditions; no benchmark overhead claim.",
+      "residual_risk": "No quality receipts; live APIs partial NOT_RUN; cost partial/UNKNOWN; benchmark n=1 only; no current-HEAD acceptance binding.",
+      "review_trigger": "After A07.6 UI/A07.7 data integrity QA and live read-only adapter validation; measure collection time/completeness and reconcile source totals.",
+      "tool_id": "alphadev_analytics_native_telemetry"
+    },
+    {
+      "benchmark_evidence_refs": [],
+      "capability_quality_evidence_refs": [
+        {
+          "kind": "repo",
+          "path": "docs/architecture/V6-A07-SQL-LIVE.md"
+        },
+        {
+          "kind": "repo",
+          "path": "contracts/governance-telemetry.schema.json"
+        },
+        {
+          "kind": "repo",
+          "path": "tools/governance_data.py"
+        },
+        {
+          "kind": "repo",
+          "path": "tools/governance_store.py"
+        },
+        {
+          "kind": "repo",
+          "path": "database/alphadev/README.md"
+        },
+        {
+          "kind": "repo",
+          "path": "docs/architecture/AD-01-DATA-BOUNDARIES.md"
+        }
+      ],
+      "category": "observability",
+      "conditions": [
+        "Use existing analytics schema/least-privilege grants only; no new tables/roles or cross-module writes without owner-approved migration/contract.",
+        "Complete owner-authorized read-only live catalog/DSN verification and fix probe_live_catalog/static normalization defects separately.",
+        "Keep live X2B/Stage untouched; migration application requires owner approval, backup/checkpoint, writer fencing and single transaction."
+      ],
+      "cost_overhead_evidence": {
+        "provider_cost_status": "UNKNOWN",
+        "provider_cost_usd": null,
+        "refs": [
+          {
+            "kind": "repo",
+            "path": "docs/architecture/V6-A07-SQL-LIVE.md"
+          },
+          {
+            "kind": "repo",
+            "path": "docs/architecture/AD-01-DATA-BOUNDARIES.md"
+          }
+        ],
+        "status": "PARTIAL",
+        "summary": "Disposable PostgreSQL local replay passed 21/21 and store tests 6/6; catalog fingerprint b0778cc4...; elapsed time not recorded. Live X2B catalog/DSN BLOCKED (owner DSN authorization required); no runtime/cost overhead measurement; provider cost UNKNOWN.",
+        "unknown_reason": "Provider billing not reported; stored session cost 0 is not a price."
+      },
+      "decision": "KEEP",
+      "limitations": [
+        "Not benchmarked in X2B-69; no benchmark evidence.",
+        "Live X2B catalog/DSN BLOCKED; live source adapters/UI NOT_RUN.",
+        "No overhead/cost measurement; provider cost UNKNOWN."
+      ],
+      "mandatory": false,
+      "name": "Governance telemetry read model and PostgreSQL store (existing analytics schema)",
+      "owner": "AD-07 Product & Data; analytics/database owner",
+      "rationale": "The governance telemetry read model and store persist validated governance facts into the existing analytics module-owned PostgreSQL tables/views without new tables/roles/grants or a new analytics DB/service; V6-A07 disposable replay passed 21/21, store tests 6/6, catalog fingerprint matched and drift negatives rejected, while live X2B catalog/DSN is BLOCKED and live source adapters/UI wiring is NOT_RUN. Keep for observability persistence with migration/owner-auth conditions; no benchmark overhead claim.",
+      "residual_risk": "Live DB never accessed; existing probe_live_catalog window-function defect; static parser normalization gaps; persistence stores projection JSON plus summary metrics, not normalized entity tables.",
+      "review_trigger": "After owner-authorized read-only live catalog/DSN probe and live adapter/UI wiring; measure refresh/ingest overhead and verify consistency.",
+      "tool_id": "governance_telemetry_postgres_store"
+    },
+    {
+      "benchmark_evidence_refs": [],
+      "capability_quality_evidence_refs": [
+        {
+          "kind": "repo",
+          "path": "docs/operations/CONTROL_CENTER.md"
+        },
+        {
+          "kind": "repo",
+          "path": "docs/operations/CONTROL_CENTER_MVP.md"
+        },
+        {
+          "kind": "repo",
+          "path": "docs/architecture/AD-01-MODULAR.md"
+        },
+        {
+          "kind": "repo",
+          "path": "scripts/operator_dashboard.py"
+        },
+        {
+          "kind": "repo",
+          "path": "tests/unit/test_operator_dashboard.py"
+        },
+        {
+          "kind": "repo",
+          "path": "docs/architecture/V6-A10-CONSOLE-LIVE.md"
+        }
+      ],
+      "category": "observability",
+      "conditions": [
+        "Treat as provisional read-only prototype; never as control plane, second task manager or roadmap authority.",
+        "Owner reconciles unique blocker aggregation/gate views into AlphaDev Analytics/Console; preserve tests/evidence until replacement covers them.",
+        "Do not add new features/DB/service to prototype; no divergent metric definitions or mocked data."
+      ],
+      "cost_overhead_evidence": {
+        "provider_cost_status": "UNKNOWN",
+        "provider_cost_usd": null,
+        "refs": [
+          {
+            "kind": "repo",
+            "path": "docs/operations/CONTROL_CENTER.md"
+          },
+          {
+            "kind": "repo",
+            "path": "docs/operations/CONTROL_CENTER_MVP.md"
+          }
+        ],
+        "status": "UNKNOWN",
+        "summary": "No runtime/cost measurement; CONTROL_CENTER records 14 tests PASS and a sample local run reading 2,280 OpenCode sessions/64 X-Plan tasks/15 gates/6 exceptions/4 projects; no benchmark. Provider cost UNKNOWN.",
+        "unknown_reason": "Provider billing not reported; stored session cost 0 is not a price."
+      },
+      "decision": "CONSOLIDATE",
+      "limitations": [
+        "Not benchmarked in X2B-69; no benchmark evidence.",
+        "Provisional local-only prototype; live APIs UNKNOWN/BLOCKED; no persistence/new service.",
+        "CONSOLIDATE target must preserve unique blocker/gate behavior before retirement; not REMOVE yet."
+      ],
+      "mandatory": false,
+      "name": "Operator dashboard CLI prototype (scripts/operator_dashboard.py)",
+      "owner": "AD-07 Product & Data; AD-01 Architecture",
+      "rationale": "scripts/operator_dashboard.py is a provisional local read-only telemetry/analytics prototype that overlaps AlphaDev Analytics (normalized snapshot/four screens) and AlphaDev Console (read-only evidence drill-down). It has useful local CLI blocker/gate/quality views and 14 tests, but duplicate read models/metric definitions risk divergence; docs explicitly say it is not a control plane and may feed Analytics until replaced. Consolidate unique blocker/gate behavior into AlphaDev Analytics/Console under owner review rather than removing abruptly while live APIs/Console gaps remain.",
+      "related_tools": [
+        "alphadev_analytics_native_telemetry",
+        "alphadev_console_local_ux"
+      ],
+      "residual_risk": "Duplicate maintenance/metrics divergence if left as parallel interface; prototype shows stored cost 0 values that can be mistaken for real billing; no live API qualification.",
+      "review_trigger": "After AlphaDev Analytics + Console cover blocker/gate/quality views with local/live sources; owner review to retire/merge prototype and update tests.",
+      "tool_id": "operator_dashboard_prototype"
+    },
+    {
+      "benchmark_evidence_refs": [],
+      "capability_quality_evidence_refs": [
+        {
+          "kind": "repo",
+          "path": "docs/architecture/V6-A10-CONSOLE-LIVE.md"
+        },
+        {
+          "kind": "repo",
+          "path": "docs/architecture/V6-A12-FINAL-QUALIFICATION.md"
+        },
+        {
+          "kind": "repo",
+          "path": "contracts/console-view-model.schema.json"
+        },
+        {
+          "kind": "repo",
+          "path": "scripts/alphadev_console.py"
+        },
+        {
+          "kind": "repo",
+          "path": "console/index.html"
+        },
+        {
+          "kind": "repo",
+          "path": "console/app.js"
+        },
+        {
+          "kind": "repo",
+          "path": "docs/operations/CONTROL_CENTER.md"
+        }
+      ],
+      "category": "ux",
+      "conditions": [
+        "Keep read-only loopback UI and explicit provenance/UNKNOWN/NOT_RUN/STALE semantics; never build standalone Control Center or second task manager.",
+        "Refresh current-HEAD tests/evidence and obtain owner-authorized live read-only API integration before claiming live qualification.",
+        "Consolidate operator_dashboard prototype into this UX/analytics read model; no new service/UI per internal component."
+      ],
+      "cost_overhead_evidence": {
+        "provider_cost_status": "UNKNOWN",
+        "provider_cost_usd": null,
+        "refs": [
+          {
+            "kind": "repo",
+            "path": "docs/architecture/V6-A10-CONSOLE-LIVE.md"
+          },
+          {
+            "kind": "repo",
+            "path": "docs/architecture/V6-A12-FINAL-QUALIFICATION.md"
+          }
+        ],
+        "status": "UNKNOWN",
+        "summary": "No runtime/cost overhead measurement; V6-A10 records 18 tests + headless Chrome loopback QA/screenshots; V6-A12 at older HEAD found 17/18 tests with 1 stale expectation and STALE historical data. Provider cost UNKNOWN.",
+        "unknown_reason": "Provider billing not reported; stored session cost 0 is not a price."
+      },
+      "decision": "KEEP",
+      "limitations": [
+        "Not benchmarked in X2B-69; no benchmark evidence.",
+        "Live X-Plan/GitLab/Railway/Temporal/PostgreSQL/billing APIs NOT_RUN/UNKNOWN.",
+        "Current-HEAD test/evidence freshness requires rerun; no overhead/cost measurement; provider cost UNKNOWN."
+      ],
+      "mandatory": false,
+      "name": "AlphaDev Console read-only local UX (four screens + source/evidence drawer)",
+      "owner": "AD-07 Product & Data; console",
+      "rationale": "AlphaDev Console is the read-only operator UX for AlphaDev Analytics four-screen engineering intelligence, with local deterministic collection, schema validation, loopback-only server, allowlisted source drill-down and explicit UNKNOWN/STALE/NOT_RUN states; V6-A10 documents local real-data integration and headless Chrome QA. It is needed as the operator view, but live X-Plan/GitLab/Railway/Temporal/billing APIs remain UNKNOWN/NOT_RUN and V6-A12 found stale test/evidence state at an older evaluated HEAD. Keep read-only local console with live-API/QA conditions; no benchmark overhead claim.",
+      "related_tools": [
+        "alphadev_analytics_native_telemetry",
+        "operator_dashboard_prototype",
+        "agent_factory_harness_console_external"
+      ],
+      "residual_risk": "Live APIs not verified; historical V6-A10 evidence STALE vs later HEAD; fixture expectation regressions occurred; no benchmark/cost evidence.",
+      "review_trigger": "After current-HEAD test rerun and owner-authorized live read-only APIs; review with real operator usage and collection/render overhead.",
+      "tool_id": "alphadev_console_local_ux"
+    },
+    {
+      "benchmark_evidence_refs": [],
+      "capability_quality_evidence_refs": [
+        {
+          "kind": "repo",
+          "path": "docs/operations/CONTROL_CENTER_MVP.md"
+        },
+        {
+          "kind": "repo",
+          "path": "docs/operations/RUNTIME_REGISTRY.md"
+        },
+        {
+          "kind": "repo",
+          "path": "docs/architecture/V6-A04-RUNTIME.md"
+        },
+        {
+          "kind": "repo",
+          "path": "factory/src/agent_factory/harness/models.py"
+        }
+      ],
+      "category": "ux",
+      "conditions": [
+        "Use only behind private network/API after runtime recovery and auth review; no unauthenticated console exposure.",
+        "Prefer a read-only adapter feeding AlphaDev Console/Analytics rather than a parallel operator UI.",
+        "Verify HTTP 200 /api/agents, authz and evidence provenance on exact target before adoption."
+      ],
+      "cost_overhead_evidence": {
+        "provider_cost_status": "UNKNOWN",
+        "provider_cost_usd": null,
+        "refs": [
+          {
+            "kind": "repo",
+            "path": "docs/operations/CONTROL_CENTER_MVP.md"
+          },
+          {
+            "kind": "repo",
+            "path": "docs/architecture/V6-A04-RUNTIME.md"
+          }
+        ],
+        "status": "UNKNOWN",
+        "summary": "No runtime/cost measurement; live runtime harness restarting and /api/agents connection refused in V6-A04; not used in X2B-69. Provider cost UNKNOWN.",
+        "unknown_reason": "Provider billing not reported; stored session cost 0 is not a price."
+      },
+      "decision": "OPTIONAL",
+      "limitations": [
+        "Not benchmarked in X2B-69; no benchmark evidence.",
+        "Runtime BLOCKED; no built-in console auth; not adopted in MVP.",
+        "No overhead/cost measurement; provider cost UNKNOWN."
+      ],
+      "mandatory": false,
+      "name": "Agent Factory harness/API UI (temporal-agent-harness[ui])",
+      "owner": "AD-07 Product & Data; AD-04 Agent Engineering",
+      "rationale": "The external temporal-agent-harness UI/API is part of the existing runtime stack but was not reused as a dashboard backend in the Control Center MVP because it has no built-in console auth and live runtime is BLOCKED (harness restarting/refused); no benchmark or qualification evidence exists for it. Keep OPTIONAL only as a future private read-only adapter after runtime recovery; do not expose unauthenticated console or duplicate Console surfaces.",
+      "related_tools": [
+        "alphadev_console_local_ux",
+        "agent_factory_execution_components"
+      ],
+      "residual_risk": "No console auth; runtime blocked/restarting; risk of duplicate UI exposing unauthenticated endpoints.",
+      "review_trigger": "After runtime recovery, private API auth review and a bounded read-only adapter test; review OPTIONAL vs CONSOLIDATE/KEEP.",
+      "tool_id": "agent_factory_harness_console_external"
+    },
+    {
+      "benchmark_evidence_refs": [],
+      "capability_quality_evidence_refs": [
+        {
+          "kind": "repo",
+          "path": "docs/alphawiki-openflowkit-v1/SPEC.md"
+        },
+        {
+          "kind": "repo",
+          "path": "docs/roadmap-execution.md"
+        },
+        {
+          "kind": "repo",
+          "path": "docs/operations/CONTROL_CENTER.md"
+        }
+      ],
+      "category": "ux",
+      "conditions": [
+        "Never treat cmux as source-of-truth, persistent state or task execution authority; task authority stays X-Plan.",
+        "Adopt only after a manual operator pilot shows benefit; do not rely on cmux automation CLI.",
+        "Keep any cmux status projection local/ephemeral and non-authoritative."
+      ],
+      "cost_overhead_evidence": {
+        "provider_cost_status": "UNKNOWN",
+        "provider_cost_usd": null,
+        "refs": [
+          {
+            "kind": "repo",
+            "path": "docs/roadmap-execution.md"
+          },
+          {
+            "kind": "repo",
+            "path": "docs/alphawiki-openflowkit-v1/SPEC.md"
+          }
+        ],
+        "status": "UNKNOWN",
+        "summary": "No runtime/cost measurement; no benchmark; cmux manual only; provider cost UNKNOWN.",
+        "unknown_reason": "Provider billing not reported; stored session cost 0 is not a price."
+      },
+      "decision": "OPTIONAL",
+      "limitations": [
+        "Not benchmarked in X2B-69; no benchmark evidence.",
+        "Manual-only; no reliable automation CLI; no persistent state or authority.",
+        "No overhead/cost measurement; provider cost UNKNOWN."
+      ],
+      "mandatory": false,
+      "name": "cmux visual terminal shell / operator view",
+      "owner": "AD-07 Product & Data; operator UX",
+      "rationale": "cmux is described in the OpenFlowKit/AlphaDev architecture as a visual terminal shell/operator view, explicitly not persistent state, task execution or task authority. The roadmap keeps cmux optional/manual with no reliable automation CLI assumed; no benchmark or qualification evidence shows measurable benefit. Keep OPTIONAL for manual operator convenience only; do not make it a dependency or store state in it.",
+      "residual_risk": "No persistence/execution guarantees; no automation CLI; optional manual view may drift/duplicate Console; no evidence of benefit.",
+      "review_trigger": "After an owner-visible manual operator pilot with measured benefit; otherwise remain optional.",
+      "tool_id": "cmux_operator_view"
+    },
+    {
+      "benchmark_evidence_refs": [],
+      "capability_quality_evidence_refs": [
+        {
+          "kind": "repo",
+          "path": "skills/backlog/SKILL.md"
+        },
+        {
+          "kind": "repo",
+          "path": "tools/backlog.py"
+        },
+        {
+          "kind": "repo",
+          "path": "AGENTS.md"
+        },
+        {
+          "kind": "repo",
+          "path": "docs/operations/STARTUP.md"
+        }
+      ],
+      "category": "integration",
+      "conditions": [
+        "Do not use as a second task manager/roadmap/backlog for AlphaDev or projects with X-Plan/external tracker.",
+        "Require explicit AgentOps initialization/owner scope and keep status/evidence semantics; never fabricate task acceptance.",
+        "Consolidate or migrate to external/X-Plan authority if both enabled; no duplicate task states."
+      ],
+      "cost_overhead_evidence": {
+        "provider_cost_status": "UNKNOWN",
+        "provider_cost_usd": null,
+        "refs": [
+          {
+            "kind": "repo",
+            "path": "skills/backlog/SKILL.md"
+          },
+          {
+            "kind": "repo",
+            "path": "AGENTS.md"
+          }
+        ],
+        "status": "UNKNOWN",
+        "summary": "No runtime/cost measurement; optional local markdown tool; not benchmarked; provider cost UNKNOWN.",
+        "unknown_reason": "Provider billing not reported; stored session cost 0 is not a price."
+      },
+      "decision": "OPTIONAL",
+      "limitations": [
+        "Not benchmarked in X2B-69; no benchmark evidence.",
+        "Optional AgentOps skill only; must not replace X-Plan/external tracker; not used in AlphaDev current flow.",
+        "No overhead/cost measurement; provider cost UNKNOWN."
+      ],
+      "mandatory": false,
+      "name": "Optional AgentOps markdown backlog tool (skills/backlog, tools/backlog.py)",
+      "owner": "AD-05 Knowledge; AgentOps/owner",
+      "rationale": "The optional AgentOps markdown backlog manages local markdown task files for controlled multi-track delivery when AgentOps is explicitly enabled and no external tracker fits; it must not replace a team's external issue tracker or X-Plan task authority. For AlphaDev projects where X-Plan is sole task authority this layer is not used; no benchmark or qualification evidence shows benefit. Keep OPTIONAL for standalone Alpha-Wiki/AgentOps projects with explicit scope; forbid parallel backlog where X-Plan exists.",
+      "related_tools": [
+        "xplan_task_authority_and_collaboration_integration"
+      ],
+      "residual_risk": "Overlaps task tracking authority if misused; could create duplicate backlog/state contrary to X-Plan sole authority rule; no evidence of benefit in AlphaDev.",
+      "review_trigger": "Review with any standalone project actually using AgentOps backlog; verify no overlap with X-Plan/external tracker; otherwise keep optional.",
+      "tool_id": "agentops_optional_markdown_backlog"
+    }
+  ],
+  "explicit_rejections": [
+    "Reject any claim that Alpha-Wiki/OpenFlowKit/SCIP improve efficiency or save tokens on X2B-69: Arm B was slower (+42.4% wall, +35.7% uncached input, +33.8% combined tokens, +50.8% tool calls) and Arm C was slower/higher-token than Native A.",
+    "Reject any SpannerCG value/adoption claim for X2B-69: Arm D is BLOCKED (EX-02 live Omni recovery; SPANNERCG_INTEGRITY_PASS absent), no Arm D run exists, and V2 results must not be substituted.",
+    "Reject 'Arm C is qualified' or 'SCIP fully qualified': Arm C oracle FAIL 8/9 (C07 docs wording; formal FAIL kept) and scip verification returned NATIVE_SCIP_NOT_QUALIFIED (EX-06 0 imports role).",
+    "Reject provider cost $0/billing savings claims from stored session cost 0: actual provider billing is UNKNOWN and not fabricated.",
+    "Reject removing mandatory security/financial/migration/acceptance controls for benchmark runtime overhead; optimize measured implementation overhead (gitleaks derivative) only under owner review while preserving gates.",
+    "Reject generalizing X2B-69 n=1 Native resource lead into a universal provider/tool decision; overall provider decision remains INSUFFICIENT_EVIDENCE pending repeated tasks and longitudinal benchmark.",
+    "Reject attributing composite Arm B blind-review rank 1 solely to OpenFlowKit or solely to Alpha-Wiki; no Alpha-Wiki-only or OpenFlowKit-only arm was run.",
+    "Reject any REMOVE decision unsupported by proof of no required function and no measurable benefit; none is recorded in this register."
+  ],
+  "schema": "alphadev.tool-decision/1",
+  "scope": "Evidence-bound engineering decision register for AlphaDev tools/services after X2B-69 screening; states what is kept, optional, optimized, consolidated or removed, separates mandatory controls from optional intelligence, and records missing benchmark/qualification evidence and UNKNOWN cost.",
+  "summary": {
+    "by_category": {
+      "context_knowledge": 5,
+      "core_execution": 5,
+      "integration": 2,
+      "mandatory_control": 8,
+      "observability": 3,
+      "optional_intelligence": 3,
+      "ux": 3
+    },
+    "by_decision": {
+      "CONSOLIDATE": 1,
+      "KEEP": 20,
+      "OPTIMIZE": 1,
+      "OPTIONAL": 7,
+      "REMOVE": 0
+    },
+    "mandatory_controls": 9,
+    "mandatory_decisions": {
+      "CONSOLIDATE": 0,
+      "KEEP": 8,
+      "OPTIMIZE": 1,
+      "OPTIONAL": 0,
+      "REMOVE": 0
+    },
+    "total_entries": 29
+  },
+  "version": 1
+}
