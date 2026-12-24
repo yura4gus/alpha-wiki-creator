@@ -1861,6 +1861,8 @@ class AlphadevConsoleTests(unittest.TestCase):
         self.assertIn(("source_file", "architecture/module-boundaries.json"), source_links)
         self.assertIn(("source_file", "AGENTS.md"), source_links)
 
+        baseline_doc = json.loads((REPO_ROOT / "architecture" / "dependency-baseline.json").read_text(encoding="utf-8"))
+        baseline_snapshot = baseline_doc["inventory_snapshot"]
         repo_rows = [row for row in model["code"]["repositories_commits"]["repositories"] if row.get("kind") == "repository_inventory"]
         self.assertEqual(len(repo_rows), 1)
         repo_row = repo_rows[0]
@@ -1874,7 +1876,10 @@ class AlphadevConsoleTests(unittest.TestCase):
         arch = model["code"]["architecture_solid"]
         checks = {item["check_id"]: item for item in arch["items"]}
         self.assertEqual(checks["module_architecture_ratchet"]["verification_status"], "PASS")
-        self.assertEqual(checks["module_architecture_ratchet"]["violations_count"], 6)
+        self.assertEqual(
+            checks["module_architecture_ratchet"]["violations_count"],
+            len(baseline_doc["baseline_violations"]),
+        )
         self.assertEqual(checks["architecture_governance"]["verification_status"], "FAIL")
         self.assertGreaterEqual(checks["architecture_governance"]["violations_count"], 5)
         self.assertIn(checks["solid_governance_static_ratchet"]["verification_status"], ("PASS", "PARTIAL"))
@@ -1887,7 +1892,18 @@ class AlphadevConsoleTests(unittest.TestCase):
         self.assertIn(("MODULE_CYCLE", "baselined"), finding_rules)
         self.assertIn(("SOLID_DIP_LAYER_DEPENDENCY", "baselined"), finding_rules)
         repo_metrics = {m["id"]: m for m in model["code"]["repositories_commits"]["measurements"]}
-        self.assertEqual((repo_metrics["repository_modules"]["value"], repo_metrics["repository_baseline_violations"]["value"], repo_metrics["repository_new_violations"]["value"]), (97, 6, 0))
+        self.assertEqual(
+            (
+                repo_metrics["repository_modules"]["value"],
+                repo_metrics["repository_baseline_violations"]["value"],
+                repo_metrics["repository_new_violations"]["value"],
+            ),
+            (
+                baseline_snapshot["module_count"],
+                baseline_snapshot["violation_count"],
+                0,
+            ),
+        )
 
         canon_items = model["overview"]["governance"]["canons"]["items"]
         contract_items = model["code"]["contracts"]["items"]
@@ -1898,7 +1914,8 @@ class AlphadevConsoleTests(unittest.TestCase):
 
         sql_metrics = {m["id"]: m for m in model["code"]["sql"]["measurements"]}
         self.assertEqual((sql_metrics["schema_observations"]["value"], sql_metrics["runtime_schema_drift"]["status"], sql_metrics["runtime_schema_drift"]["value"]), (2, "NOT_RUN", None))
-        self.assertEqual((sql_metrics["migration_checks"]["value"], sql_metrics["migrations_rollback_tested"]["status"], sql_metrics["migrations_rollback_tested"]["value"]), (8, "UNKNOWN", None))
+        migration_files = list((REPO_ROOT / "database" / "alphadev").glob("*/migrations/*.sql"))
+        self.assertEqual((sql_metrics["migration_checks"]["value"], sql_metrics["migrations_rollback_tested"]["status"], sql_metrics["migrations_rollback_tested"]["value"]), (len(migration_files), "UNKNOWN", None))
         static_obs = [i for i in model["code"]["sql"]["items"] if i.get("observation_id") == "data_boundaries_static"][0]
         self.assertEqual((static_obs["drift_status"], static_obs["verification_status"], static_obs["freshness"]["status"]), ("NO_DRIFT", "PASS", "CURRENT"))
         runtime_obs = [i for i in model["code"]["sql"]["items"] if i.get("observation_id") == "runtime_schema_catalog"][0]
