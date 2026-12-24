@@ -43,6 +43,9 @@ A07.6 adds a read-only governance console `scripts/alphadev_console.py` + `conso
 (`contracts/console-view-model.schema.json`, Overview/Code/Agents/Models + governance drill-down/Indigo
 light-dark/loopback server); it consumes normalized telemetry/analytics artifacts, keeps
 UNKNOWN/NOT_RUN/STALE explicit, and is not yet wired to live X-Plan/GitLab/Railway/billing APIs.
+V6-A10 adds read-only `collect-local` wiring real local validators/repo/canon/SQL/coverage/
+qualification data + allowlisted `/api/source` drill-down (18 tests, headless desktop/mobile QA);
+live external APIs remain UNKNOWN and synthetic fixtures are explicitly not qualification evidence.
 
 ## Quality First primary screen (owner correction 2026-12-23)
 

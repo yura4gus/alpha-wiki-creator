@@ -142,3 +142,47 @@ Non-negotiable rules for GOV gates: exact SHA/evidence; `UNKNOWN` is not zero; `
 PASS; historical/offline PASS is not current/live PASS; component PASS is not integrated/platform
 PASS; no fabricated coverage/SOLID percentage; no live repo/DB/Stage/Railway/X-Plan writes without
 owner approval. Existing EX-01/EX-02 and MR/V46/LVH blockers remain in force.
+
+
+## V6 campaign reconciliation (2026-12-24)
+
+V6 applied governance to AlphaDev itself; full results are in roadmap §34.15 and Track I (V6).
+Post-A12 integration rerun on clean main (`v6-final-post-integration-evidence-20261224/`):
+governance receipt sha256 `44abfe24…`, architecture receipt sha256 `29c9237d…`. Local component PASS
+is still not full engineering/platform/operational qualification; `CONTROLLED_OPERATIONAL_READY`
+remains **NOT ACHIEVED** and release admission remains **NOT GRANTED**.
+
+| Gate | V6 updated status | Evidence / remaining condition |
+|---|---|---|
+| GOV-G1 | **LOCAL_PASS / OWNER-CONSUMER PARTIAL** | `canon_registry validate/verify` PASS 89 records, 0 violations, overlay hashes current; some owners/consumers explicitly UNKNOWN/UNRESOLVED; live X2B/4Prime contracts not live-verified |
+| GOV-G2 | **LOCAL_PASS / ZERO DEBT** | 106 modules / 180 edges / 0 baseline / 0 current / 0 cycles; architecture fixture + adopted profile PASS 0 violations; no hidden dynamic loader after `4556173`; SOLID static PASS 0 findings; qualitative SOLID review found remaining DIP/SRP issues in large governance modules (not architecture compliance) |
+| GOV-G3 | **LOCAL_STATIC_PASS / LIVE_NOT_RUN** | SQL governance + persistence evidence PASS (replay 21/21, catalog fingerprint `b0778cc4…`); live X2B catalog/DSN/migrations `NOT_RUN` (`OWNER_DSN_AUTHORIZATION_REQUIRED`) |
+| GOV-G4 | **LOCAL_DISPOSABLE_REPLAY_PASS / LIVE_NOT_RUN** | 8 schemas/37 tables/15 views/8 roles; disposable PostgreSQL replay 21/21; cross-module writes denied; no production/Stage application |
+| GOV-G5 | **LOCAL_COLLECTOR_PASS / STALE+FULL_COVERAGE_FAIL / HOSTED_CI_NOT_RUN** | collector 96.29% line / 94.44% branch (47 tests) PASS; full root 71.57%/64.47% FAIL (4 env/pre-existing failures) at prior SHA and now STALE vs current HEAD; Factory/X2B/4Prime NOT_RUN; governance workflow file added but hosted pipeline NOT_RUN |
+| GOV-G6 | **LOCAL_PASS / LIVE_ADAPTER_NOT_RUN** | governance telemetry read model + governance_store persistence PASS on disposable PG; live source adapters/UI wiring not run |
+| GOV-G7 | **LOCAL_RATCHET_PASS / 4 OF 11 EXTRACTED** | zero debt ratchet PASS; first-wave local candidates contracts/factory/governance/platform verified; 7 components remain co-located; no remote repos/push |
+| GOV-G8 | **LOCAL_CANDIDATE_ASSEMBLED / VALIDATOR_BLOCKED / ADMISSION_NOT_GRANTED** | real 11-component BOM at source `53e20de`, 4 extracted + 7 co-located, artifact verification 11/11 PASS, reproducibility PASS; BOM validator sole finding `INCOMPATIBLE_DATABASE_REVISION` (AlphaDev revision 2 vs proposed matrix [44,45]); admission `LOCAL_CANDIDATE_ASSEMBLED / RELEASE_ADMISSION_NOT_GRANTED` |
+| GOV-G9 | **LOCAL_PASS / LIVE_ADOPTION_NOT_RUN** | adopted profile validate/render PASS; 16 managed files; console 18/18 tests + local collector/source links/screenshots; context/Factory 22 + legacy pytest 10 + prompt 22 PASS; hosted CI/live APIs/runtime not run; console data freshness at current HEAD tracked STALE/PARTIAL where applicable |
+| GOV-G10 | **LOCAL_HARNESS_PASS / NOT_QUALIFIED** | architecture 41-check post rerun: 33 PASS / 0 FAIL / 4 NOT_RUN / 2 PARTIAL / 1 UNKNOWN / 1 BLOCKED; 23/23 negative controls rejected; 7 blockers (EX-02 runtime, live projects, coverage, real BOM, acceptance, SOLID qualitative, context runtime); verdict `NOT_QUALIFIED / ARCHITECTURE_QUALIFICATION_NOT_ACHIEVED` |
+| GOV-G11 | **LOCAL_COMPONENTS_PASS / INSUFFICIENT_EVIDENCE** | governance 48-check post rerun: 38 PASS / 1 FAIL / 6 NOT_RUN / 1 PARTIAL / 1 UNKNOWN / 1 BLOCKED; 43/43 negative controls rejected; 9 blockers (runtime, live projects, coverage, DB live, SOLID, context, UI live, release BOM, acceptance); verdict `NOT_QUALIFIED / INSUFFICIENT_EVIDENCE`; `CONTROLLED_OPERATIONAL_READY` NOT ACHIEVED |
+
+### QUAL-05–13 unchanged acceptance status after V6
+
+| Task | Status | Reason |
+|---|---|---|
+| QUAL-05 | CONTRACT_READY / IMPLEMENTATION_PENDING / NOT_RUN | first-pass acceptance tracking not executed on accepted real tasks |
+| QUAL-06 | CONTRACT_READY / IMPLEMENTATION_PENDING / NOT_RUN | rework tracking not executed on real longitudinal chains |
+| QUAL-07 | PLAN_READY / NOT_RUN | six-session context benchmark not run; owner/budget approval absent |
+| QUAL-08 | PLANNED / NOT_RUN | architecture decision retention evidence pending real sessions |
+| QUAL-09 | PLANNED / NOT_RUN | repeated-error prevention pending real sessions |
+| QUAL-10 | CHAIN_SELECTED / NOT_RUN | X2B chain selected; live Stage/MR/owner gates blocked |
+| QUAL-11 | CHAIN_SELECTED / NOT_RUN | 4Prime chain selected; live product acceptance blocked |
+| QUAL-12 | PARTIAL | X-Plan read-only reconciliation + local console/telemetry exist; live X-Plan write integration/acceptance not complete |
+| QUAL-13 | NOT_QUALIFIED / NOT_RUN | independent final system acceptance not obtained; no platform/Controlled Operational Ready PASS |
+
+**V6 conclusion:** architecture debt is eliminated and local engineering evidence is substantially
+complete, but operational qualification is **NOT ACHIEVED**. Remaining mandatory blockers: 7
+co-located components; BOM database compatibility matrix mismatch; runtime EX-02 owner redeploy;
+live DB catalog/DSN; fresh current-HEAD full coverage and hosted CI; SOLID qualitative/DIP issues;
+X-Plan write authorization/4Prime project/X2B-69 MR conflict; QUAL-05–13 longitudinal and independent
+acceptance; no remote publication/deployment.

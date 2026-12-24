@@ -104,6 +104,28 @@ is created without proven necessity and required admission.
 28. Exceptions must be explicit, versioned, scoped, approved, owned and time-bounded; expired/out-of-scope exceptions do not suppress failures.
 29. Do not declare completion or qualification without executable evidence, exact SHA, tests/receipts and an honest list of gaps/blockers.
 
+## AlphaDev V6 — Self-Governance & Operational Readiness (2026-12-24)
+
+V6 applies the governance tools to AlphaDev itself; scope/state: `docs/roadmap-execution.md`
+§34.15, `docs/operations/ENGINEERING_BACKLOG.md` Track I (V6), `docs/operations/READINESS_GATES.md`
+V6 reconciliation.
+
+- Keep the architecture baseline at **zero violations/cycles**; no hidden dynamic loader may bypass
+  explicit ports/contracts. Re-run `module_architecture check`, `architecture_governance validate`
+  and `solid_governance check` for changes.
+- First-wave extracted repositories (`alphadev-contracts`, `alphadev-agent-factory`,
+  `alphadev-governance`, `alphadev-platform`) are local candidates only until authorized remote
+  creation/push; remaining components stay co-located and must be marked as such in BOMs.
+- Real coverage/CI evidence must bind exact SHA; stale receipts are not current. Never weaken
+  thresholds/exclusions or treat local full-suite coverage failure as PASS.
+- Runtime/Temporal/Railway/Harness², live database catalog/migrations, X-Plan writes, remote
+  push/MR and deployment require explicit owner authorization; read-only probes must not print
+  secrets. X-Plan remains the only writable task authority.
+- Release BOM/admission requires exact component SHAs/digests, resolved compatibility matrix,
+  real integration receipt and independent acceptance; a local candidate is not release admission.
+- Update existing GOV-G1–G11 and QUAL-05–13 statuses; `CONTROLLED_OPERATIONAL_READY` stays false
+  until mandatory gates pass independently.
+
 ## Mutability
 
 - `raw/**` is source evidence. Do not rewrite it during normal agent work.

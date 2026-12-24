@@ -117,3 +117,5 @@
 ## [2026-12-24] document-update | Record integrated wave-2 SOLID/standard/CI/context/console/independent architecture qualification results and local regression evidence | documents=`docs/roadmap-execution.md` | change=9f5f52cb5ba636abaec6
 
 ## [2026-12-24] document-update | Record final independent governance qualification verdict (NOT_QUALIFIED/INSUFFICIENT_EVIDENCE), integrated harness mapping and 299-test regression | documents=`docs/roadmap-execution.md` | change=515b6aed4286150f8e40
+
+## [2026-12-24] document-update | Record V6 self-governance campaign: zero architecture debt, local extraction candidates, runtime/X-Plan/SQL/coverage/console results, release BOM candidate, independent qualification verdict and post-integration fixes | documents=`AGENTS.md`, `docs/roadmap-execution.md` | change=2d783be617e367f43e95

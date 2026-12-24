@@ -8,8 +8,8 @@
       "id": "alpha-wiki-creator",
       "url": "https://github.com/yura4gus/alpha-wiki-creator",
       "local": "/Users/yuragus/Documents/GitLab/alpha-wiki-creator",
-      "baseline": "release v0.8.2 (dc9f768); local main contains V4/V5 governance foundation + V6 self-governance campaign through 3ad5827 (plus docs; verify live HEAD; ahead of local origin/main 9815492; not pushed)",
-      "active_branch": "main (clean); V6 integration worktrees retained for evidence; final qualification pending/being recorded",
+      "baseline": "release v0.8.2 (dc9f768); local main contains V4/V5 foundation + V6 self-governance campaign through df1a82d + A12/docs (verify live HEAD; ahead of local origin/main 9815492; not pushed)",
+      "active_branch": "main (clean); V6 integration worktrees retained for evidence; final independent verdict NOT_QUALIFIED / INSUFFICIENT_EVIDENCE",
       "live_remote": "UNKNOWN (no fetch/push)"
     },
     {
@@ -1072,6 +1072,36 @@
         "receipts/platform-integration-receipt.json"
       ],
       "notes": "Fresh extraction candidates from source 53e20de: contracts 1.0.0 047b09df..., governance 0.1.0 4f13648e..., agent_factory 0.1.0 4720ebbc..., platform 0.1.0 87917eef...; populated 11-component BOM (4 extracted + 7 co-located source slices version 0.8.2 pinned at 53e20de), DB revision 2 through analytics migration 0002, exact pins/digests acyclic; artifact verification 11/11 PASS, two-rebuild reproducibility PASS all 11; repo candidate files release/*; tools/platform_assemble.py + platform-integration schema + 10 tests PASS; integration receipt status PARTIAL, verdict LOCAL_CANDIDATE_ASSEMBLED, admission LOCAL_CANDIDATE_ASSEMBLED / RELEASE_ADMISSION_NOT_GRANTED; release_bom validation FAIL/REJECTED sole finding INCOMPATIBLE_DATABASE_REVISION (revision 2 outside proposed matrix [44,45]); 7 co-located components; runtime/live DB/real coverage/QUAL-13 NOT_RUN; no remote repo/push/deploy; boundary mapped e15224d, overlay refreshed 3ad5827."
+    },
+    {
+      "id": "EV-V6-A12-FINAL-QA",
+      "kind": "independent-final-qualification",
+      "task_id": "V6-A12",
+      "project": "AlphaDev",
+      "status": "LOCAL_HARNESS_PASS_FINAL_NOT_QUALIFIED",
+      "source_sha": "e15224dc37c55b7893102b2de795bdd1758692fe",
+      "candidate_sha": "f776ec3",
+      "evidence_path": "/private/var/folders/y8/615f29r920b7rjkmk6lz6lfh0000gn/T/opencode/v6-a12-final-qa-evidence-20261224/",
+      "key_files": [
+        "final-qualification-receipt.json",
+        "qualification-summary.txt"
+      ],
+      "notes": "Independent V6 final qualification at evaluated base e15224d: verdict NOT_QUALIFIED / GOVERNANCE_QUALIFICATION_NOT_ACHIEVED; BOM candidate release id alphadev-v6-a11-local-candidate-2026.12.24 source 53e20de candidate 87917eef...; BOM sha256 e2008f85..., integration receipt sha256 33557691...; 11 components (4 extracted + 7 co-located), artifacts 11/11 PASS, BOM validator FAIL/REJECTED only INCOMPATIBLE_DATABASE_REVISION (2 vs [44,45]); architecture qualification 41 checks 30 PASS/2 FAIL/3 PARTIAL/4 NOT_RUN/1 UNKNOWN/1 BLOCKED, 23/23 negative controls, NOT_QUALIFIED; governance 48 checks 36 PASS/2 FAIL/3 PARTIAL/5 NOT_RUN/1 UNKNOWN/1 BLOCKED, 43/43 negatives, 10 blockers; independent findings triggered controller post-integration fixes (overlay stale, profile/module mapping, hidden dynamic loaders xplan_reconcile/governance_context, solid digest, console expectation); report docs/architecture/V6-A12-FINAL-QUALIFICATION.md; no remote writes."
+    },
+    {
+      "id": "EV-V6-POST-INTEGRATION-VERIFY",
+      "kind": "post-integration-qualification-rerun",
+      "task_id": "V6-A12/Controller",
+      "project": "AlphaDev",
+      "status": "LOCAL_COMPONENTS_PASS_FINAL_NOT_QUALIFIED",
+      "source_sha": "df1a82d",
+      "candidate_sha": null,
+      "evidence_path": "/private/var/folders/y8/615f29r920b7rjkmk6lz6lfh0000gn/T/opencode/v6-final-post-integration-evidence-20261224/",
+      "key_files": [
+        "governance-qualification.json",
+        "architecture-qualification.json"
+      ],
+      "notes": "Post-A12 fixes 4556173 (remove remaining dynamic loaders, align architecture/adopted profiles, manifest hashes, solid profile mapping), 35f8aea (solid baseline digest), df1a82d (canon overlay refresh); clean main rerun: governance verdict NOT_QUALIFIED / INSUFFICIENT_EVIDENCE, local components PASS, 38 PASS/1 FAIL/6 NOT_RUN/1 PARTIAL/1 UNKNOWN/1 BLOCKED, 43/43 negatives, 9 blockers, receipt sha256 44abfe24889ec4e97361631a4a2a3437b75e8493c1fed9443f370d9fb4211688; architecture verdict NOT_QUALIFIED / ARCHITECTURE_QUALIFICATION_NOT_ACHIEVED, local component PASS, 33 PASS/0 FAIL/4 NOT_RUN/2 PARTIAL/1 UNKNOWN/1 BLOCKED, 23/23 negatives, 7 blockers, receipt sha256 29c9237dcc87c4485fd235517b8471c34f18abb09c78f6d6a6401677fd02ddc4; module 106/180/0/0; architecture fixture+adopted profile PASS; solid PASS 0 findings; project_standard PASS; data_boundaries static PASS; canon validate PASS 89 records/0 violations; remaining blockers runtime EX-02, live DB/catalog, live projects, real coverage/CI hosted, 7 co-located components, BOM DB matrix mismatch, SOLID qualitative/context runtime/UI live, QUAL-05..13."
     }
   ]
 }

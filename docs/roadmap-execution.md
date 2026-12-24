@@ -2526,3 +2526,84 @@ Integration regression after wave 2 + final QA: **299 tests** (289 governance/re
 - Priority order: P0 integrate wave 2 + fix/qualify governance gates + real coverage/SQL/contract
   receipts + independent architecture/quality qualification; P1 AlphaDev Console/analytics views;
   P2 agent performance scoring/adaptive routing (collect raw data only now).
+
+
+### 34.15 AlphaDev V6 — Self-Governance, Modular Extraction & Operational Qualification
+
+Date: 2026-12-24. Baseline: local `main` `5e779c6` (56 ahead of `origin/main` `9815492`).
+Mission: apply V4/V5 governance to AlphaDev itself, eliminate architecture debt, prepare physical
+extraction, restore/qualify existing runtime/integrations, collect real coverage, wire CI/console,
+assemble a real Release BOM and run independent qualification. V6 preserves all earlier IDs/commits/
+evidence and maps to Track I / GOV-G1–G11 / QUAL-05–13. Local baseline backup verified:
+`/Users/yuragus/Documents/GitLab/alpha-wiki-creator-backup-5e779c6.bundle` (2,591,538 bytes; restore
+HEAD matches `5e779c6…`). No push/remote mutation performed.
+
+#### V6 execution results (integrated locally on `main`)
+
+| Task | Session | Commit / result | Evidence / honest gaps |
+|---|---|---|---|
+| V6-A01 Baseline | Orchestrator | bundle verify + restore PASS; receipt hash verified | `v6-a01-baseline-20261224/`; remote push NOT_RUN |
+| V6-A02 Architecture Debt | `ses_d583c4267ffeUpY0v00P3OsP1F` | `4673840` (+ profile map `b5f47d7`); unique findings **11→0**; cycles **2→0**; forbidden imports **3→0**; hidden dynamic planner loader removed; module baseline empty; 106 modules/180 edges/0 violations/0 cycles | Architecture/SOLID/Factory/document/lint regressions PASS; `docs/architecture/V6-A02-ARCH-DEBT.md`; qualitative SOLID review remains |
+| V6-A03 Extraction | `ses_d583c4155ffes5H6asyFxIwRHz` | `248c9b4`; first-wave local candidates contracts/factory/governance/platform; history/content/fsck verified; factory offline sdist/wheel reproducible; governance 134 tests / 31 excluded; platform 26 tests | `docs/architecture/V6-A03-EXTRACTION.md`; frozen factory sync NOT_RUN (`temporalio==1.36.1` cache); no remote repos; draft 4/11 BOM |
+| V6-A04 Runtime | `ses_d583c4154ffeGExvXmpCtx8GNS` | `3318381`; read-only status `BLOCKED_OWNER_ACTION_REQUIRED`: Temporal 0 pollers; Railway billing PRO ruled out; runtime deployment CRASHED stale expired key while variable store holds active key; harness restart loop; Harness² SSH/Vault blocked | `docs/architecture/V6-A04-RUNTIME.md`; owner-authorized same-image redeploy/rebuild needed; no mutations |
+| V6-A05 Coverage/CI | `ses_d583c4152ffe1V5zOs71j65GaO` | `b40c3c1`; 22 new tests; collector coverage **96.29% line / 94.44% branch PASS** (47 tests); full root 71.57%/64.47% **FAIL** (751 pass/4 env failures); `.github/workflows/governance.yml` added | `docs/architecture/V6-A05` evidence `v6-a05-coverage-ci-evidence-20261224/`; evidence at `5e779c6`/`ea7b69c` now STALE vs current HEAD; Factory/X2B/4Prime coverage NOT_RUN; hosted CI NOT_RUN |
+| V6-A06 Canon Adoption | `ses_d583c4150ffevxRFPEQFdTq6WS` | `97b37ad`; ownership overlay + GAP-06 metadata; 16 managed files adopted (`alphadev.yaml`, manifest, roles, architecture profile, ci gates, quality); validate/adopt idempotent; overlay later refreshed to 89 records | 7 ADR owners / 38 consumers unresolved; X2B/4Prime dry-run only; `docs/architecture/V6-A06-CANON-ADOPTION.md`; adopted profile later aligned via `4556173` |
+| V6-A07 SQL Live | `ses_d583c411fffeDDURo7gNPK0FoN` | `1776f68` (+ map `c16abf9`); governance store + migration 0002; disposable PG replay **21/21 PASS**; double-ingest persistence 1 projection + 35 metrics no dupes; catalog fingerprint `b0778cc4…`; drift/upgrade negatives PASS | real X2B live catalog `NOT_RUN/OWNER_DSN_AUTHORIZATION_REQUIRED`; existing PG15 probe defect/89 parser gaps documented; `docs/architecture/V6-A07-SQL-LIVE.md` |
+| V6-A08 Factory Continuity | `ses_d583c3eabffe1ndwEWtvAYNMr3` | `fda2f33`; binding receipt/workflow context/identity/harness schema sync; 22 tests PASS; offline pytest legacy xplan/worktree 10 PASS, prompt_library 22 PASS | runtime/live Temporal/X-Plan NOT_RUN; harness unit tests need pydantic/temporal_agent_harness; later dynamic prompt_library path loader removed in `4556173`; `docs/architecture/V6-A08-FACTORY-CONTINUITY.md` |
+| V6-A09 X-Plan | `ses_d583c3eaaffePtHHOjVW4HK2SA` | `cf92ef5` (+ map `795e185`); live read-only API verified via existing Keychain (v1.15.0/OpenAPI 3.0.3/450 paths); X2B-69 id 637 Todo; MR !449 open draft pipeline success; 4Prime no project; reconciliation NO_CHANGE/NOT_ACCEPTED/writes=false; 9 tests PASS | write/custom-field/webhook/Git/agent-run authorization absent/owner gate; no writes; later dynamic planner loader removed in `4556173`; `docs/architecture/V6-A09-XPLAN-OPERATIONAL.md` |
+| V6-A10 Console Live | `ses_d583c3ea8ffeW2i0DAjkvLOeY5` | `fda4bb9` (+ tests dynamic `30804a6`, later post-A02 expectation fix `92bb7af`); real local collector/validator data + source endpoint; 18 tests PASS, `node --check`, schema 0 errors, 82 links resolve; headless Chrome desktop/mobile screenshots | live X-Plan/GitLab/Railway/Temporal/billing UNKNOWN; synthetic fixtures labeled; fresh local data at current HEAD yields honest states; `docs/architecture/V6-A10-CONSOLE-LIVE.md` |
+| V6-A11 Release BOM | `ses_d57fb1685ffeMIaTKrmJpyqKvR` | `f72b8b6` (+ map `e15224d`, overlay `3ad5827`); fresh 4 candidates from `53e20de`; populated 11-component BOM (4 extracted + 7 co-located slices); DB revision 2/9 migrations; exact pins acyclic; artifacts **11/11 PASS**, two-rebuild determinism PASS; `release/` files + `tools/platform_assemble.py` + 10 tests PASS | BOM validator rejects sole `INCOMPATIBLE_DATABASE_REVISION` (2 vs proposed matrix [44,45]); `LOCAL_CANDIDATE_ASSEMBLED / RELEASE_ADMISSION_NOT_GRANTED`; 7 co-located; runtime/live DB/coverage/qualification NOT_RUN; `docs/architecture/V6-A11-RELEASE-BOM.md` |
+| V6-A12 Final QA | `ses_d57d59aedffe7NIe2AYGgUKiEM` | `f776ec3` report at evaluated base `e15224d`; independent verdict **`NOT_QUALIFIED` / `GOVERNANCE_QUALIFICATION_NOT_ACHIEVED`**; 48-check matrix noted stale overlay/profile gaps at that SHA, BOM rejection, runtime/live/coverage gaps | Independent findings triggered post-integration fixes: profile/SOLID mapping, overlay refreshes, elimination of remaining dynamic loaders, SOLID digest, console test expectation; see post-integration rerun below; `docs/architecture/V6-A12-FINAL-QUALIFICATION.md` |
+
+#### Post-V6-A12 controller integration fixes (after evaluated `e15224d`)
+
+- `4556173` — removed remaining hidden dynamic loaders: `tools/xplan_reconcile.py` uses explicit
+  `tools.xplan_dry_run` import (stub-click retry), `factory/.../governance_context.py` uses explicit
+  `tools.prompt_library` package import with local AST fallback; aligned `architecture/profile.json`,
+  `.alphadev/manifest.json` hashes, architecture fixture profile and SOLID embedded profile module
+  mapping.
+- `35f8aea` — refreshed SOLID embedded baseline digest after profile mapping; `solid_governance`
+  library probe now PASS with 0 findings; `solid_compliance_percentage` stays null.
+- `3ad5827` / `df1a82d` — refreshed canon ownership overlay to 89 records with matching hashes;
+  `canon_registry validate/verify` PASS 89 records / 0 violations with PyYAML.
+- `92bb7af` — updated console real-repo expectations for zero-debt architecture/PASS SOLID; console
+  tests 18/18 PASS.
+- Post-integration harness rerun on clean `main` (`v6-final-post-integration-evidence-20261224/`):
+  - Governance 48-check: `NOT_QUALIFIED / INSUFFICIENT_EVIDENCE`, **local governance components PASS**,
+    **38 PASS / 1 FAIL / 6 NOT_RUN / 1 PARTIAL / 1 UNKNOWN / 1 BLOCKED**, 43/43 negative controls
+    rejected, 9 blockers; receipt sha256 `44abfe24…`.
+  - Architecture 41-check: `NOT_QUALIFIED / ARCHITECTURE_QUALIFICATION_NOT_ACHIEVED`, local component
+    PASS, **33 PASS / 0 FAIL / 4 NOT_RUN / 2 PARTIAL / 1 UNKNOWN / 1 BLOCKED**, 23/23 negative controls
+    rejected, 7 blockers; receipt sha256 `29c9237d…`.
+  - `module_architecture check`: PASS 106 modules / 180 edges / 0 cycles / 0 baseline / 0 new;
+    `architecture_governance` fixture + adopted profiles PASS 0 violations; `solid_governance` PASS
+    0 findings; `project_standard validate` PASS; `data_boundaries` static PASS; `canon_registry`
+    PASS 89; `test_platform_release` 10 PASS; no hidden dynamic loaders.
+
+#### Remaining V6 blockers / final verdict
+
+- **V6 complete locally but not operationally qualified.** Final status remains
+  `LOCAL_GOVERNANCE_COMPONENTS_PASS / FULL_ENGINEERING_QUALIFICATION_INSUFFICIENT_EVIDENCE`;
+  `CONTROLLED_OPERATIONAL_READY` **NOT ACHIEVED**; release admission **NOT GRANTED**.
+- Physical extraction: only 4/11 components extracted locally; 7 components (`core`, `context`,
+  `knowledge`, `quality`, `analytics`, `console`, `integrations`) remain co-located; no remote
+  GitLab repos/push/package publication/deploy.
+- Release BOM: real local candidate assembled with 11/11 artifact digest verification and
+  reproducibility; BOM validator still rejects sole `INCOMPATIBLE_DATABASE_REVISION` (AlphaDev DB
+  revision 2 vs proposed matrix [44,45]) until owner/controller compatibility decision; 7 co-located
+  components; admission NOT GRANTED.
+- Runtime EX-02: owner-authorized same-image redeploy/rebuild needed (deployment stale env key;
+  Temporal 0 pollers; Harness² SSH/Vault blocked); billing PRO ruled out. Live DB catalog/DSN and
+  migrations not authorized; X-Plan writes/custom fields/webhooks/Git/agent-run and 4Prime project
+  need owner approval; X2B-69/MR !449 unresolved.
+- Coverage/CI: collector passes 96.29/94.44 at prior SHA; full root coverage 71.57/64.47 FAIL and now
+  STALE vs current HEAD; Factory/X2B/4Prime coverage NOT_RUN; governance workflow file added but
+  hosted GitHub Actions not run/wired; CI ledgers fail due missing evidence.
+- Independent acceptance: QUAL-05..13 longitudinal/live-project qualification not run; SOLID
+  qualitative review completed only as bounded independent findings with major SRP/DIP/dynamic
+  architecture issues still to resolve; no real platform deployment or independent AD-08/QUAL-13
+  PASS; no claimed production acceptance.
+- Immediate next owner/engineering actions: reconcile release BOM DB matrix (AlphaDev revision 2);
+  extract remaining 7 components; authorize runtime redeploy and live DB/X-Plan scope; produce fresh
+  exact-SHA full coverage and wire CI; clear remaining SOLID qualitative findings; then run fresh
+  independent qualification and QUAL-05..13 on approved X2B/4Prime tasks.
