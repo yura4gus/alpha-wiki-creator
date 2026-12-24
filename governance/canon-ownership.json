@@ -110,7 +110,7 @@
         "tools/governance_qualification.py"
       ],
       "consumers_status": "EXPLICIT",
-      "content_sha256": "713b532f5e3df36d2cb80b0e0bfc17332a8a76f3507a99a0a85f2858ae240146",
+      "content_sha256": "f23461e45a4f1c151f67ea57361e4cc80562ef084ece00b90e2c5dec16b26cf4",
       "evidence_refs": [
         "architecture/module-boundaries.json#bounded_contexts.engineering_governance.owned_paths",
         "tools/module_architecture.py",
@@ -132,7 +132,7 @@
         "tools/governance_qualification.py"
       ],
       "consumers_status": "EXPLICIT",
-      "content_sha256": "800aa174d93bf1d887babd8900abecee892f84399823b936188974e1e7c6a729",
+      "content_sha256": "a70ff5e4d0558a41d0db0bb658b7c4a6c1a2eb177c84287cd3beabd5e0169f7a",
       "evidence_refs": [
         "architecture/module-boundaries.json#bounded_contexts.engineering_governance.owned_paths",
         "tools/module_architecture.py",
@@ -904,6 +904,24 @@
       "owner": "shared_contracts",
       "owner_status": "EXPLICIT",
       "source_path": "contracts/solid-engineering-policy.schema.json"
+    },
+    {
+      "source_path": "contracts/tool-decision.schema.json",
+      "content_sha256": "bf47533648e2112042941dcfd32270dc7488a8282ba4dcc6f2411b0b25402ac8",
+      "owner": "shared_contracts",
+      "owner_status": "EXPLICIT",
+      "consumers": [
+        "tools/tool_decisions.py",
+        "tests/unit/test_tool_decisions.py",
+        "governance/tool-decisions.json"
+      ],
+      "consumers_status": "EXPLICIT",
+      "evidence_refs": [
+        "architecture/module-boundaries.json#bounded_contexts.shared_contracts.owned_paths",
+        "tools/tool_decisions.py",
+        "tests/unit/test_tool_decisions.py"
+      ],
+      "rationale": "Shared tool decision schema consumed by validator/tests and decision register."
     },
     {
       "source_path": "contracts/xplan-sync.schema.json",
