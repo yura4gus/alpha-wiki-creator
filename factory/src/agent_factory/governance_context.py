@@ -406,23 +406,11 @@ def _version_from_doc(doc: Any, kind: str) -> str | None:
 
 
 def _load_prompt_library(plugin_root: Path | None):
+    """Use the explicit package import when available; otherwise local validators apply."""
     try:
         return importlib.import_module("tools.prompt_library")
     except Exception:
-        pass
-    if plugin_root is not None:
-        candidate = Path(plugin_root) / "tools" / "prompt_library.py"
-        if candidate.is_file():
-            try:
-                spec = importlib.util.spec_from_file_location(
-                    "_alpha_wiki_prompt_library_ctx", candidate)
-                if spec and spec.loader:
-                    module = importlib.util.module_from_spec(spec)
-                    spec.loader.exec_module(module)
-                    return module
-            except Exception:
-                return None
-    return None
+        return None
 
 
 def _extract_python_constant(source_text: str, selector: str) -> str:

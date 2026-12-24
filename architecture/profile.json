@@ -1,69 +1,138 @@
 {
+  "schema_version": "alphadev.engineering-architecture/1",
+  "record_type": "profile",
+  "profile": "utility",
+  "project_id": "alpha-wiki",
+  "repository_id": "alpha-wiki-creator",
+  "layers": {
+    "application": [
+      "tools/__init__.py",
+      "tools/_agentops.py",
+      "tools/_env.py",
+      "tools/_models.py",
+      "tools/architecture_governance.py",
+      "tools/architecture_qualification.py",
+      "tools/backlog.py",
+      "tools/canon_registry.py",
+      "tools/ci_governance.py",
+      "tools/claims_check.py",
+      "tools/classify.py",
+      "tools/context_continuity.py",
+      "tools/contracts_check.py",
+      "tools/contradiction_detector.py",
+      "tools/coverage_governance.py",
+      "tools/data_boundaries.py",
+      "tools/database_governance.py",
+      "tools/doctor.py",
+      "tools/document_governance_core.py",
+      "tools/document_maintenance.py",
+      "tools/document_primitives.py",
+      "tools/document_validation.py",
+      "tools/document_worker.py",
+      "tools/governance_data.py",
+      "tools/governance_qualification.py",
+      "tools/governance_store.py",
+      "tools/handoff.py",
+      "tools/ingest_pipeline.py",
+      "tools/init_audit.py",
+      "tools/lint.py",
+      "tools/module_architecture.py",
+      "tools/orchestrate.py",
+      "tools/platform_assemble.py",
+      "tools/project_audit.py",
+      "tools/project_standard.py",
+      "tools/prompt_library.py",
+      "tools/release_audit.py",
+      "tools/release_bom.py",
+      "tools/release_check.py",
+      "tools/render_dot.py",
+      "tools/render_html.py",
+      "tools/render_mermaid.py",
+      "tools/repo_extraction.py",
+      "tools/review.py",
+      "tools/rollup.py",
+      "tools/security.py",
+      "tools/solid_governance.py",
+      "tools/status.py",
+      "tools/wiki_engine.py",
+      "tools/wiki_search.py",
+      "tools/worktree_snapshot.py",
+      "tools/xplan_dry_run.py",
+      "tools/xplan_planner.py",
+      "tools/xplan_reconcile.py"
+    ],
+    "adapters": [
+      "factory/src/agent_factory/**"
+    ],
+    "composition": [
+      "scripts/**",
+      "tools/release_smoke.py"
+    ]
+  },
   "allowed_dependencies": {
+    "application": [],
     "adapters": [
       "application"
     ],
-    "application": [],
     "composition": [
       "application",
       "adapters"
     ]
   },
+  "forbidden_imports": [
+    {
+      "layer": "application",
+      "patterns": [
+        "sqlite3",
+        "psycopg*"
+      ],
+      "reason": "core Alpha-Wiki tools operate on local markdown and state files"
+    }
+  ],
+  "forbidden_boundaries": [
+    {
+      "from_layer": "application",
+      "to_layer": "adapters",
+      "reason": "core wiki tools must not depend on factory runtime code"
+    },
+    {
+      "from_layer": "adapters",
+      "to_layer": "composition",
+      "reason": "factory runtime must not depend on operational CLI scripts"
+    }
+  ],
   "cycles_policy": {
     "policy": "forbid",
     "scope": "module"
   },
   "domain_isolation": {
     "enabled": false,
-    "forbid_other_layers": true,
-    "forbidden_external": []
+    "forbidden_external": [],
+    "forbid_other_layers": true
   },
-  "enforcement_level": "blocking",
   "exceptions": [],
-  "forbidden_boundaries": [],
-  "forbidden_imports": [],
-  "layers": {
-    "adapters": [
-      "factory/**"
-    ],
-    "application": [
-      "tools/**"
-    ],
-    "composition": [
-      "scripts/**"
-    ]
-  },
-  "profile": "utility",
-  "project_id": "alpha-wiki",
-  "record_type": "profile",
-  "repository_id": "alpha-wiki-creator",
-  "schema_version": "alphadev.engineering-architecture/1",
   "validation_method": {
-    "exclude": [
-      ".git/**",
-      "node_modules/**",
-      "**/node_modules/**",
-      "**/__pycache__/**",
-      "**/.venv/**",
-      "**/dist/**",
-      "**/build/**",
-      "**/.next/**",
-      "**/coverage/**",
-      "tests/**",
-      "**/tests/**",
-      "**/*.test.*",
-      "**/*.spec.*"
-    ],
-    "ignore_type_only": false,
-    "import_roots": [
-      "."
-    ],
+    "name": "static-import-graph",
     "languages": [
       "python"
     ],
-    "name": "static-import-graph",
     "source_roots": [
-      "."
-    ]
-  }
+      "tools",
+      "scripts",
+      "factory/src"
+    ],
+    "exclude": [
+      "**/__pycache__/**",
+      "**/tests/**",
+      "**/*.test.*",
+      "**/.venv/**",
+      "**/node_modules/**"
+    ],
+    "import_roots": [
+      ".",
+      "factory/src"
+    ],
+    "ignore_type_only": false
+  },
+  "enforcement_level": "blocking"
 }

@@ -38,6 +38,7 @@
       "tools/lint.py",
       "tools/module_architecture.py",
       "tools/orchestrate.py",
+      "tools/platform_assemble.py",
       "tools/project_audit.py",
       "tools/project_standard.py",
       "tools/prompt_library.py",

@@ -728,14 +728,13 @@ def _evaluate_acceptance(binding: Mapping[str, Any]) -> tuple[dict[str, Any], li
 
 
 def _load_plan_transition():
-    """Load the existing planner unchanged; stub click only if absent."""
+    """Import the existing planner through its public module; stub click only if absent."""
     try:
         from tools.xplan_dry_run import plan_transition
         return plan_transition
     except ModuleNotFoundError as exc:
         if exc.name != "click":
             raise
-    path = Path(__file__).with_name("xplan_dry_run.py")
     stub = types.ModuleType("click")
 
     def _decorator(*args: Any, **kwargs: Any):
@@ -758,12 +757,8 @@ def _load_plan_transition():
     previous = sys.modules.get("click")
     sys.modules["click"] = stub
     try:
-        spec = importlib.util.spec_from_file_location("alphadev_xplan_dry_run_ref", path)
-        if spec is None or spec.loader is None:
-            raise XPlanReconcileError(f"cannot load existing planner {path}")
-        module = importlib.util.module_from_spec(spec)
-        spec.loader.exec_module(module)
-        return module.plan_transition
+        from tools.xplan_dry_run import plan_transition
+        return plan_transition
     finally:
         if previous is None:
             sys.modules.pop("click", None)

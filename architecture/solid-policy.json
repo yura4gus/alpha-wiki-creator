@@ -682,12 +682,14 @@
             "tools/document_worker.py",
             "tools/governance_data.py",
             "tools/governance_qualification.py",
+            "tools/governance_store.py",
             "tools/handoff.py",
             "tools/ingest_pipeline.py",
             "tools/init_audit.py",
             "tools/lint.py",
             "tools/module_architecture.py",
             "tools/orchestrate.py",
+            "tools/platform_assemble.py",
             "tools/project_audit.py",
             "tools/project_standard.py",
             "tools/prompt_library.py",
@@ -697,6 +699,7 @@
             "tools/render_dot.py",
             "tools/render_html.py",
             "tools/render_mermaid.py",
+            "tools/repo_extraction.py",
             "tools/review.py",
             "tools/rollup.py",
             "tools/security.py",
@@ -706,7 +709,8 @@
             "tools/wiki_search.py",
             "tools/worktree_snapshot.py",
             "tools/xplan_dry_run.py",
-            "tools/xplan_planner.py"
+            "tools/xplan_planner.py",
+            "tools/xplan_reconcile.py"
           ],
           "ports": [
             "ports/**",
