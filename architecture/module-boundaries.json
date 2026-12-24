@@ -579,7 +579,8 @@
       "owned_module_patterns": [
         "scripts.operator_dashboard",
         "scripts.alphadev_analytics",
-        "tools.governance_data"
+        "tools.governance_data",
+        "tools.governance_store"
       ],
       "owned_paths": [
         "scripts/operator_dashboard.py",
