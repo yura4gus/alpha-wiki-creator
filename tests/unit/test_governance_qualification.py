@@ -285,7 +285,7 @@ class QualificationRunTests(unittest.TestCase):
         self.assertEqual(prof["details"]["findings"], [])
         self.assertTrue(self.receipt["project_profile"]["alphadev_yaml_present"])
         self.assertTrue(self.receipt["project_profile"]["manifest_present"])
-        self.assertTrue(self.receipt["project_profile"]["real_repo_adopted"])
+        self.assertTrue(self.receipt["project_profile"]["adoption_applied"])
         self.assertTrue(self.receipt["project_profile"]["fixture_public_web_seo_verified"])
         # Database replay facts.
         replay = checks["database.data_boundaries_replay"]

@@ -1407,7 +1407,7 @@ class GovernanceQualificationHarness:
                 f"validate exit={v_proc.returncode} status={(v_receipt or {}).get('status')} findings={codes}; "
                 f"render-context exit={rc_proc.returncode}"
             )
-        self.project_profile["real_repo_adopted"] = adopted_ok
+        self.project_profile["adoption_applied"] = adopted_ok
         self.add_check(
             "project_profile.real_repo",
             "AlphaDev repository project profile resolution reports real adoption/validation state honestly",
@@ -5154,7 +5154,7 @@ class GovernanceQualificationHarness:
             ) else "FAIL_LOCAL",
             "project_standard": (
                 "PASS_LOCAL/REAL_ADOPTED"
-                if self.project_profile.get("real_repo_adopted")
+                if self.project_profile.get("adoption_applied")
                 else "PASS_LOCAL/MISSING_REAL_ADOPTION"
             ) if self.project_profile.get("fixture_public_web_seo_verified") else "FAIL_LOCAL",
             "database_governance": "PASS_LOCAL" if all(
