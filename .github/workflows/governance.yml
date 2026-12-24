@@ -1,0 +1,374 @@
+name: governance
+
+# Additive AlphaDev CI engineering governance gates (AD-03-CI V4 / V6-A05).
+# Mirrors ci/governance-gates.gitlab-ci.yml logical jobs (Fast MR, Full QA,
+# Release) using tools/ci_governance.py and existing validators. Existing
+# plugin-ci/pages lanes remain authoritative and unchanged; this workflow adds
+# no deployment job, environment, duplicate deployment route, secret or token.
+on:
+  pull_request:
+  push:
+    branches: [main]
+    tags:
+      - 'v*'
+      - 'alphadev-release-*'
+  schedule:
+    - cron: '0 3 * * 1'
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: governance-${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: true
+
+env:
+  PYTHONDONTWRITEBYTECODE: '1'
+  PIPELINE_ID: github-${{ github.run_id }}-${{ github.run_attempt }}
+
+jobs:
+  collect-evidence:
+    name: collect exact-SHA governance evidence
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+      - name: checkout exact candidate commit
+        uses: actions/checkout@v4
+        with:
+          ref: ${{ github.event.pull_request.head.sha || github.sha }}
+          fetch-depth: 0
+          persist-credentials: false
+      - name: set up Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - name: install locked dev dependencies
+        run: |
+          python -m pip install --disable-pip-version-check uv
+          uv sync --dev --locked
+      - name: collect native coverage and real validator receipts
+        env:
+          CANDIDATE_SHA: ${{ github.event.pull_request.head.sha || github.sha }}
+          BASELINE_SHA: ${{ github.event.pull_request.base.sha || vars.ALPHADEV_CI_GOVERNANCE_BASELINE_SHA || '' }}
+          EVIDENCE_DIR: ${{ runner.temp }}/governance-evidence
+        run: |
+          set -euo pipefail
+          mkdir -p "$EVIDENCE_DIR"
+          OBSERVED_AT="$(date -u +%Y-%m-%dT%H:%M:%SZ)"
+          printf '%s\n' "$OBSERVED_AT" > "$EVIDENCE_DIR/observed-at.txt"
+
+          # Run the real project test suite with native coverage.py. A failing
+          # test run is recorded honestly in evidence and fails the profile
+          # job after its ledger has been written.
+          set +e
+          uv run python -m coverage run --branch --source=tools,scripts --omit='tests/*' -m pytest -q
+          TEST_RC=$?
+          set -e
+          printf '%s\n' "$TEST_RC" > "$EVIDENCE_DIR/test-exit-code.txt"
+
+          set +e
+          uv run python -m coverage json -o "$EVIDENCE_DIR/coverage.json"
+          COVERAGE_ARGS=(
+            --report "$EVIDENCE_DIR/coverage.json"
+            --project-id alpha-wiki-creator
+            --repository-id alpha-wiki-creator
+            --source-sha "$CANDIDATE_SHA"
+            --pipeline-id "$PIPELINE_ID"
+            --test-suite pytest-full
+            --observed-at "$OBSERVED_AT"
+            --output "$EVIDENCE_DIR/coverage-receipt.json"
+          )
+          if [ -n "${BASELINE_SHA:-}" ] && git cat-file -e "${BASELINE_SHA}^{commit}" 2>/dev/null; then
+            git diff "$BASELINE_SHA" "$CANDIDATE_SHA" -- tools scripts > "$EVIDENCE_DIR/changed-source.diff" || true
+            if [ -s "$EVIDENCE_DIR/changed-source.diff" ]; then
+              COVERAGE_ARGS+=(--unified-diff "$EVIDENCE_DIR/changed-source.diff")
+            fi
+          fi
+          uv run python -m tools.coverage_governance "${COVERAGE_ARGS[@]}"
+          set -e
+
+          CANON_ARGS=(
+            validate
+            --repo .
+            --project-id alpha-wiki-creator
+            --repository-id alpha-wiki-creator
+            --observed-at "$OBSERVED_AT"
+          )
+          if [ -n "${BASELINE_SHA:-}" ] && git cat-file -e "${BASELINE_SHA}^{commit}" 2>/dev/null; then
+            CANON_ARGS+=(--baseline-sha "$BASELINE_SHA")
+          fi
+          ARCH_ARGS=(
+            validate
+            --repo .
+            --observed-at "$OBSERVED_AT"
+            --out "$EVIDENCE_DIR/architecture.json"
+          )
+          if [ -f architecture/profile.json ]; then
+            ARCH_ARGS+=(--profile architecture/profile.json)
+          else
+            ARCH_ARGS+=(--profile tests/fixtures/architecture_governance/alphadev-profile.json)
+          fi
+          if [ -n "${BASELINE_SHA:-}" ] && git cat-file -e "${BASELINE_SHA}^{commit}" 2>/dev/null; then
+            ARCH_ARGS+=(--baseline-sha "$BASELINE_SHA")
+          fi
+          DB_BASELINE="${BASELINE_SHA:-$CANDIDATE_SHA}"
+          set +e
+          uv run python -m tools.canon_registry "${CANON_ARGS[@]}" > "$EVIDENCE_DIR/canon.json"
+          uv run python -m tools.module_architecture check \
+            --root . \
+            --policy architecture/module-boundaries.json \
+            --baseline architecture/dependency-baseline.json \
+            --observed-at "$OBSERVED_AT" \
+            --json \
+            --receipt-out "$EVIDENCE_DIR/module.json" > /dev/null
+          uv run python -m tools.architecture_governance "${ARCH_ARGS[@]}" > /dev/null
+          uv run python -m tools.data_boundaries validate \
+            --root . \
+            --source-sha "$CANDIDATE_SHA" \
+            --baseline-sha "$DB_BASELINE" \
+            --output "$EVIDENCE_DIR/data-boundaries.json" > /dev/null
+          set -e
+
+          TEST_RC="$TEST_RC" \
+          OBSERVED_AT="$OBSERVED_AT" \
+          CANDIDATE_SHA="$CANDIDATE_SHA" \
+          BASELINE_SHA="${BASELINE_SHA:-}" \
+          EVIDENCE_DIR="$EVIDENCE_DIR" \
+          uv run python - <<'PY'
+          import json
+          import os
+          from pathlib import Path
+
+          status = "PASS" if os.environ["TEST_RC"] == "0" else "FAIL"
+          payload = {
+              "schema": "alphadev.ci-evidence/1",
+              "gate_id": "targeted-tests",
+              "status": status,
+              "source_sha": os.environ["CANDIDATE_SHA"],
+              "observed_at_utc": os.environ["OBSERVED_AT"],
+              "environment": "ci",
+              "evidence_refs": ["governance-evidence/coverage-receipt.json"],
+              "checks": [
+                  {
+                      "id": "pytest-full",
+                      "status": status,
+                      "exit_code": int(os.environ["TEST_RC"]),
+                  }
+              ],
+          }
+          if os.environ.get("BASELINE_SHA"):
+              payload["baseline_sha"] = os.environ["BASELINE_SHA"]
+          Path(os.environ["EVIDENCE_DIR"], "targeted-tests.json").write_text(
+              json.dumps(payload, indent=2, sort_keys=True) + "\n",
+              encoding="utf-8",
+          )
+          PY
+      - name: upload governance evidence
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: governance-evidence
+          path: ${{ runner.temp }}/governance-evidence
+          if-no-files-found: error
+          retention-days: 7
+
+  governance-fast-mr:
+    name: "governance:fast-mr"
+    needs: collect-evidence
+    if: github.event_name == 'pull_request'
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - name: checkout exact candidate commit
+        uses: actions/checkout@v4
+        with:
+          ref: ${{ github.event.pull_request.head.sha }}
+          fetch-depth: 0
+          persist-credentials: false
+      - name: set up Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - name: download governance evidence
+        uses: actions/download-artifact@v4
+        with:
+          name: governance-evidence
+          path: ${{ runner.temp }}/governance-evidence
+      - name: evaluate Fast MR governance ledger
+        env:
+          CANDIDATE_SHA: ${{ github.event.pull_request.head.sha }}
+          BASELINE_SHA: ${{ github.event.pull_request.base.sha }}
+          EVIDENCE_DIR: ${{ runner.temp }}/governance-evidence
+        run: |
+          set -euo pipefail
+          mkdir -p governance-ledgers
+          OBSERVED_AT="$(cat "$EVIDENCE_DIR/observed-at.txt")"
+          ARGS=(
+            --repo-root .
+            --profile fast-mr
+            --environment ci
+            --baseline-sha "$BASELINE_SHA"
+            --candidate-sha "$CANDIDATE_SHA"
+            --observed-at "$OBSERVED_AT"
+            --evidence "$EVIDENCE_DIR"
+            --output governance-ledgers/fast-mr-ledger.json
+          )
+          if [ -f ci/governance-gates.json ]; then
+            ARGS+=(--config ci/governance-gates.json)
+          fi
+          set +e
+          python3 -m tools.ci_governance evaluate "${ARGS[@]}"
+          EVAL_RC=$?
+          set -e
+          TEST_RC="$(cat "$EVIDENCE_DIR/test-exit-code.txt" 2>/dev/null || echo 1)"
+          if [ "$EVAL_RC" -ne 0 ] || [ "$TEST_RC" -ne 0 ]; then
+            exit 1
+          fi
+      - name: upload Fast MR ledger
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: governance-fast-mr-ledger
+          path: governance-ledgers/fast-mr-ledger.json
+          if-no-files-found: warn
+          retention-days: 7
+
+  governance-full-qa:
+    name: "governance:full-qa"
+    needs: collect-evidence
+    if: github.event_name != 'pull_request'
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - name: checkout exact candidate commit
+        uses: actions/checkout@v4
+        with:
+          ref: ${{ github.sha }}
+          fetch-depth: 0
+          persist-credentials: false
+      - name: set up Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - name: download governance evidence
+        uses: actions/download-artifact@v4
+        with:
+          name: governance-evidence
+          path: ${{ runner.temp }}/governance-evidence
+      - name: evaluate Full QA governance ledger
+        env:
+          CANDIDATE_SHA: ${{ github.sha }}
+          BASELINE_SHA: ${{ vars.ALPHADEV_CI_GOVERNANCE_BASELINE_SHA || '' }}
+          EVIDENCE_DIR: ${{ runner.temp }}/governance-evidence
+        run: |
+          set -euo pipefail
+          mkdir -p governance-ledgers
+          OBSERVED_AT="$(cat "$EVIDENCE_DIR/observed-at.txt")"
+          ARGS=(
+            --repo-root .
+            --profile full-qa
+            --environment ci
+            --candidate-sha "$CANDIDATE_SHA"
+            --observed-at "$OBSERVED_AT"
+            --evidence "$EVIDENCE_DIR"
+            --output governance-ledgers/full-qa-ledger.json
+          )
+          if [ -n "${BASELINE_SHA:-}" ] && git cat-file -e "${BASELINE_SHA}^{commit}" 2>/dev/null; then
+            ARGS+=(--baseline-sha "$BASELINE_SHA")
+          fi
+          if [ -f ci/governance-gates.json ]; then
+            ARGS+=(--config ci/governance-gates.json)
+          fi
+          set +e
+          python3 -m tools.ci_governance evaluate "${ARGS[@]}"
+          EVAL_RC=$?
+          set -e
+          TEST_RC="$(cat "$EVIDENCE_DIR/test-exit-code.txt" 2>/dev/null || echo 1)"
+          if [ "$EVAL_RC" -ne 0 ] || [ "$TEST_RC" -ne 0 ]; then
+            exit 1
+          fi
+      - name: upload Full QA ledger
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: governance-full-qa-ledger
+          path: governance-ledgers/full-qa-ledger.json
+          if-no-files-found: warn
+          retention-days: 7
+
+  governance-release:
+    name: "governance:release"
+    needs: [collect-evidence, governance-full-qa]
+    if: ${{ always() && github.event_name == 'push' && (startsWith(github.ref, 'refs/tags/v') || startsWith(github.ref, 'refs/tags/alphadev-release-')) }}
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - name: checkout exact candidate commit
+        uses: actions/checkout@v4
+        with:
+          ref: ${{ github.sha }}
+          fetch-depth: 0
+          persist-credentials: false
+      - name: set up Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - name: download governance evidence
+        uses: actions/download-artifact@v4
+        with:
+          name: governance-evidence
+          path: ${{ runner.temp }}/governance-evidence
+      - name: download prior Full QA ledger when present
+        continue-on-error: true
+        uses: actions/download-artifact@v4
+        with:
+          name: governance-full-qa-ledger
+          path: governance-ledgers
+      - name: evaluate Release governance ledger
+        env:
+          CANDIDATE_SHA: ${{ github.sha }}
+          BASELINE_SHA: ${{ vars.ALPHADEV_CI_GOVERNANCE_BASELINE_SHA || '' }}
+          EVIDENCE_DIR: ${{ runner.temp }}/governance-evidence
+        run: |
+          set -euo pipefail
+          mkdir -p governance-ledgers
+          OBSERVED_AT="$(cat "$EVIDENCE_DIR/observed-at.txt")"
+          ARGS=(
+            --repo-root .
+            --profile release
+            --environment ci
+            --candidate-sha "$CANDIDATE_SHA"
+            --observed-at "$OBSERVED_AT"
+            --evidence "$EVIDENCE_DIR"
+            --output governance-ledgers/release-ledger.json
+          )
+          if [ -n "${BASELINE_SHA:-}" ] && git cat-file -e "${BASELINE_SHA}^{commit}" 2>/dev/null; then
+            ARGS+=(--baseline-sha "$BASELINE_SHA")
+          fi
+          if [ -f ci/governance-gates.json ]; then
+            ARGS+=(--config ci/governance-gates.json)
+          fi
+          # Reuse valid same-SHA prior ledgers only when environment and input
+          # digests match; changed inputs require rerun or fail closed.
+          for ledger in governance-ledgers/fast-mr-ledger.json governance-ledgers/full-qa-ledger.json; do
+            if [ -f "$ledger" ]; then
+              ARGS+=(--prior-ledger "$ledger")
+            fi
+          done
+          set +e
+          python3 -m tools.ci_governance evaluate "${ARGS[@]}"
+          EVAL_RC=$?
+          set -e
+          TEST_RC="$(cat "$EVIDENCE_DIR/test-exit-code.txt" 2>/dev/null || echo 1)"
+          if [ "$EVAL_RC" -ne 0 ] || [ "$TEST_RC" -ne 0 ]; then
+            exit 1
+          fi
+      - name: upload Release ledger
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: governance-release-ledger
+          path: governance-ledgers/release-ledger.json
+          if-no-files-found: warn
+          retention-days: 7
