@@ -1,0 +1,372 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://alpha-wiki.local/contracts/platform-integration.schema.json",
+  "title": "AlphaDev Platform Release Integration Receipt (V6-A11)",
+  "description": "Machine contract for local first-wave AlphaDev platform candidate integration evidence. It binds exact source/component SHAs, artifact digests, dependency pins, database migration revision, contract pins, executed local checks, reproducibility results and an explicit controlled-release admission decision. A receipt is local evidence only: it never claims platform acceptance, CI/Stage/Production qualification, remote repository creation, publication or production readiness.",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "schema",
+    "receipt_id",
+    "release_id",
+    "status",
+    "verdict",
+    "admission_decision",
+    "admission_reasons",
+    "source_repository",
+    "source_sha",
+    "source_branch",
+    "candidate_sha",
+    "platform_metadata_sha",
+    "contract_version",
+    "database",
+    "components",
+    "compatibility",
+    "checks",
+    "failures",
+    "not_run",
+    "bom_validation",
+    "reproducibility",
+    "observed_at",
+    "scope",
+    "claims"
+  ],
+  "properties": {
+    "schema": { "const": "alphadev.platform-integration/1" },
+    "receipt_id": { "type": "string", "minLength": 1 },
+    "release_id": { "type": "string", "minLength": 1, "pattern": "^[A-Za-z0-9][A-Za-z0-9._-]*$" },
+    "status": { "enum": ["PASS", "PARTIAL", "FAIL", "NOT_RUN", "UNKNOWN"] },
+    "verdict": {
+      "enum": [
+        "LOCAL_CANDIDATE_ASSEMBLED",
+        "LOCAL_CANDIDATE_PARTIAL",
+        "REJECTED",
+        "NOT_RUN"
+      ]
+    },
+    "admission_decision": {
+      "enum": [
+        "LOCAL_CANDIDATE_ASSEMBLED / RELEASE_ADMISSION_NOT_GRANTED",
+        "RELEASE_ADMISSION_GRANTED"
+      ]
+    },
+    "admission_reasons": { "type": "array", "items": { "type": "string", "minLength": 1 } },
+    "source_repository": { "type": "string", "minLength": 1 },
+    "source_sha": { "$ref": "#/$defs/sha40" },
+    "source_branch": { "oneOf": [{ "type": "null" }, { "type": "string", "minLength": 1 }] },
+    "candidate_sha": { "$ref": "#/$defs/sha40" },
+    "platform_metadata_sha": { "oneOf": [{ "type": "null" }, { "$ref": "#/$defs/sha40" }] },
+    "contract_version": { "$ref": "#/$defs/semver" },
+    "database": { "$ref": "#/$defs/database" },
+    "components": {
+      "type": "object",
+      "propertyNames": {
+        "enum": [
+          "contracts",
+          "core",
+          "governance",
+          "agent_factory",
+          "context",
+          "knowledge",
+          "quality",
+          "analytics",
+          "console",
+          "integrations",
+          "platform"
+        ]
+      },
+      "additionalProperties": { "$ref": "#/$defs/component" }
+    },
+    "compatibility": { "$ref": "#/$defs/compatibility" },
+    "checks": { "type": "array", "items": { "$ref": "#/$defs/check" } },
+    "failures": { "type": "array", "items": { "$ref": "#/$defs/failure" } },
+    "not_run": { "type": "array", "items": { "$ref": "#/$defs/not_run" } },
+    "bom_validation": { "$ref": "#/$defs/bom_validation" },
+    "reproducibility": { "$ref": "#/$defs/reproducibility" },
+    "observed_at": { "type": "string", "pattern": "^\\d{4}-\\d{2}-\\d{2}T\\d{2}:\\d{2}:\\d{2}Z$" },
+    "scope": { "type": "string", "minLength": 1 },
+    "claims": { "$ref": "#/$defs/claims" }
+  },
+  "$defs": {
+    "sha40": { "type": "string", "pattern": "^[0-9a-f]{40}$" },
+    "sha256_digest": { "type": "string", "pattern": "^sha256:[0-9a-f]{64}$" },
+    "sha256_hex": { "type": "string", "pattern": "^[0-9a-f]{64}$" },
+    "semver": {
+      "type": "string",
+      "pattern": "^(0|[1-9][0-9]*)\\.(0|[1-9][0-9]*)\\.(0|[1-9][0-9]*)(?:-[0-9A-Za-z-]+(?:\\.[0-9A-Za-z-]+)*)?(?:\\+[0-9A-Za-z-]+(?:\\.[0-9A-Za-z-]+)*)?$"
+    },
+    "exact_pin": {
+      "type": "string",
+      "pattern": "^==(0|[1-9][0-9]*)\\.(0|[1-9][0-9]*)\\.(0|[1-9][0-9]*)$"
+    },
+    "safe_path": {
+      "type": "string",
+      "minLength": 1,
+      "pattern": "^(?!/)(?!.*(?:^|/)\\.\\.(?:/|$))[A-Za-z0-9._@+/-]+$"
+    },
+    "component": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "component",
+        "version",
+        "git_sha",
+        "artifact_file",
+        "artifact_digest",
+        "artifact_size_bytes",
+        "co_located",
+        "source_paths",
+        "dependencies",
+        "contract_pin"
+      ],
+      "properties": {
+        "component": {
+          "enum": [
+            "contracts",
+            "core",
+            "governance",
+            "agent_factory",
+            "context",
+            "knowledge",
+            "quality",
+            "analytics",
+            "console",
+            "integrations",
+            "platform"
+          ]
+        },
+        "version": { "$ref": "#/$defs/semver" },
+        "git_sha": { "$ref": "#/$defs/sha40" },
+        "artifact_file": { "$ref": "#/$defs/safe_path" },
+        "artifact_digest": { "$ref": "#/$defs/sha256_digest" },
+        "artifact_size_bytes": { "type": "integer", "minimum": 1 },
+        "co_located": { "type": "boolean" },
+        "source_paths": { "type": "array", "minItems": 1, "items": { "$ref": "#/$defs/safe_path" } },
+        "dependencies": {
+          "type": "object",
+          "propertyNames": {
+            "enum": [
+              "contracts",
+              "core",
+              "governance",
+              "agent_factory",
+              "context",
+              "knowledge",
+              "quality",
+              "analytics",
+              "console",
+              "integrations",
+              "platform"
+            ]
+          },
+          "additionalProperties": { "$ref": "#/$defs/exact_pin" }
+        },
+        "contract_pin": {
+          "oneOf": [
+            { "type": "null" },
+            {
+              "type": "object",
+              "additionalProperties": false,
+              "required": [
+                "contract_version",
+                "contracts_git_sha",
+                "contracts_artifact_digest",
+                "required_schema_count",
+                "verified"
+              ],
+              "properties": {
+                "contract_version": { "$ref": "#/$defs/semver" },
+                "contracts_git_sha": { "$ref": "#/$defs/sha40" },
+                "contracts_artifact_digest": { "$ref": "#/$defs/sha256_digest" },
+                "required_schema_count": { "type": "integer", "minimum": 1 },
+                "verified": { "type": "boolean" }
+              }
+            }
+          ]
+        }
+      }
+    },
+    "database_migration": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["path", "module", "version", "sha256"],
+      "properties": {
+        "path": { "type": "string", "minLength": 1 },
+        "module": { "type": "string", "minLength": 1 },
+        "version": { "type": "integer", "minimum": 1 },
+        "sha256": { "$ref": "#/$defs/sha256_digest" }
+      }
+    },
+    "database": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "revision",
+        "migration_file_count",
+        "latest_migration",
+        "migrations",
+        "ownership_sha256",
+        "validator_matrix_supported",
+        "validator_matrix_allowed",
+        "note"
+      ],
+      "properties": {
+        "revision": { "type": "integer", "minimum": 1 },
+        "migration_file_count": { "type": "integer", "minimum": 1 },
+        "latest_migration": { "type": "string", "minLength": 1 },
+        "migrations": { "type": "array", "minItems": 1, "items": { "$ref": "#/$defs/database_migration" } },
+        "ownership_sha256": { "$ref": "#/$defs/sha256_digest" },
+        "validator_matrix_supported": { "type": "boolean" },
+        "validator_matrix_allowed": {
+          "type": "array",
+          "items": { "type": "integer", "minimum": 1 }
+        },
+        "note": { "type": "string", "minLength": 1 }
+      }
+    },
+    "compatibility": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "contract_version",
+        "contract_range",
+        "database_revision",
+        "database_revision_supported_by_bom_validator",
+        "dependency_graph_acyclic",
+        "dependency_pins_exact",
+        "contract_pins_verified",
+        "co_located_components"
+      ],
+      "properties": {
+        "contract_version": { "$ref": "#/$defs/semver" },
+        "contract_range": { "type": "string", "minLength": 1 },
+        "database_revision": { "type": "integer", "minimum": 1 },
+        "database_revision_supported_by_bom_validator": { "type": "boolean" },
+        "dependency_graph_acyclic": { "type": "boolean" },
+        "dependency_pins_exact": { "type": "boolean" },
+        "contract_pins_verified": { "type": "boolean" },
+        "co_located_components": {
+          "type": "array",
+          "items": {
+            "enum": [
+              "core",
+              "governance",
+              "agent_factory",
+              "context",
+              "knowledge",
+              "quality",
+              "analytics",
+              "console",
+              "integrations",
+              "contracts",
+              "platform"
+            ]
+          }
+        }
+      }
+    },
+    "check": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["id", "scope", "status", "command", "detail"],
+      "properties": {
+        "id": { "type": "string", "minLength": 1 },
+        "scope": { "type": "string", "minLength": 1 },
+        "status": { "enum": ["PASS", "FAIL", "PARTIAL", "NOT_RUN", "UNKNOWN"] },
+        "command": { "oneOf": [{ "type": "null" }, { "type": "string", "minLength": 1 }] },
+        "detail": { "type": "string" }
+      }
+    },
+    "failure": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["id", "message"],
+      "properties": {
+        "id": { "type": "string", "minLength": 1 },
+        "message": { "type": "string", "minLength": 1 }
+      }
+    },
+    "not_run": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["id", "reason"],
+      "properties": {
+        "id": { "type": "string", "minLength": 1 },
+        "reason": { "type": "string", "minLength": 1 }
+      }
+    },
+    "bom_validation": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "mode",
+        "status",
+        "verdict",
+        "receipt_sha256",
+        "finding_codes",
+        "artifact_verification",
+        "artifact_checks_passed",
+        "artifact_checks_total"
+      ],
+      "properties": {
+        "mode": { "enum": ["draft", "release_candidate"] },
+        "status": { "enum": ["PASS", "FAIL", "NOT_RUN"] },
+        "verdict": { "type": "string", "minLength": 1 },
+        "receipt_sha256": { "oneOf": [{ "type": "null" }, { "$ref": "#/$defs/sha256_hex" }] },
+        "finding_codes": { "type": "array", "items": { "type": "string", "minLength": 1 } },
+        "artifact_verification": { "enum": ["PASS", "PARTIAL", "FAIL", "NOT_RUN"] },
+        "artifact_checks_passed": { "type": "integer", "minimum": 0 },
+        "artifact_checks_total": { "type": "integer", "minimum": 0 }
+      }
+    },
+    "reproducibility": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["method", "rebuild_count", "all_artifacts_identical", "artifact_digests"],
+      "properties": {
+        "method": { "type": "string", "minLength": 1 },
+        "rebuild_count": { "type": "integer", "minimum": 1 },
+        "all_artifacts_identical": { "type": "boolean" },
+        "artifact_digests": {
+          "type": "object",
+          "propertyNames": {
+            "enum": [
+              "contracts",
+              "core",
+              "governance",
+              "agent_factory",
+              "context",
+              "knowledge",
+              "quality",
+              "analytics",
+              "console",
+              "integrations",
+              "platform"
+            ]
+          },
+          "additionalProperties": { "$ref": "#/$defs/sha256_digest" }
+        }
+      }
+    },
+    "claims": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "remote_repository_created",
+        "remote_push_performed",
+        "package_published",
+        "platform_release_qualified",
+        "production_ready",
+        "note"
+      ],
+      "properties": {
+        "remote_repository_created": { "const": false },
+        "remote_push_performed": { "const": false },
+        "package_published": { "const": false },
+        "platform_release_qualified": { "const": false },
+        "production_ready": { "const": false },
+        "note": { "type": "string", "minLength": 1 }
+      }
+    }
+  }
+}

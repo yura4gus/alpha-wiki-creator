@@ -1,0 +1,677 @@
+{
+  "admission_decision": "LOCAL_CANDIDATE_ASSEMBLED / RELEASE_ADMISSION_NOT_GRANTED",
+  "admission_reasons": [
+    "7 components remain co-located in alpha-wiki-creator without independent repositories/artifacts: core, context, knowledge, quality, analytics, console, integrations",
+    "external/runtime/qualification evidence NOT_RUN: runtime EX-02, live DB catalog, full coverage/QUAL-13, independent acceptance, remote publication",
+    "existing release_bom proposed database matrix [44, 45] rejects actual migration revision 2 (through 0002); owner/controller reconciliation required",
+    "claims/platform release acceptance is never inferred from local component tests or artifacts"
+  ],
+  "bom_validation": {
+    "artifact_checks_passed": 11,
+    "artifact_checks_total": 11,
+    "artifact_verification": "PASS",
+    "finding_codes": [
+      "INCOMPATIBLE_DATABASE_REVISION"
+    ],
+    "mode": "draft",
+    "receipt_sha256": "9b6771f1cd14d0c45aa8730da01cc11227e75fef08b42f218ea5325b308d04ee",
+    "status": "FAIL",
+    "verdict": "REJECTED"
+  },
+  "candidate_sha": "87917eef51ebf3bcab28ffc366002a55d54098f5",
+  "checks": [
+    {
+      "command": "sha256 of local artifacts under --artifact-root",
+      "detail": "11/11 artifact digests match BOM",
+      "id": "artifact_digests",
+      "scope": "artifacts",
+      "status": "PASS"
+    },
+    {
+      "command": "two offline rebuilds per component into fresh temporary directories",
+      "detail": "11/11 artifacts reproducible across two independent rebuilds and identical to BOM digests",
+      "id": "artifact_reproducibility",
+      "scope": "artifacts",
+      "status": "PASS"
+    },
+    {
+      "command": "python3 -m tools.release_bom validate --bom <candidate> --mode draft --artifact-root <artifacts>",
+      "detail": "release_bom validation FAIL (REJECTED): INCOMPATIBLE_DATABASE_REVISION: database_revision 2 is outside supported matrix [44, 45]",
+      "id": "bom_validation",
+      "scope": "release-bom",
+      "status": "PARTIAL"
+    },
+    {
+      "command": "git remote/for-each-ref/status/fsck + old source tip absence",
+      "detail": "extracted candidates clean, local-only candidate branch and zero unreachable objects",
+      "id": "candidate_git_hygiene",
+      "scope": "components",
+      "status": "PASS"
+    },
+    {
+      "command": "git rev-parse HEAD + BOM component git_sha",
+      "detail": "11 component SHAs bound to exact commits",
+      "id": "component_git_shas",
+      "scope": "components",
+      "status": "PASS"
+    },
+    {
+      "command": null,
+      "detail": "7/11 components remain co-located in alpha-wiki-creator: core, context, knowledge, quality, analytics, console, integrations",
+      "id": "component_isolation",
+      "scope": "components",
+      "status": "PARTIAL"
+    },
+    {
+      "command": "python3 -m unittest tests/test_extraction_layout.py -q",
+      "detail": "exit=0; Ran 3 tests OK",
+      "id": "component_test.agent_factory",
+      "scope": "agent_factory",
+      "status": "PASS"
+    },
+    {
+      "command": null,
+      "detail": "co-located component has no independent extracted test entrypoint in this wave",
+      "id": "component_test.analytics",
+      "scope": "analytics",
+      "status": "NOT_RUN"
+    },
+    {
+      "command": null,
+      "detail": "co-located component has no independent extracted test entrypoint in this wave",
+      "id": "component_test.console",
+      "scope": "console",
+      "status": "NOT_RUN"
+    },
+    {
+      "command": null,
+      "detail": "co-located component has no independent extracted test entrypoint in this wave",
+      "id": "component_test.context",
+      "scope": "context",
+      "status": "NOT_RUN"
+    },
+    {
+      "command": "./run-tests.sh",
+      "detail": "exit=0; Ran 4 tests OK",
+      "id": "component_test.contracts",
+      "scope": "contracts",
+      "status": "PASS"
+    },
+    {
+      "command": null,
+      "detail": "co-located component has no independent extracted test entrypoint in this wave",
+      "id": "component_test.core",
+      "scope": "core",
+      "status": "NOT_RUN"
+    },
+    {
+      "command": "./scripts/run_governance_tests.sh",
+      "detail": "exit=0; Ran 139 tests OK (skipped=1)",
+      "id": "component_test.governance",
+      "scope": "governance",
+      "status": "PASS"
+    },
+    {
+      "command": null,
+      "detail": "co-located component has no independent extracted test entrypoint in this wave",
+      "id": "component_test.integrations",
+      "scope": "integrations",
+      "status": "NOT_RUN"
+    },
+    {
+      "command": null,
+      "detail": "co-located component has no independent extracted test entrypoint in this wave",
+      "id": "component_test.knowledge",
+      "scope": "knowledge",
+      "status": "NOT_RUN"
+    },
+    {
+      "command": "./scripts/run_platform_tests.sh",
+      "detail": "exit=0; Ran 26 tests OK (skipped=1)",
+      "id": "component_test.platform",
+      "scope": "platform",
+      "status": "PASS"
+    },
+    {
+      "command": null,
+      "detail": "co-located component has no independent extracted test entrypoint in this wave",
+      "id": "component_test.quality",
+      "scope": "quality",
+      "status": "NOT_RUN"
+    },
+    {
+      "command": "contracts/VERSION + component pyproject.toml + source pyproject.toml",
+      "detail": "all eleven component versions match package metadata and BOM",
+      "id": "component_versions",
+      "scope": "components",
+      "status": "PASS"
+    },
+    {
+      "command": "component contracts.pin.json required_schemas vs extracted alphadev-contracts schemas",
+      "detail": "verified platform/governance/agent_factory contract pins against contracts 1.0.0, git 047b09df8785",
+      "id": "contract_pins",
+      "scope": "contracts",
+      "status": "PASS"
+    },
+    {
+      "command": "alphadev release-bom matrix >=1.0.0 <2.0.0",
+      "detail": "contract_version=1.0.0; contracts component version=1.0.0",
+      "id": "contract_version_compatibility",
+      "scope": "compatibility",
+      "status": "PASS"
+    },
+    {
+      "command": "database/alphadev ownership.json + module migrations through 0002",
+      "detail": "revision 2; 9 migrations; latest=database/alphadev/analytics/migrations/0002_governance_read_model.sql; governance candidate migration files match source digests",
+      "id": "database_migrations",
+      "scope": "database",
+      "status": "PASS"
+    },
+    {
+      "command": "exact ==X.Y.Z component pins + cycle check",
+      "detail": "11 components, exact pins, acyclic",
+      "id": "dependency_graph",
+      "scope": "compatibility",
+      "status": "PASS"
+    },
+    {
+      "command": "git cat-file -e 53e20de9f85f3313f8a805ceca89bd032d95464f^{commit}",
+      "detail": "source alpha-wiki-creator commit present: 53e20de9f85f3313f8a805ceca89bd032d95464f",
+      "id": "source_sha_binding",
+      "scope": "source",
+      "status": "PASS"
+    }
+  ],
+  "claims": {
+    "note": "Local offline candidate assembly and integration verification only; no network, remote repository, push, registry publication, deployment or production action performed.",
+    "package_published": false,
+    "platform_release_qualified": false,
+    "production_ready": false,
+    "remote_push_performed": false,
+    "remote_repository_created": false
+  },
+  "compatibility": {
+    "co_located_components": [
+      "core",
+      "context",
+      "knowledge",
+      "quality",
+      "analytics",
+      "console",
+      "integrations"
+    ],
+    "contract_pins_verified": true,
+    "contract_range": ">=1.0.0 <2.0.0",
+    "contract_version": "1.0.0",
+    "database_revision": 2,
+    "database_revision_supported_by_bom_validator": false,
+    "dependency_graph_acyclic": true,
+    "dependency_pins_exact": true
+  },
+  "components": {
+    "agent_factory": {
+      "artifact_digest": "sha256:3a55c88e1e7da29bf2b2a12a900a3fe9a18cd48b58f5986685d354b06d34c0b3",
+      "artifact_file": "agent_factory.tar.gz",
+      "artifact_size_bytes": 323030,
+      "co_located": false,
+      "component": "agent_factory",
+      "contract_pin": {
+        "contract_version": "1.0.0",
+        "contracts_artifact_digest": "sha256:b21308c7154e150c561e3bf0b45ab1f67eec9a0eab0ade7740f6d3c1d6d72174",
+        "contracts_git_sha": "047b09df8785b81d849058b2c003a58452bd90d3",
+        "required_schema_count": 1,
+        "verified": true
+      },
+      "dependencies": {
+        "contracts": "==1.0.0"
+      },
+      "git_sha": "4720ebbc05fa3f1d4d226cffdf05b7b322c42d0a",
+      "source_paths": [
+        "factory"
+      ],
+      "version": "0.1.0"
+    },
+    "analytics": {
+      "artifact_digest": "sha256:10cdaf00e253504557940003b219ec255ef0df4ef5c32d2ca644b4ea9fa7fa15",
+      "artifact_file": "analytics.tar.gz",
+      "artifact_size_bytes": 165024,
+      "co_located": true,
+      "component": "analytics",
+      "contract_pin": null,
+      "dependencies": {
+        "contracts": "==1.0.0"
+      },
+      "git_sha": "53e20de9f85f3313f8a805ceca89bd032d95464f",
+      "source_paths": [
+        "scripts/alphadev_analytics.py",
+        "scripts/operator_dashboard.py",
+        "tools/governance_data.py",
+        "tools/governance_store.py",
+        "tests/unit/test_alphadev_analytics.py",
+        "tests/unit/test_operator_dashboard.py",
+        "tests/unit/test_governance_data.py",
+        "tests/unit/test_governance_store.py"
+      ],
+      "version": "0.8.2"
+    },
+    "console": {
+      "artifact_digest": "sha256:8ca46d28cb3050b7d50a49b5e700dc0631a58f3af2c0a3c0e8b423b8bc61508a",
+      "artifact_file": "console.tar.gz",
+      "artifact_size_bytes": 152200,
+      "co_located": true,
+      "component": "console",
+      "contract_pin": null,
+      "dependencies": {
+        "analytics": "==0.8.2",
+        "contracts": "==1.0.0"
+      },
+      "git_sha": "53e20de9f85f3313f8a805ceca89bd032d95464f",
+      "source_paths": [
+        "console",
+        "scripts/alphadev_console.py",
+        "tests/unit/test_alphadev_console.py",
+        "docs/operations/CONTROL_CENTER.md",
+        "docs/operations/CONTROL_CENTER_MVP.md"
+      ],
+      "version": "0.8.2"
+    },
+    "context": {
+      "artifact_digest": "sha256:f5b8f8b22a646c71e26b17dd2ceebd63668c49520309d15b69343a2b1c0cede9",
+      "artifact_file": "context.tar.gz",
+      "artifact_size_bytes": 57136,
+      "co_located": true,
+      "component": "context",
+      "contract_pin": null,
+      "dependencies": {
+        "contracts": "==1.0.0",
+        "knowledge": "==0.8.2"
+      },
+      "git_sha": "53e20de9f85f3313f8a805ceca89bd032d95464f",
+      "source_paths": [
+        "tools/wiki_engine.py",
+        "tools/wiki_search.py",
+        "tools/status.py",
+        "tools/ingest_pipeline.py",
+        "tools/lint.py",
+        "tools/doctor.py",
+        "tools/render_dot.py",
+        "tools/render_html.py",
+        "tools/render_mermaid.py",
+        "tools/orchestrate.py",
+        "tools/handoff.py",
+        "tools/prompt_library.py",
+        "tools/worktree_snapshot.py",
+        "tools/_agentops.py",
+        "scripts/bootstrap.py",
+        "scripts/bootstrap_cli.py",
+        "scripts/install_codex.py",
+        "scripts/install_opencode.py",
+        "scripts/add_entity_type.py",
+        "scripts/interview.py",
+        ".alpha-wiki"
+      ],
+      "version": "0.8.2"
+    },
+    "contracts": {
+      "artifact_digest": "sha256:b21308c7154e150c561e3bf0b45ab1f67eec9a0eab0ade7740f6d3c1d6d72174",
+      "artifact_file": "contracts.tar.gz",
+      "artifact_size_bytes": 59881,
+      "co_located": false,
+      "component": "contracts",
+      "contract_pin": null,
+      "dependencies": {},
+      "git_sha": "047b09df8785b81d849058b2c003a58452bd90d3",
+      "source_paths": [
+        "contracts"
+      ],
+      "version": "1.0.0"
+    },
+    "core": {
+      "artifact_digest": "sha256:d619a6f66732643de8becd02f14fdccd7865b8cd053884a2ff4eb73b99561e72",
+      "artifact_file": "core.tar.gz",
+      "artifact_size_bytes": 1790,
+      "co_located": true,
+      "component": "core",
+      "contract_pin": null,
+      "dependencies": {
+        "contracts": "==1.0.0"
+      },
+      "git_sha": "53e20de9f85f3313f8a805ceca89bd032d95464f",
+      "source_paths": [
+        "tools/__init__.py",
+        "tools/_models.py",
+        "tools/classify.py",
+        "scripts/__init__.py",
+        "tests/__init__.py",
+        "tests/conftest.py"
+      ],
+      "version": "0.8.2"
+    },
+    "governance": {
+      "artifact_digest": "sha256:3b086d317388704b7523058bd3b9de0b58fc5fa00bc5be24d00fb29f99268b5d",
+      "artifact_file": "governance.tar.gz",
+      "artifact_size_bytes": 372335,
+      "co_located": false,
+      "component": "governance",
+      "contract_pin": {
+        "contract_version": "1.0.0",
+        "contracts_artifact_digest": "sha256:b21308c7154e150c561e3bf0b45ab1f67eec9a0eab0ade7740f6d3c1d6d72174",
+        "contracts_git_sha": "047b09df8785b81d849058b2c003a58452bd90d3",
+        "required_schema_count": 20,
+        "verified": true
+      },
+      "dependencies": {
+        "contracts": "==1.0.0"
+      },
+      "git_sha": "4f13648ea10218cde0a62a303db206d0f77f0137",
+      "source_paths": [
+        "tools/__init__.py",
+        "tools/architecture_governance.py",
+        "tools/canon_registry.py",
+        "tools/database_governance.py",
+        "tools/data_boundaries.py",
+        "tools/coverage_governance.py",
+        "tools/module_architecture.py",
+        "tools/solid_governance.py",
+        "tools/ci_governance.py",
+        "architecture",
+        "database/alphadev",
+        "docs/architecture/AD-01-DATA-BOUNDARIES.md",
+        "ci/governance-gates.gitlab-ci.yml",
+        "tests/__init__.py",
+        "tests/unit/__init__.py",
+        "tests/unit/test_architecture_governance.py",
+        "tests/unit/test_canon_registry.py",
+        "tests/unit/test_database_governance.py",
+        "tests/unit/test_data_boundaries.py",
+        "tests/unit/test_coverage_governance.py",
+        "tests/unit/test_module_architecture.py",
+        "tests/unit/test_solid_governance.py",
+        "tests/unit/test_ci_governance.py",
+        "tests/fixtures/architecture_governance",
+        "tests/fixtures/canon_registry",
+        "tests/fixtures/database_governance",
+        "tests/fixtures/data_boundaries",
+        "tests/fixtures/coverage_governance",
+        "tests/fixtures/module_architecture",
+        "tests/fixtures/solid_governance",
+        "tests/fixtures/ci_governance",
+        "tests/fixtures/release_bom"
+      ],
+      "version": "0.1.0"
+    },
+    "integrations": {
+      "artifact_digest": "sha256:567b578c014619584a985d95d540bd5043fb158de94c284e5cf4f5aa93e3fcac",
+      "artifact_file": "integrations.tar.gz",
+      "artifact_size_bytes": 5856,
+      "co_located": true,
+      "component": "integrations",
+      "contract_pin": null,
+      "dependencies": {
+        "contracts": "==1.0.0"
+      },
+      "git_sha": "53e20de9f85f3313f8a805ceca89bd032d95464f",
+      "source_paths": [
+        "tools/_env.py",
+        "tools/xplan_dry_run.py",
+        "scripts/harness2_alpha_wiki.py",
+        "scripts/openflowkit_pilot.py",
+        "scripts/openflowkit_smoke.sh"
+      ],
+      "version": "0.8.2"
+    },
+    "knowledge": {
+      "artifact_digest": "sha256:7159dd3d771672a988d6a094391fc4b983c87fa5c23034257542efaf30173c67",
+      "artifact_file": "knowledge.tar.gz",
+      "artifact_size_bytes": 175722,
+      "co_located": true,
+      "component": "knowledge",
+      "contract_pin": null,
+      "dependencies": {
+        "contracts": "==1.0.0"
+      },
+      "git_sha": "53e20de9f85f3313f8a805ceca89bd032d95464f",
+      "source_paths": [
+        "skills",
+        "commands",
+        "references",
+        "assets",
+        ".claude-plugin",
+        ".codex-plugin",
+        ".claude",
+        ".codex",
+        "wiki",
+        "raw",
+        "README.md",
+        "CHANGELOG.md",
+        "LICENSE",
+        "pyproject.toml",
+        "uv.lock"
+      ],
+      "version": "0.8.2"
+    },
+    "platform": {
+      "artifact_digest": "sha256:8c34db96a469b540c5c437f30e996e49c46a0d829d89e9a457a8b2925058d12b",
+      "artifact_file": "platform.tar.gz",
+      "artifact_size_bytes": 43889,
+      "co_located": false,
+      "component": "platform",
+      "contract_pin": {
+        "contract_version": "1.0.0",
+        "contracts_artifact_digest": "sha256:b21308c7154e150c561e3bf0b45ab1f67eec9a0eab0ade7740f6d3c1d6d72174",
+        "contracts_git_sha": "047b09df8785b81d849058b2c003a58452bd90d3",
+        "required_schema_count": 3,
+        "verified": true
+      },
+      "dependencies": {
+        "agent_factory": "==0.1.0",
+        "analytics": "==0.8.2",
+        "console": "==0.8.2",
+        "context": "==0.8.2",
+        "contracts": "==1.0.0",
+        "core": "==0.8.2",
+        "governance": "==0.1.0",
+        "integrations": "==0.8.2",
+        "knowledge": "==0.8.2",
+        "quality": "==0.8.2"
+      },
+      "git_sha": "87917eef51ebf3bcab28ffc366002a55d54098f5",
+      "source_paths": [
+        "tools/__init__.py",
+        "tools/release_bom.py",
+        "tests/__init__.py",
+        "tests/unit/__init__.py",
+        "tests/unit/test_release_bom.py",
+        "tests/fixtures/release_bom",
+        "docs/architecture/AD-03-MULTIREPO.md"
+      ],
+      "version": "0.1.0"
+    },
+    "quality": {
+      "artifact_digest": "sha256:5aa03b801c9d13fcd732a29b1f3accb8aaedcf64d6533b46c42aaee50f47683b",
+      "artifact_file": "quality.tar.gz",
+      "artifact_size_bytes": 37647,
+      "co_located": true,
+      "component": "quality",
+      "contract_pin": null,
+      "dependencies": {
+        "contracts": "==1.0.0",
+        "governance": "==0.1.0"
+      },
+      "git_sha": "53e20de9f85f3313f8a805ceca89bd032d95464f",
+      "source_paths": [
+        "tools/release_audit.py",
+        "tools/release_check.py",
+        "tools/release_smoke.py",
+        "tests/unit/test_release_audit.py",
+        "tests/unit/test_release_guardrails.py",
+        "tests/unit/test_release_smoke.py",
+        "tests/unit/test_audit_docs.py",
+        "tests/unit/test_coverage_governance_v6.py",
+        "docs/operations/QUALITY_METRICS.md",
+        "docs/operations/BENCHMARK_PROTOCOL.md",
+        "docs/operations/LONGITUDINAL_BENCHMARK.md",
+        "docs/operations/BENCHMARK_RESULTS_X2B-69.md"
+      ],
+      "version": "0.8.2"
+    }
+  },
+  "contract_version": "1.0.0",
+  "database": {
+    "latest_migration": "database/alphadev/analytics/migrations/0002_governance_read_model.sql",
+    "migration_file_count": 9,
+    "migrations": [
+      {
+        "module": "core",
+        "path": "database/alphadev/core/migrations/0001_init.sql",
+        "sha256": "sha256:0082061a7ea00cfe081209fd79db260964cb59e667177c0449599d9fbf2f2fd8",
+        "version": 1
+      },
+      {
+        "module": "governance",
+        "path": "database/alphadev/governance/migrations/0001_init.sql",
+        "sha256": "sha256:dbd7a586dbc000c3787085858022bb287e7abdb9217c9229246bb689d72064f8",
+        "version": 1
+      },
+      {
+        "module": "factory",
+        "path": "database/alphadev/factory/migrations/0001_init.sql",
+        "sha256": "sha256:25a2d7274511d3111d9c18722af532f751fdfcc48c5395d265e250405d78b6c7",
+        "version": 1
+      },
+      {
+        "module": "context",
+        "path": "database/alphadev/context/migrations/0001_init.sql",
+        "sha256": "sha256:ff49a3b4fdbd3d1f8c01381048bd21b8290d60337c993eccb3283c3ad07f56cb",
+        "version": 1
+      },
+      {
+        "module": "knowledge",
+        "path": "database/alphadev/knowledge/migrations/0001_init.sql",
+        "sha256": "sha256:ab8be3e9be955355416267e25001916cb50ab79918e4c97d64d3e00823ca8b7e",
+        "version": 1
+      },
+      {
+        "module": "quality",
+        "path": "database/alphadev/quality/migrations/0001_init.sql",
+        "sha256": "sha256:eace4a6e9b5a05593739670c4814bf9d5bfad3681fd5827fcf3e9e235f53695f",
+        "version": 1
+      },
+      {
+        "module": "analytics",
+        "path": "database/alphadev/analytics/migrations/0001_init.sql",
+        "sha256": "sha256:74154a6e13e2dfbb6645e1841ed3ceeca5a6591890d4d49cc06679e98b4c9c87",
+        "version": 1
+      },
+      {
+        "module": "analytics",
+        "path": "database/alphadev/analytics/migrations/0002_governance_read_model.sql",
+        "sha256": "sha256:9557bebb3f2b02ee5fc232ae46efa61c6776ce51be32d6dd4d13cb823f4dc09d",
+        "version": 2
+      },
+      {
+        "module": "integrations",
+        "path": "database/alphadev/integrations/migrations/0001_init.sql",
+        "sha256": "sha256:2a9bd1a7dd544bd977a2ed925f248f49c2215f0b6498d696a9940a290a7a2b20",
+        "version": 1
+      }
+    ],
+    "note": "AlphaDev database/alphadev migration set verified through database/alphadev/analytics/migrations/0002_governance_read_model.sql (revision 2); existing release_bom compatibility matrix allows [44, 45] and was not edited by this task.",
+    "ownership_sha256": "sha256:d85843f36f4f3408b6b1fbe0c1418f8de719e0abb837295b7f4f3e777e304cb6",
+    "revision": 2,
+    "validator_matrix_allowed": [
+      44,
+      45
+    ],
+    "validator_matrix_supported": false
+  },
+  "failures": [
+    {
+      "id": "BOM_VALIDATOR_INCOMPATIBLE_DATABASE_REVISION",
+      "message": "database_revision 2 is outside release_bom proposed matrix [44, 45]; actual migration set through 0002 is verified separately"
+    }
+  ],
+  "not_run": [
+    {
+      "id": "component_test.analytics",
+      "reason": "co-located component has no independent extracted test entrypoint in this wave"
+    },
+    {
+      "id": "component_test.console",
+      "reason": "co-located component has no independent extracted test entrypoint in this wave"
+    },
+    {
+      "id": "component_test.context",
+      "reason": "co-located component has no independent extracted test entrypoint in this wave"
+    },
+    {
+      "id": "component_test.core",
+      "reason": "co-located component has no independent extracted test entrypoint in this wave"
+    },
+    {
+      "id": "component_test.integrations",
+      "reason": "co-located component has no independent extracted test entrypoint in this wave"
+    },
+    {
+      "id": "component_test.knowledge",
+      "reason": "co-located component has no independent extracted test entrypoint in this wave"
+    },
+    {
+      "id": "component_test.quality",
+      "reason": "co-located component has no independent extracted test entrypoint in this wave"
+    },
+    {
+      "id": "factory_full_offline_sync",
+      "reason": "factory offline frozen sync failed: lock-pinned temporalio==1.36.1 wheel absent from offline cache; full harness/Temporal tests NOT_RUN"
+    },
+    {
+      "id": "full_project_coverage",
+      "reason": "real full-project native coverage and QUAL-05..13 qualification evidence not produced/verified in this local wave"
+    },
+    {
+      "id": "independent_acceptance",
+      "reason": "independent AD-08 review/acceptance and QUAL-13 evidence absent"
+    },
+    {
+      "id": "live_database_catalog",
+      "reason": "no owner-authorized DSN; live PostgreSQL catalog/migration application NOT_RUN (disposable local evidence only)"
+    },
+    {
+      "id": "remote_publication",
+      "reason": "no remote repositories, pushes, packages/artifacts registry publication or deployment performed"
+    },
+    {
+      "id": "runtime_qualification",
+      "reason": "runtime EX-02 polling/runtime acceptance unavailable; no Temporal/Railway execution performed"
+    }
+  ],
+  "observed_at": "2026-12-24T00:00:00Z",
+  "platform_metadata_sha": null,
+  "receipt_id": "alphadev-v6-a11-local-candidate-2026.12.24",
+  "release_id": "alphadev-v6-a11-local-candidate-2026.12.24",
+  "reproducibility": {
+    "all_artifacts_identical": true,
+    "artifact_digests": {
+      "agent_factory": "sha256:3a55c88e1e7da29bf2b2a12a900a3fe9a18cd48b58f5986685d354b06d34c0b3",
+      "analytics": "sha256:10cdaf00e253504557940003b219ec255ef0df4ef5c32d2ca644b4ea9fa7fa15",
+      "console": "sha256:8ca46d28cb3050b7d50a49b5e700dc0631a58f3af2c0a3c0e8b423b8bc61508a",
+      "context": "sha256:f5b8f8b22a646c71e26b17dd2ceebd63668c49520309d15b69343a2b1c0cede9",
+      "contracts": "sha256:b21308c7154e150c561e3bf0b45ab1f67eec9a0eab0ade7740f6d3c1d6d72174",
+      "core": "sha256:d619a6f66732643de8becd02f14fdccd7865b8cd053884a2ff4eb73b99561e72",
+      "governance": "sha256:3b086d317388704b7523058bd3b9de0b58fc5fa00bc5be24d00fb29f99268b5d",
+      "integrations": "sha256:567b578c014619584a985d95d540bd5043fb158de94c284e5cf4f5aa93e3fcac",
+      "knowledge": "sha256:7159dd3d771672a988d6a094391fc4b983c87fa5c23034257542efaf30173c67",
+      "platform": "sha256:8c34db96a469b540c5c437f30e996e49c46a0d829d89e9a457a8b2925058d12b",
+      "quality": "sha256:5aa03b801c9d13fcd732a29b1f3accb8aaedcf64d6533b46c42aaee50f47683b"
+    },
+    "method": "two independent offline rebuilds per component into fresh temporary directories (repo_extraction.build_artifact for extracted candidates; deterministic git archive path slices for co-located components)",
+    "rebuild_count": 2
+  },
+  "schema": "alphadev.platform-integration/1",
+  "scope": "Local candidate assembly/integration evidence only; not platform acceptance, CI/Stage/Production qualification, deployment approval or production readiness.",
+  "source_branch": "codex/v6-a11-release-bom-20261224",
+  "source_repository": "alpha-wiki-creator",
+  "source_sha": "53e20de9f85f3313f8a805ceca89bd032d95464f",
+  "status": "PARTIAL",
+  "verdict": "LOCAL_CANDIDATE_ASSEMBLED"
+}
