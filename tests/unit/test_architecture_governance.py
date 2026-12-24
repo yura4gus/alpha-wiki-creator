@@ -636,9 +636,9 @@ class ArchitectureGovernanceTests(unittest.TestCase):
         self.assertEqual(first, second)
         self.assertEqual(status_before, status_after)
         self.assertEqual(first["source_sha"], actual_sha)
-        self.assertNotEqual(first["status"], "NOT_RUN")
-        self.assertNotEqual(first["status"], "UNKNOWN")
-        self.assertIn(first["status"], ag.STATUSES)
+        self.assertEqual(first["status"], "PASS")
+        self.assertEqual(first["violations"], [])
+        self.assertEqual(first["details"]["cycles"], [])
         details = first["details"]
         self.assertGreaterEqual(details["file_count"], 60)
         self.assertGreaterEqual(details["edge_count"], 100)

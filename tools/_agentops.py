@@ -10,7 +10,7 @@ from typing import Any, Iterable
 import yaml
 import click
 
-from tools.wiki_engine import parse_page
+from tools.document_primitives import parse_page
 
 
 AGENTOPS_VERSION = "0.2"

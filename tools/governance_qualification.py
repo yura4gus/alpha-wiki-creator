@@ -87,14 +87,7 @@ REQUIRED_COMMITS: tuple[tuple[str, str], ...] = (
     ("base_main_wave2", BASE_BRANCH_COMMIT),
 )
 
-EXPECTED_BASELINE_KEYS: tuple[str, ...] = (
-    "cycle:context|alpha_wiki_knowledge,engineering_governance",
-    "cycle:module|tools.document_maintenance,tools.document_worker",
-    "edge|tools._agentops->tools.wiki_engine|FORBIDDEN_CROSS_CONTEXT",
-    "edge|tools.document_maintenance->tools._models|FORBIDDEN_CROSS_CONTEXT",
-    "edge|tools.document_maintenance->tools.lint|FORBIDDEN_CROSS_CONTEXT",
-    "edge|tools.document_maintenance->tools.wiki_engine|FORBIDDEN_CROSS_CONTEXT",
-)
+EXPECTED_BASELINE_KEYS: tuple[str, ...] = ()
 
 PIPELINE_ONLY_BASIS = {"pipeline", "ci_pipeline", "test_counts"}
 NON_INDEPENDENT_BASIS = {"docs", "folder_names", "repo_count"}
@@ -2228,7 +2221,7 @@ class GovernanceQualificationHarness:
             },
         )
 
-        # Real AlphaDev baseline FAIL with existing debt.
+        # Real AlphaDev repository validation (zero-debt baseline).
         proc, cmd, receipt = self._run_arch(
             ".",
             f"{fixtures}/alphadev-profile.json",
@@ -2241,13 +2234,13 @@ class GovernanceQualificationHarness:
         status = str((receipt or {}).get("status", "UNKNOWN"))
         self.add_check(
             "architecture.alphadev_baseline",
-            "Real AlphaDev repository architecture validation still FAILs with existing debt",
+            "Real AlphaDev repository architecture validation passes with zero violations",
             "architecture",
             "state",
-            "FAIL" if status == "FAIL" else status if status in ("PASS", "PARTIAL", "NOT_RUN", "UNKNOWN", "BLOCKED") else "UNKNOWN",
+            status if status in ("PASS", "FAIL", "PARTIAL", "NOT_RUN", "UNKNOWN", "BLOCKED") else "UNKNOWN",
             detail=(
                 f"AlphaDev profile validation status={status}; {len(violations)} violations "
-                f"({', '.join(codes) or 'none'}) paths={paths}; existing debt is not architecture compliance"
+                f"({', '.join(codes) or 'none'}) paths={paths}; zero-debt baseline is not platform qualification"
             ),
             command=cmd,
             exit_code=proc.returncode,
@@ -2353,20 +2346,34 @@ class GovernanceQualificationHarness:
         observed_set = set(violation_keys)
         missing_expected = sorted(set(expected) - observed_set)
         extra_keys = sorted(observed_set - set(expected))
-        baseline_present_ok = not missing_expected and len(expected) == 6
+        baseline_keys = sorted(
+            str(item.get("key")) for item in baseline_doc.get("baseline_violations", [])
+        )
+        baseline_present_ok = (
+            len(expected) == 0
+            and not missing_expected
+            and not extra_keys
+            and not baseline_keys
+            and not observed_set
+        )
         self.add_check(
             "module_architecture.baseline_debt",
-            "Measured module graph exposes all 6 expected baseline dependency findings",
+            "Measured module graph confirms a zero-debt architecture baseline",
             "architecture",
             "state",
             "PASS" if baseline_present_ok else "FAIL",
             detail=(
-                f"baseline findings 6/6 visible: module cycle document_maintenance<->document_worker, "
-                f"context cycle alpha_wiki_knowledge<->engineering_governance, 4 forbidden edges; "
+                f"zero baseline findings and zero current violations; "
                 f"inventory={summary.get('module_count')} modules/{summary.get('module_edge_count')} edges/"
-                f"{summary.get('violation_count')} violations"
+                f"{summary.get('violation_count')} violations, "
+                f"{summary.get('module_cycle_count')} module cycles, "
+                f"{summary.get('context_cycle_count')} context cycles"
                 if baseline_present_ok
-                else f"missing baseline findings: {missing_expected}"
+                else (
+                    f"architecture debt present: current violations={violation_keys}; "
+                    f"missing_baseline_findings={missing_expected}; extra_findings={extra_keys}; "
+                    f"baseline_declared_count={len(baseline_keys)}"
+                )
             ),
             command=inv_cmd,
             exit_code=inv_proc.returncode,
@@ -2377,6 +2384,7 @@ class GovernanceQualificationHarness:
                 "observed_keys": violation_keys,
                 "missing_baseline_keys": missing_expected,
                 "extra_keys": extra_keys,
+                "baseline_declared_count": len(baseline_keys),
             },
         )
 
@@ -2417,10 +2425,11 @@ class GovernanceQualificationHarness:
             "state",
             "PASS" if ratchet_ok else "FAIL",
             detail=(
-                "ratchet PASS: baseline 6 existing findings, 0 new violations"
+                f"ratchet PASS: {comparison.get('baseline_violation_count', 0)} baseline findings, "
+                f"{comparison.get('current_violation_count', 0)} current violations, 0 new violations"
                 if ratchet_ok
                 else (
-                    "baseline 6 existing findings remain visible; 0 new findings in existing code; "
+                    "baseline findings remain visible; 0 new findings in existing code; "
                     "1 new UNMAPPED_MODULE for newly added tools.governance_qualification.py pending "
                     "orchestrator boundary registration (raw ratchet exit 1; policy not edited by independent QA)"
                     if self_only
@@ -2441,23 +2450,27 @@ class GovernanceQualificationHarness:
                 "self_harness_mapped": self_mapped,
                 "self_harness_unmapped_pending_integration": self_only,
                 "note": (
-                    "The harness module is registered in module policy and the baseline was refreshed after "
-                    "integration; ratchet PASS keeps the 6 baseline findings visible with 0 new violations."
+                    "The harness module is registered in module policy and the zero-debt baseline is "
+                    "enforced; ratchet PASS reports 0 baseline findings and 0 new violations."
                     if self_mapped and ratchet_ok
                     else "At base 909fd24 before adding this harness tool the ratchet was PASS with "
-                    "baseline 6 existing findings / 0 new across 96 modules; the only new finding was "
-                    "this task's unmapped tool module until orchestrator registration."
+                    "baseline findings visible / 0 new; the only new finding was this task's unmapped "
+                    "tool module until orchestrator registration."
                 ),
             },
         )
 
-        # Hidden dynamic loader scan.
+        # Hidden dynamic loader scan: detect file-path loader regression.
         xplan_path = self.root / "factory" / "src" / "agent_factory" / "xplan.py"
         dynamic: list[dict[str, Any]] = []
         if xplan_path.is_file():
             lines = xplan_path.read_text(encoding="utf-8").splitlines()
             line_no = next(
-                (idx for idx, line in enumerate(lines, start=1) if "spec_from_file_location" in line),
+                (
+                    idx
+                    for idx, line in enumerate(lines, start=1)
+                    if "spec_from_file_location" in line or "exec_module(" in line
+                ),
                 None,
             )
             if line_no is not None:
@@ -2473,7 +2486,7 @@ class GovernanceQualificationHarness:
                         "target_module": "tools.xplan_dry_run",
                         "path": "factory/src/agent_factory/xplan.py",
                         "line": line_no,
-                        "mechanism": "importlib.util.spec_from_file_location file-path load",
+                        "mechanism": "dynamic module file-path load",
                         "registered_static_edge": bool(static_edge),
                         "severity": "high",
                     }
@@ -2485,8 +2498,8 @@ class GovernanceQualificationHarness:
             "state",
             "PARTIAL" if dynamic else "PASS",
             detail=(
-                "factory/src/agent_factory/xplan.py:_planner loads tools/xplan_dry_run.py by file path via "
-                "importlib.util.spec_from_file_location; static module graph has no edge"
+                "factory/src/agent_factory/xplan.py contains a dynamic file-path module loader; "
+                "static module graph has no edge"
                 if dynamic
                 else "no hidden dynamic loader matched"
             ),
@@ -4737,35 +4750,6 @@ class GovernanceQualificationHarness:
                 "evidence_refs": ["docs/operations/QUALITY_METRICS.md", "EXTERNAL-EVIDENCE:v4-ad-06-coverage-evidence-20261223/alpha-wiki-coverage-governance-module.coverage-receipt.json"],
             },
             {
-                "id": "ARCH-DEBT-01",
-                "title": "Existing architecture/module dependency debt remains (6 baseline findings; validator FAIL)",
-                "category": "architecture",
-                "status": "FAIL",
-                "detail": (
-                    "module_architecture measures 6 baseline findings (module cycle document_maintenance<->"
-                    "document_worker, context cycle alpha_wiki_knowledge<->engineering_governance, 4 forbidden "
-                    "governance→wiki edges); architecture_governance real repo still FAILs with 5 violations "
-                    "(2 circular + 3 forbidden application→scripts imports). Ratchet is not compliance."
-                ),
-                "required_action": "Architecture Lead: reduce baselined debt via approved refactor wave; keep policy/ratchet enforced; no exception hides debt.",
-                "owner": "Architecture Lead",
-                "evidence_refs": ["architecture/dependency-baseline.json", "docs/architecture/AD-01-MODULAR.md"],
-            },
-            {
-                "id": "ARCH-DEBT-02",
-                "title": "Hidden dynamic loader outside static module graph",
-                "category": "architecture",
-                "status": "FAIL",
-                "detail": (
-                    "factory/src/agent_factory/xplan.py loads tools/xplan_dry_run.py by file path via "
-                    "importlib.util.spec_from_file_location; static graph has no agent_factory.xplan → "
-                    "tools.xplan_dry_run edge, blocking safe repository extraction."
-                ),
-                "required_action": "Architecture Lead/AD-04: replace dynamic path load with explicit port/contract or registered boundary before extraction.",
-                "owner": "Architecture Lead",
-                "evidence_refs": ["factory/src/agent_factory/xplan.py", "docs/architecture/AD-01-MODULAR.md"],
-            },
-            {
                 "id": "DB-LIVE-01",
                 "title": "Live/reproduced DB catalog and migration application not verified",
                 "category": "database",
@@ -4868,6 +4852,60 @@ class GovernanceQualificationHarness:
                 "evidence_refs": ["docs/operations/READINESS_GATES.md", "docs/operations/ENGINEERING_BACKLOG.md", "docs/operations/QUALITY_METRICS.md"],
             },
         ]
+        arch_checks = {
+            c.get("id"): c
+            for c in self.checks
+            if c.get("id") in {
+                "architecture.alphadev_baseline",
+                "module_architecture.baseline_debt",
+                "module_architecture.ratchet",
+            }
+        }
+        dep = self.dependency_analysis or {}
+        after = dep.get("after", {}) if isinstance(dep, Mapping) else {}
+        debt_present = bool(
+            int(after.get("violation_count", 0)) > 0
+            or int(after.get("module_cycle_count", 0)) > 0
+            or int(after.get("context_cycle_count", 0)) > 0
+            or dep.get("new_violation_keys", [])
+            or dep.get("missing_baseline_debt_keys", [])
+            or any(c.get("status") != "PASS" for c in arch_checks.values())
+        )
+        if debt_present:
+            blockers.append(
+                {
+                    "id": "ARCH-DEBT-01",
+                    "title": "Existing architecture/module dependency debt remains (validator FAIL)",
+                    "category": "architecture",
+                    "status": "FAIL",
+                    "detail": (
+                        f"module_architecture reports {after.get('violation_count', 'UNKNOWN')} current violations, "
+                        f"{after.get('module_cycle_count', 'UNKNOWN')} module cycles and "
+                        f"{after.get('context_cycle_count', 'UNKNOWN')} context cycles; "
+                        "architecture_governance real repo must PASS with zero violations. Ratchet is not compliance."
+                    ),
+                    "required_action": "Architecture Lead: eliminate remaining debt via approved refactor; keep policy/ratchet enforced; no exception hides debt.",
+                    "owner": "Architecture Lead",
+                    "evidence_refs": ["architecture/dependency-baseline.json", "docs/architecture/AD-01-MODULAR.md"],
+                }
+            )
+        dynamic_coupling = list(dep.get("dynamic_coupling", []) or [])
+        if dynamic_coupling:
+            blockers.append(
+                {
+                    "id": "ARCH-DEBT-02",
+                    "title": "Hidden dynamic loader outside static module graph",
+                    "category": "architecture",
+                    "status": "FAIL",
+                    "detail": (
+                        f"{len(dynamic_coupling)} hidden dynamic loader(s) detected; static graph does not "
+                        "represent the runtime coupling, blocking safe repository extraction."
+                    ),
+                    "required_action": "Architecture Lead/AD-04: replace dynamic path load with explicit port/contract or registered boundary before extraction.",
+                    "owner": "Architecture Lead",
+                    "evidence_refs": ["factory/src/agent_factory/xplan.py", "docs/architecture/AD-01-MODULAR.md"],
+                }
+            )
         policy_path = self.root / "architecture" / "module-boundaries.json"
         mapped = False
         if policy_path.is_file():
@@ -4890,9 +4928,8 @@ class GovernanceQualificationHarness:
                     "status": "NOT_RUN",
                     "detail": (
                         "Independent QA owned only new files and did not edit architecture/module-boundaries.json. "
-                        "module_architecture check reports 1 new UNMAPPED_MODULE for tools.governance_qualification "
-                        "on top of the 6 baseline findings (0 new findings in existing code); test_module_architecture "
-                        "may fail solely for this integration gap until orchestrator registers the module."
+                        "module_architecture check reports 1 new UNMAPPED_MODULE for tools.governance_qualification; "
+                        "test_module_architecture may fail solely for this integration gap until orchestrator registers the module."
                     ),
                     "required_action": "Orchestrator: register tools.governance_qualification in module policy/baseline and integrate docs/backlog/evidence index after review.",
                     "owner": "Orchestrator",
@@ -4915,9 +4952,13 @@ class GovernanceQualificationHarness:
             },
             {
                 "id": "RISK-ARCH-01",
-                "title": "Baseline architecture debt and hidden dynamic loader may break extraction",
-                "severity": "high",
-                "detail": "6 baseline module/context findings, 5 real architecture violations, and the hidden xplan file-path import remain unresolved.",
+                "title": "Zero-debt architecture baseline must remain enforced; ratchet PASS is not compliance",
+                "severity": "medium",
+                "detail": (
+                    "module_architecture and architecture_governance now report zero violations; any new cycle, "
+                    "forbidden edge, unmapped module or dynamic loader must fail closed and is not a SOLID score "
+                    "or platform qualification."
+                ),
                 "evidence_refs": ["architecture/dependency-baseline.json", "factory/src/agent_factory/xplan.py"],
             },
             {
@@ -4950,12 +4991,11 @@ class GovernanceQualificationHarness:
             },
             {
                 "id": "RISK-INTEGRATION-01",
-                "title": "New harness module is unmapped in module policy until orchestrator integration",
+                "title": "Qualification harness and new modules must stay registered in module policy",
                 "severity": "medium",
                 "detail": (
-                    "The raw module ratchet currently fails solely because tools.governance_qualification.py is "
-                    "not registered; policy was intentionally not edited by independent QA. Registration must "
-                    "follow review without suppressing baseline debt."
+                    "tools.governance_qualification and all new shared architecture modules must remain mapped in "
+                    "architecture/module-boundaries.json; an unmapped module makes the raw ratchet fail closed."
                 ),
                 "evidence_refs": ["architecture/module-boundaries.json"],
             },
@@ -5163,12 +5203,23 @@ class GovernanceQualificationHarness:
                 if c.get("id") == "database.governance_fixtures"
             ) else "FAIL_LOCAL",
             "data_boundaries": f"PASS_LOCAL_STATIC/REPLAY_{replay_status}",
-            "architecture_governance": "CONTROLS_PASS/REAL_BASELINE_FAIL",
-            "module_architecture": "BASELINE_DEBT_6_VISIBLE/RATCHET_PASS" if all(
-                c.get("status") == "PASS"
-                for c in self.checks
-                if c.get("id") in ("module_architecture.baseline_debt", "module_architecture.ratchet")
-            ) else "BASELINE_DEBT_6_VISIBLE/INTEGRATION_OR_RATCHET_ISSUE",
+            "architecture_governance": (
+                "CONTROLS_PASS/REAL_BASELINE_PASS"
+                if next(
+                    (c.get("status") for c in self.checks if c.get("id") == "architecture.alphadev_baseline"),
+                    None,
+                ) == "PASS"
+                else "CONTROLS_PASS/REAL_BASELINE_FAIL"
+            ),
+            "module_architecture": (
+                "ZERO_DEBT_BASELINE/RATCHET_PASS"
+                if all(
+                    c.get("status") == "PASS"
+                    for c in self.checks
+                    if c.get("id") in ("module_architecture.baseline_debt", "module_architecture.ratchet")
+                )
+                else "ARCHITECTURE_DEBT_OR_RATCHET_ISSUE"
+            ),
             "solid_governance": "PASS_LOCAL/QUALITATIVE_REVIEW_PENDING",
             "coverage_governance": "CONTROLS_PASS/REAL_FULL_COVERAGE_NOT_RUN",
             "context_continuity": "FIXTURE_CONTROLS_PASS/RUNTIME_NOT_RUN",
@@ -5177,10 +5228,23 @@ class GovernanceQualificationHarness:
             "evidence_verifier": "PASS_LOCAL",
         }
 
+        arch_clean = all(
+            c.get("status") == "PASS"
+            for c in self.checks
+            if c.get("id") in {
+                "architecture.alphadev_baseline",
+                "module_architecture.baseline_debt",
+                "module_architecture.ratchet",
+                "module_architecture.dynamic_coupling",
+            }
+        )
         limitations = [
             "Local governance component/fixture/static controls only; not full engineering, architecture, platform, release, runtime or production qualification",
-            "Existing 6 baseline module dependency findings and 5 real architecture_governance violations remain open debt",
-            "Hidden dynamic xplan file-path loader remains outside static module graph",
+            (
+                "Architecture zero-debt baseline verified (0 module/context findings, 0 validator violations, no hidden dynamic xplan loader); ratchet PASS is dependency-policy-only"
+                if arch_clean
+                else "Architecture debt, validator violations or hidden dynamic loader remain; see architecture checks and blockers"
+            ),
             "Real full AlphaDev/X2B/4Prime coverage absent; module-scoped coverage evidence fails 80/75 thresholds (70.1% line / 60.57% branch)",
             "No live X-Plan/ITSPlan/Harness²/GitLab/Railway/Stage/PostgreSQL/catalog verification; runtime EX-02 blocked; ITSPlan API 401 EX-01",
             "No real assembled platform release candidate/BOM/integration receipt; RC fixture is synthetic",

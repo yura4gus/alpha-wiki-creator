@@ -210,7 +210,7 @@ class SchemaAndPolicyTests(SolidTestBase):
         self.assertEqual(baseline["schema"], sg.SCHEMA_BASELINE)
         self.assertEqual(baseline["profile"], "library")
         self.assertEqual(baseline["policy_digest_sha256"], sg.policy_digest(policy))
-        self.assertGreaterEqual(len(baseline["baseline_violations"]), 5)
+        self.assertEqual(baseline["baseline_violations"], [])
 
     def test_policy_validation_rejects_fabricated_percentage_and_invalid_parts(self) -> None:
         self.assertEqual(sg.validate_policy(self.policy)["schema"], sg.SCHEMA_POLICY)
@@ -1148,12 +1148,11 @@ class ContractAndCliTests(SolidTestBase):
         error_findings = [
             item for item in receipt["findings"] if item["severity"] == "error"
         ]
-        self.assertGreaterEqual(len(error_findings), 5)
-        for item in error_findings:
-            self.assertEqual(item["baseline_status"], "baselined")
+        self.assertEqual(error_findings, [])
         comparison = receipt["baseline_comparison"]
         self.assertTrue(comparison["baseline_present"])
         self.assertEqual(comparison["baseline_source"], "policy_embedded")
+        self.assertEqual(comparison["baseline_violation_count"], 0)
         self.assertEqual(comparison["new_violation_count"], 0)
         self.assertTrue(comparison["ratchet_ok"])
         self.assertIsNone(receipt["claims"]["solid_compliance_percentage"])

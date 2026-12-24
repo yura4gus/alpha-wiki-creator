@@ -2,6 +2,7 @@
 from __future__ import annotations
 
 import copy
+import importlib.util
 import json
 import os
 import shutil
@@ -168,15 +169,18 @@ class QualificationRunTests(unittest.TestCase):
             summary["required_checks_not_pass"],
             sum(1 for c in r["checks"] if c["required_for_qualification"] and c["status"] != "PASS"),
         )
-        self.assertGreaterEqual(summary["blockers_total"], 11)
+        self.assertGreaterEqual(summary["blockers_total"], 9)
         self.assertGreaterEqual(summary["risks_total"], 6)
         ids = {b["id"] for b in r["blockers"]}
         for expected in (
-            "RUNTIME-01", "LIVE-PROJECTS-01", "COVERAGE-01", "ARCH-DEBT-01",
-            "ARCH-DEBT-02", "DB-LIVE-01", "SOLID-01", "CONTEXT-01",
-            "UI-01", "RELEASE-01", "ACCEPTANCE-01",
+            "RUNTIME-01", "LIVE-PROJECTS-01", "COVERAGE-01", "DB-LIVE-01",
+            "SOLID-01", "CONTEXT-01", "UI-01", "RELEASE-01",
+            "ACCEPTANCE-01",
         ):
             self.assertIn(expected, ids)
+        self.assertNotIn("ARCH-DEBT-01", ids)
+        self.assertNotIn("ARCH-DEBT-02", ids)
+        self.assertNotIn("STD-01", ids)
 
     def test_required_negative_matrix_all_rejected(self) -> None:
         controls = {c["id"]: c for c in self.receipt["negative_controls"]}
@@ -227,6 +231,10 @@ class QualificationRunTests(unittest.TestCase):
 
     def test_checks_cover_all_eleven_governance_areas_with_honest_states(self) -> None:
         checks = {c["id"]: c for c in self.receipt["checks"]}
+        regression_tests_available = (
+            importlib.util.find_spec("pytest") is not None
+            and importlib.util.find_spec("click") is not None
+        )
         expected_ids = {
             "canon.discovery_real_repo": "PASS",
             "canon.secret_large_skips": "PASS",
@@ -242,10 +250,10 @@ class QualificationRunTests(unittest.TestCase):
             "database.x2b_probe_evidence": "NOT_RUN",
             "architecture.valid_fixture": "PASS",
             "architecture.approved_exception": "PASS",
-            "architecture.alphadev_baseline": "FAIL",
+            "architecture.alphadev_baseline": "PASS",
             "module_architecture.baseline_debt": "PASS",
             "module_architecture.ratchet": "PASS",
-            "module_architecture.dynamic_coupling": "PARTIAL",
+            "module_architecture.dynamic_coupling": "PASS",
             "solid.policy_valid": "PASS",
             "solid.valid_hexagonal": "PASS",
             "solid.adapter_contracts": "PASS",
@@ -255,7 +263,9 @@ class QualificationRunTests(unittest.TestCase):
             "coverage.module_scoped_evidence": "FAIL",
             "context_continuity.binding_validation": "PASS",
             "context_continuity.compaction_resume": "PASS",
-            "context_continuity.existing_regression_tests": "NOT_RUN",
+            "context_continuity.existing_regression_tests": (
+                "PASS" if regression_tests_available else "NOT_RUN"
+            ),
             "console.fixture_render_integrity": "PASS",
             "console.stale_wrong_sha_preserved": "PASS",
             "console.missing_inputs_explicit": "PASS",
@@ -303,36 +313,39 @@ class QualificationRunTests(unittest.TestCase):
         self.assertEqual(checks["database.data_boundaries_static"]["details"]["table_count"], 37)
         self.assertEqual(checks["database.data_boundaries_static"]["details"]["view_count"], 15)
         self.assertEqual(checks["database.data_boundaries_static"]["details"]["module_count"], 8)
-        # Architecture facts.
+        # Architecture facts (zero-debt baseline).
         arch = checks["architecture.alphadev_baseline"]
-        self.assertEqual(arch["status"], "FAIL")
-        self.assertIn("CIRCULAR_DEPENDENCY", arch["details"]["codes"])
-        self.assertIn("FORBIDDEN_DEPENDENCY", arch["details"]["codes"])
-        self.assertEqual(arch["details"]["violation_count"], 5)
+        self.assertEqual(arch["status"], "PASS")
+        self.assertEqual(arch["details"]["codes"], [])
+        self.assertEqual(arch["details"]["violation_count"], 0)
+        baseline_doc = json.loads(
+            (self.clone / "architecture" / "dependency-baseline.json").read_text(encoding="utf-8")
+        )
+        snapshot = baseline_doc["inventory_snapshot"]
+        self.assertEqual(baseline_doc["baseline_violations"], [])
+        self.assertEqual(snapshot["violation_count"], 0)
+        self.assertEqual(snapshot["module_cycle_count"], 0)
+        self.assertEqual(snapshot["context_cycle_count"], 0)
         ratchet = checks["module_architecture.ratchet"]
         self.assertEqual(ratchet["details"]["new_violation_keys"], [])
         self.assertFalse(ratchet["details"]["self_harness_unmapped_pending_integration"])
         self.assertTrue(ratchet["details"]["self_harness_mapped"])
-        self.assertEqual(ratchet["details"]["baseline_violation_count"], 6)
+        self.assertEqual(ratchet["details"]["baseline_violation_count"], 0)
+        self.assertEqual(ratchet["details"]["current_violation_count"], 0)
         dep = self.receipt["dependency_analysis"]
-        self.assertEqual(dep["baseline_debt_expected_count"], 6)
-        self.assertEqual(dep["baseline_debt_observed_count"], 6)
+        self.assertEqual(dep["baseline_debt_expected_count"], 0)
+        self.assertEqual(dep["baseline_debt_observed_count"], 0)
         self.assertEqual(dep["missing_baseline_debt_keys"], [])
-        baseline_snapshot = json.loads(
-            (ROOT / "architecture" / "dependency-baseline.json").read_text(encoding="utf-8")
-        )["inventory_snapshot"]
-        self.assertEqual(dep["before"]["module_count"], baseline_snapshot["module_count"])
-        self.assertEqual(dep["before"]["module_edge_count"], baseline_snapshot["module_edge_count"])
-        self.assertEqual(dep["before"]["violation_count"], baseline_snapshot["violation_count"])
-        self.assertEqual(dep["after"]["module_count"], dep["before"]["module_count"])
-        self.assertEqual(dep["after"]["module_edge_count"], dep["before"]["module_edge_count"])
-        self.assertEqual(dep["after"]["violation_count"], dep["before"]["violation_count"])
-        self.assertEqual(
-            dep["delta"],
-            {"module_count": 0, "module_edge_count": 0, "violation_count": 0},
-        )
-        self.assertEqual(checks["module_architecture.dynamic_coupling"]["details"]["dynamic_coupling"][0]["path"], "factory/src/agent_factory/xplan.py")
-        self.assertFalse(checks["module_architecture.dynamic_coupling"]["details"]["dynamic_coupling"][0]["registered_static_edge"])
+        self.assertEqual(dep["before"]["module_count"], snapshot["module_count"])
+        self.assertEqual(dep["before"]["module_edge_count"], snapshot["module_edge_count"])
+        self.assertEqual(dep["before"]["violation_count"], 0)
+        self.assertEqual(dep["after"]["module_count"], snapshot["module_count"])
+        self.assertEqual(dep["after"]["module_edge_count"], snapshot["module_edge_count"])
+        self.assertEqual(dep["after"]["violation_count"], 0)
+        self.assertEqual(dep["after"]["module_cycle_count"], 0)
+        self.assertEqual(dep["after"]["context_cycle_count"], 0)
+        self.assertEqual(dep["delta"], {"module_count": 0, "module_edge_count": 0, "violation_count": 0})
+        self.assertEqual(checks["module_architecture.dynamic_coupling"]["details"]["dynamic_coupling"], [])
         # SOLID facts.
         self.assertIsNone(checks["solid.valid_hexagonal"]["details"]["claims"]["solid_compliance_percentage"])
         self.assertFalse(checks["solid.valid_hexagonal"]["details"]["claims"]["solid_compliance_claimed"])
@@ -355,7 +368,10 @@ class QualificationRunTests(unittest.TestCase):
         # Context continuity facts.
         self.assertEqual(checks["context_continuity.compaction_resume"]["details"]["acceptance_gate"]["status"], "PENDING")
         self.assertTrue(checks["context_continuity.compaction_resume"]["details"]["contract_revision"])
-        self.assertIn("pytest=False", checks["context_continuity.existing_regression_tests"]["detail"])
+        if regression_tests_available:
+            self.assertIn("existing regression tests runnable: exit=0", checks["context_continuity.existing_regression_tests"]["detail"])
+        else:
+            self.assertIn("pytest=False", checks["context_continuity.existing_regression_tests"]["detail"])
         # Console facts.
         console = checks["console.fixture_render_integrity"]["details"]
         self.assertEqual(console["weighted_coverage"]["percent"], 63.33)

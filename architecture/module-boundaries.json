@@ -2,7 +2,7 @@
   "schema": "alphadev.module-architecture-policy/v1",
   "policy_id": "alphadev-modular-v5",
   "version": 1,
-  "status": "PROPOSED_TARGET_WITH_MEASURED_LEGACY_BASELINE",
+  "status": "PROPOSED_TARGET_WITH_ZERO_DEBT_BASELINE",
   "created_for": "AD-01-MODULAR V5 — Bounded Contexts & Repository Decomposition",
   "base_commit": "dbbcb71822effe3149379c2e00f9b9238343a04a",
   "decision_reference": "docs/architecture/AD-01-MODULAR.md#adr-ad-01-modular-001",
@@ -313,7 +313,7 @@
       "target_repo": "alphadev-governance",
       "layer": 2,
       "presence": "present",
-      "status": "present_in_monorepo_with_legacy_coupling",
+      "status": "present_in_monorepo_zero_baseline_debt",
       "responsibilities": [
         "Canonical document governance (plan/apply/check/record) and source-pinned maintenance",
         "Versioned prompt registry/index and read-only bundle resolution",
@@ -323,13 +323,17 @@
       "owned_module_patterns": [
         "tools._agentops",
         "tools.backlog",
+        "tools.document_governance_core",
         "tools.document_maintenance",
+        "tools.document_primitives",
+        "tools.document_validation",
         "tools.document_worker",
         "tools.handoff",
         "tools.module_architecture",
         "tools.orchestrate",
         "tools.prompt_library",
         "tools.xplan_dry_run",
+        "tools.xplan_planner",
         "tools.architecture_governance",
         "tools.database_governance",
         "tools.data_boundaries",
@@ -367,7 +371,7 @@
         "tools.module_architecture {inventory,check,baseline} CLI and importable API",
         "AgentOps markdown entities/backlog/handoff/orchestrate CLIs"
       ],
-      "notes": "Target policy forbids governance → Alpha-Wiki imports; the current baseline records existing governance → alpha_wiki_knowledge edges to be removed. AgentOps is kept here provisionally; context_continuity is the alternate owner after AD-04/05 clarification."
+      "notes": "V6-A02 removed all governance → Alpha-Wiki imports and the document_maintenance ↔ document_worker cycle via shared document primitives/validation in this context; baseline is zero-debt. AgentOps is kept here provisionally; context_continuity is the alternate owner after AD-04/05 clarification."
     },
     {
       "id": "agent_factory",
@@ -421,7 +425,7 @@
           "agent_factory.reviewer"
         ]
       },
-      "notes": "Factory has its own pyproject/tests/Docker and zero static Python imports from tools/scripts. Hidden runtime coupling remains: agent_factory.xplan._planner loads tools/xplan_dry_run.py by file path via importlib.util.spec_from_file_location. Live workers are blocked per prior M0 audit (EX-02); not re-probed here."
+      "notes": "Factory has its own pyproject/tests/Docker and zero static Python imports from tools/scripts. V6-A02 replaced the dynamic xplan file-path loader with agent_factory.xplan_port.TransitionPlanner plus an injected planner contract and an explicit CLI adapter contract. Live workers are blocked per prior M0 audit (EX-02); not re-probed here."
     },
     {
       "id": "context_continuity",
@@ -686,7 +690,7 @@
       "bounded_context": "alpha_wiki_knowledge",
       "target_repo": "alpha-wiki-creator",
       "runtime_status": "available_local_tools",
-      "notes": "Existing plugin/repository surface; keep standalone usability. Direct imports into Document Worker/AgentOps are allowed in policy via wiki -> governance, but governance -> wiki debt is baselined for removal."
+      "notes": "Existing plugin/repository surface; keep standalone usability. Direct imports into governance shared document primitives/validation are allowed via wiki -> governance; V6-A02 removed reverse governance -> wiki imports."
     },
     {
       "component": "Document Worker / canonical document governance",
@@ -698,7 +702,7 @@
       "bounded_context": "engineering_governance",
       "target_repo": "alphadev-governance",
       "runtime_status": "available_local_cli",
-      "notes": "Currently shares wiki log/lint through lazy imports into alpha_wiki_knowledge (baseline violations) and has a module cycle with document_maintenance."
+      "notes": "V6-A02 extracted shared path/git/policy/journal and document validation primitives into governance modules (document_governance_core, document_primitives, document_validation); module cycle and governance -> wiki edges removed; baseline zero-debt."
     },
     {
       "component": "Prompt library and architecture policy",
@@ -741,7 +745,7 @@
       "bounded_context": "agent_factory",
       "target_repo": "alphadev-agent-factory",
       "runtime_status": "code_present_runtime_blocked_prior_audit",
-      "notes": "Self-contained hatchling package (agent-factory 0.1.0) with temporalio dependency and optional harness extra. Zero static Python imports from tools/scripts; dynamic file load of tools/xplan_dry_run.py remains a boundary risk."
+      "notes": "Self-contained hatchling package (agent-factory 0.1.0) with temporalio dependency and optional harness extra. Zero static Python imports from tools/scripts; V6-A02 replaced the dynamic xplan file-path loader with an explicit TransitionPlanner port/injected contract and CLI adapter."
     },
     {
       "component": "Factory co-located integration/quality/analytics candidates",
@@ -900,9 +904,9 @@
         "alphadev-contracts",
         "alphadev-core (only when proven; not required today)"
       ],
-      "keep_co_located_or_extract_later_rationale": "Already a separate installable package with own pyproject, tests, Dockerfile and no static imports into tools/scripts, so it is the earliest runtime extraction candidate. Keep adapter/reviewer/telemetry/acceptance code co-located until stable ports exist; fix hidden dynamic file load of tools/xplan_dry_run.py before extraction.",
+      "keep_co_located_or_extract_later_rationale": "Already a separate installable package with own pyproject, tests, Dockerfile and no static imports into tools/scripts, so it is the earliest runtime extraction candidate. Keep adapter/reviewer/telemetry/acceptance code co-located until stable ports exist; the xplan dynamic file-path load is replaced by an explicit planner port contract.",
       "risks": [
-        "Hidden runtime coupling: factory xplan._planner loads tools/xplan_dry_run.py by path",
+        "Explicit xplan planner port/CLI adapter contract replaces the former dynamic file-path load",
         "Co-located integration/quality/analytics candidates blur bounded contexts",
         "Runtime blocked per prior audit (EX-02: 0 pollers, expired Temporal JWT); extraction is structural only, not runtime validation",
         "External dependency temporalio and optional temporal-agent-harness versions"
@@ -1083,7 +1087,7 @@
       "keep_co_located_or_extract_later_rationale": "Keep factory adapters co-located until ports exist; standalone pilots/installers are low-coupling but tied to plugin asset layout. Extract after contracts/factory to avoid context cycles and duplicated adapter logic.",
       "risks": [
         "Co-located integration candidates inside agent_factory depend on factory models",
-        "Dynamic file-path coupling factory.xplan -> tools/xplan_dry_run.py",
+        "Explicit planner port/CLI adapter contract replaces former dynamic file-path coupling",
         "External tool drift/version pinning and uncommitted OpenFlowKit×SCIP work in other worktrees per prior audit",
         "No network/secrets/writes permitted in this task"
       ]
@@ -1465,7 +1469,7 @@
     },
     {
       "id": "RISK-02",
-      "risk": "Hidden runtime file-path coupling from Agent Factory to Alpha-Wiki planner",
+      "risk": "Explicit planner port/CLI adapter contract required for Agent Factory X-Plan integration (dynamic file-path load removed)",
       "impact": "Static import graph shows factory isolated, but agent_factory.xplan._planner loads tools/xplan_dry_run.py by path; factory extraction could break xPlan dry-run.",
       "mitigation": "Replace file-path load with versioned contract/port; add contract test before extracting factory repo.",
       "related_contexts": [

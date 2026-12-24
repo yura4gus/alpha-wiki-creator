@@ -149,8 +149,6 @@ class QualificationReceiptTests(unittest.TestCase):
         self.assertGreater(r["summary"]["risks_total"], 0)
         blocker_ids = {b["id"] for b in r["blockers"]}
         for expected in (
-            "ARCH-DEBT-01",
-            "ARCH-DEBT-02",
             "EX-02-RUNTIME",
             "LIVE-PROJECTS-01",
             "COVERAGE-01",
@@ -160,10 +158,17 @@ class QualificationReceiptTests(unittest.TestCase):
             "CONTEXT-01",
         ):
             self.assertIn(expected, blocker_ids)
+        self.assertNotIn("ARCH-DEBT-01", blocker_ids)
+        self.assertNotIn("ARCH-DEBT-02", blocker_ids)
         by_id = {c["id"]: c for c in r["checks"]}
-        self.assertEqual(by_id["architecture_governance.alphadev_baseline"]["status"], "FAIL")
-        self.assertIn("CIRCULAR_DEPENDENCY", by_id["architecture_governance.alphadev_baseline"]["details"]["codes"])
-        self.assertIn("FORBIDDEN_DEPENDENCY", by_id["architecture_governance.alphadev_baseline"]["details"]["codes"])
+        self.assertEqual(by_id["architecture_governance.alphadev_baseline"]["status"], "PASS")
+        self.assertEqual(by_id["architecture_governance.alphadev_baseline"]["details"]["codes"], [])
+        self.assertEqual(by_id["architecture_governance.alphadev_baseline"]["details"]["violation_count"], 0)
+        self.assertEqual(by_id["module_architecture.baseline_debt"]["status"], "PASS")
+        self.assertEqual(by_id["module_architecture.baseline_debt"]["details"]["baseline_declared_count"], 0)
+        self.assertEqual(by_id["module_architecture.baseline_debt"]["details"]["observed_keys"], [])
+        self.assertEqual(by_id["module_architecture.dynamic_coupling"]["status"], "PASS")
+        self.assertEqual(by_id["module_architecture.dynamic_coupling"]["details"]["dynamic_coupling"], [])
         self.assertEqual(by_id["solid.adapter_contracts"]["status"], "NOT_RUN")
         self.assertEqual(by_id["context_continuity.compaction_staleness"]["status"], "NOT_RUN")
         self.assertEqual(by_id["coverage.real_project"]["status"], "NOT_RUN")
@@ -194,11 +199,17 @@ class QualificationReceiptTests(unittest.TestCase):
         self.assertIn("test files", historical["interpretation"])
 
         analysis = r["dependency_analysis"]
-        self.assertEqual(analysis["baseline_debt_expected_count"], 6)
-        self.assertEqual(analysis["baseline_debt_observed_count"], 6)
+        self.assertEqual(aq.EXPECTED_BASELINE_KEYS, ())
+        self.assertEqual(analysis["baseline_debt_expected_count"], 0)
+        self.assertEqual(analysis["baseline_debt_observed_count"], 0)
         self.assertEqual(analysis["missing_baseline_debt_keys"], [])
-        for key in aq.EXPECTED_BASELINE_KEYS:
-            self.assertIn(key, analysis["baseline_debt_keys"])
+        self.assertEqual(analysis["baseline_debt_keys"], [])
+        self.assertEqual(analysis["dynamic_coupling"], [])
+        self.assertEqual(analysis["before"]["violation_count"], 0)
+        self.assertEqual(analysis["after"]["violation_count"], 0)
+        self.assertEqual(analysis["after"]["module_cycle_count"], 0)
+        self.assertEqual(analysis["after"]["context_cycle_count"], 0)
+        self.assertEqual(analysis["delta"]["violation_count"], 0)
         policy = json.loads((ROOT / "architecture" / "module-boundaries.json").read_text(encoding="utf-8"))
         mapped = any(
             "tools.architecture_qualification" in ctx.get("owned_module_patterns", [])
@@ -206,15 +217,11 @@ class QualificationReceiptTests(unittest.TestCase):
         )
         if mapped:
             self.assertEqual(analysis["delta"]["module_count"], 0)
+            self.assertEqual(analysis["delta"]["module_edge_count"], 0)
             self.assertEqual(analysis["after"]["module_count"], analysis["before"]["module_count"])
         else:
             self.assertEqual(analysis["after"]["module_count"], analysis["before"]["module_count"] + 1)
             self.assertEqual(analysis["delta"]["module_count"], 1)
-        self.assertTrue(analysis["dynamic_coupling"])
-        coupling = analysis["dynamic_coupling"][0]
-        self.assertEqual(coupling["source_module"], "agent_factory.xplan")
-        self.assertEqual(coupling["target_module"], "tools.xplan_dry_run")
-        self.assertFalse(coupling["registered_static_edge"])
 
         by_id = {c["id"]: c for c in r["checks"]}
         new_keys = by_id["module_architecture.ratchet"]["details"]["new_violation_keys"]

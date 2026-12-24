@@ -392,20 +392,14 @@ class RepositoryBaselineTests(unittest.TestCase):
         receipt = ma.inventory_repository(ROOT, POLICY_PATH, observed_at="2026-12-24T00:00:00Z")
         self.assertEqual(receipt["status"], "INVENTORY")
         summary = receipt["summary"]
-        self.assertGreaterEqual(summary["module_count"], 82)
+        self.assertGreaterEqual(summary["module_count"], 97)
         self.assertGreaterEqual(summary["module_edge_count"], 164)
         self.assertGreaterEqual(summary["entrypoint_count"], 44)
-        self.assertEqual(summary["module_cycle_count"], 1)
-        self.assertEqual(summary["context_cycle_count"], 1)
+        self.assertEqual(summary["module_cycle_count"], 0)
+        self.assertEqual(summary["context_cycle_count"], 0)
+        self.assertEqual(summary["violation_count"], 0)
         violations = {item["key"] for item in receipt["violations"]}
-        for key in (
-            "cycle:module|tools.document_maintenance,tools.document_worker",
-            "edge|tools._agentops->tools.wiki_engine|FORBIDDEN_CROSS_CONTEXT",
-            "edge|tools.document_maintenance->tools._models|FORBIDDEN_CROSS_CONTEXT",
-            "edge|tools.document_maintenance->tools.lint|FORBIDDEN_CROSS_CONTEXT",
-            "edge|tools.document_maintenance->tools.wiki_engine|FORBIDDEN_CROSS_CONTEXT",
-        ):
-            self.assertIn(key, violations)
+        self.assertEqual(violations, set())
         external = {item["name"] for item in receipt["external_dependencies"]}
         self.assertTrue({"click", "yaml", "temporalio"}.issubset(external))
         self.assertIsNone(receipt["claims"]["solid_compliance_percentage"])
@@ -416,6 +410,7 @@ class RepositoryBaselineTests(unittest.TestCase):
         baseline = json.loads(BASELINE_PATH.read_text(encoding="utf-8"))
         self.assertEqual(baseline["schema"], ma.SCHEMA_BASELINE)
         self.assertEqual(baseline["status"], "MEASURED")
+        self.assertEqual(baseline["baseline_violations"], [])
         self.assertEqual(
             baseline["policy_digest_sha256"],
             ma.policy_digest(ma.load_policy(POLICY_PATH)),
@@ -428,11 +423,9 @@ class RepositoryBaselineTests(unittest.TestCase):
         )
         self.assertEqual(receipt["status"], "PASS", receipt["baseline_comparison"])
         self.assertEqual(receipt["baseline_comparison"]["new_violation_count"], 0)
-        self.assertGreaterEqual(receipt["baseline_comparison"]["baseline_violation_count"], 6)
-        self.assertEqual(
-            receipt["baseline_comparison"]["current_violation_count"],
-            receipt["baseline_comparison"]["baseline_violation_count"],
-        )
+        self.assertEqual(receipt["baseline_comparison"]["baseline_violation_count"], 0)
+        self.assertEqual(receipt["baseline_comparison"]["current_violation_count"], 0)
+        self.assertEqual(receipt["baseline_comparison"]["resolved_violation_count"], 0)
         self.assertEqual(receipt["command"], "check")
         self.assertEqual(receipt["observed_at"], "2026-12-24T00:00:00Z")
         self.assertRegex(receipt["repository"]["commit_sha"], r"^[0-9a-f]{40}$")

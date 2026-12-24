@@ -80,14 +80,7 @@ BASELINE_TEST_MODULES: tuple[str, ...] = (
     "test_release_bom",
 )
 
-EXPECTED_BASELINE_KEYS: tuple[str, ...] = (
-    "cycle:context|alpha_wiki_knowledge,engineering_governance",
-    "cycle:module|tools.document_maintenance,tools.document_worker",
-    "edge|tools._agentops->tools.wiki_engine|FORBIDDEN_CROSS_CONTEXT",
-    "edge|tools.document_maintenance->tools._models|FORBIDDEN_CROSS_CONTEXT",
-    "edge|tools.document_maintenance->tools.lint|FORBIDDEN_CROSS_CONTEXT",
-    "edge|tools.document_maintenance->tools.wiki_engine|FORBIDDEN_CROSS_CONTEXT",
-)
+EXPECTED_BASELINE_KEYS: tuple[str, ...] = ()
 
 PIPELINE_ONLY_BASIS = {"pipeline", "ci_pipeline", "test_counts"}
 NON_INDEPENDENT_BASIS = {"docs", "folder_names", "repo_count"}
@@ -947,19 +940,28 @@ class QualificationHarness:
         observed_set = set(violation_keys)
         missing_keys = sorted(set(expected) - observed_set)
         extra_keys = sorted(observed_set - set(expected))
-        baseline_debt_ok = not missing_keys and len(expected) == 6
+        baseline_debt_ok = (
+            len(expected) == 0
+            and not missing_keys
+            and not extra_keys
+            and not baseline_keys
+            and not observed_set
+        )
         self.add_check(
             "module_architecture.baseline_debt",
-            "Measured baseline debt matches expected 6 findings",
+            "Measured module graph confirms a zero-debt architecture baseline",
             "module_architecture",
             "state",
             "PASS" if baseline_debt_ok else "FAIL",
             detail=(
-                "All 6 expected baseline findings are present: module cycle "
-                "document_maintenance<->document_worker, context cycle "
-                "alpha_wiki_knowledge<->engineering_governance, 4 forbidden edges"
+                "zero baseline findings and zero current module/context violations "
+                "(no module or context cycles, no forbidden cross-context edges)"
                 if baseline_debt_ok
-                else f"missing baseline findings: {missing_keys}"
+                else (
+                    f"architecture debt present: current violations={violation_keys}; "
+                    f"missing_baseline_findings={missing_keys}; extra_findings={extra_keys}; "
+                    f"baseline_declared_count={len(baseline_keys)}"
+                )
             ),
             command=inv_cmd,
             exit_code=inv_proc.returncode,
@@ -998,7 +1000,8 @@ class QualificationHarness:
         unmapped_new_tool = "module|tools.architecture_qualification|UNMAPPED_MODULE" in new_keys
         if ratchet_ok:
             ratchet_detail = (
-                "no new violations beyond baseline; existing baseline debt remains visible"
+                f"ratchet PASS: {comparison.get('baseline_violation_count', 0)} baseline findings, "
+                f"{comparison.get('current_violation_count', 0)} current violations, 0 new violations"
             )
         elif unmapped_new_tool and set(new_keys) == {
             "module|tools.architecture_qualification|UNMAPPED_MODULE"
@@ -1036,16 +1039,20 @@ class QualificationHarness:
         )
 
         # Independent synthetic new-violation check is in negative controls via fixtures.
-        # Dynamic coupling scan (known hidden loader).
+        # Dynamic coupling scan: detect hidden file-path loader regression.
         xplan_path = self.root / "factory" / "src" / "agent_factory" / "xplan.py"
         dynamic: list[dict[str, Any]] = []
         if xplan_path.is_file():
-            lines = xplan_path.read_text(encoding="utf-8").splitlines()
-            line_no = None
-            for idx, line in enumerate(lines, start=1):
-                if "spec_from_file_location" in line:
-                    line_no = idx
-                    break
+            source_text = xplan_path.read_text(encoding="utf-8")
+            lines = source_text.splitlines()
+            line_no = next(
+                (
+                    idx
+                    for idx, line in enumerate(lines, start=1)
+                    if "spec_from_file_location" in line or "exec_module(" in line
+                ),
+                None,
+            )
             if line_no is not None:
                 static_edge = any(
                     edge.get("source") == "agent_factory.xplan"
@@ -1058,7 +1065,7 @@ class QualificationHarness:
                         "target_module": "tools.xplan_dry_run",
                         "path": "factory/src/agent_factory/xplan.py",
                         "line": line_no,
-                        "mechanism": "importlib.util.spec_from_file_location file-path load",
+                        "mechanism": "dynamic module file-path load",
                         "registered_static_edge": bool(static_edge),
                         "severity": "high",
                     }
@@ -1070,8 +1077,8 @@ class QualificationHarness:
             "state",
             "PARTIAL" if dynamic else "PASS",
             detail=(
-                "agent_factory.xplan._planner loads tools/xplan_dry_run.py by file path via "
-                "importlib.util.spec_from_file_location; static module graph has no edge for it"
+                "agent_factory.xplan contains a dynamic file-path module loader; "
+                "static module graph has no edge for it"
                 if dynamic
                 else "no hidden dynamic loader matched"
             ),
@@ -1231,7 +1238,7 @@ class QualificationHarness:
             },
         )
 
-        # Real AlphaDev repository still FAIL with existing debt
+        # Real AlphaDev repository validation (zero-debt baseline).
         proc, cmd, receipt = self._run_arch_governance(
             ".", f"{fixtures}/alphadev-profile.json"
         )
@@ -1240,10 +1247,10 @@ class QualificationHarness:
         status = (receipt or {}).get("status", "UNKNOWN")
         self.add_check(
             "architecture_governance.alphadev_baseline",
-            "Real AlphaDev repository architecture validation still FAILs with existing debt",
+            "Real AlphaDev repository architecture validation passes with zero violations",
             "architecture_governance",
             "state",
-            "FAIL" if status == "FAIL" else status if status in ("PASS", "PARTIAL", "NOT_RUN", "UNKNOWN", "BLOCKED") else "UNKNOWN",
+            status if status in ("PASS", "FAIL", "PARTIAL", "NOT_RUN", "UNKNOWN", "BLOCKED") else "UNKNOWN",
             detail=(
                 f"AlphaDev profile validation status={status}; {len((receipt or {}).get('violations', []))} "
                 f"violations ({', '.join(codes) or 'none'})"
@@ -2836,41 +2843,6 @@ class QualificationHarness:
     def build_blockers(self, dependency_analysis: Mapping[str, Any], module_checks: Mapping[str, Any] | None = None) -> list[dict[str, Any]]:
         blockers: list[dict[str, Any]] = [
             {
-                "id": "ARCH-DEBT-01",
-                "title": "Existing architecture debt remains (6 baseline findings; real validator FAIL)",
-                "category": "architecture",
-                "status": "FAIL",
-                "detail": (
-                    "module_architecture reports 6 baseline dependency findings (module cycle "
-                    "document_maintenance<->document_worker, context cycle alpha_wiki_knowledge<->"
-                    "engineering_governance, 4 forbidden governance->wiki edges); architecture_governance "
-                    "baseline validation still FAILs with existing violations. Ratchet PASS is not compliance."
-                ),
-                "required_action": "Architecture Lead: reduce baselined debt via approved refactor wave; keep violations visible and ratchet enforced.",
-                "owner": "Architecture Lead",
-                "evidence_refs": [
-                    "architecture/dependency-baseline.json",
-                    "docs/architecture/AD-01-MODULAR.md",
-                ],
-            },
-            {
-                "id": "ARCH-DEBT-02",
-                "title": "Hidden dynamic coupling not represented in static module graph",
-                "category": "architecture",
-                "status": "FAIL",
-                "detail": (
-                    "factory/src/agent_factory/xplan.py:_planner loads tools/xplan_dry_run.py by file path "
-                    "via importlib.util.spec_from_file_location; module_architecture static graph has no "
-                    "agent_factory.xplan -> tools.xplan_dry_run edge."
-                ),
-                "required_action": "Architecture Lead: replace dynamic path load with explicit contract/port or register agreed boundary before extraction.",
-                "owner": "Architecture Lead",
-                "evidence_refs": [
-                    "factory/src/agent_factory/xplan.py",
-                    "docs/architecture/AD-01-MODULAR.md",
-                ],
-            },
-            {
                 "id": "EX-02-RUNTIME",
                 "title": "Live runtime blocked (EX-02: Railway/Temporal/Factory/Harness)",
                 "category": "runtime",
@@ -2991,6 +2963,66 @@ class QualificationHarness:
                 "evidence_refs": ["docs/operations/ENGINEERING_BACKLOG.md"],
             },
         ]
+        arch_checks = {
+            c.get("id"): c
+            for c in self.checks
+            if c.get("id") in {
+                "module_architecture.baseline_debt",
+                "module_architecture.ratchet",
+                "architecture_governance.alphadev_baseline",
+            }
+        }
+        after = dependency_analysis.get("after", {}) if isinstance(dependency_analysis, Mapping) else {}
+        debt_present = bool(
+            int(after.get("violation_count", 0)) > 0
+            or int(after.get("module_cycle_count", 0)) > 0
+            or int(after.get("context_cycle_count", 0)) > 0
+            or dependency_analysis.get("new_violation_keys", [])
+            or dependency_analysis.get("missing_baseline_debt_keys", [])
+            or any(c.get("status") != "PASS" for c in arch_checks.values())
+        )
+        if debt_present:
+            blockers.append(
+                {
+                    "id": "ARCH-DEBT-01",
+                    "title": "Existing architecture/module dependency debt remains (real validator FAIL)",
+                    "category": "architecture",
+                    "status": "FAIL",
+                    "detail": (
+                        f"module_architecture reports {after.get('violation_count', 'UNKNOWN')} current violations, "
+                        f"{after.get('module_cycle_count', 'UNKNOWN')} module cycles and "
+                        f"{after.get('context_cycle_count', 'UNKNOWN')} context cycles; "
+                        "architecture_governance baseline validation must PASS with zero violations. "
+                        "Ratchet PASS is not compliance."
+                    ),
+                    "required_action": "Architecture Lead: eliminate remaining debt via approved refactor; keep violations visible and ratchet enforced.",
+                    "owner": "Architecture Lead",
+                    "evidence_refs": [
+                        "architecture/dependency-baseline.json",
+                        "docs/architecture/AD-01-MODULAR.md",
+                    ],
+                }
+            )
+        dynamic_coupling = list(dependency_analysis.get("dynamic_coupling", []) or [])
+        if dynamic_coupling:
+            blockers.append(
+                {
+                    "id": "ARCH-DEBT-02",
+                    "title": "Hidden dynamic coupling not represented in static module graph",
+                    "category": "architecture",
+                    "status": "FAIL",
+                    "detail": (
+                        f"{len(dynamic_coupling)} hidden dynamic loader(s) detected; "
+                        "module_architecture static graph does not represent them."
+                    ),
+                    "required_action": "Architecture Lead: replace dynamic path load with explicit contract/port or register agreed boundary before extraction.",
+                    "owner": "Architecture Lead",
+                    "evidence_refs": [
+                        "factory/src/agent_factory/xplan.py",
+                        "docs/architecture/AD-01-MODULAR.md",
+                    ],
+                }
+            )
         new_keys = list(dependency_analysis.get("new_violation_keys", []))
         if "module|tools.architecture_qualification|UNMAPPED_MODULE" in new_keys:
             blockers.append(
@@ -3015,26 +3047,26 @@ class QualificationHarness:
         return blockers
 
     def build_risks(self) -> list[dict[str, Any]]:
-        return [
+        risks: list[dict[str, Any]] = [
             {
                 "id": "RISK-ARCH-01",
-                "title": "Baseline debt may be misread as architecture compliance",
-                "severity": "high",
+                "title": "Ratchet PASS must not be misread as architecture compliance",
+                "severity": "medium",
                 "detail": (
-                    "6 baseline findings and architecture_governance FAIL remain real debt; ratchet PASS "
-                    "semantics are dependency-policy-only."
+                    "module_architecture check PASS is dependency-policy-only; the zero-debt baseline "
+                    "must stay enforced and is not a SOLID score, platform qualification or runtime acceptance."
                 ),
                 "evidence_refs": ["architecture/dependency-baseline.json", "docs/architecture/AD-01-MODULAR.md"],
             },
             {
                 "id": "RISK-ARCH-02",
-                "title": "Hidden dynamic loader bypasses static dependency policy",
-                "severity": "high",
+                "title": "Static module graph cannot see arbitrary runtime or subprocess coupling",
+                "severity": "medium",
                 "detail": (
-                    "agent_factory.xplan._planner loads tools/xplan_dry_run.py by file path; static "
-                    "AST graph cannot see it and extraction would break the implicit coupling."
+                    "The dynamic xplan loader is eliminated and explicit planner port/CLI adapter contracts "
+                    "must remain covered by tests; arbitrary future dynamic imports could still evade AST policy."
                 ),
-                "evidence_refs": ["factory/src/agent_factory/xplan.py"],
+                "evidence_refs": ["factory/src/agent_factory/xplan.py", "factory/src/agent_factory/xplan_port.py"],
             },
             {
                 "id": "RISK-ARCH-03",
@@ -3112,6 +3144,7 @@ class QualificationHarness:
                 "evidence_refs": ["docs/operations/ENGINEERING_BACKLOG.md"],
             },
         ]
+        return risks
 
     # -- evidence refs -----------------------------------------------------
     def build_evidence_refs(self) -> list[dict[str, Any]]:
@@ -3388,7 +3421,20 @@ def qualify(
                 "runtime, release or independent acceptance qualification"
             ),
             "limitations": [
-                "Existing 6 baseline dependency findings and architecture_governance FAIL remain real debt",
+                (
+                    "Architecture zero-debt baseline is enforced by module_architecture and architecture_governance; "
+                    "ratchet PASS is dependency-policy-only and not architecture compliance"
+                    if not any(
+                        c.get("id") in {
+                            "module_architecture.baseline_debt",
+                            "module_architecture.ratchet",
+                            "architecture_governance.alphadev_baseline",
+                        }
+                        and c.get("status") != "PASS"
+                        for c in harness.checks
+                    )
+                    else "Architecture debt or validator failures remain; see architecture blockers and checks"
+                ),
                 "This baseline harness revision does not independently execute later wave-2 SOLID/context/CI/standard/console tools; they are verified separately and final qualification remains pending",
                 "Runtime EX-02, live projects, full coverage, real release BOM and independent acceptance NOT_RUN/BLOCKED",
                 "SOLID adapter contract and compaction-staleness checks are NOT_RUN in this harness revision",
