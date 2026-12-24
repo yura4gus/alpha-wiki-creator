@@ -654,11 +654,15 @@
       ],
       "owned_module_patterns": [
         "scripts.openflowkit_pilot",
+        "scripts.scip_lookup",
+        "scripts.architecture_routing",
         "scripts.install_codex",
         "scripts.install_opencode"
       ],
       "owned_paths": [
         "scripts/openflowkit_pilot.py",
+        "scripts/scip_lookup.py",
+        "scripts/architecture_routing.py",
         "scripts/install_codex.py",
         "scripts/install_opencode.py",
         "docs/alphawiki-openflowkit-v1/**"
@@ -669,7 +673,9 @@
         "core_services"
       ],
       "public_interfaces": [
-        "scripts.openflowkit_pilot CLI (requires npx/OpenFlowKit 0.3.0)",
+        "scripts/openflowkit_pilot CLI (requires npx/OpenFlowKit 0.3.0; optional additive --scip)",
+        "scripts.scip_lookup CLI (dependency-free direct SCIP lookup/verify)",
+        "scripts.architecture_routing CLI (adaptive FAST/SMART/DEEP evidence routing)",
         "scripts.install_codex.install_codex / CLI",
         "scripts.install_opencode CLI",
         "Co-located future candidates: agent_factory.xplan, agent_factory.integrations, agent_factory.prs, agent_factory.gitops"
@@ -822,6 +828,8 @@
       "component": "External integrations/pilots",
       "paths": [
         "scripts/openflowkit_pilot.py",
+        "scripts/scip_lookup.py",
+        "scripts/architecture_routing.py",
         "scripts/install_codex.py",
         "scripts/install_opencode.py"
       ],
@@ -1075,6 +1083,8 @@
       "extraction_order": 7,
       "source_paths": [
         "scripts/openflowkit_pilot.py",
+        "scripts/scip_lookup.py",
+        "scripts/architecture_routing.py",
         "scripts/install_codex.py",
         "scripts/install_opencode.py",
         "factory/src/agent_factory/{xplan,integrations,prs,gitops,telemetry}.py (co-located candidates, owned by agent_factory until extracted)"
@@ -1409,6 +1419,8 @@
       "paths": [
         "scripts/openflowkit_pilot.py",
         "scripts/openflowkit_smoke.sh",
+        "scripts/scip_lookup.py",
+        "scripts/architecture_routing.py",
         "docs/alphawiki-openflowkit-v1/**"
       ],
       "status": "optional_pilot_not_run_here",
