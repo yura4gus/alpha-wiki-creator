@@ -587,7 +587,8 @@
         "scripts.operator_dashboard",
         "scripts.alphadev_analytics",
         "tools.governance_data",
-        "tools.governance_store"
+        "tools.governance_store",
+        "tools.service_topology"
       ],
       "owned_paths": [
         "scripts/operator_dashboard.py",

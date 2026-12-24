@@ -703,6 +703,7 @@
             "tools/review.py",
             "tools/rollup.py",
             "tools/security.py",
+            "tools/service_topology.py",
             "tools/solid_governance.py",
             "tools/status.py",
             "tools/wiki_engine.py",
