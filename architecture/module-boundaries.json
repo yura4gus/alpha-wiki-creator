@@ -228,7 +228,8 @@
         "scripts.interview",
         "tools.release_bom",
         "tools.project_standard",
-        "tools.repo_extraction"
+        "tools.repo_extraction",
+        "tools.platform_assemble"
       ],
       "owned_paths": [
         "pyproject.toml",
