@@ -5,7 +5,9 @@ Each authority keeps its own implementation:
 - Alpha-Wiki supplies the pinned context (`build_context`) and the xPlan dry-run
   tool (`tools.xplan_dry_run`); the factory only invokes them.
 - Harness² and OpenFlowKit are offline tools that write receipts. The factory
-  reads those receipts; it never runs an experiment or renders a diagram.
+  reads those receipts; it never runs an experiment or renders a diagram. An
+  OpenFlowKit receipt may embed additive native SCIP references; the factory
+  validates their provenance and exact source SHA without running SCIP.
 - xPlan remains the task-state authority. This package only asks the dry-run
   planner for a proposed transition and never writes.
 
@@ -67,9 +69,41 @@ def read_openflowkit(path: Path) -> tuple[str, dict]:
     source = doc.get("source") or {}
     if not source.get("sha") or not doc.get("model_sha256"):
         return "INVALID", {"kind": "openflowkit", "reason": "report has no pinned source SHA"}
-    return result, {"kind": "openflowkit", "result": result, "kind_detail": doc["kind"],
-                    "sha": source["sha"], "model_sha256": doc["model_sha256"],
-                    "tool": doc.get("tool", "")}
+    detail = {"kind": "openflowkit", "result": result, "kind_detail": doc["kind"],
+              "sha": source["sha"], "model_sha256": doc["model_sha256"],
+              "tool": doc.get("tool", "")}
+    scip = doc.get("scip")
+    if scip is not None:
+        if not isinstance(scip, dict) or scip.get("provenance") != "scip":
+            return "INVALID", {"kind": "openflowkit", "reason": "invalid SCIP evidence block"}
+        if scip.get("source_sha") != source["sha"]:
+            return "INVALID", {"kind": "openflowkit", "reason": "SCIP evidence source SHA mismatch"}
+        decision = scip.get("decision")
+        if decision not in {"NATIVE_SCIP_QUALIFIED", "NATIVE_SCIP_NOT_QUALIFIED"}:
+            return "INVALID", {"kind": "openflowkit", "reason": "SCIP evidence has no qualification decision"}
+        if decision != "NATIVE_SCIP_QUALIFIED":
+            return "INVALID", {"kind": "openflowkit", "reason": "SCIP evidence is not qualified"}
+        refs = scip.get("references")
+        if refs is None:
+            refs = []
+        if not isinstance(refs, list):
+            return "INVALID", {"kind": "openflowkit", "reason": "invalid SCIP references"}
+        for reference in refs:
+            if (not isinstance(reference, dict) or reference.get("provenance") != "scip"
+                    or reference.get("source_sha") != source["sha"]):
+                return "INVALID", {"kind": "openflowkit",
+                                   "reason": "SCIP reference lacks provenance or exact source SHA"}
+        artifact = scip.get("artifact") or {}
+        detail["scip"] = {
+            "decision": decision,
+            "provenance": "scip",
+            "source_sha": source["sha"],
+            "reference_count": len(refs),
+            "artifact_sha256": artifact.get("sha256", "") if isinstance(artifact, dict) else "",
+            "references_sha256": scip.get("references_sha256", ""),
+            "metrics": scip.get("metrics"),
+        }
+    return result, detail
 
 
 def read_evidence(spec: TaskSpec) -> EvidenceResult:
