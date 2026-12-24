@@ -318,12 +318,19 @@ class QualificationRunTests(unittest.TestCase):
         self.assertEqual(dep["baseline_debt_expected_count"], 6)
         self.assertEqual(dep["baseline_debt_observed_count"], 6)
         self.assertEqual(dep["missing_baseline_debt_keys"], [])
-        self.assertEqual(dep["before"]["module_count"], 97)
-        self.assertEqual(dep["before"]["module_edge_count"], 169)
-        self.assertEqual(dep["before"]["violation_count"], 6)
-        self.assertEqual(dep["after"]["module_count"], 97)
-        self.assertEqual(dep["after"]["violation_count"], 6)
-        self.assertEqual(dep["delta"], {"module_count": 0, "module_edge_count": 0, "violation_count": 0})
+        baseline_snapshot = json.loads(
+            (ROOT / "architecture" / "dependency-baseline.json").read_text(encoding="utf-8")
+        )["inventory_snapshot"]
+        self.assertEqual(dep["before"]["module_count"], baseline_snapshot["module_count"])
+        self.assertEqual(dep["before"]["module_edge_count"], baseline_snapshot["module_edge_count"])
+        self.assertEqual(dep["before"]["violation_count"], baseline_snapshot["violation_count"])
+        self.assertEqual(dep["after"]["module_count"], dep["before"]["module_count"])
+        self.assertEqual(dep["after"]["module_edge_count"], dep["before"]["module_edge_count"])
+        self.assertEqual(dep["after"]["violation_count"], dep["before"]["violation_count"])
+        self.assertEqual(
+            dep["delta"],
+            {"module_count": 0, "module_edge_count": 0, "violation_count": 0},
+        )
         self.assertEqual(checks["module_architecture.dynamic_coupling"]["details"]["dynamic_coupling"][0]["path"], "factory/src/agent_factory/xplan.py")
         self.assertFalse(checks["module_architecture.dynamic_coupling"]["details"]["dynamic_coupling"][0]["registered_static_edge"])
         # SOLID facts.
