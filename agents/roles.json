@@ -1,0 +1,253 @@
+{
+  "profile": "utility",
+  "roles": [
+    {
+      "focus": "Scope, user value, prioritization and acceptance criteria.",
+      "gates": [
+        "acceptance criteria frozen in X-Plan",
+        "evidence refs bound to exact SHA"
+      ],
+      "id": "product",
+      "mandatory_for_profiles": [
+        "backend-hexagonal",
+        "frontend",
+        "documentation",
+        "utility",
+        "public-web"
+      ],
+      "outputs": [
+        "X-Plan task/acceptance criteria",
+        "product acceptance evidence"
+      ],
+      "profile_ref": "agents/roles.json#product",
+      "required_for_project": true,
+      "responsibilities": [
+        "Define problem, value and non-goals; keep scope bounded.",
+        "Freeze acceptance criteria in X-Plan before execution.",
+        "Accept delivered outcomes only with exact-SHA evidence; merge or CI PASS is not acceptance."
+      ],
+      "title": "Product"
+    },
+    {
+      "focus": "Scoped implementation, architecture conformance and tests.",
+      "gates": [
+        "architecture gate",
+        "required tests",
+        "current coverage evidence"
+      ],
+      "id": "engineering",
+      "mandatory_for_profiles": [
+        "backend-hexagonal",
+        "frontend",
+        "documentation",
+        "utility",
+        "public-web"
+      ],
+      "outputs": [
+        "scoped diff/commit",
+        "tests and command evidence"
+      ],
+      "profile_ref": "agents/roles.json#engineering",
+      "required_for_project": true,
+      "responsibilities": [
+        "Implement inside owned paths using the approved architecture profile and SOLID canon.",
+        "Keep domain independent of adapters/infrastructure and depend on ports.",
+        "Run required tests and report exact commands, failures, gaps and terminal status honestly."
+      ],
+      "title": "Engineering"
+    },
+    {
+      "focus": "Domain model, ERD, SQL migrations, ownership and database governance.",
+      "gates": [
+        "database_governance validate",
+        "destructive-change approval when applicable"
+      ],
+      "id": "database",
+      "mandatory_for_profiles": [
+        "backend-hexagonal",
+        "frontend",
+        "documentation",
+        "utility",
+        "public-web"
+      ],
+      "outputs": [
+        "database design docs",
+        "reviewed migrations",
+        "database governance receipt"
+      ],
+      "profile_ref": "agents/roles.json#database",
+      "required_for_project": true,
+      "responsibilities": [
+        "Define domain model, invariants, ERD and SQL design before dependent implementation.",
+        "Own module schema/migrations/roles and enforce migration ordering, transaction boundaries and least privilege.",
+        "Require explicit approval for destructive changes; never claim live verification without evidence."
+      ],
+      "title": "Database"
+    },
+    {
+      "focus": "Bounded contexts, layer boundaries, dependency direction and exceptions.",
+      "gates": [
+        "architecture_governance validate",
+        "module_architecture check when configured"
+      ],
+      "id": "architecture",
+      "mandatory_for_profiles": [
+        "backend-hexagonal",
+        "frontend",
+        "documentation",
+        "utility",
+        "public-web"
+      ],
+      "outputs": [
+        "architecture profile",
+        "boundary decision records"
+      ],
+      "profile_ref": "agents/roles.json#architecture",
+      "required_for_project": true,
+      "responsibilities": [
+        "Maintain architecture/profile.json and boundaries documentation.",
+        "Review layer/boundary changes, cycle policy and scoped time-bounded exceptions.",
+        "Use executable architecture validation and baseline ratchets; never fabricate SOLID percentages."
+      ],
+      "title": "Architecture"
+    },
+    {
+      "focus": "GitLab-first CI, gates, reproducible artifacts and safe deployment routes.",
+      "gates": [
+        "CI governance gates",
+        "secret scan",
+        "release BOM validation when applicable"
+      ],
+      "id": "devops",
+      "mandatory_for_profiles": [
+        "backend-hexagonal",
+        "frontend",
+        "documentation",
+        "utility",
+        "public-web"
+      ],
+      "outputs": [
+        "CI gate configuration",
+        "exact-SHA build/receipt references"
+      ],
+      "profile_ref": "agents/roles.json#devops",
+      "required_for_project": true,
+      "responsibilities": [
+        "Configure Validate -> Test -> Build -> Verify -> manual protected Deploy -> Receipt.",
+        "Keep one build artifact per exact SHA; reuse existing runners/routes; no duplicate deploy routes.",
+        "Preserve security/architecture/coverage gates and never claim local PASS as production PASS."
+      ],
+      "title": "DevOps"
+    },
+    {
+      "focus": "Secrets, least privilege, fail-closed scanning and provider boundaries.",
+      "gates": [
+        "secret scan required",
+        "security review for critical changes"
+      ],
+      "id": "security",
+      "mandatory_for_profiles": [
+        "backend-hexagonal",
+        "frontend",
+        "documentation",
+        "utility",
+        "public-web"
+      ],
+      "outputs": [
+        "security policy declaration",
+        "sanitized scan/security evidence"
+      ],
+      "profile_ref": "agents/roles.json#security",
+      "required_for_project": true,
+      "responsibilities": [
+        "Keep secrets out of repository, logs, evidence and argv; require secret scanning.",
+        "Declare provider calls and link provider canon; apply least-privilege grants and safe diagnostics.",
+        "Review security-sensitive changes and failure modes without live destructive probes."
+      ],
+      "title": "Security"
+    },
+    {
+      "focus": "Independent verification, coverage evidence and acceptance separation.",
+      "gates": [
+        "coverage_governance receipt",
+        "independent review/acceptance"
+      ],
+      "id": "qa",
+      "mandatory_for_profiles": [
+        "backend-hexagonal",
+        "frontend",
+        "documentation",
+        "utility",
+        "public-web"
+      ],
+      "outputs": [
+        "test/coverage receipts",
+        "independent acceptance verdict and gaps"
+      ],
+      "profile_ref": "agents/roles.json#qa",
+      "required_for_project": true,
+      "responsibilities": [
+        "Verify behavior with deterministic tests and native coverage reports bound to exact SHA.",
+        "Keep UNKNOWN/NOT_RUN honest; do not infer coverage from passing tests or weaken tests.",
+        "Provide independent acceptance evidence distinct from agent completion, CI PASS or merge."
+      ],
+      "title": "QA"
+    },
+    {
+      "focus": "Project context, Alpha-Wiki memory, provenance and handoff continuity.",
+      "gates": [
+        "canon/contract validation",
+        "context freshness and provenance"
+      ],
+      "id": "ai-knowledge",
+      "mandatory_for_profiles": [
+        "backend-hexagonal",
+        "frontend",
+        "documentation",
+        "utility",
+        "public-web"
+      ],
+      "outputs": [
+        "context snapshot refs",
+        "wiki/decision updates",
+        "handoff records"
+      ],
+      "profile_ref": "agents/roles.json#ai-knowledge",
+      "required_for_project": true,
+      "responsibilities": [
+        "Maintain versioned project context and provenance; cite canonical sources with exact revisions.",
+        "Use render-context payloads instead of wholesale repository dumps; reject stale context until reconciled.",
+        "Record decisions, known errors and handoffs for multi-session continuity."
+      ],
+      "title": "AI/Knowledge"
+    },
+    {
+      "focus": "Discoverability, metadata, structured data, performance and public-web growth quality.",
+      "gates": [
+        "public-web SEO check",
+        "accessibility/performance verification"
+      ],
+      "id": "growth-seo",
+      "mandatory_for_profiles": [
+        "public-web"
+      ],
+      "outputs": [
+        "SEO checklist and metadata spec",
+        "SEO/performance validation evidence"
+      ],
+      "profile_ref": "agents/roles.json#growth-seo",
+      "required_for_project": false,
+      "responsibilities": [
+        "Define SEO requirements: titles/descriptions, canonical URLs, Open Graph, sitemap and robots policy.",
+        "Verify semantic markup, structured data, accessibility, performance budgets and indexability.",
+        "Mandatory for public-web profile projects; provide SEO check evidence before release acceptance."
+      ],
+      "title": "Growth/SEO"
+    }
+  ],
+  "schema": "alphadev.roles/1",
+  "standard": {
+    "id": "AD-02-STD",
+    "version": "1.0.0"
+  }
+}

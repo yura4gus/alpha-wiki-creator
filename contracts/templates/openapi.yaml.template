@@ -1,0 +1,16 @@
+# DRAFT SKELETON - NOT AN API SPECIFICATION. DO NOT REGISTER AS AN ACTIVE CONTRACT.
+# TODO: Replace placeholders, define real operations/schemas, review with API owner/consumers,
+# TODO: then rename to an active path (e.g. contracts/openapi.yaml) and set status: active.
+#
+# openapi: 3.1.0
+# info:
+#   title: TODO project API title
+#   version: 0.0.0-draft
+#   description: TODO purpose, owner and consumers
+# paths: {}
+# components:
+#   schemas: {}
+# servers:
+#   - url: TODO
+# security: []
+# TODO: document breaking-change baseline and consumer/provider tests.

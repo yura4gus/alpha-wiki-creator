@@ -1,0 +1,69 @@
+{
+  "allowed_dependencies": {
+    "adapters": [
+      "application"
+    ],
+    "application": [],
+    "composition": [
+      "application",
+      "adapters"
+    ]
+  },
+  "cycles_policy": {
+    "policy": "forbid",
+    "scope": "module"
+  },
+  "domain_isolation": {
+    "enabled": false,
+    "forbid_other_layers": true,
+    "forbidden_external": []
+  },
+  "enforcement_level": "blocking",
+  "exceptions": [],
+  "forbidden_boundaries": [],
+  "forbidden_imports": [],
+  "layers": {
+    "adapters": [
+      "factory/**"
+    ],
+    "application": [
+      "tools/**"
+    ],
+    "composition": [
+      "scripts/**"
+    ]
+  },
+  "profile": "utility",
+  "project_id": "alpha-wiki",
+  "record_type": "profile",
+  "repository_id": "alpha-wiki-creator",
+  "schema_version": "alphadev.engineering-architecture/1",
+  "validation_method": {
+    "exclude": [
+      ".git/**",
+      "node_modules/**",
+      "**/node_modules/**",
+      "**/__pycache__/**",
+      "**/.venv/**",
+      "**/dist/**",
+      "**/build/**",
+      "**/.next/**",
+      "**/coverage/**",
+      "tests/**",
+      "**/tests/**",
+      "**/*.test.*",
+      "**/*.spec.*"
+    ],
+    "ignore_type_only": false,
+    "import_roots": [
+      "."
+    ],
+    "languages": [
+      "python"
+    ],
+    "name": "static-import-graph",
+    "source_roots": [
+      "."
+    ]
+  }
+}

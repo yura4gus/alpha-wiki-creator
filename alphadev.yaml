@@ -1,0 +1,596 @@
+{
+  "acceptance": {
+    "evidence": {
+      "exact_sha_required": true,
+      "mode": "exact-sha-refs",
+      "rules": [
+        "Record exact source/candidate SHA and evidence refs; UNKNOWN is not zero and NOT_RUN is not PASS.",
+        "Keep CI PASS, merge, staging, production and task acceptance as separate surfaces.",
+        "A historical PASS is not current evidence; stale evidence must be regenerated or reported STALE."
+      ],
+      "separate_surfaces": true,
+      "unknown_is_not_zero": true
+    },
+    "lifecycle": [
+      "BACKLOG",
+      "READY",
+      "IN_PROGRESS",
+      "IN_REVIEW",
+      "VERIFIED",
+      "ACCEPTED",
+      "BLOCKED"
+    ],
+    "quality_receipt_schema": "alpha-wiki.engineering-quality.v1",
+    "rules": [
+      "Task lifecycle and acceptance are owned by X-Plan; CI/merge/agent completion never equals ACCEPTED.",
+      "Critical architecture/quality changes require independent review and evidence.",
+      "Report result, evidence, checks, gaps and terminal status honestly."
+    ],
+    "task_authority": "x-plan",
+    "verification_states": [
+      "NOT_RUN",
+      "LOCAL_PASS",
+      "CI_PASS",
+      "STAGE_PASS",
+      "PRODUCTION_PASS",
+      "UNKNOWN",
+      "STALE"
+    ]
+  },
+  "architecture": {
+    "architecture_profile": "utility",
+    "boundaries_doc": "architecture/boundaries.md",
+    "governance_validator": "python3 -m tools.architecture_governance",
+    "overlay_mapping": {
+      "layer_directories": {
+        "adapters": [
+          "factory"
+        ],
+        "application": [
+          "tools"
+        ],
+        "composition": [
+          "scripts"
+        ]
+      },
+      "notes": "Utility profile follows architecture-governance utility layers (tools/factory/scripts); overlay references document conceptual ports/adapters mapping when the utility grows.",
+      "overlay_refs": [
+        "references/overlays/clean.yaml",
+        "references/overlays/hexagonal.yaml"
+      ]
+    },
+    "policy_ref": "architecture/profile.json",
+    "rules": [
+      "Follow the approved architecture profile and allowed layer dependency direction.",
+      "Keep domain independent of database, HTTP, Temporal, providers and infrastructure; express use cases through ports and implement integrations in adapters.",
+      "Preserve bounded contexts/module ownership; do not bypass public contracts or introduce unauthorized cycles.",
+      "Enforce boundaries with executable validation and explicit baseline ratchets; never fabricate a SOLID compliance percentage.",
+      "Exceptions require owner, scoped path/rule, approval reference and expiry; expired exceptions do not suppress failures."
+    ],
+    "schema_version": "alphadev.engineering-architecture/1"
+  },
+  "authority": {
+    "canon_revision_policy": "Bind context to Git revisions and content SHA-256; reject stale or incompatible context until reconciled.",
+    "git_contracts_authoritative": true,
+    "planning": {
+      "control_plane": "X-Plan / ITSPlan",
+      "duplicate_task_manager": false,
+      "rules": [
+        "X-Plan / ITSPlan is the only writable task, roadmap, milestone and backlog authority.",
+        "Local files store external task references only; do not create a second task manager.",
+        "Agent completion, CI PASS, merge and deployment are distinct from task acceptance."
+      ],
+      "task_authority": "x-plan"
+    },
+    "source_rules": [
+      "Git is authoritative for code, contracts, canon bindings, SQL design and this engineering profile.",
+      "Existing language/framework manifests (package.json, pyproject.toml, lockfiles) remain authoritative for dependencies; do not duplicate them.",
+      "AlphaWiki/Alpha-Wiki indexes and retrieves versioned context; PostgreSQL stores normalized facts and receipts.",
+      "Preserve existing uncommitted work, worktrees, history and evidence; never force-push or reset active work."
+    ]
+  },
+  "bootstrap": {
+    "existing_project_incremental": {
+      "delete_existing": false,
+      "generate_missing_managed_artifacts_only": true,
+      "overwrite_existing": false,
+      "preserve_existing_files": true,
+      "require_explicit_write": true,
+      "scan_manifests_first": true,
+      "unknown_paths": "report"
+    },
+    "managed_manifest": ".alphadev/manifest.json",
+    "managed_manifest_schema": "alphadev.project-standard-manifest/1",
+    "mode": "existing-project-incremental",
+    "new_project_defaults": {
+      "apply_profile_defaults": true,
+      "delete_existing": false,
+      "generate_missing_managed_artifacts": true,
+      "overwrite_existing": false,
+      "write_mode": "create-all-managed"
+    }
+  },
+  "canon_bindings": [
+    {
+      "description": "Human and agent project contract",
+      "id": "project-agents-contract",
+      "kind": "agents_standard",
+      "path": "AGENTS.md",
+      "required": true,
+      "version": "1.0.0"
+    },
+    {
+      "description": "Architecture governance profile",
+      "id": "architecture-policy",
+      "kind": "architecture_profile",
+      "path": "architecture/profile.json",
+      "required": true,
+      "version": "1.0.0"
+    },
+    {
+      "description": "Layer and boundary decisions",
+      "id": "architecture-boundaries",
+      "kind": "architecture_boundaries",
+      "path": "architecture/boundaries.md",
+      "required": true,
+      "version": "1.0.0"
+    },
+    {
+      "description": "Contracts rules and draft template guide",
+      "id": "contracts-guide",
+      "kind": "contract_readme",
+      "path": "contracts/README.md",
+      "required": true,
+      "version": "1.0.0"
+    },
+    {
+      "description": "Clearly marked OpenAPI draft skeleton",
+      "id": "openapi-draft-template",
+      "kind": "openapi_template",
+      "path": "contracts/templates/openapi.yaml.template",
+      "required": true,
+      "version": "draft-1.0.0"
+    },
+    {
+      "description": "Clearly marked event schema draft skeleton",
+      "id": "event-schema-draft-template",
+      "kind": "event_schema_template",
+      "path": "contracts/templates/event.schema.json.template",
+      "required": true,
+      "version": "draft-1.0.0"
+    },
+    {
+      "description": "Database design and governance guide",
+      "id": "database-design-guide",
+      "kind": "database_design",
+      "path": "database/README.md",
+      "required": true,
+      "version": "1.0.0"
+    },
+    {
+      "description": "Domain model draft skeleton",
+      "id": "database-domain-model",
+      "kind": "database_design",
+      "path": "database/domain-model.md",
+      "required": true,
+      "version": "draft-1.0.0"
+    },
+    {
+      "description": "ERD draft skeleton",
+      "id": "database-erd",
+      "kind": "database_design",
+      "path": "database/erd.md",
+      "required": true,
+      "version": "draft-1.0.0"
+    },
+    {
+      "description": "SQL schema draft skeleton",
+      "id": "database-schema-template",
+      "kind": "database_design",
+      "path": "database/schema.sql.template",
+      "required": true,
+      "version": "draft-1.0.0"
+    },
+    {
+      "description": "Migration policy and naming rules",
+      "id": "database-migration-policy",
+      "kind": "migration",
+      "path": "database/migrations/README.md",
+      "required": true,
+      "version": "1.0.0"
+    },
+    {
+      "description": "Coverage thresholds and policy",
+      "id": "coverage-policy",
+      "kind": "coverage_policy",
+      "path": "quality/coverage-policy.json",
+      "required": true,
+      "version": "1.0.0"
+    },
+    {
+      "description": "Required commands and test rules",
+      "id": "test-plan",
+      "kind": "test_plan",
+      "path": "quality/test-plan.json",
+      "required": true,
+      "version": "1.0.0"
+    },
+    {
+      "description": "CI governance gate plan",
+      "id": "ci-gates",
+      "kind": "ci_gates",
+      "path": "ci/gates.json",
+      "required": true,
+      "version": "1.0.0"
+    },
+    {
+      "description": "Nine role profiles",
+      "id": "roles-profile",
+      "kind": "roles_profile",
+      "path": "agents/roles.json",
+      "required": true,
+      "version": "1.0.0"
+    }
+  ],
+  "ci": {
+    "flow": [
+      "validate",
+      "test",
+      "build",
+      "verify",
+      "deploy-manual-protected",
+      "receipt"
+    ],
+    "gate_config_ref": "ci/gates.json",
+    "github_adapter": "optional",
+    "governance_gates": [
+      {
+        "applicable": true,
+        "command": "python3 -m tools.architecture_governance validate --repo . --profile architecture/profile.json --format json",
+        "id": "architecture",
+        "required": true,
+        "stage": "validate",
+        "validator": "tools.architecture_governance"
+      },
+      {
+        "applicable": true,
+        "command": "python3 -m tools.canon_registry validate --repo .",
+        "id": "contracts",
+        "required": true,
+        "stage": "validate",
+        "validator": "tools.canon_registry"
+      },
+      {
+        "applicable": false,
+        "command": "python3 -m tools.database_governance validate --profile generic-postgres --migrations-dir database/migrations --repo .",
+        "id": "database",
+        "required": true,
+        "stage": "validate",
+        "validator": "tools.database_governance"
+      },
+      {
+        "applicable": true,
+        "command": "python3 -m tools.coverage_governance --project-id alpha-wiki --repository-id alpha-wiki-creator --source-sha \"$ALPHADEV_SOURCE_SHA\" --policy quality/coverage-policy.json --repo-root . --report coverage.json",
+        "id": "coverage",
+        "required": true,
+        "stage": "test",
+        "validator": "tools.coverage_governance"
+      },
+      {
+        "applicable": true,
+        "command": "python3 -m tools.module_architecture check --root . --policy architecture/module-boundaries.json --baseline architecture/dependency-baseline.json --json",
+        "condition_path": "architecture/module-boundaries.json",
+        "id": "module-architecture",
+        "required": true,
+        "stage": "validate",
+        "validator": "tools.module_architecture"
+      },
+      {
+        "applicable": false,
+        "command": "python3 -m tools.release_bom validate --bom release-bom.json --mode draft --repo-root .",
+        "condition_path": "release-bom.json",
+        "id": "release-bom",
+        "required": true,
+        "stage": "release",
+        "validator": "tools.release_bom"
+      }
+    ],
+    "manual_protected_deploy_only": true,
+    "no_duplicate_deploy_routes": true,
+    "one_build_per_exact_sha": true,
+    "provider": "gitlab-first",
+    "rules": [
+      "Unified CI flow is GitLab-first: Validate -> Test -> Build -> Verify -> manual protected Deploy -> Receipt.",
+      "One reproducible build artifact per exact SHA; never build/deploy from a mutable or mismatched SHA.",
+      "Reuse existing runners and deployment routes; do not add duplicate deploy jobs or infrastructure.",
+      "CI gate commands are an integration plan referencing AlphaDev validators; generation never executes them and missing evidence is NOT_RUN/UNKNOWN, never PASS."
+    ]
+  },
+  "contracts": {
+    "api": {
+      "breaking_change_policy": "Run compatibility diff against the correct baseline before integration; breaking changes require versioning, consumer/provider tests and migration notes.",
+      "draft_template": "contracts/templates/openapi.yaml.template",
+      "format": "openapi",
+      "rules": [
+        "No active API specification exists until a draft template is completed, reviewed and explicitly activated in this profile.",
+        "Version public API contracts in Git; keep source vs generated artifacts explicit.",
+        "Preserve contract/canon revisions in checkpoints and evidence."
+      ],
+      "spec_path": null,
+      "status": "draft",
+      "version": "3.1"
+    },
+    "authority": "git",
+    "events": {
+      "draft_template": "contracts/templates/event.schema.json.template",
+      "format": "json-schema",
+      "naming_policy": "Use versioned, stable event names with explicit payload schema and producer/consumer ownership; draft templates are not active contracts.",
+      "rules": [
+        "No active event schema exists until a draft template is completed, reviewed and explicitly activated in this profile.",
+        "Compatibility changes are checked against the previous contract baseline before release.",
+        "Consumers and producers require contract tests and affected task/agent notification."
+      ],
+      "schema_path": null,
+      "status": "draft"
+    },
+    "registry_schema": "alphadev.canon-registry/1",
+    "rules": [
+      "Git is authoritative for API, event and package contracts; canon registry records pointers and hashes only.",
+      "Never keep a draft template path as an implicit active contract; status must be active with a real spec path.",
+      "Contract changes must not silently break existing consumers."
+    ]
+  },
+  "coverage": {
+    "changed_lines_source": "git_diff",
+    "exact_source_sha": true,
+    "missing_data_policy": "UNKNOWN",
+    "policy_ref": "quality/coverage-policy.json",
+    "receipt_schema": "alphadev.coverage-receipt/1",
+    "report_command": "python3 -m coverage json -o coverage.json",
+    "report_formats": [
+      "coverage.py-json",
+      "cobertura-xml",
+      "lcov"
+    ],
+    "required_metrics": [
+      "line",
+      "branch",
+      "changed_lines"
+    ],
+    "validation_command": "python3 -m tools.coverage_governance --project-id alpha-wiki --repository-id alpha-wiki-creator --source-sha \"$ALPHADEV_SOURCE_SHA\" --policy quality/coverage-policy.json --repo-root . --report coverage.json"
+  },
+  "database": {
+    "applicable": false,
+    "design_refs": [
+      "database/README.md",
+      "database/domain-model.md",
+      "database/erd.md",
+      "database/schema.sql.template",
+      "database/migrations/README.md"
+    ],
+    "engine": "none",
+    "migration_rules": {
+      "destructive_change_approval_fields": [
+        "approved_by",
+        "approval_ref",
+        "reason"
+      ],
+      "destructive_change_requires_approval": true,
+      "filename_pattern": "^(?:v|V)?(?P<version>\\d+)[_-](?P<name>[A-Za-z0-9][A-Za-z0-9_-]*)\\.sql$",
+      "require_contiguous_from_one": true,
+      "require_forward_order": true,
+      "require_transaction_wrapper": true,
+      "require_unique_versions": true,
+      "revision_zero_pad": 4
+    },
+    "migrations_dir": "database/migrations",
+    "profile": "none",
+    "rules": [
+      "No database is assumed for this profile; keep database artifacts as design references only.",
+      "If a database is introduced, set applicable=true with generic-postgres or financial-postgres and add real migrations before claiming validation.",
+      "Design domain model, invariants, ERD and SQL schema before dependent implementation."
+    ],
+    "validation_command": "python3 -m tools.database_governance validate --profile generic-postgres --migrations-dir database/migrations --repo ."
+  },
+  "kind": "engineering-profile",
+  "project": {
+    "description": "Alpha-Wiki plugin repository with AlphaDev engineering governance tooling.",
+    "id": "alpha-wiki",
+    "name": "Alpha-Wiki Creator",
+    "profile": "utility",
+    "repository_id": "alpha-wiki-creator"
+  },
+  "quality": {
+    "coverage_policy_ref": "quality/coverage-policy.json",
+    "coverage_receipt_schema": "alphadev.coverage-receipt/1",
+    "critical_thresholds": {
+      "branch_minimum": 85,
+      "changed_lines_minimum": 95,
+      "line_minimum": 90,
+      "regression_allowed": false
+    },
+    "legacy_adoption": {
+      "allow_existing_debt": true,
+      "applicable": true,
+      "baseline_required": true,
+      "new_changed_lines_gated": true,
+      "notes": "Existing-project incremental adoption: record a baseline for legacy debt, keep existing debt visible and gate new/changed lines at 90%."
+    },
+    "quality_receipt_schema": "alpha-wiki.engineering-quality.v1",
+    "rules": [
+      "Coverage comes only from real native coverage artifacts with exact source SHA and provenance.",
+      "Never infer coverage from passing tests, fabricate numbers, weaken tests or manipulate exclusions.",
+      "Never average incompatible percentages; keep numerator/denominator counts and UNKNOWN/NOT_RUN honest.",
+      "Critical modules use stricter thresholds and critical findings reject regardless of aggregate score."
+    ],
+    "thresholds": {
+      "branch_minimum": 75,
+      "changed_lines_minimum": 90,
+      "line_minimum": 80,
+      "regression_allowed": false
+    }
+  },
+  "roles": [
+    {
+      "id": "product",
+      "mandatory_for_profiles": [
+        "backend-hexagonal",
+        "frontend",
+        "documentation",
+        "utility",
+        "public-web"
+      ],
+      "profile_ref": "agents/roles.json#product",
+      "required": true,
+      "responsibility": "Scope, user value, prioritization and acceptance criteria.",
+      "title": "Product"
+    },
+    {
+      "id": "engineering",
+      "mandatory_for_profiles": [
+        "backend-hexagonal",
+        "frontend",
+        "documentation",
+        "utility",
+        "public-web"
+      ],
+      "profile_ref": "agents/roles.json#engineering",
+      "required": true,
+      "responsibility": "Scoped implementation, architecture conformance and tests.",
+      "title": "Engineering"
+    },
+    {
+      "id": "database",
+      "mandatory_for_profiles": [
+        "backend-hexagonal",
+        "frontend",
+        "documentation",
+        "utility",
+        "public-web"
+      ],
+      "profile_ref": "agents/roles.json#database",
+      "required": true,
+      "responsibility": "Domain model, ERD, SQL migrations, ownership and database governance.",
+      "title": "Database"
+    },
+    {
+      "id": "architecture",
+      "mandatory_for_profiles": [
+        "backend-hexagonal",
+        "frontend",
+        "documentation",
+        "utility",
+        "public-web"
+      ],
+      "profile_ref": "agents/roles.json#architecture",
+      "required": true,
+      "responsibility": "Bounded contexts, layer boundaries, dependency direction and exceptions.",
+      "title": "Architecture"
+    },
+    {
+      "id": "devops",
+      "mandatory_for_profiles": [
+        "backend-hexagonal",
+        "frontend",
+        "documentation",
+        "utility",
+        "public-web"
+      ],
+      "profile_ref": "agents/roles.json#devops",
+      "required": true,
+      "responsibility": "GitLab-first CI, gates, reproducible artifacts and safe deployment routes.",
+      "title": "DevOps"
+    },
+    {
+      "id": "security",
+      "mandatory_for_profiles": [
+        "backend-hexagonal",
+        "frontend",
+        "documentation",
+        "utility",
+        "public-web"
+      ],
+      "profile_ref": "agents/roles.json#security",
+      "required": true,
+      "responsibility": "Secrets, least privilege, fail-closed scanning and provider boundaries.",
+      "title": "Security"
+    },
+    {
+      "id": "qa",
+      "mandatory_for_profiles": [
+        "backend-hexagonal",
+        "frontend",
+        "documentation",
+        "utility",
+        "public-web"
+      ],
+      "profile_ref": "agents/roles.json#qa",
+      "required": true,
+      "responsibility": "Independent verification, coverage evidence and acceptance separation.",
+      "title": "QA"
+    },
+    {
+      "id": "ai-knowledge",
+      "mandatory_for_profiles": [
+        "backend-hexagonal",
+        "frontend",
+        "documentation",
+        "utility",
+        "public-web"
+      ],
+      "profile_ref": "agents/roles.json#ai-knowledge",
+      "required": true,
+      "responsibility": "Project context, Alpha-Wiki memory, provenance and handoff continuity.",
+      "title": "AI/Knowledge"
+    },
+    {
+      "id": "growth-seo",
+      "mandatory_for_profiles": [
+        "public-web"
+      ],
+      "profile_ref": "agents/roles.json#growth-seo",
+      "required": false,
+      "responsibility": "Discoverability, metadata, structured data, performance and public-web growth quality.",
+      "title": "Growth/SEO"
+    }
+  ],
+  "schema_version": "alphadev.engineering-profile/1",
+  "security": {
+    "network_in_tests": false,
+    "provider_call_policy": "No provider SDK or live provider calls by default; declare provider usage explicitly in the project profile and link the provider canon before enabling.",
+    "rules": [
+      "Never commit or print secrets, credentials, tokens or private keys in repository, logs, evidence or argv.",
+      "Run secret scanning in CI and keep scanner output sanitized.",
+      "Avoid network access in tests; do not run destructive or live POST diagnostics.",
+      "Use least-privilege grants and explicit approval for protected production/stage actions."
+    ],
+    "secret_scan_required": true,
+    "secrets_in_repository": false
+  },
+  "standard": {
+    "id": "AD-02-STD",
+    "name": "AlphaDev Unified Engineering Standard",
+    "version": "1.0.0"
+  },
+  "testing": {
+    "plan_ref": "quality/test-plan.json",
+    "required_commands": [
+      {
+        "command": "python3 -m unittest discover -s tests -q",
+        "id": "unit-tests",
+        "required": true
+      },
+      {
+        "command": "python3 -m tools.canon_registry validate --repo .",
+        "id": "contracts-check",
+        "required": true
+      }
+    ],
+    "rules": [
+      "Execute applicable architecture, contract, invariant and coverage tests for the exact candidate SHA.",
+      "Tests must use temporary directories and must not write the real repository or depend on network/secrets.",
+      "Record exact commands, exit codes, results, skipped/unknown items and evidence refs.",
+      "Critical changes require independent review; passing tests never imply task acceptance or production readiness."
+    ]
+  }
+}

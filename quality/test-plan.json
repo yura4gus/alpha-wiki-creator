@@ -1,0 +1,43 @@
+{
+  "bootstrap_mode": "existing-project-incremental",
+  "coverage_policy_ref": "quality/coverage-policy.json",
+  "coverage_receipt_schema": "alphadev.coverage-receipt/1",
+  "legacy_adoption": {
+    "allow_existing_debt": true,
+    "applicable": true,
+    "baseline_required": true,
+    "new_changed_lines_gated": true,
+    "notes": "Existing-project incremental adoption: record a baseline for legacy debt, keep existing debt visible and gate new/changed lines at 90%."
+  },
+  "profile": "utility",
+  "project": "alpha-wiki",
+  "required_commands": [
+    {
+      "command": "python3 -m unittest discover -s tests -q",
+      "id": "unit-tests",
+      "required": true
+    },
+    {
+      "command": "python3 -m tools.canon_registry validate --repo .",
+      "id": "contracts-check",
+      "required": true
+    }
+  ],
+  "rules": [
+    "Execute applicable architecture, contract, invariant and coverage tests for the exact candidate SHA.",
+    "Tests must use temporary directories and must not write the real repository or depend on network/secrets.",
+    "Record exact commands, exit codes, results, skipped/unknown items and evidence refs.",
+    "Critical changes require independent review; passing tests never imply task acceptance or production readiness."
+  ],
+  "schema": "alphadev.test-plan/1",
+  "standard": {
+    "id": "AD-02-STD",
+    "version": "1.0.0"
+  },
+  "thresholds": {
+    "branch_minimum": 75,
+    "changed_lines_minimum": 90,
+    "line_minimum": 80,
+    "regression_allowed": false
+  }
+}

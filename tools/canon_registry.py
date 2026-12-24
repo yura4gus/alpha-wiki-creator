@@ -28,6 +28,7 @@ No network calls, no writes, no external dependencies beyond optional PyYAML.
 from __future__ import annotations
 
 import argparse
+import copy
 import fnmatch
 import hashlib
 import json
@@ -44,6 +45,9 @@ ROOT = Path(__file__).resolve().parents[1]
 REGISTRY_SCHEMA = "alphadev.canon-registry/1"
 RECEIPT_SCHEMA = "alphadev.canon-registry-receipt/1"
 DIFF_SCHEMA = "alphadev.canon-registry-diff/1"
+OWNERSHIP_OVERLAY_SCHEMA = "alphadev.canon-ownership/1"
+OWNERSHIP_OVERLAY_VERSION = 1
+DEFAULT_OWNERSHIP_OVERLAY = "governance/canon-ownership.json"
 SCHEMA_VERSION = 1
 GENERATOR = {"name": "tools/canon_registry.py", "version": "1", "read_only": True}
 
@@ -107,6 +111,14 @@ DEFAULT_EXCLUDED_PREFIXES = (
     ".alpha-wiki/maintenance",
     "tests/fixtures",
     "test/fixtures",
+)
+ARCHITECTURE_POLICY_FILES = frozenset(
+    {
+        "architecture/dependency-baseline.json",
+        "architecture/module-boundaries.json",
+        "architecture/profile.json",
+        "architecture/solid-policy.json",
+    }
 )
 
 SECRET_DIR_NAMES = frozenset({".ssh", ".aws", ".gnupg", ".kube", ".docker"})
@@ -822,6 +834,8 @@ def _candidate_supported(rel_path: str) -> bool:
     lower = rel_path.lower()
     name = Path(lower).name
     suffix = Path(lower).suffix
+    if rel_path in ARCHITECTURE_POLICY_FILES:
+        return True
     if suffix in {".yaml", ".yml", ".sql"} or name == ".coveragerc":
         return True
     if suffix == ".md":
@@ -859,6 +873,10 @@ def _is_coverage_name(rel_path: str) -> bool:
 
 
 def _classify_file(rel_path: str, data: bytes) -> str | None:
+    if rel_path in ARCHITECTURE_POLICY_FILES:
+        # Architecture policies/profiles are JSON-compatible policy documents; the
+        # registry classifies them as policy documents (not JSON Schema definitions).
+        return "yaml_policy"
     lower = rel_path.lower()
     name = Path(lower).name
     suffix = Path(lower).suffix
@@ -995,8 +1013,38 @@ def discover_repository(
     observed_at: str | None = None,
     max_file_bytes: int = MAX_FILE_BYTES,
     extra_excludes: Iterable[str] | None = None,
+    ownership_overlay: Any | None = None,
 ) -> dict:
-    """Walk a Git working tree read-only and emit a deterministic registry."""
+    """Walk a Git working tree read-only and emit a deterministic registry.
+
+    ``ownership_overlay`` optionally resolves owner/consumer metadata from an
+    ``alphadev.canon-ownership/1`` overlay (path, mapping, or ``"auto"`` for
+    ``governance/canon-ownership.json`` when present). ``None``/``False`` keeps
+    discovery identical to the source-only registry behavior.
+    """
+    registry, _report, _resolutions, _violations = _discover_repository_internal(
+        root,
+        project_id=project_id,
+        repository_id=repository_id,
+        observed_at=observed_at,
+        max_file_bytes=max_file_bytes,
+        extra_excludes=extra_excludes,
+        ownership_overlay=ownership_overlay,
+    )
+    return registry
+
+
+def _discover_repository_internal(
+    root: Path | str,
+    project_id: str | None = None,
+    repository_id: str | None = None,
+    *,
+    observed_at: str | None = None,
+    max_file_bytes: int = MAX_FILE_BYTES,
+    extra_excludes: Iterable[str] | None = None,
+    ownership_overlay: Any | None = None,
+) -> tuple[dict, dict | None, dict[str, dict[str, Any]], list[dict]]:
+    """Internal discovery returning (registry, overlay_report, resolutions, violations)."""
     observed = normalize_timestamp(observed_at, field="observed_at")
     toplevel, head_sha, head_blobs = git_head_info(root)
     repo_id = repository_id or toplevel.name
@@ -1110,6 +1158,24 @@ def discover_repository(
             records.append(record)
 
     records.sort(key=lambda r: (r["source_path"], r["contract_id"]))
+    overlay_report: dict[str, Any] | None = None
+    resolutions: dict[str, dict[str, Any]] = {}
+    overlay_violations: list[dict] = []
+    if ownership_overlay is not None and ownership_overlay is not False:
+        overlay_doc, overlay_meta, read_violations = _read_ownership_overlay(
+            toplevel, ownership_overlay, head_sha
+        )
+        if read_violations:
+            raise UsageError(f"invalid ownership overlay: {read_violations[0]['message']}")
+        if overlay_doc is not None:
+            schema_violations = validate_ownership_overlay_document(overlay_doc)
+            if schema_violations:
+                raise UsageError(f"invalid ownership overlay: {schema_violations[0]['message']}")
+            records, resolutions, overlay_violations, overlay_stats = _apply_ownership_overlay(
+                records, overlay_doc, overlay_meta
+            )
+            records.sort(key=lambda r: (r["source_path"], r["contract_id"]))
+            overlay_report = {**(overlay_meta or {}), **overlay_stats}
     by_type: dict[str, int] = {}
     for rtype in CONTRACT_TYPES:
         count = sum(1 for record in records if record["contract_type"] == rtype)
@@ -1142,7 +1208,16 @@ def discover_repository(
         gaps.append(f"secret_like_files_skipped:{skipped_secret_like}")
     if skipped_too_large:
         gaps.append(f"large_files_skipped:{skipped_too_large}")
-    return {
+    if overlay_report:
+        if overlay_report.get("stale"):
+            gaps.append(f"ownership_overlay_stale:{overlay_report['stale']}")
+        if overlay_report.get("unknown_paths"):
+            gaps.append(
+                f"ownership_overlay_unknown_paths:{overlay_report['unknown_paths']}"
+            )
+        if overlay_report.get("conflicts"):
+            gaps.append(f"ownership_overlay_conflicts:{overlay_report['conflicts']}")
+    registry = {
         "schema": REGISTRY_SCHEMA,
         "version": SCHEMA_VERSION,
         "generated_at": observed,
@@ -1154,6 +1229,7 @@ def discover_repository(
         "records": records,
         "gaps": sorted(gaps),
     }
+    return registry, overlay_report, resolutions, overlay_violations
 
 
 # ---------------------------------------------------------------------------
@@ -1198,6 +1274,632 @@ def _violation_sort_key(v: Mapping[str, Any]) -> tuple:
 
 def _sort_violations(violations: Iterable[dict]) -> list[dict]:
     return sorted(violations, key=_violation_sort_key)
+
+
+# ---------------------------------------------------------------------------
+# Ownership overlay (alphadev.canon-ownership/1)
+#
+# A versioned, Git-tracked overlay resolving owner/consumer references for
+# discovered canon records without editing the source contracts themselves.
+# Explicit source metadata in a contract always takes precedence; overlay
+# conflicts are reported, never silently overwritten. Unresolved ownership
+# remains explicit UNKNOWN/UNRESOLVED.
+
+OVERLAY_ALLOWED_TOP_KEYS = frozenset({"schema", "version", "description", "entries"})
+OVERLAY_REQUIRED_ENTRY_KEYS = (
+    "source_path",
+    "owner",
+    "owner_status",
+    "consumers",
+    "consumers_status",
+    "content_sha256",
+    "evidence_refs",
+)
+OVERLAY_ALLOWED_ENTRY_KEYS = frozenset(
+    set(OVERLAY_REQUIRED_ENTRY_KEYS) | {"rationale"}
+)
+
+
+def _overlay_text_ok(value: Any, limit: int) -> str | None:
+    if not isinstance(value, str):
+        return None
+    stripped = value.strip()
+    if not stripped or len(stripped) > limit:
+        return None
+    if any(ord(ch) < 32 or ord(ch) == 127 for ch in stripped):
+        return None
+    if _looks_secret_text(stripped):
+        return None
+    return stripped
+
+
+def validate_ownership_overlay_document(overlay: Any) -> list[dict]:
+    """Validate an ownership overlay document structure and semantics."""
+    violations: list[dict] = []
+
+    def add(code: str, path: str, message: str, evidence: Sequence[str] | None = None) -> None:
+        violations.append(
+            _violation(
+                code,
+                "ERROR",
+                path,
+                "ownership-overlay",
+                message,
+                list(evidence or [path]),
+            )
+        )
+
+    if not isinstance(overlay, Mapping):
+        add("OWNERSHIP_OVERLAY_SCHEMA_INVALID", "<overlay>", "ownership overlay must be a JSON object")
+        return violations
+    extra_top = sorted(set(overlay) - OVERLAY_ALLOWED_TOP_KEYS)
+    if extra_top:
+        add(
+            "OWNERSHIP_OVERLAY_SCHEMA_INVALID",
+            "<overlay>",
+            f"unknown ownership overlay field(s): {', '.join(extra_top)}",
+            extra_top,
+        )
+    if overlay.get("schema") != OWNERSHIP_OVERLAY_SCHEMA:
+        add(
+            "OWNERSHIP_OVERLAY_SCHEMA_INVALID",
+            "<overlay>",
+            f"ownership overlay schema must be {OWNERSHIP_OVERLAY_SCHEMA}",
+        )
+    version = overlay.get("version")
+    if isinstance(version, bool) or version != OWNERSHIP_OVERLAY_VERSION:
+        add(
+            "OWNERSHIP_OVERLAY_SCHEMA_INVALID",
+            "<overlay>",
+            f"ownership overlay version must be {OWNERSHIP_OVERLAY_VERSION}",
+        )
+    if "description" in overlay:
+        desc = overlay.get("description")
+        if not isinstance(desc, str) or len(desc) > 1000:
+            add("OWNERSHIP_OVERLAY_SCHEMA_INVALID", "<overlay>", "description must be a string up to 1000 characters")
+    entries = overlay.get("entries")
+    if not isinstance(entries, list) or not entries:
+        add("OWNERSHIP_OVERLAY_SCHEMA_INVALID", "entries", "entries must be a non-empty list")
+        return _sort_violations(violations)
+
+    seen_paths: set[str] = set()
+    for index, entry in enumerate(entries):
+        label = f"entries[{index}]"
+        if not isinstance(entry, Mapping):
+            add("OWNERSHIP_OVERLAY_SCHEMA_INVALID", label, "overlay entry must be an object")
+            continue
+        raw_path = entry.get("source_path")
+        display = raw_path if isinstance(raw_path, str) and raw_path else label
+        extra = sorted(set(entry) - OVERLAY_ALLOWED_ENTRY_KEYS)
+        if extra:
+            add(
+                "OWNERSHIP_OVERLAY_SCHEMA_INVALID",
+                display,
+                f"unknown overlay entry field(s): {', '.join(extra)}",
+                extra,
+            )
+        missing = [key for key in OVERLAY_REQUIRED_ENTRY_KEYS if key not in entry]
+        if missing:
+            add(
+                "OWNERSHIP_OVERLAY_SCHEMA_INVALID",
+                display,
+                f"overlay entry missing required field(s): {', '.join(missing)}",
+                missing,
+            )
+            continue
+        normalized_path = None
+        try:
+            normalized_path = _validate_relative_path(raw_path, "entries.source_path")
+        except UsageError as exc:
+            add("OWNERSHIP_OVERLAY_SCHEMA_INVALID", display, f"invalid source_path: {exc}")
+        if normalized_path is not None:
+            if normalized_path in seen_paths:
+                add(
+                    "OWNERSHIP_OVERLAY_DUPLICATE_PATH",
+                    normalized_path,
+                    "duplicate source_path in ownership overlay",
+                    [normalized_path],
+                )
+            seen_paths.add(normalized_path)
+
+        owner = _overlay_text_ok(entry.get("owner"), 200)
+        if owner is None:
+            add("OWNERSHIP_OVERLAY_SCHEMA_INVALID", display, "owner must be a safe non-empty string up to 200 characters")
+        owner_status = entry.get("owner_status")
+        if owner_status not in OWNER_STATUSES:
+            add("OWNERSHIP_OVERLAY_SCHEMA_INVALID", display, "owner_status must be EXPLICIT or UNKNOWN")
+        elif owner is not None:
+            if owner_status == "UNKNOWN" and owner != "UNKNOWN":
+                add("OWNERSHIP_OVERLAY_SCHEMA_INVALID", display, "owner must be UNKNOWN when owner_status is UNKNOWN")
+            if owner_status == "EXPLICIT" and owner == "UNKNOWN":
+                add("OWNERSHIP_OVERLAY_SCHEMA_INVALID", display, "owner_status EXPLICIT requires a concrete owner reference")
+
+        raw_consumers = entry.get("consumers")
+        consumers: list[str] = []
+        if not isinstance(raw_consumers, list):
+            add("OWNERSHIP_OVERLAY_SCHEMA_INVALID", display, "consumers must be a list")
+            raw_consumers = []
+        if len(raw_consumers) > 100:
+            add("OWNERSHIP_OVERLAY_SCHEMA_INVALID", display, "consumers exceeds 100 entries")
+        for item_index, item in enumerate(raw_consumers):
+            safe_item = _overlay_text_ok(item, 300)
+            if safe_item is None:
+                add(
+                    "OWNERSHIP_OVERLAY_SCHEMA_INVALID",
+                    display,
+                    f"consumers[{item_index}] must be a safe non-empty string up to 300 characters",
+                )
+            elif safe_item in consumers:
+                add("OWNERSHIP_OVERLAY_SCHEMA_INVALID", display, f"duplicate consumer reference: {safe_item}")
+            else:
+                consumers.append(safe_item)
+        consumers_status = entry.get("consumers_status")
+        if consumers_status not in CONSUMERS_STATUSES:
+            add("OWNERSHIP_OVERLAY_SCHEMA_INVALID", display, "consumers_status must be EXPLICIT, UNRESOLVED or UNKNOWN")
+        elif consumers_status == "EXPLICIT" and not consumers:
+            add("OWNERSHIP_OVERLAY_SCHEMA_INVALID", display, "consumers_status EXPLICIT requires at least one consumer reference")
+        elif consumers_status != "EXPLICIT" and consumers:
+            add("OWNERSHIP_OVERLAY_SCHEMA_INVALID", display, "consumers must be empty unless consumers_status is EXPLICIT")
+
+        content_sha = entry.get("content_sha256")
+        if not isinstance(content_sha, str) or not _SHA256_RE.fullmatch(content_sha):
+            add("OWNERSHIP_OVERLAY_SCHEMA_INVALID", display, "content_sha256 must be 64 lowercase hexadecimal characters")
+
+        raw_evidence = entry.get("evidence_refs")
+        evidence: list[str] = []
+        if not isinstance(raw_evidence, list):
+            add("OWNERSHIP_OVERLAY_SCHEMA_INVALID", display, "evidence_refs must be a list")
+            raw_evidence = []
+        if len(raw_evidence) > 50:
+            add("OWNERSHIP_OVERLAY_SCHEMA_INVALID", display, "evidence_refs exceeds 50 entries")
+        for item_index, item in enumerate(raw_evidence):
+            safe_item = _overlay_text_ok(item, 500)
+            if safe_item is None:
+                add(
+                    "OWNERSHIP_OVERLAY_SCHEMA_INVALID",
+                    display,
+                    f"evidence_refs[{item_index}] must be a safe non-empty string up to 500 characters",
+                )
+            else:
+                evidence.append(safe_item)
+        if (owner_status == "EXPLICIT" or consumers_status == "EXPLICIT") and not evidence:
+            add(
+                "OWNERSHIP_OVERLAY_SCHEMA_INVALID",
+                display,
+                "explicit owner or consumer resolution requires at least one evidence_refs entry",
+            )
+        if "rationale" in entry:
+            rationale = entry.get("rationale")
+            if not isinstance(rationale, str) or not rationale.strip() or len(rationale) > 1000 or _looks_secret_text(rationale):
+                add("OWNERSHIP_OVERLAY_SCHEMA_INVALID", display, "rationale must be a safe non-empty string up to 1000 characters")
+    return _sort_violations(violations)
+
+
+def _read_ownership_overlay(
+    root: Path,
+    overlay_spec: Any,
+    head_sha: str | None,
+) -> tuple[dict | None, dict | None, list[dict]]:
+    """Read/parse an overlay without mutating Git; returns (doc, metadata, violations)."""
+    root_path = root.resolve()
+    if overlay_spec is None or overlay_spec is False:
+        return None, None, []
+    if isinstance(overlay_spec, Mapping):
+        raw_bytes = _canonical_json_bytes(dict(overlay_spec))
+        metadata = {
+            "schema": overlay_spec.get("schema") if isinstance(overlay_spec.get("schema"), str) else None,
+            "version": overlay_spec.get("version") if isinstance(overlay_spec.get("version"), int) and not isinstance(overlay_spec.get("version"), bool) else None,
+            "path": None,
+            "sha256": sha256_bytes(raw_bytes),
+            "blob_sha": None,
+            "commit_sha": None,
+            "repo_relative": False,
+            "entry_count": len(overlay_spec.get("entries")) if isinstance(overlay_spec.get("entries"), list) else 0,
+        }
+        return dict(overlay_spec), metadata, []
+
+    auto = overlay_spec is True or (
+        isinstance(overlay_spec, str) and overlay_spec.strip().lower() == "auto"
+    )
+    if auto:
+        candidate = root_path / DEFAULT_OWNERSHIP_OVERLAY
+        if not candidate.is_file():
+            return None, {"enabled": False, "path": DEFAULT_OWNERSHIP_OVERLAY, "present": False}, []
+        overlay_path = candidate
+    else:
+        if not isinstance(overlay_spec, (str, Path)):
+            return None, None, [
+                _violation(
+                    "OWNERSHIP_OVERLAY_SCHEMA_INVALID",
+                    "ERROR",
+                    DEFAULT_OWNERSHIP_OVERLAY,
+                    "ownership-overlay",
+                    "ownership overlay must be a path, mapping, 'auto' or disabled",
+                    [DEFAULT_OWNERSHIP_OVERLAY],
+                )
+            ]
+        overlay_path = Path(overlay_spec)
+        if not overlay_path.is_absolute():
+            overlay_path = root_path / overlay_path
+        if not overlay_path.is_file():
+            display = str(overlay_spec)
+            return None, None, [
+                _violation(
+                    "OWNERSHIP_OVERLAY_MISSING",
+                    "ERROR",
+                    display,
+                    "ownership-overlay",
+                    f"ownership overlay not found: {display}",
+                    [display],
+                )
+            ]
+    try:
+        resolved_overlay = overlay_path.resolve(strict=True)
+        raw_bytes = resolved_overlay.read_bytes()
+    except OSError as exc:
+        return None, None, [
+            _violation(
+                "OWNERSHIP_OVERLAY_INVALID",
+                "ERROR",
+                Path(overlay_path).name,
+                "ownership-overlay",
+                f"ownership overlay is unreadable: {_sanitize_text(str(exc))}",
+                [Path(overlay_path).name],
+            )
+        ]
+    try:
+        rel_display = resolved_overlay.relative_to(root_path).as_posix()
+        repo_relative = True
+    except ValueError:
+        rel_display = resolved_overlay.name
+        repo_relative = False
+    metadata: dict[str, Any] = {
+        "schema": None,
+        "version": None,
+        "path": rel_display,
+        "sha256": sha256_bytes(raw_bytes),
+        "blob_sha": git_blob_sha(raw_bytes),
+        "commit_sha": head_sha if repo_relative else None,
+        "repo_relative": repo_relative,
+        "entry_count": 0,
+    }
+    if len(raw_bytes) > MAX_FILE_BYTES:
+        return None, metadata, [
+            _violation(
+                "OWNERSHIP_OVERLAY_INVALID",
+                "ERROR",
+                rel_display,
+                "ownership-overlay",
+                f"ownership overlay exceeds {MAX_FILE_BYTES} bytes",
+                [rel_display],
+            )
+        ]
+    try:
+        raw_text = raw_bytes.decode("utf-8")
+    except UnicodeDecodeError as exc:
+        return None, metadata, [
+            _violation(
+                "OWNERSHIP_OVERLAY_INVALID",
+                "ERROR",
+                rel_display,
+                "ownership-overlay",
+                f"ownership overlay is not valid UTF-8: {_sanitize_text(str(exc))}",
+                [rel_display],
+            )
+        ]
+    if _looks_secret_text(raw_text):
+        return None, metadata, [
+            _violation(
+                "OWNERSHIP_OVERLAY_INVALID",
+                "ERROR",
+                rel_display,
+                "ownership-overlay",
+                "ownership overlay contains secret-like text; refusing to load",
+                [rel_display],
+            )
+        ]
+    try:
+        doc = _json_loads_unique(raw_text)
+    except (json.JSONDecodeError, _DuplicateJSONKeyError) as exc:
+        detail = (
+            f"duplicate JSON key {exc.key!r}"
+            if isinstance(exc, _DuplicateJSONKeyError)
+            else f"{exc.msg} at line {exc.lineno} column {exc.colno}"
+        )
+        return None, metadata, [
+            _violation(
+                "OWNERSHIP_OVERLAY_INVALID",
+                "ERROR",
+                rel_display,
+                "ownership-overlay",
+                f"invalid ownership overlay JSON: {detail}",
+                [rel_display],
+            )
+        ]
+    if isinstance(doc, dict):
+        metadata["schema"] = doc.get("schema") if isinstance(doc.get("schema"), str) else None
+        version = doc.get("version")
+        if isinstance(version, int) and not isinstance(version, bool):
+            metadata["version"] = version
+        if isinstance(doc.get("entries"), list):
+            metadata["entry_count"] = len(doc["entries"])
+    return doc if isinstance(doc, dict) else doc, metadata, []
+
+
+def load_ownership_overlay(
+    overlay: Path | str | Mapping[str, Any],
+    root: Path | str | None = None,
+) -> tuple[dict[str, Any], dict[str, Any]]:
+    """Load and strictly validate an ownership overlay (read-only)."""
+    root_path = Path(root).resolve() if root is not None else Path(".").resolve()
+    head_sha: str | None = None
+    try:
+        _toplevel, head_sha, _head_blobs = git_head_info(root_path)
+    except CanonRegistryError:
+        head_sha = None
+    doc, metadata, violations = _read_ownership_overlay(root_path, overlay, head_sha)
+    if violations:
+        raise UsageError(f"invalid ownership overlay: {violations[0]['message']}")
+    if doc is None:
+        raise UsageError("ownership overlay not found")
+    schema_violations = validate_ownership_overlay_document(doc)
+    if schema_violations:
+        raise UsageError(f"invalid ownership overlay: {schema_violations[0]['message']}")
+    assert metadata is not None
+    metadata["valid"] = True
+    return doc, metadata
+
+
+def _load_overlay_for_receipt(
+    root: Path,
+    overlay_spec: Any,
+    head_sha: str | None,
+) -> tuple[dict | None, dict | None, list[dict]]:
+    if overlay_spec is None or overlay_spec is False:
+        return None, None, []
+    doc, metadata, read_violations = _read_ownership_overlay(root, overlay_spec, head_sha)
+    if read_violations:
+        return None, metadata, read_violations
+    if doc is None:
+        return None, None, []
+    schema_violations = validate_ownership_overlay_document(doc)
+    if schema_violations:
+        return None, metadata, schema_violations
+    if metadata is not None:
+        metadata["valid"] = True
+    return doc, metadata, []
+
+
+def _overlay_violation_contract_id(record: Mapping[str, Any]) -> str | None:
+    value = record.get("contract_id")
+    return value if isinstance(value, str) else None
+
+
+def _apply_ownership_overlay(
+    records: Sequence[Mapping[str, Any]],
+    overlay_doc: Mapping[str, Any],
+    metadata: Mapping[str, Any] | None,
+) -> tuple[list[dict[str, Any]], dict[str, dict[str, Any]], list[dict], dict[str, int]]:
+    """Merge a validated overlay onto discovered records; source metadata wins conflicts."""
+    resolved: list[dict[str, Any]] = []
+    for record in records:
+        if not isinstance(record, Mapping):
+            continue
+        item = copy.deepcopy(dict(record))
+        resolved.append(item)
+    by_path = {
+        record.get("source_path"): record
+        for record in resolved
+        if isinstance(record.get("source_path"), str)
+    }
+    violations: list[dict] = []
+    resolutions: dict[str, dict[str, Any]] = {}
+    stats = {
+        "entries_total": 0,
+        "applied": 0,
+        "stale": 0,
+        "unknown_paths": 0,
+        "conflicts": 0,
+        "unknown_owner_entries": 0,
+        "unresolved_consumer_entries": 0,
+    }
+    overlay_path = metadata.get("path") if isinstance(metadata, Mapping) else None
+    overlay_sha = metadata.get("sha256") if isinstance(metadata, Mapping) else None
+    repo_relative = bool(metadata.get("repo_relative")) if isinstance(metadata, Mapping) else False
+    overlay_ref = (
+        f"{overlay_path}@{overlay_sha}"
+        if repo_relative and isinstance(overlay_path, str) and isinstance(overlay_sha, str)
+        else None
+    )
+    entries = overlay_doc.get("entries") if isinstance(overlay_doc, Mapping) else None
+    if not isinstance(entries, list):
+        entries = []
+    stats["entries_total"] = len(entries)
+    for entry in entries:
+        if not isinstance(entry, Mapping):
+            continue
+        source_path = entry.get("source_path")
+        if not isinstance(source_path, str):
+            continue
+        record = by_path.get(source_path)
+        if record is None:
+            stats["unknown_paths"] += 1
+            violations.append(
+                _violation(
+                    "OWNERSHIP_OVERLAY_UNKNOWN_PATH",
+                    "ERROR",
+                    source_path,
+                    "ownership-overlay",
+                    "ownership overlay entry does not match any discovered supported contract record",
+                    [source_path, str(overlay_path or "<inline-overlay>")],
+                )
+            )
+            continue
+        contract_id = _overlay_violation_contract_id(record)
+        expected_sha = entry.get("content_sha256")
+        actual_sha = record.get("content_sha256")
+        if not isinstance(expected_sha, str) or expected_sha != actual_sha:
+            stats["stale"] += 1
+            violations.append(
+                _violation(
+                    "OWNERSHIP_OVERLAY_STALE",
+                    "ERROR",
+                    source_path,
+                    "ownership-overlay",
+                    f"overlay content_sha256 {str(expected_sha)[:12]} does not match discovered source {str(actual_sha)[:12]}",
+                    [
+                        f"expected_sha256={expected_sha}",
+                        f"actual_sha256={actual_sha}",
+                    ],
+                    contract_id=contract_id,
+                )
+            )
+            continue
+        owner = entry.get("owner")
+        owner_status = entry.get("owner_status")
+        consumers = entry.get("consumers") if isinstance(entry.get("consumers"), list) else []
+        consumers_status = entry.get("consumers_status")
+        conflict_fields: list[str] = []
+        if owner_status == "EXPLICIT":
+            if record.get("owner_status") == "EXPLICIT" and record.get("owner") != owner:
+                conflict_fields.append(f"owner source={record.get('owner')!r} overlay={owner!r}")
+        elif owner_status == "UNKNOWN":
+            if record.get("owner_status") == "EXPLICIT":
+                conflict_fields.append(f"owner source={record.get('owner')!r} overlay=UNKNOWN")
+        if consumers_status == "EXPLICIT":
+            if record.get("consumers_status") == "EXPLICIT":
+                existing = record.get("consumers") if isinstance(record.get("consumers"), list) else []
+                if sorted(existing) != sorted(consumers):
+                    conflict_fields.append("consumers differ from explicit source metadata")
+        elif consumers_status in {"UNRESOLVED", "UNKNOWN"}:
+            if record.get("consumers_status") == "EXPLICIT":
+                conflict_fields.append("consumers_status source=EXPLICIT overlay=" + str(consumers_status))
+        if conflict_fields:
+            stats["conflicts"] += 1
+            violations.append(
+                _violation(
+                    "OWNERSHIP_OVERLAY_CONFLICT",
+                    "ERROR",
+                    source_path,
+                    "ownership-overlay",
+                    "ownership overlay conflicts with explicit source metadata; source metadata preserved",
+                    conflict_fields,
+                    contract_id=contract_id,
+                )
+            )
+            continue
+
+        if owner_status == "EXPLICIT":
+            record["owner"] = owner
+            record["owner_status"] = "EXPLICIT"
+        else:
+            record["owner"] = "UNKNOWN"
+            record["owner_status"] = "UNKNOWN"
+            stats["unknown_owner_entries"] += 1
+        if consumers_status == "EXPLICIT":
+            record["consumers"] = list(consumers)
+            record["consumers_status"] = "EXPLICIT"
+        else:
+            record["consumers"] = []
+            record["consumers_status"] = str(consumers_status)
+            stats["unresolved_consumer_entries"] += 1
+        evidence_refs = record.get("evidence_refs")
+        if not isinstance(evidence_refs, list):
+            evidence_refs = []
+            record["evidence_refs"] = evidence_refs
+        if overlay_ref and overlay_ref not in evidence_refs:
+            evidence_refs.append(overlay_ref)
+        stats["applied"] += 1
+        resolutions[source_path] = {
+            "source": "overlay",
+            "overlay_path": overlay_path,
+            "overlay_sha256": overlay_sha,
+            "overlay_ref": overlay_ref,
+            "owner_status": record.get("owner_status"),
+            "consumers_status": record.get("consumers_status"),
+        }
+    return resolved, resolutions, _sort_violations(violations), stats
+
+
+def _expected_overlay_hash_violations(
+    report: Mapping[str, Any] | None,
+    expected_sha256: str | None,
+) -> list[dict]:
+    if expected_sha256 is None:
+        return []
+    display_path = (
+        str(report.get("path"))
+        if isinstance(report, Mapping) and isinstance(report.get("path"), str)
+        else DEFAULT_OWNERSHIP_OVERLAY
+    )
+    if not isinstance(expected_sha256, str) or not _SHA256_RE.fullmatch(expected_sha256):
+        return [
+            _violation(
+                "OWNERSHIP_OVERLAY_HASH_INVALID",
+                "ERROR",
+                display_path,
+                "ownership-overlay",
+                "expected ownership overlay sha256 must be 64 lowercase hexadecimal characters",
+                [str(expected_sha256)[:80]],
+            )
+        ]
+    actual = report.get("sha256") if isinstance(report, Mapping) else None
+    if actual != expected_sha256:
+        return [
+            _violation(
+                "OWNERSHIP_OVERLAY_HASH_MISMATCH",
+                "ERROR",
+                display_path,
+                "ownership-overlay",
+                f"ownership overlay sha256 mismatch (expected {expected_sha256}, actual {actual or 'UNKNOWN'})",
+                [f"expected_sha256={expected_sha256}", f"actual_sha256={actual or 'UNKNOWN'}"],
+            )
+        ]
+    return []
+
+
+def _ownership_extra_for_record(
+    record: Mapping[str, Any],
+    resolutions: Mapping[str, Mapping[str, Any]] | None,
+) -> dict[str, Any]:
+    source_path = record.get("source_path")
+    resolution = resolutions.get(source_path) if isinstance(resolutions, Mapping) and isinstance(source_path, str) else None
+    if resolution is not None:
+        source = "overlay"
+    elif record.get("owner_status") == "EXPLICIT" or record.get("consumers_status") == "EXPLICIT":
+        source = "source"
+    else:
+        source = "default"
+    extra: dict[str, Any] = {
+        "consumers": list(record.get("consumers")) if isinstance(record.get("consumers"), list) else [],
+        "ownership_source": source,
+    }
+    if resolution is not None and isinstance(resolution.get("overlay_ref"), str):
+        extra["ownership_overlay_ref"] = resolution["overlay_ref"]
+    return extra
+
+
+def _overlay_summary_fields(
+    overlay_report: Mapping[str, Any] | None,
+    records: Sequence[Mapping[str, Any]],
+) -> dict[str, Any]:
+    owner_resolved = sum(1 for r in records if isinstance(r, Mapping) and r.get("owner_status") == "EXPLICIT")
+    consumers_resolved = sum(
+        1 for r in records if isinstance(r, Mapping) and r.get("consumers_status") == "EXPLICIT"
+    )
+    owner_unknown = sum(1 for r in records if isinstance(r, Mapping) and r.get("owner_status") == "UNKNOWN")
+    consumers_unresolved = sum(
+        1 for r in records if isinstance(r, Mapping) and r.get("consumers_status") != "EXPLICIT"
+    )
+    result: dict[str, Any] = {
+        "owner_resolved": owner_resolved,
+        "consumers_resolved": consumers_resolved,
+        "owner_unknown": owner_unknown,
+        "consumers_unresolved": consumers_unresolved,
+    }
+    if overlay_report is not None:
+        result["ownership_overlay"] = dict(overlay_report)
+    return result
 
 
 def _status_for_violations(violations: Sequence[Mapping[str, Any]], *, empty: bool = False) -> str:
@@ -3817,7 +4519,14 @@ def _record_check_entry(
         "owner": record.get("owner"),
         "owner_status": record.get("owner_status"),
         "version": record.get("version"),
+        "consumers": list(record.get("consumers")) if isinstance(record.get("consumers"), list) else [],
         "consumers_status": record.get("consumers_status"),
+        "ownership_source": (
+            "source"
+            if record.get("owner_status") == "EXPLICIT"
+            or record.get("consumers_status") == "EXPLICIT"
+            else "default"
+        ),
         "validation_rule": record.get("validation_rule"),
         "enforcement_status": record.get("enforcement_status"),
         "commit_sha": record.get("commit_sha"),
@@ -3841,22 +4550,70 @@ def validate_repository(
     baseline_sha: str | None = None,
     registry_path: str | None = None,
     registry_sha256: str | None = None,
+    ownership_overlay: Any | None = None,
+    expected_ownership_overlay_sha256: str | None = None,
 ) -> dict:
     observed = normalize_timestamp(observed_at, field="observed_at")
     toplevel, head_sha, head_blobs = git_head_info(root)
+    overlay_report: dict[str, Any] | None = None
+    resolutions: dict[str, dict[str, Any]] = {}
+    overlay_violations: list[dict] = []
     if registry is None:
-        discovered = discover_repository(
-            toplevel,
-            project_id=project_id,
-            repository_id=repository_id,
-            observed_at=observed,
-        )
+        overlay_enabled = ownership_overlay is not None and ownership_overlay is not False
+        pre_violations: list[dict] = []
+        pre_meta: dict[str, Any] | None = None
+        if overlay_enabled:
+            _pre_doc, pre_meta, pre_violations = _load_overlay_for_receipt(
+                toplevel, ownership_overlay, head_sha
+            )
+        if pre_violations:
+            discovered = discover_repository(
+                toplevel,
+                project_id=project_id,
+                repository_id=repository_id,
+                observed_at=observed,
+            )
+            overlay_violations = list(pre_violations)
+            if pre_meta is not None and pre_meta.get("enabled") is not False:
+                overlay_report = dict(pre_meta)
+        else:
+            discovered, overlay_report, resolutions, overlay_violations = (
+                _discover_repository_internal(
+                    toplevel,
+                    project_id=project_id,
+                    repository_id=repository_id,
+                    observed_at=observed,
+                    ownership_overlay=ownership_overlay,
+                )
+            )
         registry = discovered
         proj_id = discovered["project_id"]
         repo_id = discovered["repository_id"]
     else:
         proj_id = str(project_id or registry.get("project_id") or toplevel.name)
         repo_id = str(repository_id or registry.get("repository_id") or toplevel.name)
+        if ownership_overlay is not None and ownership_overlay is not False:
+            overlay_doc, overlay_meta, read_violations = _load_overlay_for_receipt(
+                toplevel, ownership_overlay, head_sha
+            )
+            overlay_violations = list(read_violations)
+            if overlay_doc is not None and not read_violations:
+                records_for_overlay = registry.get("records", [])
+                if isinstance(records_for_overlay, list):
+                    merged_records, resolutions, merge_violations, overlay_stats = (
+                        _apply_ownership_overlay(records_for_overlay, overlay_doc, overlay_meta)
+                    )
+                    overlay_violations.extend(merge_violations)
+                    if isinstance(registry, Mapping):
+                        registry = dict(registry)
+                        registry["records"] = merged_records
+                    if overlay_meta is not None:
+                        overlay_report = {**overlay_meta, **overlay_stats}
+            elif overlay_meta is not None and overlay_meta.get("enabled") is not False:
+                overlay_report = dict(overlay_meta)
+    overlay_violations.extend(
+        _expected_overlay_hash_violations(overlay_report, expected_ownership_overlay_sha256)
+    )
     baseline_candidate = baseline_sha
     if baseline_candidate is None:
         registry_commit = registry.get("commit_sha") if isinstance(registry, Mapping) else None
@@ -3868,6 +4625,7 @@ def validate_repository(
     baseline = _validate_sha(baseline_candidate, "baseline_sha", allow_none=True)
     violations: list[dict] = []
     violations.extend(_validate_registry_document(registry))
+    violations.extend(overlay_violations)
     records = registry.get("records", []) if isinstance(registry, dict) else []
     if not isinstance(records, list):
         records = []
@@ -3890,7 +4648,8 @@ def validate_repository(
     for record in records:
         if not isinstance(record, dict):
             continue
-        checks.append(_record_check_entry(record, violations))
+        extra = _ownership_extra_for_record(record, resolutions)
+        checks.append(_record_check_entry(record, violations, extra=extra))
     checks.sort(key=lambda c: (str(c.get("source_path")), str(c.get("contract_id"))))
     owner_unknown = sum(
         1 for r in records if isinstance(r, dict) and r.get("owner_status") == "UNKNOWN"
@@ -3915,6 +4674,7 @@ def validate_repository(
         gaps.append(f"owners_unknown:{owner_unknown}")
     if consumers_unresolved:
         gaps.append(f"consumers_unresolved:{consumers_unresolved}")
+    summary_extra = _overlay_summary_fields(overlay_report, records)
     return _finalize_receipt(
         operation="validate",
         observed_at=observed,
@@ -3929,10 +4689,7 @@ def validate_repository(
         clients=clients_report,
         gaps=gaps,
         empty=not records,
-        extra_summary={
-            "owner_unknown": owner_unknown,
-            "consumers_unresolved": consumers_unresolved,
-        },
+        extra_summary=summary_extra,
     )
 
 
@@ -3946,6 +4703,8 @@ def verify_repository(
     baseline_sha: str | None = None,
     registry_path: str | None = None,
     registry_sha256: str | None = None,
+    ownership_overlay: Any | None = None,
+    expected_ownership_overlay_sha256: str | None = None,
 ) -> dict:
     observed = normalize_timestamp(observed_at, field="observed_at")
     if not isinstance(registry, Mapping):
@@ -3959,8 +4718,33 @@ def verify_repository(
     toplevel, head_sha, head_blobs = git_head_info(root)
     proj_id = str(registry.get("project_id") or toplevel.name)
     repo_id = str(registry.get("repository_id") or toplevel.name)
+    overlay_report: dict[str, Any] | None = None
+    resolutions: dict[str, dict[str, Any]] = {}
+    overlay_violations: list[dict] = []
+    if ownership_overlay is not None and ownership_overlay is not False:
+        overlay_doc, overlay_meta, read_violations = _load_overlay_for_receipt(
+            toplevel, ownership_overlay, head_sha
+        )
+        overlay_violations = list(read_violations)
+        if overlay_doc is not None and not read_violations:
+            records_for_overlay = registry.get("records", [])
+            if isinstance(records_for_overlay, list):
+                merged_records, resolutions, merge_violations, overlay_stats = (
+                    _apply_ownership_overlay(records_for_overlay, overlay_doc, overlay_meta)
+                )
+                overlay_violations.extend(merge_violations)
+                registry = dict(registry)
+                registry["records"] = merged_records
+                if overlay_meta is not None:
+                    overlay_report = {**overlay_meta, **overlay_stats}
+        elif overlay_meta is not None and overlay_meta.get("enabled") is not False:
+            overlay_report = dict(overlay_meta)
+    overlay_violations.extend(
+        _expected_overlay_hash_violations(overlay_report, expected_ownership_overlay_sha256)
+    )
     violations: list[dict] = []
     violations.extend(_validate_registry_document(registry))
+    violations.extend(overlay_violations)
     records = registry.get("records", [])
     if not isinstance(records, list):
         records = []
@@ -3993,7 +4777,10 @@ def verify_repository(
             continue
         contract_id = record.get("contract_id")
         extra = record_statuses.get(contract_id) if isinstance(contract_id, str) else None
-        checks.append(_record_check_entry(record, violations, extra=extra))
+        merged_extra = _ownership_extra_for_record(record, resolutions)
+        if extra:
+            merged_extra.update(extra)
+        checks.append(_record_check_entry(record, violations, extra=merged_extra))
     checks.sort(key=lambda c: (str(c.get("source_path")), str(c.get("contract_id"))))
     owner_unknown = sum(
         1 for r in records if isinstance(r, dict) and r.get("owner_status") == "UNKNOWN"
@@ -4018,6 +4805,11 @@ def verify_repository(
         gaps.append(f"owners_unknown:{owner_unknown}")
     if consumers_unresolved:
         gaps.append(f"consumers_unresolved:{consumers_unresolved}")
+    summary_extra = _overlay_summary_fields(overlay_report, records)
+    summary_extra["clients_checked"] = clients_report.get("provided", 0)
+    summary_extra["evidence_refs_checked"] = sum(
+        len(info.get("reference_checks", [])) for info in record_statuses.values()
+    )
     return _finalize_receipt(
         operation="verify",
         observed_at=observed,
@@ -4032,14 +4824,7 @@ def verify_repository(
         clients=clients_report,
         gaps=gaps,
         empty=not records,
-        extra_summary={
-            "owner_unknown": owner_unknown,
-            "consumers_unresolved": consumers_unresolved,
-            "clients_checked": clients_report.get("provided", 0),
-            "evidence_refs_checked": sum(
-                len(info.get("reference_checks", [])) for info in record_statuses.values()
-            ),
-        },
+        extra_summary=summary_extra,
     )
 
 
@@ -5348,6 +6133,33 @@ def _load_document_file_for_diff(path: Path, kind: str) -> tuple[Any, bytes]:
 # CLI
 
 
+def _add_ownership_overlay_args(parser: argparse.ArgumentParser, *, expected: bool = False) -> None:
+    group = parser.add_argument_group("ownership overlay")
+    group.add_argument(
+        "--ownership-overlay",
+        metavar="PATH",
+        help="Ownership overlay JSON (default: auto-detect governance/canon-ownership.json when present).",
+    )
+    group.add_argument(
+        "--no-ownership-overlay",
+        action="store_true",
+        help="Disable ownership overlay merge/validation.",
+    )
+    if expected:
+        group.add_argument(
+            "--expected-overlay-sha256",
+            help="Require the loaded ownership overlay to match this 64-hex sha256.",
+        )
+
+
+def _overlay_arg_from_cli(args: argparse.Namespace, parser: argparse.ArgumentParser) -> Any:
+    if args.no_ownership_overlay and args.ownership_overlay:
+        parser.error("--ownership-overlay and --no-ownership-overlay are mutually exclusive")
+    if args.no_ownership_overlay:
+        return False
+    return args.ownership_overlay if args.ownership_overlay else "auto"
+
+
 def _build_parser() -> argparse.ArgumentParser:
     parser = argparse.ArgumentParser(
         prog="canon_registry",
@@ -5364,6 +6176,7 @@ def _build_parser() -> argparse.ArgumentParser:
     discover.add_argument("--repository-id", help="Repository identifier (default: repository directory name).")
     discover.add_argument("--observed-at", help="Fixed UTC timestamp for deterministic output.")
     discover.add_argument("--exclude", action="append", default=[], metavar="PREFIX", help="Additional repo-relative path prefix to exclude.")
+    _add_ownership_overlay_args(discover)
 
     validate = subparsers.add_parser("validate", help="Validate discovered or provided contracts and references.")
     validate.add_argument("--repo", type=Path, default=Path("."), help="Git repository/worktree path.")
@@ -5374,6 +6187,7 @@ def _build_parser() -> argparse.ArgumentParser:
     validate.add_argument("--client-manifest", type=Path, action="append", default=[], help="Generated client manifest JSON.")
     validate.add_argument("--baseline-sha", help="Optional baseline 40-hex SHA recorded in the receipt.")
     validate.add_argument("--observed-at", help="Fixed UTC timestamp for deterministic output.")
+    _add_ownership_overlay_args(validate, expected=True)
 
     verify = subparsers.add_parser("verify", help="Verify registry references, path@sha refs and client bindings.")
     verify.add_argument("--repo", type=Path, default=Path("."), help="Git repository/worktree path.")
@@ -5382,6 +6196,7 @@ def _build_parser() -> argparse.ArgumentParser:
     verify.add_argument("--client-manifest", type=Path, action="append", default=[], help="Generated client manifest JSON.")
     verify.add_argument("--baseline-sha", help="Optional baseline 40-hex SHA recorded in the receipt.")
     verify.add_argument("--observed-at", help="Fixed UTC timestamp for deterministic output.")
+    _add_ownership_overlay_args(verify, expected=True)
 
     diff = subparsers.add_parser("diff", help="Compare baseline and target contracts for breaking changes.")
     diff.add_argument("--kind", required=True, choices=("openapi", "event_schema", "json_schema", "asyncapi"))
@@ -5432,6 +6247,7 @@ def main(argv: Sequence[str] | None = None) -> int:
                 repository_id=args.repository_id,
                 observed_at=args.observed_at,
                 extra_excludes=args.exclude,
+                ownership_overlay=_overlay_arg_from_cli(args, parser),
             )
             print(json.dumps(payload, indent=2, sort_keys=True, ensure_ascii=False))
             return 0
@@ -5456,6 +6272,8 @@ def main(argv: Sequence[str] | None = None) -> int:
                 baseline_sha=args.baseline_sha,
                 registry_path=registry_path,
                 registry_sha256=registry_sha,
+                ownership_overlay=_overlay_arg_from_cli(args, parser),
+                expected_ownership_overlay_sha256=args.expected_overlay_sha256,
             )
             print(json.dumps(receipt, indent=2, sort_keys=True, ensure_ascii=False))
             return receipt_exit_code(receipt)
@@ -5472,6 +6290,8 @@ def main(argv: Sequence[str] | None = None) -> int:
                 baseline_sha=args.baseline_sha,
                 registry_path=str(args.registry),
                 registry_sha256=_registry_file_sha(str(args.registry)),
+                ownership_overlay=_overlay_arg_from_cli(args, parser),
+                expected_ownership_overlay_sha256=args.expected_overlay_sha256,
             )
             print(json.dumps(receipt, indent=2, sort_keys=True, ensure_ascii=False))
             return receipt_exit_code(receipt)

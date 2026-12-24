@@ -1,0 +1,97 @@
+{
+  "managed_files": [
+    {
+      "path": "AGENTS.md",
+      "sha256": "bf7060c847c23a94be81dc93e6915a27d0d0ffa48409d46591ac8970af3435a5",
+      "status": "preserved-existing"
+    },
+    {
+      "path": "agents/roles.json",
+      "sha256": "237f2ef1819b0246d8be6f449cba5bc3a85b7415fa55df3362e60941e8d41da1",
+      "status": "generated"
+    },
+    {
+      "path": "alphadev.yaml",
+      "sha256": "89f65b46341373d126da0ad68da62780c7fdcb890b0ad3cc5c3a571a3649d05e",
+      "status": "generated"
+    },
+    {
+      "path": "architecture/boundaries.md",
+      "sha256": "c9cf1af564a2f6f93c2f9bf289fda660093c17c32ff44a2e1ad2582725d61e4d",
+      "status": "generated"
+    },
+    {
+      "path": "architecture/profile.json",
+      "sha256": "29b501261772cc199381ea6569479b28cf6c1b7c7c253d03ce6c32c846fe3b73",
+      "status": "generated"
+    },
+    {
+      "path": "ci/gates.json",
+      "sha256": "b48bbaa031eaa773a30a6e2bd3f897e447e20650b94a657ad22cf7e6ec5448fb",
+      "status": "generated"
+    },
+    {
+      "path": "contracts/README.md",
+      "sha256": "72d83cf644b7a820c52db28028bea7804acdab6904ecca16030c1925506923a8",
+      "status": "generated"
+    },
+    {
+      "path": "contracts/templates/event.schema.json.template",
+      "sha256": "72b274103e8dc7ca8ab52097b3ebf152a4ad459d5a1b89f8318ac2e2518e7f3a",
+      "status": "generated"
+    },
+    {
+      "path": "contracts/templates/openapi.yaml.template",
+      "sha256": "78b7ed874cddc205cd037d24ddf094866cfc170905207e60e1b1364af09ca771",
+      "status": "generated"
+    },
+    {
+      "path": "database/README.md",
+      "sha256": "ef52da8d09af9372addaab476a6262963a9e5e92bf609bdb00a67b23ba48105d",
+      "status": "generated"
+    },
+    {
+      "path": "database/domain-model.md",
+      "sha256": "d6314c10fbf79054a1b8449c59cf66d8938389df0408ee706511150624177521",
+      "status": "generated"
+    },
+    {
+      "path": "database/erd.md",
+      "sha256": "fc469bc349a24894122ae0560bcdb7a5005404825e89327a5afc57388cd037f0",
+      "status": "generated"
+    },
+    {
+      "path": "database/migrations/README.md",
+      "sha256": "a0fef1420d8955fe63db97a94d167d65b32bb9dc52173327970b61b7e60b4cc1",
+      "status": "generated"
+    },
+    {
+      "path": "database/schema.sql.template",
+      "sha256": "987888fdd47d5a6acecb8761ef99fc4d5a4e8bda4d9690f8920c141129646670",
+      "status": "generated"
+    },
+    {
+      "path": "quality/coverage-policy.json",
+      "sha256": "eea3ab78c073a1fabca2181d8109c446f347a991f44265bb87fb77128aebca6b",
+      "status": "generated"
+    },
+    {
+      "path": "quality/test-plan.json",
+      "sha256": "0e57a56265466e4aec89383836d7f48527072de9adabf119e354f024445f1dd0",
+      "status": "generated"
+    }
+  ],
+  "mode": "existing-project-incremental",
+  "profile": "utility",
+  "profile_ref": {
+    "path": "alphadev.yaml"
+  },
+  "profile_schema": "alphadev.engineering-profile/1",
+  "project": "alpha-wiki",
+  "repository": "alpha-wiki-creator",
+  "schema": "alphadev.project-standard-manifest/1",
+  "standard": {
+    "id": "AD-02-STD",
+    "version": "1.0.0"
+  }
+}

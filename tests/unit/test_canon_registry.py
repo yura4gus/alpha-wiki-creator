@@ -1325,5 +1325,821 @@ class CliAndDeterminismTests(unittest.TestCase):
         self.assertEqual(yaml_top_level, [])
 
 
+def _overlay_entry(
+    record: dict,
+    *,
+    owner: str = "standards-team",
+    owner_status: str = "EXPLICIT",
+    consumers: list[str] | None = None,
+    consumers_status: str = "EXPLICIT",
+    evidence_refs: list[str] | None = None,
+    content_sha256: str | None = None,
+    rationale: str | None = None,
+) -> dict:
+    entry: dict = {
+        "source_path": record["source_path"],
+        "owner": owner,
+        "owner_status": owner_status,
+        "consumers": list(consumers or []),
+        "consumers_status": consumers_status,
+        "content_sha256": content_sha256 or record["content_sha256"],
+        "evidence_refs": list(evidence_refs if evidence_refs is not None else ["architecture/module-boundaries.json"]),
+    }
+    if rationale:
+        entry["rationale"] = rationale
+    return entry
+
+
+def _overlay_document(entries: list[dict]) -> dict:
+    return {
+        "schema": "alphadev.canon-ownership/1",
+        "version": 1,
+        "description": "Test ownership overlay fixture.",
+        "entries": entries,
+    }
+
+
+def _repo_records(repo: Path) -> dict[str, dict]:
+    registry = cr.discover_repository(
+        repo,
+        project_id="demo",
+        repository_id="demo-repo",
+        observed_at=FIXED_NOW,
+    )
+    return {record["source_path"]: record for record in registry["records"]}
+
+
+def _commit_files(repo: Path, message: str = "update fixtures") -> str:
+    _git(repo, "add", "-A")
+    _git(repo, "commit", "-q", "-m", message, date="2026-12-23T10:30:00+00:00")
+    return _git(repo, "rev-parse", "HEAD")
+
+
+class OwnershipOverlayTests(unittest.TestCase):
+    def _simple_repo(self, files: dict[str, str] | None = None) -> Path:
+        tmp = tempfile.TemporaryDirectory()
+        self.addCleanup(tmp.cleanup)
+        repo = Path(tmp.name) / "repo"
+        _make_repo(
+            repo,
+            files
+            if files is not None
+            else {
+                "contracts/event.schema.json": json.dumps(
+                    {
+                        "$schema": "https://json-schema.org/draft/2020-12/schema",
+                        "title": "OrderEvent",
+                        "type": "object",
+                        "properties": {"id": {"type": "string"}},
+                        "required": ["id"],
+                    },
+                    indent=2,
+                )
+                + "\n",
+                "migrations/001_create_items.sql": "-- migration: 001\nCREATE TABLE items (id TEXT PRIMARY KEY);\n",
+            },
+        )
+        return repo
+
+    def test_ownership_overlay_merge_is_idempotent_and_exposes_resolved_metadata(self) -> None:
+        with tempfile.TemporaryDirectory() as tmp:
+            repo = Path(tmp) / "repo"
+            _make_repo(repo, _valid_repo_files())
+            records = _repo_records(repo)
+            entries = [
+                _overlay_entry(
+                    records["contracts/event.schema.json"],
+                    owner="events-team",
+                    consumers=["svc-events"],
+                    evidence_refs=["architecture/module-boundaries.json", "contracts/event.schema.json"],
+                ),
+                _overlay_entry(
+                    records["contracts/openapi.json"],
+                    owner="platform-team",
+                    consumers=["web", "mobile"],
+                    evidence_refs=["contracts/openapi.json"],
+                ),
+            ]
+            _write_json(repo / "governance/canon-ownership.json", _overlay_document(entries))
+            _commit_files(repo, "add ownership overlay")
+
+            legacy = cr.discover_repository(
+                repo, project_id="demo", repository_id="demo-repo", observed_at=FIXED_NOW
+            )
+            legacy_event = next(r for r in legacy["records"] if r["source_path"] == "contracts/event.schema.json")
+            self.assertEqual(legacy_event["owner"], "UNKNOWN")
+            self.assertEqual(legacy_event["owner_status"], "UNKNOWN")
+
+            first = cr.discover_repository(
+                repo,
+                project_id="demo",
+                repository_id="demo-repo",
+                observed_at=FIXED_NOW,
+                ownership_overlay="auto",
+            )
+            second = cr.discover_repository(
+                repo,
+                project_id="demo",
+                repository_id="demo-repo",
+                observed_at=FIXED_NOW,
+                ownership_overlay="governance/canon-ownership.json",
+            )
+            _assert_valid_registry(self, first)
+            self.assertEqual(json.dumps(first, sort_keys=True), json.dumps(second, sort_keys=True))
+            by_path = {r["source_path"]: r for r in first["records"]}
+            overlay_sha = hashlib.sha256((repo / "governance/canon-ownership.json").read_bytes()).hexdigest()
+            overlay_ref = f"governance/canon-ownership.json@{overlay_sha}"
+            event = by_path["contracts/event.schema.json"]
+            self.assertEqual(event["owner"], "events-team")
+            self.assertEqual(event["owner_status"], "EXPLICIT")
+            self.assertEqual(event["consumers"], ["svc-events"])
+            self.assertEqual(event["consumers_status"], "EXPLICIT")
+            self.assertIn(overlay_ref, event["evidence_refs"])
+            openapi = by_path["contracts/openapi.json"]
+            self.assertEqual(openapi["owner"], "platform-team")
+            self.assertEqual(openapi["consumers"], ["web", "mobile"])
+            self.assertIn(overlay_ref, openapi["evidence_refs"])
+            migration = by_path["migrations/001_create_items.sql"]
+            self.assertEqual(migration["owner"], "UNKNOWN")
+            self.assertEqual(migration["owner_status"], "UNKNOWN")
+            self.assertIn(migration["consumers_status"], {"UNRESOLVED", "UNKNOWN"})
+            self.assertEqual(migration["consumers"], [])
+            self.assertGreaterEqual(first["summary"]["owner_unknown"], 1)
+            self.assertGreaterEqual(first["summary"]["consumers_unresolved"], 1)
+
+            receipt = cr.validate_repository(
+                repo,
+                project_id="demo",
+                repository_id="demo-repo",
+                ownership_overlay="governance/canon-ownership.json",
+                observed_at=FIXED_NOW,
+            )
+            _assert_valid_receipt(self, receipt)
+            self.assertEqual(receipt["status"], "PASS", receipt["violations"])
+            self.assertEqual(receipt["summary"]["ownership_overlay"]["path"], "governance/canon-ownership.json")
+            self.assertEqual(receipt["summary"]["ownership_overlay"]["sha256"], overlay_sha)
+            self.assertEqual(receipt["summary"]["ownership_overlay"]["entry_count"], 2)
+            self.assertEqual(receipt["summary"]["ownership_overlay"]["applied"], 2)
+            self.assertGreaterEqual(receipt["summary"]["owner_unknown"], 1)
+            self.assertGreaterEqual(receipt["summary"]["consumers_unresolved"], 1)
+            checks = {c["source_path"]: c for c in receipt["checks"]}
+            self.assertEqual(checks["contracts/event.schema.json"]["owner"], "events-team")
+            self.assertEqual(checks["contracts/event.schema.json"]["consumers"], ["svc-events"])
+            self.assertEqual(checks["contracts/event.schema.json"]["ownership_source"], "overlay")
+            self.assertEqual(
+                checks["contracts/event.schema.json"].get("ownership_overlay_ref"),
+                overlay_ref,
+            )
+            self.assertEqual(checks["migrations/001_create_items.sql"]["ownership_source"], "default")
+            verify = cr.verify_repository(
+                repo,
+                first,
+                ownership_overlay="governance/canon-ownership.json",
+                observed_at=FIXED_NOW,
+            )
+            _assert_valid_receipt(self, verify)
+            self.assertEqual(verify["status"], "PASS", verify["violations"])
+
+    def test_ownership_overlay_preserves_explicit_unknown_and_unresolved_metadata(self) -> None:
+        repo = self._simple_repo(
+            {
+                "contracts/event.schema.json": json.dumps(
+                    {
+                        "$schema": "https://json-schema.org/draft/2020-12/schema",
+                        "title": "OrderEvent",
+                        "type": "object",
+                        "properties": {"id": {"type": "string"}},
+                        "required": ["id"],
+                    },
+                    indent=2,
+                )
+                + "\n",
+                "policies/manual.yaml": json.dumps({"rules": {"strict": True}}, indent=2) + "\n",
+                "migrations/001_create_items.sql": "-- migration: 001\nCREATE TABLE items (id TEXT PRIMARY KEY);\n",
+            }
+        )
+        records = _repo_records(repo)
+        entries = [
+            _overlay_entry(
+                records["contracts/event.schema.json"],
+                owner="events-team",
+                consumers=[],
+                consumers_status="UNRESOLVED",
+                evidence_refs=["architecture/module-boundaries.json"],
+            ),
+            _overlay_entry(
+                records["policies/manual.yaml"],
+                owner="UNKNOWN",
+                owner_status="UNKNOWN",
+                consumers=[],
+                consumers_status="UNRESOLVED",
+                evidence_refs=[],
+                rationale="No documented owner in repository maps; leave explicit UNKNOWN/UNRESOLVED.",
+            ),
+        ]
+        _write_json(repo / "governance/canon-ownership.json", _overlay_document(entries))
+        _commit_files(repo, "add unresolved overlay")
+        registry = cr.discover_repository(
+            repo,
+            project_id="demo",
+            repository_id="demo-repo",
+            observed_at=FIXED_NOW,
+            ownership_overlay="auto",
+        )
+        _assert_valid_registry(self, registry)
+        by_path = {r["source_path"]: r for r in registry["records"]}
+        event = by_path["contracts/event.schema.json"]
+        self.assertEqual(event["owner"], "events-team")
+        self.assertEqual(event["owner_status"], "EXPLICIT")
+        self.assertEqual(event["consumers"], [])
+        self.assertEqual(event["consumers_status"], "UNRESOLVED")
+        manual = by_path["policies/manual.yaml"]
+        self.assertEqual(manual["owner"], "UNKNOWN")
+        self.assertEqual(manual["owner_status"], "UNKNOWN")
+        self.assertEqual(manual["consumers"], [])
+        self.assertEqual(manual["consumers_status"], "UNRESOLVED")
+        migration = by_path["migrations/001_create_items.sql"]
+        self.assertEqual(migration["owner"], "UNKNOWN")
+        self.assertEqual(migration["owner_status"], "UNKNOWN")
+        self.assertIn(migration["consumers_status"], {"UNRESOLVED", "UNKNOWN"})
+        self.assertEqual(registry["summary"]["owner_unknown"], 2)
+        self.assertEqual(registry["summary"]["consumers_unresolved"], 3)
+        receipt = cr.validate_repository(
+            repo,
+            project_id="demo",
+            repository_id="demo-repo",
+            ownership_overlay="governance/canon-ownership.json",
+            observed_at=FIXED_NOW,
+        )
+        _assert_valid_receipt(self, receipt)
+        self.assertEqual(receipt["status"], "PASS", receipt["violations"])
+        self.assertEqual(receipt["summary"]["owner_unknown"], 2)
+        self.assertEqual(receipt["summary"]["consumers_unresolved"], 3)
+        self.assertEqual(receipt["summary"]["ownership_overlay"]["unknown_owner_entries"], 1)
+        self.assertEqual(receipt["summary"]["ownership_overlay"]["unresolved_consumer_entries"], 2)
+        checks = {c["source_path"]: c for c in receipt["checks"]}
+        self.assertEqual(checks["contracts/event.schema.json"]["consumers"], [])
+        self.assertEqual(checks["contracts/event.schema.json"]["consumers_status"], "UNRESOLVED")
+        self.assertEqual(checks["contracts/event.schema.json"]["ownership_source"], "overlay")
+        self.assertEqual(checks["policies/manual.yaml"]["owner"], "UNKNOWN")
+        self.assertEqual(checks["policies/manual.yaml"]["ownership_source"], "overlay")
+        self.assertEqual(checks["migrations/001_create_items.sql"]["ownership_source"], "default")
+
+    def test_ownership_overlay_stale_hash_mismatch_and_tampered_overlay_rejected(self) -> None:
+        repo = self._simple_repo()
+        records = _repo_records(repo)
+        entry = _overlay_entry(
+            records["contracts/event.schema.json"],
+            owner="events-team",
+            consumers=["svc-events"],
+        )
+        overlay_path = repo / "governance/canon-ownership.json"
+        _write_json(overlay_path, _overlay_document([entry]))
+        _commit_files(repo, "add overlay")
+        overlay_sha = hashlib.sha256(overlay_path.read_bytes()).hexdigest()
+
+        matching = cr.validate_repository(
+            repo,
+            project_id="demo",
+            repository_id="demo-repo",
+            ownership_overlay="governance/canon-ownership.json",
+            expected_ownership_overlay_sha256=overlay_sha,
+            observed_at=FIXED_NOW,
+        )
+        _assert_valid_receipt(self, matching)
+        self.assertEqual(matching["status"], "PASS", matching["violations"])
+
+        mismatch = cr.validate_repository(
+            repo,
+            project_id="demo",
+            repository_id="demo-repo",
+            ownership_overlay="governance/canon-ownership.json",
+            expected_ownership_overlay_sha256="0" * 64,
+            observed_at=FIXED_NOW,
+        )
+        _assert_valid_receipt(self, mismatch)
+        self.assertEqual(mismatch["status"], "FAIL")
+        self.assertIn("OWNERSHIP_OVERLAY_HASH_MISMATCH", {v["code"] for v in mismatch["violations"]})
+
+        invalid_expected = cr.validate_repository(
+            repo,
+            project_id="demo",
+            repository_id="demo-repo",
+            ownership_overlay="governance/canon-ownership.json",
+            expected_ownership_overlay_sha256="not-a-sha",
+            observed_at=FIXED_NOW,
+        )
+        _assert_valid_receipt(self, invalid_expected)
+        self.assertEqual(invalid_expected["status"], "FAIL")
+        self.assertIn("OWNERSHIP_OVERLAY_HASH_INVALID", {v["code"] for v in invalid_expected["violations"]})
+
+        registry = cr.discover_repository(
+            repo,
+            project_id="demo",
+            repository_id="demo-repo",
+            observed_at=FIXED_NOW,
+            ownership_overlay="auto",
+        )
+        _assert_valid_registry(self, registry)
+        # Tampering with the overlay after discovery makes its hashed evidence reference stale.
+        overlay_path.write_text(
+            json.dumps(_overlay_document([entry]) | {"description": "tampered after discovery"}, indent=2) + "\n",
+            encoding="utf-8",
+        )
+        tampered = cr.verify_repository(repo, registry, observed_at=FIXED_NOW)
+        _assert_valid_receipt(self, tampered)
+        self.assertEqual(tampered["status"], "FAIL")
+        codes = {v["code"] for v in tampered["violations"]}
+        self.assertIn("STALE_REFERENCE", codes)
+        self.assertTrue(
+            any("governance/canon-ownership.json" in " ".join(v.get("evidence", [])) for v in tampered["violations"])
+        )
+        # Restoring overlay and modifying the source makes the overlay entry stale.
+        overlay_path.write_text(
+            json.dumps(_overlay_document([entry]), indent=2, sort_keys=True) + "\n",
+            encoding="utf-8",
+        )
+        changed = json.loads((repo / "contracts/event.schema.json").read_text(encoding="utf-8"))
+        changed["description"] = "changed after overlay curation"
+        _write_json(repo / "contracts/event.schema.json", changed)
+        stale_registry = cr.discover_repository(
+            repo,
+            project_id="demo",
+            repository_id="demo-repo",
+            observed_at=FIXED_NOW,
+            ownership_overlay="governance/canon-ownership.json",
+        )
+        _assert_valid_registry(self, stale_registry)
+        stale_event = next(
+            r for r in stale_registry["records"] if r["source_path"] == "contracts/event.schema.json"
+        )
+        self.assertEqual(stale_event["owner"], "UNKNOWN")
+        self.assertEqual(stale_event["owner_status"], "UNKNOWN")
+        self.assertIn("ownership_overlay_stale:1", stale_registry["gaps"])
+        stale_receipt = cr.validate_repository(
+            repo,
+            project_id="demo",
+            repository_id="demo-repo",
+            ownership_overlay="governance/canon-ownership.json",
+            observed_at=FIXED_NOW,
+        )
+        _assert_valid_receipt(self, stale_receipt)
+        self.assertEqual(stale_receipt["status"], "FAIL")
+        self.assertIn("OWNERSHIP_OVERLAY_STALE", {v["code"] for v in stale_receipt["violations"]})
+        self.assertEqual(stale_receipt["summary"]["ownership_overlay"]["stale"], 1)
+
+    def test_ownership_overlay_conflict_unknown_path_and_invalid_document_rejected(self) -> None:
+        with tempfile.TemporaryDirectory() as tmp:
+            repo = Path(tmp) / "repo"
+            _make_repo(
+                repo,
+                {
+                    "contracts/openapi.json": json.dumps(
+                        _sample_openapi(consumers=["web", "mobile"]), indent=2
+                    )
+                    + "\n"
+                },
+            )
+            record = _repo_records(repo)["contracts/openapi.json"]
+            unknown_entry = {
+                "source_path": "contracts/missing.schema.json",
+                "owner": "standards-team",
+                "owner_status": "EXPLICIT",
+                "consumers": ["svc-a"],
+                "consumers_status": "EXPLICIT",
+                "content_sha256": "a" * 64,
+                "evidence_refs": ["architecture/module-boundaries.json"],
+            }
+            entries = [
+                _overlay_entry(record, owner="other-team", consumers=["web", "mobile"]),
+                unknown_entry,
+            ]
+            _write_json(repo / "governance/canon-ownership.json", _overlay_document(entries))
+            _commit_files(repo, "add conflicting overlay")
+            registry = cr.discover_repository(
+                repo,
+                project_id="demo",
+                repository_id="demo-repo",
+                observed_at=FIXED_NOW,
+                ownership_overlay="auto",
+            )
+            _assert_valid_registry(self, registry)
+            record_after = registry["records"][0]
+            self.assertEqual(record_after["owner"], "platform-team")
+            self.assertEqual(record_after["consumers"], ["web", "mobile"])
+            self.assertIn("ownership_overlay_conflicts:1", registry["gaps"])
+            self.assertIn("ownership_overlay_unknown_paths:1", registry["gaps"])
+            receipt = cr.validate_repository(
+                repo,
+                project_id="demo",
+                repository_id="demo-repo",
+                ownership_overlay="governance/canon-ownership.json",
+                observed_at=FIXED_NOW,
+            )
+            _assert_valid_receipt(self, receipt)
+            self.assertEqual(receipt["status"], "FAIL")
+            codes = {v["code"] for v in receipt["violations"]}
+            self.assertIn("OWNERSHIP_OVERLAY_CONFLICT", codes)
+            self.assertIn("OWNERSHIP_OVERLAY_UNKNOWN_PATH", codes)
+            self.assertEqual(receipt["summary"]["ownership_overlay"]["conflicts"], 1)
+            self.assertEqual(receipt["summary"]["ownership_overlay"]["unknown_paths"], 1)
+
+            broken = repo / "governance/broken.json"
+            broken.write_text('{"schema": "alphadev.canon-ownership/1", "version": 1, "entries": [}', encoding="utf-8")
+            broken_sha = hashlib.sha256(broken.read_bytes()).hexdigest()
+            without_sha = cr.discover_repository(
+                repo,
+                project_id="demo",
+                repository_id="demo-repo",
+                observed_at=FIXED_NOW,
+            )
+            # Broken overlay path is explicit; discovery must fail usage-style, validation reports FAIL.
+            with self.assertRaises(cr.UsageError):
+                cr.discover_repository(
+                    repo,
+                    project_id="demo",
+                    repository_id="demo-repo",
+                    observed_at=FIXED_NOW,
+                    ownership_overlay="governance/broken.json",
+                )
+            invalid_receipt = cr.validate_repository(
+                repo,
+                project_id="demo",
+                repository_id="demo-repo",
+                ownership_overlay="governance/broken.json",
+                observed_at=FIXED_NOW,
+            )
+            _assert_valid_receipt(self, invalid_receipt)
+            self.assertEqual(invalid_receipt["status"], "FAIL")
+            self.assertIn("OWNERSHIP_OVERLAY_INVALID", {v["code"] for v in invalid_receipt["violations"]})
+            self.assertEqual(invalid_receipt["summary"]["ownership_overlay"]["sha256"], broken_sha)
+            self.assertEqual(len(without_sha["records"]), 1)
+
+            # Structural validation rejects duplicate paths and explicit status inconsistencies.
+            bad_doc = _overlay_document(
+                [
+                    _overlay_entry(record, owner="UNKNOWN", owner_status="EXPLICIT"),
+                    _overlay_entry(record, owner="team", consumers=[]),
+                    {
+                        "source_path": "contracts/openapi.json",
+                        "owner": "UNKNOWN",
+                        "owner_status": "UNKNOWN",
+                        "consumers": ["svc-a"],
+                        "consumers_status": "UNRESOLVED",
+                        "content_sha256": "b" * 64,
+                        "evidence_refs": [],
+                    },
+                ]
+            )
+            schema_codes = {v["code"] for v in cr.validate_ownership_overlay_document(bad_doc)}
+            self.assertIn("OWNERSHIP_OVERLAY_SCHEMA_INVALID", schema_codes)
+            self.assertIn("OWNERSHIP_OVERLAY_DUPLICATE_PATH", schema_codes)
+
+    def test_ownership_overlay_cli_auto_disable_and_expected_hash(self) -> None:
+        repo = self._simple_repo()
+        record = _repo_records(repo)["contracts/event.schema.json"]
+        overlay_path = repo / "governance/canon-ownership.json"
+        _write_json(
+            overlay_path,
+            _overlay_document(
+                [
+                    _overlay_entry(
+                        record,
+                        owner="events-team",
+                        consumers=["svc-events"],
+                    )
+                ]
+            ),
+        )
+        _commit_files(repo, "add overlay")
+        sha = hashlib.sha256(overlay_path.read_bytes()).hexdigest()
+
+        def run(args: list[str]) -> subprocess.CompletedProcess[str]:
+            return subprocess.run(
+                [sys.executable, str(ROOT / "tools" / "canon_registry.py"), *args],
+                cwd=str(ROOT),
+                capture_output=True,
+                text=True,
+            )
+
+        auto = run(["discover", "--repo", str(repo), "--observed-at", FIXED_NOW])
+        self.assertEqual(auto.returncode, 0, auto.stderr)
+        auto_registry = json.loads(auto.stdout)
+        _assert_valid_registry(self, auto_registry)
+        self.assertEqual(
+            next(r for r in auto_registry["records"] if r["source_path"] == "contracts/event.schema.json")["owner"],
+            "events-team",
+        )
+        disabled = run(
+            [
+                "discover",
+                "--repo",
+                str(repo),
+                "--no-ownership-overlay",
+                "--observed-at",
+                FIXED_NOW,
+            ]
+        )
+        self.assertEqual(disabled.returncode, 0, disabled.stderr)
+        disabled_registry = json.loads(disabled.stdout)
+        self.assertEqual(
+            next(r for r in disabled_registry["records"] if r["source_path"] == "contracts/event.schema.json")["owner"],
+            "UNKNOWN",
+        )
+        validate = run(
+            [
+                "validate",
+                "--repo",
+                str(repo),
+                "--observed-at",
+                FIXED_NOW,
+                "--expected-overlay-sha256",
+                sha,
+            ]
+        )
+        self.assertEqual(validate.returncode, 0, validate.stdout + validate.stderr)
+        receipt = json.loads(validate.stdout)
+        _assert_valid_receipt(self, receipt)
+        self.assertEqual(receipt["status"], "PASS")
+        self.assertEqual(receipt["summary"]["ownership_overlay"]["sha256"], sha)
+        wrong_sha = run(
+            [
+                "validate",
+                "--repo",
+                str(repo),
+                "--observed-at",
+                FIXED_NOW,
+                "--expected-overlay-sha256",
+                "f" * 64,
+            ]
+        )
+        self.assertEqual(wrong_sha.returncode, 1)
+        self.assertEqual(json.loads(wrong_sha.stdout)["status"], "FAIL")
+
+    def test_real_repository_ownership_overlay_schema_and_resolution(self) -> None:
+        schema_path = ROOT / "governance" / "canon-ownership.schema.json"
+        overlay_path = ROOT / "governance" / "canon-ownership.json"
+        self.assertTrue(schema_path.is_file())
+        self.assertTrue(overlay_path.is_file())
+        schema = _load_json(schema_path)
+        self.assertEqual(cr.validate_json_schema_document(schema, "governance/canon-ownership.schema.json"), [])
+        overlay_doc = _load_json(overlay_path)
+        self.assertEqual(cr.validate_instance_against_schema(overlay_doc, schema), [])
+        self.assertEqual(cr.validate_ownership_overlay_document(overlay_doc), [])
+        loaded_doc, metadata = cr.load_ownership_overlay(overlay_path, ROOT)
+        self.assertEqual(loaded_doc, overlay_doc)
+        self.assertEqual(metadata["schema"], "alphadev.canon-ownership/1")
+        self.assertEqual(metadata["path"], "governance/canon-ownership.json")
+        self.assertEqual(metadata["sha256"], hashlib.sha256(overlay_path.read_bytes()).hexdigest())
+        self.assertTrue(metadata["valid"])
+        entries = {entry["source_path"]: entry for entry in overlay_doc["entries"]}
+        critical = (
+            "AGENTS.md",
+            "alphadev.yaml",
+            "architecture/module-boundaries.json",
+            "architecture/solid-policy.json",
+            "quality/coverage-policy.json",
+            "contracts/canon-registry.schema.json",
+            "contracts/engineering-profile.schema.json",
+            "contracts/engineering-quality.schema.json",
+            "contracts/coverage-receipt.schema.json",
+            "contracts/alphadev-analytics.schema.json",
+            "contracts/console-view-model.schema.json",
+            "database/alphadev/core/migrations/0001_init.sql",
+            "database/alphadev/roles/0001_roles.sql",
+            "database/alphadev/grants/0001_module_grants.sql",
+            "governance/canon-ownership.schema.json",
+        )
+        for path in critical:
+            self.assertIn(path, entries, f"missing overlay entry for {path}")
+        quality = entries["contracts/engineering-quality.schema.json"]
+        self.assertEqual(quality["owner"], "shared_contracts")
+        self.assertEqual(quality["owner_status"], "EXPLICIT")
+        self.assertEqual(quality["consumers_status"], "EXPLICIT")
+        for consumer in (
+            "tools/governance_data.py",
+            "scripts/alphadev_console.py",
+            "scripts/alphadev_analytics.py",
+            "scripts/operator_dashboard.py",
+            "tools/project_standard.py",
+        ):
+            self.assertIn(consumer, quality["consumers"])
+        self.assertEqual(entries["contracts/engineering-profile.schema.json"]["owner"], "shared_contracts")
+        self.assertIn("tools/project_standard.py", entries["contracts/engineering-profile.schema.json"]["consumers"])
+        self.assertIn("factory/src/agent_factory/governance_context.py", entries["contracts/engineering-profile.schema.json"]["consumers"])
+        self.assertEqual(entries["AGENTS.md"]["owner"], "platform_composition")
+        self.assertIn("factory/src/agent_factory/activities.py", entries["AGENTS.md"]["consumers"])
+        self.assertEqual(entries["database/alphadev/core/migrations/0001_init.sql"]["owner"], "alphadev_core")
+        self.assertEqual(entries["database/alphadev/roles/0001_roles.sql"]["owner"], "engineering_governance")
+        self.assertEqual(entries["governance/canon-ownership.schema.json"]["owner"], "engineering_governance")
+        self.assertTrue(
+            any(
+                entry["owner_status"] == "UNKNOWN" and entry["consumers_status"] == "UNRESOLVED"
+                for entry in entries.values()
+            )
+        )
+        self.assertTrue(any(entry["consumers_status"] == "UNRESOLVED" for entry in entries.values()))
+        self.assertTrue(any(entry["consumers_status"] == "EXPLICIT" for entry in entries.values()))
+
+        registry = cr.discover_repository(
+            ROOT,
+            project_id="alpha-wiki",
+            repository_id="alpha-wiki-creator",
+            observed_at=FIXED_NOW,
+            ownership_overlay="auto",
+        )
+        _assert_valid_registry(self, registry)
+        self.assertEqual(registry["summary"]["record_count"], len(entries))
+        self.assertEqual(
+            registry["summary"]["owner_unknown"],
+            sum(1 for e in entries.values() if e["owner_status"] == "UNKNOWN"),
+        )
+        self.assertEqual(
+            registry["summary"]["consumers_unresolved"],
+            sum(1 for e in entries.values() if e["consumers_status"] != "EXPLICIT"),
+        )
+        self.assertGreater(registry["summary"]["owner_unknown"], 0)
+        self.assertGreater(registry["summary"]["consumers_unresolved"], 0)
+        resolved = next(r for r in registry["records"] if r["source_path"] == "contracts/engineering-quality.schema.json")
+        self.assertEqual(resolved["owner"], "shared_contracts")
+        self.assertEqual(resolved["consumers_status"], "EXPLICIT")
+        self.assertIn("tools/governance_data.py", resolved["consumers"])
+        adr = next(r for r in registry["records"] if r["source_path"].startswith("docs/ADR-"))
+        self.assertEqual(adr["owner"], "UNKNOWN")
+        self.assertEqual(adr["owner_status"], "UNKNOWN")
+        self.assertEqual(adr["consumers"], [])
+        self.assertEqual(adr["consumers_status"], "UNRESOLVED")
+        workflow = next(r for r in registry["records"] if r["source_path"] == ".github/workflows/plugin-ci.yml")
+        self.assertEqual(workflow["consumers"], [])
+        self.assertEqual(workflow["consumers_status"], "UNRESOLVED")
+
+        receipt = cr.validate_repository(
+            ROOT,
+            project_id="alpha-wiki",
+            repository_id="alpha-wiki-creator",
+            ownership_overlay="governance/canon-ownership.json",
+            observed_at=FIXED_NOW,
+        )
+        _assert_valid_receipt(self, receipt)
+        self.assertEqual(receipt["summary"]["ownership_overlay"]["sha256"], metadata["sha256"])
+        self.assertEqual(receipt["summary"]["ownership_overlay"]["entries_total"], len(entries))
+        self.assertEqual(receipt["summary"]["ownership_overlay"]["stale"], 0)
+        self.assertEqual(receipt["summary"]["ownership_overlay"]["conflicts"], 0)
+        self.assertEqual(receipt["summary"]["ownership_overlay"]["unknown_paths"], 0)
+        checks = {c["source_path"]: c for c in receipt["checks"]}
+        self.assertEqual(checks["contracts/engineering-quality.schema.json"]["ownership_source"], "overlay")
+        self.assertEqual(checks["docs/ADR-001-alpha-wiki-agentops-boundary.md"]["ownership_source"], "overlay")
+        self.assertEqual(checks["docs/ADR-001-alpha-wiki-agentops-boundary.md"]["owner"], "UNKNOWN")
+        if cr.yaml_available():
+            self.assertEqual(receipt["status"], "PASS", receipt["violations"][:3])
+        else:
+            # System Python without PyYAML cannot parse real non-JSON YAML; report BLOCKED, never PASS.
+            self.assertEqual(receipt["status"], "BLOCKED")
+            self.assertTrue(receipt["violations"])
+            self.assertTrue(all(v["code"] == "DEPENDENCY_MISSING" for v in receipt["violations"]))
+
+
+class ProjectAdoptionOverlayTests(unittest.TestCase):
+    def test_real_alpha_wiki_adopted_profile_validation_and_render_context(self) -> None:
+        from tools import project_standard as ps
+
+        receipt = ps.validate_project(ROOT)
+        self.assertEqual(receipt["status"], "PASS", receipt.get("findings"))
+        self.assertEqual(receipt["findings"], [])
+        self.assertEqual(receipt["project"]["id"], "alpha-wiki")
+        self.assertEqual(receipt["project"]["repository_id"], "alpha-wiki-creator")
+        self.assertEqual(receipt["project"]["profile"], "utility")
+        self.assertEqual(receipt["project"]["bootstrap_mode"], "existing-project-incremental")
+        self.assertEqual(receipt["manifest"]["status"], "MATCH")
+        self.assertEqual(receipt["manifest"]["generated_count"], 15)
+        self.assertEqual(receipt["manifest"]["preserved_count"], 1)
+        self.assertTrue((ROOT / "alphadev.yaml").is_file())
+        self.assertTrue((ROOT / ".alphadev/manifest.json").is_file())
+        self.assertTrue((ROOT / "architecture/profile.json").is_file())
+        self.assertTrue((ROOT / "agents/roles.json").is_file())
+        self.assertTrue((ROOT / "ci/gates.json").is_file())
+        self.assertTrue((ROOT / "quality/coverage-policy.json").is_file())
+        # Existing shared files were preserved and not overwritten by adoption.
+        self.assertIn("AlphaDev V1 Execution Contract", (ROOT / "AGENTS.md").read_text(encoding="utf-8"))
+        self.assertEqual(
+            _load_json(ROOT / "architecture/module-boundaries.json")["schema"],
+            "alphadev.module-architecture-policy/v1",
+        )
+        self.assertEqual(
+            _load_json(ROOT / "architecture/solid-policy.json")["schema"],
+            "alphadev.solid-engineering-policy/v1",
+        )
+        context = ps.render_context(ROOT)
+        self.assertEqual(context["schema"], "alphadev.project-context/1")
+        self.assertEqual(context["project"]["profile"], "utility")
+        self.assertEqual(context["profile_ref"]["path"], "alphadev.yaml")
+        self.assertEqual(
+            context["profile_ref"]["sha256"],
+            hashlib.sha256((ROOT / "alphadev.yaml").read_bytes()).hexdigest(),
+        )
+        self.assertEqual(
+            context["manifest_ref"]["sha256"],
+            hashlib.sha256((ROOT / ".alphadev/manifest.json").read_bytes()).hexdigest(),
+        )
+        self.assertEqual(context["architecture_ref"]["path"], "architecture/profile.json")
+        self.assertEqual(context["architecture_ref"]["profile"], "utility")
+        self.assertEqual(
+            context["architecture_ref"]["sha256"],
+            hashlib.sha256((ROOT / "architecture/profile.json").read_bytes()).hexdigest(),
+        )
+        self.assertEqual(len(context["canon_refs"]), 15)
+        for ref in context["canon_refs"]:
+            self.assertTrue(ref["exists"], ref)
+            expected = hashlib.sha256((ROOT / ref["path"]).read_bytes()).hexdigest()
+            self.assertEqual(ref["sha256"], expected, ref)
+        self.assertEqual(len(context["required_gates"]), 6)
+        self.assertEqual(len(context["roles"]), 9)
+        self.assertEqual(
+            context["quality"]["coverage_policy_ref"]["sha256"],
+            hashlib.sha256((ROOT / "quality/coverage-policy.json").read_bytes()).hexdigest(),
+        )
+
+    def test_project_adoption_is_idempotent_preserves_existing_and_validates(self) -> None:
+        from tools import project_standard as ps
+
+        with tempfile.TemporaryDirectory() as tmp:
+            target = Path(tmp) / "existing-project"
+            _make_repo(
+                target,
+                {
+                    "AGENTS.md": "# Existing project instructions\n\n- Preserve this contract.\n",
+                    "architecture/solid-policy.json": '{"preserve": true}\n',
+                    "database/alphadev/legacy.sql": "-- preserve existing owned SQL\n",
+                },
+            )
+            agents_sha = hashlib.sha256((target / "AGENTS.md").read_bytes()).hexdigest()
+            solid_sha = hashlib.sha256((target / "architecture/solid-policy.json").read_bytes()).hexdigest()
+            db_sha = hashlib.sha256((target / "database/alphadev/legacy.sql").read_bytes()).hexdigest()
+            kwargs = dict(
+                project_id="demo-existing",
+                repository_id="demo-existing",
+                name="Demo Existing",
+                description="Existing project adoption fixture.",
+                profile="utility",
+            )
+            dry = ps.adopt_project(target, write=False, **kwargs)
+            self.assertEqual(dry["status"], "PLANNED")
+            self.assertFalse(dry["changed"])
+            self.assertIn("alphadev.yaml", dry["delta"]["planned_creates"])
+            self.assertIn("AGENTS.md", {item["path"] for item in dry["delta"]["preserved_existing"]})
+            self.assertFalse((target / "alphadev.yaml").exists())
+
+            applied = ps.adopt_project(target, write=True, **kwargs)
+            self.assertEqual(applied["status"], "APPLIED")
+            self.assertTrue(applied["changed"])
+            self.assertEqual(len(applied["created"]), 16)
+            self.assertIn(".alphadev/manifest.json", applied["created"])
+            self.assertIn("alphadev.yaml", applied["created"])
+            self.assertEqual(
+                hashlib.sha256((target / "AGENTS.md").read_bytes()).hexdigest(),
+                agents_sha,
+            )
+            self.assertEqual(
+                hashlib.sha256((target / "architecture/solid-policy.json").read_bytes()).hexdigest(),
+                solid_sha,
+            )
+            self.assertEqual(
+                hashlib.sha256((target / "database/alphadev/legacy.sql").read_bytes()).hexdigest(),
+                db_sha,
+            )
+            validation = ps.validate_project(target)
+            self.assertEqual(validation["status"], "PASS", validation.get("findings"))
+            context = ps.render_context(target)
+            self.assertEqual(context["schema"], "alphadev.project-context/1")
+            self.assertEqual(context["profile_ref"]["path"], "alphadev.yaml")
+            self.assertEqual(len(context["roles"]), 9)
+            snapshot = {
+                path.relative_to(target).as_posix(): hashlib.sha256(path.read_bytes()).hexdigest()
+                for path in sorted(target.rglob("*"))
+                if path.is_file() and ".git" not in path.parts
+            }
+            second = ps.adopt_project(target, write=True, **kwargs)
+            self.assertEqual(second["status"], "UNCHANGED")
+            self.assertEqual(second["created"], [])
+            after = {
+                path.relative_to(target).as_posix(): hashlib.sha256(path.read_bytes()).hexdigest()
+                for path in sorted(target.rglob("*"))
+                if path.is_file() and ".git" not in path.parts
+            }
+            self.assertEqual(snapshot, after)
+            dry_again = ps.adopt_project(target, write=False, **kwargs)
+            self.assertEqual(dry_again["status"], "PLANNED")
+            self.assertEqual(dry_again["delta"]["planned_creates"], [])
+            self.assertEqual(dry_again["delta"]["conflicts"], [])
+
+            # Adopted profile validation rejects an invalid profile value.
+            profile_doc = _load_json(target / "alphadev.yaml")
+            profile_doc["project"]["profile"] = "not-a-profile"
+            _write_json(target / "alphadev.yaml", profile_doc)
+            invalid = ps.validate_project(target)
+            self.assertEqual(invalid["status"], "FAIL")
+            self.assertIn("PROFILE_NAME_INVALID", {item["code"] for item in invalid["findings"]})
+
+
 if __name__ == "__main__":
     unittest.main()

@@ -1,0 +1,73 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://alpha-wiki.local/governance/canon-ownership.schema.json",
+  "title": "AlphaDev Canon & Contract Ownership Overlay (v1)",
+  "description": "Versioned, Git-tracked ownership overlay for canon/contract records discovered by tools/canon_registry.py. It resolves owner and consumer references only from repository ownership maps, code and documented delivery ownership; unresolved values stay explicit UNKNOWN/UNRESOLVED, never guessed. Each entry binds its ownership decision to the exact source content SHA-256 so stale entries fail closed.",
+  "type": "object",
+  "additionalProperties": false,
+  "required": ["schema", "version", "entries"],
+  "properties": {
+    "schema": { "const": "alphadev.canon-ownership/1" },
+    "version": { "const": 1 },
+    "description": { "type": "string", "maxLength": 1000 },
+    "entries": {
+      "type": "array",
+      "minItems": 1,
+      "items": { "$ref": "#/$defs/entry" }
+    }
+  },
+  "$defs": {
+    "relativePath": {
+      "type": "string",
+      "minLength": 1,
+      "maxLength": 400,
+      "not": {
+        "anyOf": [
+          { "pattern": "^/" },
+          { "pattern": "^~" },
+          { "pattern": "^[A-Za-z]:" },
+          { "pattern": "\\\\" },
+          { "pattern": "(^|/)\\.\\.(/|$)" }
+        ]
+      }
+    },
+    "safeText": {
+      "type": "string",
+      "minLength": 1,
+      "maxLength": 500,
+      "pattern": "^[^\\u0000-\\u001f\\u007f]+$"
+    },
+    "entry": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "source_path",
+        "owner",
+        "owner_status",
+        "consumers",
+        "consumers_status",
+        "content_sha256",
+        "evidence_refs"
+      ],
+      "properties": {
+        "source_path": { "$ref": "#/$defs/relativePath" },
+        "owner": { "$ref": "#/$defs/safeText" },
+        "owner_status": { "enum": ["EXPLICIT", "UNKNOWN"] },
+        "consumers": {
+          "type": "array",
+          "maxItems": 100,
+          "uniqueItems": true,
+          "items": { "$ref": "#/$defs/safeText" }
+        },
+        "consumers_status": { "enum": ["EXPLICIT", "UNRESOLVED", "UNKNOWN"] },
+        "content_sha256": { "type": "string", "pattern": "^[0-9a-f]{64}$" },
+        "evidence_refs": {
+          "type": "array",
+          "maxItems": 50,
+          "items": { "$ref": "#/$defs/safeText" }
+        },
+        "rationale": { "type": "string", "minLength": 1, "maxLength": 1000 }
+      }
+    }
+  }
+}

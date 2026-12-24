@@ -1,0 +1,8 @@
+{
+  "$comment": "DRAFT SKELETON - NOT AN ACTIVE EVENT CONTRACT. TODO: define real event name, version, payload properties, required fields and compatibility baseline before renaming and activation.",
+  "properties": {},
+  "required": [],
+  "status": "draft-skeleton",
+  "title": "TODO event name",
+  "type": "object"
+}

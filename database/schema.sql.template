@@ -1,0 +1,13 @@
+-- DRAFT SKELETON - NOT A MIGRATION AND NOT AN ACTIVE DATABASE SCHEMA.
+-- TODO: design domain model/ERD first, then add real migrations under database/migrations/.
+-- TODO: follow alphadev.yaml database.migration_rules (contiguous version, transaction wrapper,
+-- TODO: destructive-change approval fields, least-privilege grants).
+--
+-- Template shape (replace, do not execute this file):
+-- BEGIN;
+-- CREATE TABLE TODO_SCHEMA.TODO_TABLE (
+--     id uuid PRIMARY KEY,
+--     -- TODO columns, constraints and invariants
+--     created_at timestamptz NOT NULL DEFAULT now()
+-- );
+-- COMMIT;
