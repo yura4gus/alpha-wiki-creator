@@ -341,7 +341,8 @@
         "tools.canon_registry",
         "tools.ci_governance",
         "tools.solid_governance",
-        "tools.xplan_reconcile"
+        "tools.xplan_reconcile",
+        "tools.tool_decisions"
       ],
       "owned_paths": [
         "architecture/**",
