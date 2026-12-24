@@ -31,6 +31,7 @@
       "tools/document_worker.py",
       "tools/governance_data.py",
       "tools/governance_qualification.py",
+      "tools/governance_store.py",
       "tools/handoff.py",
       "tools/ingest_pipeline.py",
       "tools/init_audit.py",
@@ -46,6 +47,7 @@
       "tools/render_dot.py",
       "tools/render_html.py",
       "tools/render_mermaid.py",
+      "tools/repo_extraction.py",
       "tools/review.py",
       "tools/rollup.py",
       "tools/security.py",
@@ -55,7 +57,8 @@
       "tools/wiki_search.py",
       "tools/worktree_snapshot.py",
       "tools/xplan_dry_run.py",
-      "tools/xplan_planner.py"
+      "tools/xplan_planner.py",
+      "tools/xplan_reconcile.py"
     ],
     "adapters": [
       "factory/src/agent_factory/**"
