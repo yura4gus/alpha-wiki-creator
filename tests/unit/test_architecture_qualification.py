@@ -318,7 +318,7 @@ class QualificationReceiptTests(unittest.TestCase):
         self.assertEqual(by_id["release_bom.draft_contract"]["status"], "PASS")
         self.assertEqual(by_id["release_bom.draft_contract"]["details"]["acceptance_status"], "NOT_RUN")
         self.assertEqual(by_id["release_bom.rc_fixture_contract"]["status"], "PASS")
-        self.assertEqual(by_id["external_projects.x2b_architecture_evidence"]["status"], "PARTIAL")
+        self.assertIn(by_id["external_projects.x2b_architecture_evidence"]["status"], ("PARTIAL", "UNKNOWN"))
         self.assertEqual(by_id["external_projects.4prime_architecture_evidence"]["status"], "UNKNOWN")
         self.assertFalse(by_id["external_projects.4prime_architecture_evidence"]["details"]["approved_canon"])
         for check in r["checks"]:

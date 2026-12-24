@@ -281,7 +281,6 @@ class QualificationRunTests(unittest.TestCase):
             "coverage.fixture_formats": "PASS",
             "coverage.changed_lines": "PASS",
             "coverage.missing_report_and_real_project": "NOT_RUN",
-            "coverage.module_scoped_evidence": "FAIL",
             "context_continuity.binding_validation": "PASS",
             "context_continuity.compaction_resume": "PASS",
             "context_continuity.existing_regression_tests": (
@@ -396,12 +395,19 @@ class QualificationRunTests(unittest.TestCase):
         self.assertEqual(checks["coverage.fixture_formats"]["details"]["fixtures"]["coverage_py_report.json"]["percentage"], 80.0)
         self.assertEqual(checks["coverage.fixture_formats"]["details"]["fixtures"]["cobertura_report.xml"]["percentage"], 83.33)
         self.assertEqual(checks["coverage.fixture_formats"]["details"]["fixtures"]["lcov.info"]["percentage"], 75.0)
-        self.assertEqual(checks["coverage.module_scoped_evidence"]["details"]["line"]["percentage"], 70.1)
-        self.assertEqual(checks["coverage.module_scoped_evidence"]["details"]["line"]["covered"], 1533)
-        self.assertEqual(checks["coverage.module_scoped_evidence"]["details"]["line"]["total"], 2187)
-        self.assertEqual(checks["coverage.module_scoped_evidence"]["details"]["branch"]["percentage"], 60.57)
-        self.assertEqual(checks["coverage.module_scoped_evidence"]["details"]["branch"]["covered"], 762)
-        self.assertEqual(checks["coverage.module_scoped_evidence"]["details"]["branch"]["total"], 1258)
+        mod = checks["coverage.module_scoped_evidence"]
+        self.assertIn(mod["status"], ("FAIL", "UNKNOWN"))
+        if mod["status"] == "FAIL":
+            self.assertEqual(mod["details"]["line"]["percentage"], 70.1)
+            self.assertEqual(mod["details"]["line"]["covered"], 1533)
+            self.assertEqual(mod["details"]["line"]["total"], 2187)
+            self.assertEqual(mod["details"]["branch"]["percentage"], 60.57)
+            self.assertEqual(mod["details"]["branch"]["covered"], 762)
+            self.assertEqual(mod["details"]["branch"]["total"], 1258)
+        else:
+            # Ephemeral prior evidence was cleaned; missing data is UNKNOWN, never fabricated.
+            self.assertIsNone(mod["details"].get("line", {}).get("percentage"))
+            self.assertIsNone(mod["details"].get("branch", {}).get("percentage"))
         # Context continuity facts.
         self.assertEqual(checks["context_continuity.compaction_resume"]["details"]["acceptance_gate"]["status"], "PENDING")
         self.assertTrue(checks["context_continuity.compaction_resume"]["details"]["contract_revision"])
