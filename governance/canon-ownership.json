@@ -152,7 +152,7 @@
         "tools/project_standard.py"
       ],
       "consumers_status": "EXPLICIT",
-      "content_sha256": "1e0b58e178cba0eaa9c1523a062aa614b6c8fe3a0668097d073b2bd701886381",
+      "content_sha256": "cf641c5cd5203a9b0efdc184be7dac557ac51b223ee8154251f6ef5e9e5ff18f",
       "evidence_refs": [
         "architecture/module-boundaries.json#bounded_contexts.engineering_governance.owned_paths",
         "tools/architecture_governance.py",
@@ -169,7 +169,7 @@
         "tools/governance_qualification.py"
       ],
       "consumers_status": "EXPLICIT",
-      "content_sha256": "2e1a1d98d225a2082905f5929d763863bd25a124b5e7bea369eca923943f004b",
+      "content_sha256": "ba296ad0404c1ad944f5b9f18900cd70d009a2734046757e52932eebdd118d97",
       "evidence_refs": [
         "architecture/module-boundaries.json#bounded_contexts.engineering_governance.owned_paths",
         "tools/solid_governance.py",
