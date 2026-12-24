@@ -13,6 +13,87 @@ import sys
 from pathlib import Path
 from typing import Any, Mapping
 
+PLAN_DECISIONS = frozenset(
+    {
+        "NO_CHANGE",
+        "PROPOSE",
+        "GATE_PENDING",
+        "SKIP_CONFLICT",
+        "STALE_SHA",
+        "NEEDS_OWNER",
+        "REWORK",
+    }
+)
+PLAN_REQUIRED_KEYS = ("mode", "decision", "reason")
+PLAN_OPTIONAL_KEYS = frozenset(
+    {
+        "issue_id",
+        "source_revision",
+        "observed_revision",
+        "git_sha",
+        "run_id",
+        "current_column_id",
+        "proposed_column_id",
+        "proposed_status",
+        "worker",
+        "evidence_refs",
+    }
+)
+_SHA40_RE = re.compile(r"^[0-9a-f]{40}$")
+
+
+class TransitionPlanValidationError(ValueError):
+    """A planner returned a receipt outside the TransitionPlanner contract."""
+
+
+def validate_transition_plan(result: Any) -> dict[str, Any]:
+    """Validate a transition planner receipt at the adapter boundary."""
+    if not isinstance(result, Mapping):
+        raise TransitionPlanValidationError("planner must return a mapping dry-run receipt")
+    allowed = set(PLAN_REQUIRED_KEYS) | PLAN_OPTIONAL_KEYS
+    unknown = sorted(set(result) - allowed)
+    if unknown:
+        raise TransitionPlanValidationError(
+            "planner receipt has unknown field(s): " + ", ".join(str(item) for item in unknown)
+        )
+    for key in PLAN_REQUIRED_KEYS:
+        if key not in result:
+            raise TransitionPlanValidationError(f"planner receipt is missing required field {key!r}")
+    if result.get("mode") != "dry_run":
+        raise TransitionPlanValidationError("planner did not return a dry-run receipt")
+    decision = result.get("decision")
+    if not isinstance(decision, str) or decision not in PLAN_DECISIONS:
+        raise TransitionPlanValidationError(
+            f"planner decision must be one of {sorted(PLAN_DECISIONS)}, got {decision!r}"
+        )
+    if not isinstance(result.get("reason"), str):
+        raise TransitionPlanValidationError("planner reason must be a string")
+    for key in (
+        "issue_id",
+        "source_revision",
+        "observed_revision",
+        "run_id",
+        "proposed_status",
+        "worker",
+    ):
+        if key in result and result[key] is not None and not isinstance(result[key], str):
+            raise TransitionPlanValidationError(f"planner {key} must be a string or null")
+    if "git_sha" in result and result["git_sha"] is not None:
+        if not isinstance(result["git_sha"], str) or not _SHA40_RE.fullmatch(result["git_sha"]):
+            raise TransitionPlanValidationError("planner git_sha must be a 40-hex commit SHA or null")
+    for key in ("current_column_id", "proposed_column_id"):
+        if key in result and result[key] is not None and type(result[key]) is not int:
+            raise TransitionPlanValidationError(f"planner {key} must be an integer or null")
+    if "evidence_refs" in result:
+        refs = result["evidence_refs"]
+        if not isinstance(refs, list) or any(
+            not isinstance(item, str) or not item.strip() for item in refs
+        ):
+            raise TransitionPlanValidationError(
+                "planner evidence_refs must be a list of non-empty strings"
+            )
+    return dict(result)
+
 
 def plan_transition(binding: dict, observed: dict, event: dict) -> dict:
     """Compare a pinned issue and SHA with the current observations."""
@@ -101,7 +182,9 @@ class XPlanDryRunPlanner:
 
     def plan_transition(self, binding: Mapping[str, Any], observed: Mapping[str, Any],
                         event: Mapping[str, Any]) -> dict:
-        return plan_transition(dict(binding), dict(observed), dict(event))
+        return validate_transition_plan(
+            plan_transition(dict(binding), dict(observed), dict(event))
+        )
 
 
 def main(argv: list[str] | None = None) -> int:
@@ -112,7 +195,7 @@ def main(argv: list[str] | None = None) -> int:
         return 2
     try:
         data = json.loads(Path(args[0]).read_text())
-        receipt = plan_transition(data["binding"], data["observed"], data["event"])
+        receipt = validate_transition_plan(plan_transition(data["binding"], data["observed"], data["event"]))
     except (KeyError, OSError, TypeError, ValueError) as exc:
         print(f"error: {exc}", file=sys.stderr)
         return 2

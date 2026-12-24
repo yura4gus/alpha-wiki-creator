@@ -20,14 +20,12 @@ deployment approval, or production qualification. ``UNKNOWN`` is never PASS.
 from __future__ import annotations
 
 import argparse
-import hashlib
 import json
 import os
 import re
 import shutil
 import subprocess
 import sys
-from datetime import datetime, timezone
 from pathlib import Path
 from typing import Any, Iterable
 
@@ -35,6 +33,41 @@ SCHEMA_VERSION = "alphadev.release-bom/1"
 VALIDATION_SCHEMA = "alphadev.release-bom-validation/1"
 PLAN_SCHEMA = "alphadev.multi-repo-extraction-plan/1"
 EXTRACTION_SCHEMA = "alphadev.extraction-candidate-receipt/1"
+
+try:
+    from tools.qualification_common import (
+        canonical_json_bytes as _canonical_json_bytes,
+        canonical_json_sha256,
+        sha256_bytes as _sha256_bytes,
+        sha256_file as _file_sha256,
+        utc_now as _utc_now,
+    )
+    from tools.release_policy import (
+        COMPATIBILITY_MATRIX,
+        DEFAULT_COMPATIBILITY_POLICY,
+        SUPPORTED_CONTRACT_MAJOR,
+        SUPPORTED_CONTRACT_MIN_CORE,
+        SUPPORTED_CONTRACT_RANGE,
+        SUPPORTED_DATABASE_REVISIONS,
+        CompatibilityPolicy,
+    )
+except ImportError:  # pragma: no cover - direct script execution
+    from qualification_common import (  # type: ignore[no-redef]
+        canonical_json_bytes as _canonical_json_bytes,
+        canonical_json_sha256,
+        sha256_bytes as _sha256_bytes,
+        sha256_file as _file_sha256,
+        utc_now as _utc_now,
+    )
+    from release_policy import (  # type: ignore[no-redef]
+        COMPATIBILITY_MATRIX,
+        DEFAULT_COMPATIBILITY_POLICY,
+        SUPPORTED_CONTRACT_MAJOR,
+        SUPPORTED_CONTRACT_MIN_CORE,
+        SUPPORTED_CONTRACT_RANGE,
+        SUPPORTED_DATABASE_REVISIONS,
+        CompatibilityPolicy,
+    )
 
 CANONICAL_COMPONENTS: tuple[str, ...] = (
     "contracts",
@@ -49,23 +82,6 @@ CANONICAL_COMPONENTS: tuple[str, ...] = (
     "integrations",
     "platform",
 )
-
-# Proposed compatibility matrix; owner confirmation is still required.
-SUPPORTED_CONTRACT_RANGE = ">=1.0.0 <2.0.0"
-SUPPORTED_CONTRACT_MIN_CORE = (1, 0, 0)
-SUPPORTED_CONTRACT_MAJOR = 1
-SUPPORTED_DATABASE_REVISIONS: tuple[int, ...] = (44, 45)
-
-COMPATIBILITY_MATRIX = {
-    "contract": {
-        "range": SUPPORTED_CONTRACT_RANGE,
-        "major": SUPPORTED_CONTRACT_MAJOR,
-        "minimum_core": list(SUPPORTED_CONTRACT_MIN_CORE),
-    },
-    "database_revision": {
-        "allowed": list(SUPPORTED_DATABASE_REVISIONS),
-    },
-}
 
 ACCEPTANCE_STATUSES = ("NOT_RUN", "PARTIAL", "PASS", "FAIL", "UNKNOWN")
 DRAFT_ALLOWED_STATUSES = ("NOT_RUN", "UNKNOWN")
@@ -320,32 +336,12 @@ class BomInputError(Exception):
         self.message = message
 
 
-def _utc_now() -> str:
-    return datetime.now(timezone.utc).replace(microsecond=0).isoformat().replace("+00:00", "Z")
-
-
 def _normalize_observed_at(value: str | None) -> str:
     if value is None:
         return _utc_now()
     if not isinstance(value, str) or not OBSERVED_AT_RE.match(value):
         raise ValueError("observed_at must be an ISO-8601 UTC timestamp ending in Z")
     return value
-
-
-def _canonical_json_bytes(value: Any) -> bytes:
-    return json.dumps(value, sort_keys=True, separators=(",", ":"), ensure_ascii=False).encode("utf-8")
-
-
-def canonical_json_sha256(value: Any) -> str:
-    return hashlib.sha256(_canonical_json_bytes(value)).hexdigest()
-
-
-def _file_sha256(path: Path) -> str:
-    digest = hashlib.sha256()
-    with path.open("rb") as handle:
-        for chunk in iter(lambda: handle.read(1024 * 1024), b""):
-            digest.update(chunk)
-    return digest.hexdigest()
 
 
 def _json_pairs_hook(duplicates: list[str]):
@@ -409,7 +405,7 @@ class LoadedBom:
 
 def load_bom_text(text: str, suffix: str = ".json") -> LoadedBom:
     raw = text.encode("utf-8")
-    raw_sha = hashlib.sha256(raw).hexdigest()
+    raw_sha = _sha256_bytes(raw)
     suffix = (suffix or "").lower()
     json_error: Exception | None = None
     if suffix not in (".yaml", ".yml"):
@@ -604,13 +600,15 @@ def _is_safe_artifact_file(value: Any) -> bool:
     return True
 
 
-def _semver_supported(version: str) -> bool:
+def _semver_supported(
+    version: str,
+    policy: CompatibilityPolicy = DEFAULT_COMPATIBILITY_POLICY,
+) -> bool:
     match = SEMVER_RE.match(version)
     if not match:
         return False
     major, minor, patch = (int(match.group(i)) for i in (1, 2, 3))
-    core = (major, minor, patch)
-    return major == SUPPORTED_CONTRACT_MAJOR and core >= SUPPORTED_CONTRACT_MIN_CORE
+    return policy.supports_contract_core((major, minor, patch))
 
 
 def _find_cycles(graph: dict[str, list[str]]) -> list[tuple[str, ...]]:
@@ -651,13 +649,15 @@ def _canonical_artifact_candidates(component: str) -> tuple[str, ...]:
     )
 
 
-def _empty_evidence() -> dict[str, Any]:
+def _empty_evidence(
+    policy: CompatibilityPolicy = DEFAULT_COMPATIBILITY_POLICY,
+) -> dict[str, Any]:
     return {
         "artifact_root_supplied": False,
         "artifact_verification": "NOT_RUN",
         "artifact_checks": [],
         "components": [],
-        "compatibility_matrix": COMPATIBILITY_MATRIX,
+        "compatibility_matrix": policy.to_matrix(),
     }
 
 
@@ -672,6 +672,7 @@ def validate_bom(
     duplicate_keys: Iterable[str] = (),
     bom_sha256: str | None = None,
     bom_filename: str | None = None,
+    compatibility_policy: CompatibilityPolicy = DEFAULT_COMPATIBILITY_POLICY,
 ) -> dict[str, Any]:
     """Validate a parsed BOM and return a deterministic validation receipt.
 
@@ -683,6 +684,7 @@ def validate_bom(
     """
     mode_norm = _normalize_mode(mode)
     observed = _normalize_observed_at(observed_at)
+    policy = compatibility_policy
     findings = _Findings()
     artifact_checks: list[dict[str, Any]] = []
 
@@ -997,11 +999,11 @@ def validate_bom(
                 field="compatibility.contract_version",
             )
         else:
-            if not _semver_supported(contract_version):
+            if not _semver_supported(contract_version, policy):
                 findings.add(
                     "INCOMPATIBLE_CONTRACT_VERSION",
                     "ERROR",
-                    f"contract_version {contract_version} is outside supported matrix {SUPPORTED_CONTRACT_RANGE}",
+                    f"contract_version {contract_version} is outside supported matrix {policy.contract_range}",
                     field="compatibility.contract_version",
                 )
             contracts_version = normalized_versions.get("contracts")
@@ -1030,11 +1032,11 @@ def validate_bom(
                 "compatibility.database_revision must be a positive integer or null",
                 field="compatibility.database_revision",
             )
-        elif database_revision not in SUPPORTED_DATABASE_REVISIONS:
+        elif not policy.supports_database_revision(database_revision):
             findings.add(
                 "INCOMPATIBLE_DATABASE_REVISION",
                 "ERROR",
-                f"database_revision {database_revision} is outside supported matrix {list(SUPPORTED_DATABASE_REVISIONS)}",
+                f"database_revision {database_revision} is outside supported matrix {list(policy.database_revisions)}",
                 field="compatibility.database_revision",
             )
     elif is_release_candidate:
@@ -1514,7 +1516,7 @@ def validate_bom(
             "artifact_verification": artifact_verification,
             "artifact_checks": artifact_checks,
             "components": component_summary,
-            "compatibility_matrix": COMPATIBILITY_MATRIX,
+            "compatibility_matrix": policy.to_matrix(),
         },
     }
     return receipt

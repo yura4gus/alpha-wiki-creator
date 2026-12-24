@@ -23,7 +23,6 @@ from __future__ import annotations
 
 import argparse
 import base64
-import hashlib
 import json
 import math
 import os
@@ -34,6 +33,11 @@ import sys
 from dataclasses import dataclass
 from pathlib import Path
 from typing import Any, Iterable, Mapping, Sequence
+
+try:
+    from tools.qualification_common import canonical_json, sha256_text
+except ImportError:  # pragma: no cover - direct script execution
+    from qualification_common import canonical_json, sha256_text  # type: ignore[no-redef]
 
 try:  # Supports both ``python3 -m tools.governance_store`` and direct execution.
     from tools import governance_data as _governance_data
@@ -168,19 +172,13 @@ def validate_model(model: Any) -> list[str]:
 def canonical_model_json(model: Mapping[str, Any]) -> str:
     """Return canonical deterministic JSON used for digests and persistence."""
 
-    return json.dumps(
-        model,
-        sort_keys=True,
-        separators=(",", ":"),
-        ensure_ascii=True,
-        allow_nan=False,
-    )
+    return canonical_json(model, ensure_ascii=True, allow_nan=False)
 
 
 def model_digest(model: Mapping[str, Any]) -> str:
     """Return the SHA-256 digest of the canonical model JSON."""
 
-    return hashlib.sha256(canonical_model_json(model).encode("utf-8")).hexdigest()
+    return sha256_text(canonical_model_json(model))
 
 
 def projection_status(model: Mapping[str, Any]) -> str:
@@ -569,7 +567,7 @@ def _sql_text_literal(value: Any) -> str:
 
 def _sql_jsonb_expr(value: Any) -> str:
     encoded = base64.b64encode(
-        json.dumps(value, sort_keys=True, separators=(",", ":"), ensure_ascii=True, allow_nan=False).encode("utf-8")
+        canonical_json(value, ensure_ascii=True, allow_nan=False).encode("utf-8")
     ).decode("ascii")
     return f"convert_from(decode('{encoded}', 'base64'), 'UTF8')::jsonb"
 
@@ -885,7 +883,7 @@ def ingest_read_model(client: PsqlClient, model: Mapping[str, Any]) -> dict[str,
     if not isinstance(model, Mapping):
         raise ValueError("model must be an object")
     canonical = canonical_model_json(model)
-    digest = hashlib.sha256(canonical.encode("utf-8")).hexdigest()
+    digest = sha256_text(canonical)
     status = projection_status(model)
     project_rows = registered_project_rows(client)
     registered = sorted({str(row["project_id"]) for row in project_rows})

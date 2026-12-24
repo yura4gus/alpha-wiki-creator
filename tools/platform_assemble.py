@@ -24,7 +24,6 @@ from __future__ import annotations
 
 import argparse
 import gzip
-import hashlib
 import io
 import json
 import os
@@ -35,7 +34,6 @@ import sys
 import tarfile
 import tempfile
 import tomllib
-from datetime import datetime, timezone
 from pathlib import Path
 from typing import Any
 
@@ -71,8 +69,22 @@ class AssembleError(Exception):
         self.message = message
 
 
-def _utc_now() -> str:
-    return datetime.now(timezone.utc).replace(microsecond=0).isoformat().replace("+00:00", "Z")
+try:
+    from tools.qualification_common import (
+        canonical_json_bytes as _canonical_json_bytes,
+        canonical_json_sha256,
+        sha256_bytes as _sha256_bytes,
+        sha256_file as _file_sha256,
+        utc_now as _utc_now,
+    )
+except ImportError:  # pragma: no cover - direct script execution
+    from qualification_common import (  # type: ignore[no-redef]
+        canonical_json_bytes as _canonical_json_bytes,
+        canonical_json_sha256,
+        sha256_bytes as _sha256_bytes,
+        sha256_file as _file_sha256,
+        utc_now as _utc_now,
+    )
 
 
 def _normalize_observed_at(value: str | None) -> str:
@@ -81,22 +93,6 @@ def _normalize_observed_at(value: str | None) -> str:
     if not isinstance(value, str) or not OBSERVED_AT_RE.match(value):
         raise AssembleError("INVALID_OBSERVED_AT", "observed_at must be an ISO-8601 UTC timestamp ending in Z")
     return value
-
-
-def _canonical_json_bytes(value: Any) -> bytes:
-    return json.dumps(value, sort_keys=True, separators=(",", ":"), ensure_ascii=False).encode("utf-8")
-
-
-def canonical_json_sha256(value: Any) -> str:
-    return hashlib.sha256(_canonical_json_bytes(value)).hexdigest()
-
-
-def _file_sha256(path: Path) -> str:
-    digest = hashlib.sha256()
-    with path.open("rb") as handle:
-        for chunk in iter(lambda: handle.read(1024 * 1024), b""):
-            digest.update(chunk)
-    return digest.hexdigest()
 
 
 def _run_git(
@@ -243,7 +239,7 @@ def build_slice_artifact(
         "commit_sha": commit,
         "artifact_file": out.name,
         "artifact_path": str(out),
-        "artifact_digest": "sha256:" + hashlib.sha256(data).hexdigest(),
+        "artifact_digest": "sha256:" + _sha256_bytes(data),
         "artifact_size_bytes": len(data),
         "entry_count": entry_count,
         "source_paths": clean_paths,
@@ -449,7 +445,7 @@ def collect_database_state(source_repo: str | Path, source_sha: str) -> dict[str
                 "path": path,
                 "module": module,
                 "version": version,
-                "sha256": "sha256:" + hashlib.sha256(blob.stdout).hexdigest(),
+                "sha256": "sha256:" + _sha256_bytes(blob.stdout),
             }
         )
     # contiguity check per module
@@ -470,7 +466,7 @@ def collect_database_state(source_repo: str | Path, source_sha: str) -> dict[str
         "migration_file_count": len(migrations),
         "latest_migration": latest["path"],
         "migrations": migrations,
-        "ownership_sha256": "sha256:" + hashlib.sha256(ownership_proc.stdout).hexdigest(),
+        "ownership_sha256": "sha256:" + _sha256_bytes(ownership_proc.stdout),
         "per_module": {module: sorted(versions) for module, versions in sorted(per_module.items())},
     }
 

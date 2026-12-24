@@ -49,8 +49,33 @@ from tools.document_primitives import (
     scan_wiki,
 )
 
-# Alpha-Wiki registers its module as the refresh provider (wiki -> governance).
-register_document_refresh_provider(sys.modules[__name__])
+class WikiRefreshProvider:
+    """Explicit refresh-provider facade for the Alpha-Wiki module surface.
+
+    The facade resolves the current module attributes on every call so existing
+    monkeypatching of ``tools.wiki_engine.rebuild_*`` keeps working while the
+    provider passed to the governance refresh port is an explicit object.
+    """
+
+    def __init__(self, module_name: str = __name__) -> None:
+        self._module_name = module_name
+
+    def _module(self):
+        return sys.modules[self._module_name]
+
+    def rebuild_edges(self, wiki_dir: Path):
+        return self._module().rebuild_edges(wiki_dir)
+
+    def rebuild_context_brief(self, wiki_dir: Path):
+        return self._module().rebuild_context_brief(wiki_dir)
+
+    def rebuild_open_questions(self, wiki_dir: Path):
+        return self._module().rebuild_open_questions(wiki_dir)
+
+
+# Alpha-Wiki registers its explicit provider facade (wiki -> governance).
+WIKI_REFRESH_PROVIDER = WikiRefreshProvider(__name__)
+register_document_refresh_provider(WIKI_REFRESH_PROVIDER)
 
 
 def _find_page(wiki_dir: Path, slug: str) -> Path | None:

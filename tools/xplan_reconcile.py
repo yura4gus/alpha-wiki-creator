@@ -28,15 +28,21 @@ and ``alphadev.xplan-native-binding/1``).
 from __future__ import annotations
 
 import argparse
-import hashlib
-import importlib.util
 import json
 import re
 import sys
-import types
 from datetime import datetime, timezone
 from pathlib import Path
 from typing import Any, Mapping
+
+try:
+    from tools.qualification_common import canonical_json, sha256_bytes, sha256_text
+except ImportError:  # pragma: no cover - direct script execution
+    from qualification_common import (  # type: ignore[no-redef]
+        canonical_json,
+        sha256_bytes,
+        sha256_text,
+    )
 
 RECONCILIATION_SCHEMA = "alphadev.xplan-reconciliation/1"
 NATIVE_BINDING_SCHEMA = "alphadev.xplan-native-binding/1"
@@ -98,11 +104,11 @@ class XPlanReconcileError(ValueError):
 
 
 def _canonical_json(value: Any) -> str:
-    return json.dumps(value, sort_keys=True, separators=(",", ":"), ensure_ascii=False)
+    return canonical_json(value, ensure_ascii=False)
 
 
 def _sha256_text(text: str) -> str:
-    return hashlib.sha256(text.encode("utf-8")).hexdigest()
+    return sha256_text(text)
 
 
 def _clean(value: Any, limit: int = 400) -> str | None:
@@ -388,7 +394,7 @@ def load_snapshot_file(path: str | Path) -> tuple[Any, str]:
         doc = json.loads(raw.decode("utf-8"))
     except (UnicodeDecodeError, ValueError) as exc:
         raise XPlanReconcileError(f"snapshot is not valid JSON: {type(exc).__name__}") from exc
-    return doc, hashlib.sha256(raw).hexdigest()
+    return doc, sha256_bytes(raw)
 
 
 def load_bindings_file(path: str | Path) -> list[Any]:
@@ -728,42 +734,14 @@ def _evaluate_acceptance(binding: Mapping[str, Any]) -> tuple[dict[str, Any], li
 
 
 def _load_plan_transition():
-    """Import the existing planner through its public module; stub click only if absent."""
+    """Load the pure stdlib transition planner through its documented module."""
     try:
-        from tools.xplan_dry_run import plan_transition
-        return plan_transition
+        from tools.xplan_planner import plan_transition
     except ModuleNotFoundError as exc:
-        if exc.name != "click":
+        if exc.name not in ("tools", "tools.xplan_planner"):
             raise
-    stub = types.ModuleType("click")
-
-    def _decorator(*args: Any, **kwargs: Any):
-        if len(args) == 1 and callable(args[0]) and not kwargs:
-            return args[0]
-
-        def decorate(func: Any) -> Any:
-            return func
-        return decorate
-
-    class _ClickException(Exception):
-        pass
-
-    stub.command = _decorator  # type: ignore[attr-defined]
-    stub.argument = _decorator  # type: ignore[attr-defined]
-    stub.option = _decorator  # type: ignore[attr-defined]
-    stub.Path = lambda *args, **kwargs: str  # type: ignore[attr-defined]
-    stub.ClickException = _ClickException  # type: ignore[attr-defined]
-    stub.echo = lambda *args, **kwargs: None  # type: ignore[attr-defined]
-    previous = sys.modules.get("click")
-    sys.modules["click"] = stub
-    try:
-        from tools.xplan_dry_run import plan_transition
-        return plan_transition
-    finally:
-        if previous is None:
-            sys.modules.pop("click", None)
-        else:
-            sys.modules["click"] = previous
+        from xplan_planner import plan_transition
+    return plan_transition
 
 
 def _native_item_view(binding: Mapping[str, Any], issue: Mapping[str, Any] | None,
