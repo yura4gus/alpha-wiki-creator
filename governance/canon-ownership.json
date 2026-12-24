@@ -110,7 +110,7 @@
         "tools/governance_qualification.py"
       ],
       "consumers_status": "EXPLICIT",
-      "content_sha256": "c23b451fbccc7350754fe8aac00f71ef0ba0af984ab0f49e5d904101dc13c0c5",
+      "content_sha256": "713b532f5e3df36d2cb80b0e0bfc17332a8a76f3507a99a0a85f2858ae240146",
       "evidence_refs": [
         "architecture/module-boundaries.json#bounded_contexts.engineering_governance.owned_paths",
         "tools/module_architecture.py",
@@ -132,7 +132,7 @@
         "tools/governance_qualification.py"
       ],
       "consumers_status": "EXPLICIT",
-      "content_sha256": "a6d9052f71cdf7b07931c480fd2040f4942cb9a951f3c7a2dca4bdce0cc62111",
+      "content_sha256": "800aa174d93bf1d887babd8900abecee892f84399823b936188974e1e7c6a729",
       "evidence_refs": [
         "architecture/module-boundaries.json#bounded_contexts.engineering_governance.owned_paths",
         "tools/module_architecture.py",
@@ -832,6 +832,23 @@
       "owner": "shared_contracts",
       "owner_status": "EXPLICIT",
       "source_path": "contracts/module-architecture.schema.json"
+    },
+    {
+      "source_path": "contracts/platform-integration.schema.json",
+      "content_sha256": "8d93d142f4c6303c88516bda6f6ed73582817784e290327d2a9494f3c72b11ab",
+      "owner": "shared_contracts",
+      "owner_status": "EXPLICIT",
+      "consumers": [
+        "tools/platform_assemble.py",
+        "tests/unit/test_platform_release.py"
+      ],
+      "consumers_status": "EXPLICIT",
+      "evidence_refs": [
+        "architecture/module-boundaries.json#bounded_contexts.shared_contracts.owned_paths",
+        "tools/platform_assemble.py",
+        "tests/unit/test_platform_release.py"
+      ],
+      "rationale": "Shared platform integration receipt schema consumed by assembler and tests."
     },
     {
       "consumers": [
