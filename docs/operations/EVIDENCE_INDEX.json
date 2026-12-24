@@ -8,8 +8,8 @@
       "id": "alpha-wiki-creator",
       "url": "https://github.com/yura4gus/alpha-wiki-creator",
       "local": "/Users/yuragus/Documents/GitLab/alpha-wiki-creator",
-      "baseline": "release v0.8.2 (dc9f768); local main contains integrated V4/V5 governance foundation + wave-2 modules + final QA harness through e3a2751 (plus docs; verify live HEAD; ahead of local origin/main 9815492; not pushed)",
-      "active_branch": "main (clean); completed V4/V5 worktrees retained for evidence; final independent QA integrated",
+      "baseline": "release v0.8.2 (dc9f768); local main contains V4/V5 governance foundation + V6 self-governance campaign through 3ad5827 (plus docs; verify live HEAD; ahead of local origin/main 9815492; not pushed)",
+      "active_branch": "main (clean); V6 integration worktrees retained for evidence; final qualification pending/being recorded",
       "live_remote": "UNKNOWN (no fetch/push)"
     },
     {
@@ -898,6 +898,180 @@
         "existing-tests-summary.txt"
       ],
       "notes": "contracts/governance-qualification.schema.json + tools/governance_qualification.py + 10 tests PASS; final independent verdict NOT_QUALIFIED / INSUFFICIENT_EVIDENCE; LOCAL_GOVERNANCE_COMPONENTS_PASS / FULL_ENGINEERING_QUALIFICATION_INSUFFICIENT_EVIDENCE; integrated receipt 48 checks: 35 PASS / 2 FAIL / 1 PARTIAL / 8 NOT_RUN / 1 UNKNOWN / 1 BLOCKED; 43/43 negative controls rejected including all 12 required cases; canon 77 records/hash verified with PyYAML runtime; project profile real repo missing alphadev.yaml (PROFILE_INVALID/MANIFEST_MISSING), public-web fixture PASS; DB static 12/12 + disposable replay 21/21 PASS; architecture validator real baseline FAIL 5 violations; module ratchet 6 baseline findings/0 new after harness mapping e3a2751 across 97 modules; hidden xplan dynamic loader PARTIAL; module-scoped coverage FAIL 70.1%/60.57%, real full coverage NOT_RUN; context fixtures PASS/runtime NOT_RUN/existing regressions NOT_RUN missing pytest-click; console fixture/weighted 63.33% checks PASS/live APIs UNKNOWN/mobile NOT_RUN; release BOM draft/RC fixture PASS/real candidate NOT_RUN; 12 blockers remain; QUAL-13/M5/CONTROLLED_OPERATIONAL_READY NOT ACHIEVED; integrated receipt sha256 4199e77b18b027831b031e8a5bed1c1063bb7666ff8542ffac5076cf53e4dd93."
+    },
+    {
+      "id": "EV-V6-A01-BASELINE",
+      "kind": "baseline-preservation",
+      "task_id": "V6-A01",
+      "project": "AlphaDev",
+      "status": "DONE",
+      "source_sha": "5e779c62327ca91f290ea2e43f6b77c1a6c14ee4",
+      "evidence_path": "/private/var/folders/y8/615f29r920b7rjkmk6lz6lfh0000gn/T/opencode/v6-a01-baseline-20261224/",
+      "key_files": [
+        "REPORT.md"
+      ],
+      "notes": "HEAD 5e779c6 clean ahead 56; git bundle /Users/yuragus/Documents/GitLab/alpha-wiki-creator-backup-5e779c6.bundle 2,591,538 bytes; bundle verify PASS and clone restore HEAD matches; integrated receipt hash verified 4199e77b...; push/remote mutation NOT_RUN."
+    },
+    {
+      "id": "EV-V6-A02-ARCH-DEBT",
+      "kind": "architecture-debt-elimination",
+      "task_id": "V6-A02",
+      "project": "AlphaDev",
+      "status": "DONE_LOCAL_PASS_ZERO_DEBT",
+      "source_sha": "5e779c62327ca91f290ea2e43f6b77c1a6c14ee4",
+      "candidate_sha": "4673840",
+      "evidence_path": "/private/var/folders/y8/615f29r920b7rjkmk6lz6lfh0000gn/T/opencode/v6-a02-arch-debt-evidence-20261224/",
+      "key_files": [
+        "ledger-summary.json",
+        "architecture-governance.json",
+        "module-architecture-check.json",
+        "solid-governance-check.json"
+      ],
+      "notes": "Unique findings 11 -> 0: module/context violations 6->0, cycles 2->0, forbidden imports 3->0, hidden dynamic xplan loader 1->0, SOLID adopted baseline 5->0; architecture_governance real profile PASS 0 violations; module_architecture check PASS 105 modules/178 edges/0 cycles/0 violations; planner port TransitionPlanner + tools/xplan_planner.py; document shared primitives extracted; tests architecture 62 PASS, architecture_qualification 16, governance_qualification 10, Factory/context 32, document/lint/prompt suites PASS; regression source HEAD later 53e20de; profile mapping b5f47d7; no platform/runtime qualification claimed."
+    },
+    {
+      "id": "EV-V6-A03-EXTRACTION",
+      "kind": "physical-repository-extraction",
+      "task_id": "V6-A03",
+      "project": "AlphaDev",
+      "status": "DONE_LOCAL_CANDIDATES_NO_REMOTE",
+      "source_sha": "5e779c62327ca91f290ea2e43f6b77c1a6c14ee4",
+      "candidate_sha": "248c9b4",
+      "evidence_path": "/private/var/folders/y8/615f29r920b7rjkmk6lz6lfh0000gn/T/opencode/v6-a03-extraction-evidence-20261224/",
+      "key_files": [
+        "REPORT.md",
+        "WAVE-MANIFEST.json",
+        "source-state.json"
+      ],
+      "notes": "First-wave local candidates alphadev-contracts 1.0.0 (892d73a9..., 17 commits, 4 tests), alphadev-agent-factory 0.1.0 (d3e2f9a6..., 26 commits, uv build offline PASS, frozen sync NOT_RUN missing temporalio 1.36.1, partial tests 101 pass/2 fail xplan path coupling), alphadev-governance 0.1.0 (d2e8db29..., 20 commits, 134 tests/1 skip/28 excluded), alphadev-platform 0.1.0 (4ba33603..., 3 commits, draft BOM valid 4/4 artifacts, 26 tests/1 skip); zero remotes, clean, fsck strict clean, 0 unreachable, source unchanged; draft BOM 4/11; tool boundary mapped 14cf5c7."
+    },
+    {
+      "id": "EV-V6-A04-RUNTIME",
+      "kind": "runtime-recovery-readonly-probe",
+      "task_id": "V6-A04",
+      "project": "AlphaDev",
+      "status": "BLOCKED_OWNER_ACTION_REQUIRED",
+      "source_sha": "5e779c62327ca91f290ea2e43f6b77c1a6c14ee4",
+      "candidate_sha": "3318381",
+      "evidence_path": "/private/var/folders/y8/615f29r920b7rjkmk6lz6lfh0000gn/T/opencode/v6-a04-runtime-evidence-20261224/",
+      "key_files": [
+        "runtime-status-receipt.json",
+        "README.md"
+      ],
+      "notes": "Temporal key active exp 2027-03-23 but all 4 queues 0 pollers. Railway workspace plan PRO/isTrialing=false/billing not blocker; runtime deployment CRASHED since 2026-11-24T22:51:06Z image 40b58f72..., harness SUCCESS image 4ef9b207... but restart loop; deployed env snapshot holds expired TEMPORAL_API_KEY exp 2026-12-15 while variable store has active key; FACTORY_SOURCE_SHA mismatch a560442 vs 4a7d018; /api/agents unreachable; Harness2 auth SSH_TRANSPORT_UNAVAILABLE/Vault BLOCKED offline profile 39/39 PASS; Omni containers exited; owner-authorized same-image redeploy/rebuild required; no mutations performed. Receipt file sha256 4c2911f9..."
+    },
+    {
+      "id": "EV-V6-A05-COVERAGE-CI",
+      "kind": "real-coverage-ci-governance",
+      "task_id": "V6-A05",
+      "project": "AlphaDev",
+      "status": "PARTIAL_LOCAL_PASS_REAL_COVERAGE_FAIL",
+      "source_sha": "5e779c62327ca91f290ea2e43f6b77c1a6c14ee4",
+      "candidate_sha": "b40c3c1",
+      "evidence_path": "/private/var/folders/y8/615f29r920b7rjkmk6lz6lfh0000gn/T/opencode/v6-a05-coverage-ci-evidence-20261224/",
+      "key_files": [
+        "coverage-summary.json",
+        "EVIDENCE_MANIFEST.json",
+        "governance-telemetry.json"
+      ],
+      "notes": "tests/unit/test_coverage_governance_v6.py 22 new tests; collector 47 tests, real coverage.py 7.13.4 line 2101/2182=96.29%, branch 1188/1258=94.44%, receipt PASS; full root tools+scripts 59 files: 755 collected, 751 passed/4 failed, line 26035/36375=71.57%, branch 11382/17656=64.47%, gate FAIL (below 80/75), 4 failures env-sensitive/pre-existing; Factory coverage NOT_RUN offline missing temporalio 1.36.1; X2B/4Prime coverage NOT_RUN no native artifacts/config; .github/workflows/governance.yml added valid (YAML/bash/heredoc), hosted GitHub Actions NOT_RUN pending push/approval; CI ledgers FAIL due architecture/tests/coverage gaps at base; existing pipelines untouched."
+    },
+    {
+      "id": "EV-V6-A06-CANON-ADOPTION",
+      "kind": "canon-ownership-project-adoption",
+      "task_id": "V6-A06",
+      "project": "AlphaDev",
+      "status": "DONE_LOCAL_PASS",
+      "source_sha": "5e779c62327ca91f290ea2e43f6b77c1a6c14ee4",
+      "candidate_sha": "97b37ad",
+      "evidence_path": "/private/var/folders/y8/615f29r920b7rjkmk6lz6lfh0000gn/T/opencode/v6-a06-canon-adoption-evidence-20261224/",
+      "key_files": [
+        "REPORT.md"
+      ],
+      "notes": "governance/canon-ownership.schema.json + canon-ownership.json + gap06-integration.json; tools/canon_registry.py overlay merge/validation CLI; 16 managed files adopted for AlphaDev (alphadev.yaml, .alphadev/manifest.json, agents/roles.json, architecture/profile.json, ci/gates.json, quality, templates); AGENTS/existing architecture/SQL/CI not overwritten; validate PASS/adopt UNCHANGED/render-context PASS; ownership overlay entries expanded to 89 after V6 integrations; 7 ADR owners and event consumers remain explicit UNKNOWN/UNRESOLVED; X2B/4Prime read-only dry-runs only (site NOT_RUN); tests canon 34 (1 skip system PyYAML; 0 skipped runtime PyYAML), project_standard 23; integration follow-ups 3cfe024/32f74c4/7cfe3fe/53e20de/3ad5827."
+    },
+    {
+      "id": "EV-V6-A07-SQL-LIVE",
+      "kind": "modular-sql-governance-persistence",
+      "task_id": "V6-A07",
+      "project": "AlphaDev",
+      "status": "DONE_LOCAL_PASS_LIVE_DB_BLOCKED",
+      "source_sha": "5e779c62327ca91f290ea2e43f6b77c1a6c14ee4",
+      "candidate_sha": "1776f68",
+      "evidence_path": "/private/var/folders/y8/615f29r920b7rjkmk6lz6lfh0000gn/T/opencode/v6-a07-sql-live-evidence-20261224/",
+      "key_files": [
+        "evidence-summary.json",
+        "catalog-governance-receipt.json",
+        "migration-replay-receipt.json"
+      ],
+      "notes": "tools/governance_store.py + database/alphadev/analytics/migrations/0002_governance_read_model.sql + ownership registration; stdlib/psql adapter; data_boundaries validate 12/12 PASS, disposable PG 15.17 replay 21/21 PASS (11 SQL files), persistence double ingest 1 projection row+35 metrics no dupes consistency 0 mismatches; catalog fingerprint alphadev.postgres-catalog/1 sha256 b0778cc4...; 37 tables/239 constraints/21 indexes/2 functions/2 triggers/83 grants; drift/upgrade fixtures detected; test_governance_store 6 PASS + data_boundaries 11 PASS; existing probe_live_catalog PG15 bug and 89 parser normalization gaps recorded; real X2B live catalog NOT_RUN OWNER_DSN_AUTHORIZATION_REQUIRED, no existing DB touched."
+    },
+    {
+      "id": "EV-V6-A08-FACTORY-CONTEXT",
+      "kind": "factory-canon-context-continuity-integration",
+      "task_id": "V6-A08",
+      "project": "AlphaDev",
+      "status": "DONE_LOCAL_PASS_RUNTIME_NOT_RUN",
+      "source_sha": "5e779c62327ca91f290ea2e43f6b77c1a6c14ee4",
+      "candidate_sha": "fda2f33",
+      "evidence_path": "/private/var/folders/y8/615f29r920b7rjkmk6lz6lfh0000gn/T/opencode/v6-a08-factory-continuity-evidence-20261224/",
+      "key_files": [
+        "environment.json",
+        "real-repo-scenario.json",
+        "legacy-pytest-regressions.txt"
+      ],
+      "notes": "build_context emits deterministic binding_receipt; TaskWorkflow stores context binding; legacy payload compatible; governance_context links identity/canon/contract/OpenAPI/event/SQL/architecture/coverage/task/acceptance/authorization and checkpoint binding; repo identity uses TaskSpec.repo; harness models + FactoryCoordinatorAgent.schema mirror all optional TaskSpec fields; tests governance_context/context_continuity/factory_context_integration 22 PASS; offline venv pytest xplan+worktree 10 PASS, prompt_library 22 PASS; live Temporal/X-Plan/Railway/PostgreSQL/Harness2 NOT_RUN; factory harness unit tests NOT_RUN missing pydantic/temporal_agent_harness; no network/secrets."
+    },
+    {
+      "id": "EV-V6-A09-XPLAN-OPERATIONAL",
+      "kind": "xplan-readonly-reconciliation",
+      "task_id": "V6-A09",
+      "project": "AlphaDev",
+      "status": "DONE_LOCAL_PASS_WRITE_AUTH_ABSENT",
+      "source_sha": "5e779c62327ca91f290ea2e43f6b77c1a6c14ee4",
+      "candidate_sha": "cf92ef5",
+      "evidence_path": "/private/var/folders/y8/615f29r920b7rjkmk6lz6lfh0000gn/T/opencode/v6-a09-xplan-evidence-20261224/",
+      "key_files": [
+        "auth-probe-summary.json",
+        "reconciliation-receipt.json",
+        "evidence-manifest.json"
+      ],
+      "notes": "Existing macOS Keychain credential service=dev.value8.plan.4prime account=itsaplan verified read-only without printing; live GET /settings/version 200 v1.15.0, /docs/json 200 OpenAPI 3.0.3 450 paths, /projects 200 DB/H2REC/TD/X2B (no 4Prime), X2B board 64 issues; X2B-69 id637 Todo col7; GitLab MR !449 open/draft head 0e2d9c58 pipeline 3238237214 success; reconciliation xrec-d4147c... NO_CHANGE acceptance NOT_ACCEPTED writes_performed=false; xplan_reconcile tests 9 PASS; write/custom-field/webhook/Git/agent-run authorization absent; 4Prime project mapping owner action; no writes/tasks/MRs created."
+    },
+    {
+      "id": "EV-V6-A10-CONSOLE-LIVE",
+      "kind": "console-live-local-data-integration",
+      "task_id": "V6-A10",
+      "project": "AlphaDev",
+      "status": "DONE_LOCAL_PASS_LIVE_APIS_UNKNOWN",
+      "source_sha": "5e779c62327ca91f290ea2e43f6b77c1a6c14ee4",
+      "candidate_sha": "fda4bb9",
+      "evidence_path": "/private/var/folders/y8/615f29r920b7rjkmk6lz6lfh0000gn/T/opencode/v6-a10-console-live-evidence-20261224/",
+      "key_files": [
+        "local-view-model.json",
+        "schema-validation.txt",
+        "source-links.txt",
+        "browser-qa.txt",
+        "screenshots"
+      ],
+      "notes": "scripts/alphadev_console.py collect-local + serve --repo-root read-only source endpoint; real local validators/ownership/canon/SQL/coverage/qualification/X-Plan snapshot/runtime states collected deterministic; output schema errors 0, 82 relative source links + 99 evidence refs resolve, 2 missing external refs explicit; 18 console tests PASS + node --check; headless Chrome 159 loopback desktop 1440x1100, mobile 390x844, themes/drawer/source fetch 200; live X-Plan/GitLab/Railway/Temporal/billing APIs UNKNOWN; synthetic fixtures labeled not qualification; test counts made dynamic 30804a6."
+    },
+    {
+      "id": "EV-V6-A11-RELEASE-BOM",
+      "kind": "platform-release-bom-assembly",
+      "task_id": "V6-A11",
+      "project": "AlphaDev",
+      "status": "LOCAL_CANDIDATE_ASSEMBLED_RELEASE_ADMISSION_NOT_GRANTED",
+      "source_sha": "53e20de9f85f3313f8a805ceca89bd032d95464f",
+      "candidate_sha": "f72b8b6",
+      "evidence_path": "/private/var/folders/y8/615f29r920b7rjkmk6lz6lfh0000gn/T/opencode/v6-a11-release-bom-evidence-20261224/",
+      "key_files": [
+        "REPORT.md",
+        "WAVE-MANIFEST.json",
+        "receipts/release-bom-candidate-validation.json",
+        "receipts/platform-integration-receipt.json"
+      ],
+      "notes": "Fresh extraction candidates from source 53e20de: contracts 1.0.0 047b09df..., governance 0.1.0 4f13648e..., agent_factory 0.1.0 4720ebbc..., platform 0.1.0 87917eef...; populated 11-component BOM (4 extracted + 7 co-located source slices version 0.8.2 pinned at 53e20de), DB revision 2 through analytics migration 0002, exact pins/digests acyclic; artifact verification 11/11 PASS, two-rebuild reproducibility PASS all 11; repo candidate files release/*; tools/platform_assemble.py + platform-integration schema + 10 tests PASS; integration receipt status PARTIAL, verdict LOCAL_CANDIDATE_ASSEMBLED, admission LOCAL_CANDIDATE_ASSEMBLED / RELEASE_ADMISSION_NOT_GRANTED; release_bom validation FAIL/REJECTED sole finding INCOMPATIBLE_DATABASE_REVISION (revision 2 outside proposed matrix [44,45]); 7 co-located components; runtime/live DB/real coverage/QUAL-13 NOT_RUN; no remote repo/push/deploy; boundary mapped e15224d, overlay refreshed 3ad5827."
     }
   ]
 }
