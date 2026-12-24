@@ -1,0 +1,530 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://alpha-wiki.local/contracts/xplan-sync.schema.json",
+  "title": "AlphaDev Read-Only X-Plan Reconciliation & Authorization-Safe Sync Contract (v1)",
+  "description": "Offline, read-only reconciliation receipt and Factory-compatible native task binding for X-Plan/ITSPlan (V6-A09). Board Done is never acceptance; acceptance requires explicit acceptance evidence fields for the exact SHA and delivery level. No network calls or writes are performed; planned write payloads are dry-run only and require the explicit --authorize-planned-writes flag.",
+  "oneOf": [
+    { "$ref": "#/$defs/reconciliation_receipt" },
+    { "$ref": "#/$defs/native_binding" }
+  ],
+  "$defs": {
+    "sha40": { "type": "string", "pattern": "^[0-9a-f]{40}$" },
+    "sha40_or_null": { "type": ["string", "null"], "pattern": "^[0-9a-f]{40}$" },
+    "sha64_or_null": { "type": ["string", "null"], "pattern": "^[0-9a-f]{64}$" },
+    "nullable_text": { "type": ["string", "null"], "minLength": 1, "maxLength": 600 },
+    "nullable_identifier": { "type": ["string", "null"], "minLength": 1, "maxLength": 240 },
+    "board_status": {
+      "enum": ["BACKLOG", "TODO", "IN_PROGRESS", "DONE", "CANCELED", "REWORK", "UNKNOWN"]
+    },
+    "decision": {
+      "enum": [
+        "NO_CHANGE",
+        "PROPOSE",
+        "GATE_PENDING",
+        "SKIP_CONFLICT",
+        "STALE_SHA",
+        "UNKNOWN",
+        "NEEDS_OWNER",
+        "REWORK"
+      ]
+    },
+    "acceptance_status": { "enum": ["ACCEPTED", "NOT_ACCEPTED", "STALE", "UNKNOWN"] },
+    "project": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["id", "ref", "key", "name"],
+      "properties": {
+        "id": { "type": ["integer", "null"], "minimum": 1 },
+        "ref": { "$ref": "#/$defs/nullable_text" },
+        "key": { "$ref": "#/$defs/nullable_text" },
+        "name": { "$ref": "#/$defs/nullable_text" }
+      }
+    },
+    "columns_map": {
+      "type": "object",
+      "additionalProperties": { "type": "integer", "minimum": 1 }
+    },
+    "native_view": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "issue_id",
+        "identifier",
+        "title",
+        "project_ref",
+        "updated_at",
+        "column_id",
+        "column_name",
+        "column_state_type",
+        "board_status",
+        "board_done",
+        "archived"
+      ],
+      "properties": {
+        "issue_id": { "type": ["integer", "null"], "minimum": 1 },
+        "identifier": { "$ref": "#/$defs/nullable_identifier" },
+        "title": { "$ref": "#/$defs/nullable_text" },
+        "project_ref": { "$ref": "#/$defs/nullable_text" },
+        "updated_at": { "$ref": "#/$defs/nullable_text" },
+        "column_id": { "type": ["integer", "null"], "minimum": 1 },
+        "column_name": { "$ref": "#/$defs/nullable_text" },
+        "column_state_type": { "$ref": "#/$defs/nullable_text" },
+        "board_status": { "$ref": "#/$defs/board_status" },
+        "board_done": { "type": "boolean" },
+        "archived": { "type": "boolean" }
+      }
+    },
+    "alphadev_view": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["task_id", "workflow_id", "run_id", "session_id", "evidence_refs", "candidate_sha"],
+      "properties": {
+        "task_id": { "$ref": "#/$defs/nullable_identifier" },
+        "workflow_id": { "$ref": "#/$defs/nullable_identifier" },
+        "run_id": { "$ref": "#/$defs/nullable_text" },
+        "session_id": { "$ref": "#/$defs/nullable_text" },
+        "evidence_refs": {
+          "type": "array",
+          "items": { "type": "string", "minLength": 1, "maxLength": 500 }
+        },
+        "candidate_sha": { "$ref": "#/$defs/sha40_or_null" }
+      }
+    },
+    "acceptance_evidence": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "status",
+        "verdict",
+        "accepted_by",
+        "accepted_at",
+        "git_sha",
+        "required_delivery_level",
+        "verified_delivery_level",
+        "review_verdict",
+        "review_git_sha",
+        "review_evidence_ref",
+        "evidence_refs",
+        "gaps"
+      ],
+      "properties": {
+        "status": { "$ref": "#/$defs/acceptance_status" },
+        "verdict": { "$ref": "#/$defs/nullable_text" },
+        "accepted_by": { "$ref": "#/$defs/nullable_text" },
+        "accepted_at": { "$ref": "#/$defs/nullable_text" },
+        "git_sha": { "$ref": "#/$defs/sha40_or_null" },
+        "required_delivery_level": { "type": ["integer", "null"], "minimum": 1, "maximum": 6 },
+        "verified_delivery_level": { "type": ["integer", "null"], "minimum": 1, "maximum": 6 },
+        "review_verdict": { "$ref": "#/$defs/nullable_text" },
+        "review_git_sha": { "$ref": "#/$defs/sha40_or_null" },
+        "review_evidence_ref": { "$ref": "#/$defs/nullable_text" },
+        "evidence_refs": {
+          "type": "array",
+          "items": { "type": "string", "minLength": 1, "maxLength": 500 }
+        },
+        "gaps": {
+          "type": "array",
+          "items": { "type": "string", "minLength": 1, "maxLength": 500 }
+        }
+      }
+    },
+    "planned_write": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "dry_run",
+        "executed",
+        "network",
+        "method",
+        "path",
+        "issue_id",
+        "identifier",
+        "expected_updated_at",
+        "expected_column_id",
+        "body",
+        "preconditions",
+        "authorization"
+      ],
+      "properties": {
+        "dry_run": { "const": true },
+        "executed": { "const": false },
+        "network": { "const": false },
+        "method": { "const": "PATCH" },
+        "path": { "type": "string", "pattern": "^/issues/[0-9]+$" },
+        "issue_id": { "type": "integer", "minimum": 1 },
+        "identifier": { "type": "string", "minLength": 1, "maxLength": 240 },
+        "expected_updated_at": { "type": "string", "minLength": 1, "maxLength": 100 },
+        "expected_column_id": { "type": "integer", "minimum": 1 },
+        "body": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": ["columnId"],
+          "properties": {
+            "columnId": { "type": "integer", "minimum": 1 }
+          }
+        },
+        "preconditions": {
+          "type": "array",
+          "minItems": 3,
+          "items": { "type": "string", "minLength": 1, "maxLength": 300 }
+        },
+        "authorization": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": ["flag", "authorized_by", "scope"],
+          "properties": {
+            "flag": { "const": "--authorize-planned-writes" },
+            "authorized_by": { "$ref": "#/$defs/nullable_text" },
+            "scope": { "const": "dry_run_payload_only" }
+          }
+        }
+      }
+    },
+    "reconciliation_item": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "native",
+        "alphadev",
+        "acceptance",
+        "decision",
+        "reason",
+        "proposed_status",
+        "proposed_column_id",
+        "board_done_without_acceptance",
+        "revision_match",
+        "write_plan_status",
+        "planned_write"
+      ],
+      "properties": {
+        "native": { "$ref": "#/$defs/native_view" },
+        "alphadev": { "$ref": "#/$defs/alphadev_view" },
+        "acceptance": { "$ref": "#/$defs/acceptance_evidence" },
+        "decision": { "$ref": "#/$defs/decision" },
+        "reason": { "type": "string", "minLength": 1, "maxLength": 600 },
+        "proposed_status": { "$ref": "#/$defs/nullable_text" },
+        "proposed_column_id": { "type": ["integer", "null"], "minimum": 1 },
+        "board_done_without_acceptance": { "type": "boolean" },
+        "revision_match": { "type": ["boolean", "null"] },
+        "write_plan_status": {
+          "enum": ["NOT_PROPOSED", "AUTHORIZATION_REQUIRED", "DRY_RUN_PAYLOAD"]
+        },
+        "planned_write": {
+          "oneOf": [
+            { "$ref": "#/$defs/planned_write" },
+            { "type": "null" }
+          ]
+        }
+      }
+    },
+    "decision_counts": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "NO_CHANGE",
+        "PROPOSE",
+        "GATE_PENDING",
+        "SKIP_CONFLICT",
+        "STALE_SHA",
+        "UNKNOWN",
+        "NEEDS_OWNER",
+        "REWORK"
+      ],
+      "properties": {
+        "NO_CHANGE": { "type": "integer", "minimum": 0 },
+        "PROPOSE": { "type": "integer", "minimum": 0 },
+        "GATE_PENDING": { "type": "integer", "minimum": 0 },
+        "SKIP_CONFLICT": { "type": "integer", "minimum": 0 },
+        "STALE_SHA": { "type": "integer", "minimum": 0 },
+        "UNKNOWN": { "type": "integer", "minimum": 0 },
+        "NEEDS_OWNER": { "type": "integer", "minimum": 0 },
+        "REWORK": { "type": "integer", "minimum": 0 }
+      }
+    },
+    "acceptance_counts": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["ACCEPTED", "NOT_ACCEPTED", "STALE", "UNKNOWN"],
+      "properties": {
+        "ACCEPTED": { "type": "integer", "minimum": 0 },
+        "NOT_ACCEPTED": { "type": "integer", "minimum": 0 },
+        "STALE": { "type": "integer", "minimum": 0 },
+        "UNKNOWN": { "type": "integer", "minimum": 0 }
+      }
+    },
+    "blocker": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["code", "severity", "identifier", "task_id", "detail", "owner_action"],
+      "properties": {
+        "code": {
+          "enum": [
+            "SKIP_CONFLICT",
+            "STALE_SHA",
+            "UNKNOWN",
+            "BOARD_DONE_NOT_ACCEPTED",
+            "GATE_PENDING",
+            "WRITE_AUTHORIZATION_REQUIRED",
+            "PLANNED_WRITES_DRY_RUN_ONLY"
+          ]
+        },
+        "severity": { "enum": ["BLOCK", "INFO"] },
+        "identifier": { "$ref": "#/$defs/nullable_identifier" },
+        "task_id": { "$ref": "#/$defs/nullable_identifier" },
+        "detail": { "type": "string", "minLength": 1, "maxLength": 600 },
+        "owner_action": { "type": "string", "minLength": 1, "maxLength": 500 }
+      }
+    },
+    "reconciliation_receipt": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "schema",
+        "version",
+        "receipt_id",
+        "mode",
+        "generated_at",
+        "network_used",
+        "live_calls_performed",
+        "writes_performed",
+        "authorization",
+        "snapshot",
+        "summary",
+        "items",
+        "diffs",
+        "planned_writes",
+        "blockers"
+      ],
+      "properties": {
+        "schema": { "const": "alphadev.xplan-reconciliation/1" },
+        "version": { "const": 1 },
+        "receipt_id": { "type": "string", "pattern": "^xrec-[0-9a-f]{16}$" },
+        "mode": { "const": "dry_run_read_only" },
+        "generated_at": {
+          "type": "string",
+          "pattern": "^\\d{4}-\\d{2}-\\d{2}T\\d{2}:\\d{2}:\\d{2}Z$"
+        },
+        "network_used": { "const": false },
+        "live_calls_performed": { "const": false },
+        "writes_performed": { "const": false },
+        "authorization": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "planned_writes_authorized",
+            "flag",
+            "authorized_by",
+            "scope",
+            "writes_allowed",
+            "network_allowed"
+          ],
+          "properties": {
+            "planned_writes_authorized": { "type": "boolean" },
+            "flag": { "const": "--authorize-planned-writes" },
+            "authorized_by": { "$ref": "#/$defs/nullable_text" },
+            "scope": { "const": "dry_run_payload_only" },
+            "writes_allowed": { "const": false },
+            "network_allowed": { "const": false }
+          }
+        },
+        "snapshot": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "project",
+            "columns",
+            "captured_at",
+            "issue_count",
+            "source_sha256"
+          ],
+          "properties": {
+            "project": { "$ref": "#/$defs/project" },
+            "columns": { "$ref": "#/$defs/columns_map" },
+            "captured_at": { "$ref": "#/$defs/nullable_text" },
+            "issue_count": { "type": "integer", "minimum": 0 },
+            "source_sha256": { "$ref": "#/$defs/sha64_or_null" }
+          }
+        },
+        "summary": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "bindings_input",
+            "bindings_deduplicated",
+            "items",
+            "decision_counts",
+            "acceptance_counts",
+            "board_done_not_accepted",
+            "planned_write_count",
+            "unmapped_native_count"
+          ],
+          "properties": {
+            "bindings_input": { "type": "integer", "minimum": 0 },
+            "bindings_deduplicated": { "type": "integer", "minimum": 0 },
+            "items": { "type": "integer", "minimum": 0 },
+            "decision_counts": { "$ref": "#/$defs/decision_counts" },
+            "acceptance_counts": { "$ref": "#/$defs/acceptance_counts" },
+            "board_done_not_accepted": { "type": "integer", "minimum": 0 },
+            "planned_write_count": { "type": "integer", "minimum": 0 },
+            "unmapped_native_count": { "type": "integer", "minimum": 0 }
+          }
+        },
+        "items": {
+          "type": "array",
+          "items": { "$ref": "#/$defs/reconciliation_item" }
+        },
+        "diffs": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "additionalProperties": false,
+            "required": [
+              "identifier",
+              "issue_id",
+              "task_id",
+              "decision",
+              "reason",
+              "acceptance_status",
+              "board_status",
+              "board_done"
+            ],
+            "properties": {
+              "identifier": { "$ref": "#/$defs/nullable_identifier" },
+              "issue_id": { "type": ["integer", "null"], "minimum": 1 },
+              "task_id": { "$ref": "#/$defs/nullable_identifier" },
+              "decision": { "$ref": "#/$defs/decision" },
+              "reason": { "type": "string", "minLength": 1, "maxLength": 600 },
+              "acceptance_status": { "$ref": "#/$defs/acceptance_status" },
+              "board_status": { "$ref": "#/$defs/board_status" },
+              "board_done": { "type": "boolean" }
+            }
+          }
+        },
+        "planned_writes": {
+          "type": "array",
+          "items": { "$ref": "#/$defs/planned_write" }
+        },
+        "blockers": {
+          "type": "array",
+          "items": { "$ref": "#/$defs/blocker" }
+        }
+      }
+    },
+    "native_binding": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "schema",
+        "version",
+        "project",
+        "native",
+        "alphadev",
+        "approved_by",
+        "factory_task_spec_fragment",
+        "read_only",
+        "writes_performed",
+        "network_used"
+      ],
+      "properties": {
+        "schema": { "const": "alphadev.xplan-native-binding/1" },
+        "version": { "const": 1 },
+        "project": { "$ref": "#/$defs/project" },
+        "native": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "issue_id",
+            "identifier",
+            "updated_at",
+            "column_id",
+            "column_name",
+            "board_status",
+            "board_done"
+          ],
+          "properties": {
+            "issue_id": { "type": "integer", "minimum": 1 },
+            "identifier": { "type": "string", "minLength": 1, "maxLength": 240 },
+            "updated_at": { "type": "string", "minLength": 1, "maxLength": 100 },
+            "column_id": { "type": "integer", "minimum": 1 },
+            "column_name": { "$ref": "#/$defs/nullable_text" },
+            "board_status": { "$ref": "#/$defs/board_status" },
+            "board_done": { "type": "boolean" }
+          }
+        },
+        "alphadev": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": ["task_id", "workflow_id", "run_id", "session_id", "evidence_refs"],
+          "properties": {
+            "task_id": { "type": "string", "pattern": "^[a-z0-9][a-z0-9._-]*$" },
+            "workflow_id": { "type": "string", "pattern": "^task-[a-z0-9][a-z0-9._-]*$" },
+            "run_id": { "$ref": "#/$defs/nullable_text" },
+            "session_id": { "$ref": "#/$defs/nullable_text" },
+            "evidence_refs": {
+              "type": "array",
+              "items": { "type": "string", "minLength": 1, "maxLength": 500 }
+            }
+          }
+        },
+        "approved_by": { "$ref": "#/$defs/nullable_text" },
+        "factory_task_spec_fragment": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": ["task_id", "xplan"],
+          "properties": {
+            "task_id": { "type": "string", "pattern": "^[a-z0-9][a-z0-9._-]*$" },
+            "xplan": {
+              "type": "object",
+              "additionalProperties": false,
+              "required": ["binding", "observed"],
+              "properties": {
+                "binding": {
+                  "type": "object",
+                  "additionalProperties": false,
+                  "required": [
+                    "issue",
+                    "columns",
+                    "run_id",
+                    "required_delivery_level",
+                    "worker"
+                  ],
+                  "properties": {
+                    "issue": {
+                      "type": "object",
+                      "additionalProperties": false,
+                      "required": ["id", "identifier", "updatedAt", "columnId"],
+                      "properties": {
+                        "id": { "type": "integer", "minimum": 1 },
+                        "identifier": { "type": "string", "minLength": 1, "maxLength": 240 },
+                        "updatedAt": { "type": "string", "minLength": 1, "maxLength": 100 },
+                        "columnId": { "type": "integer", "minimum": 1 }
+                      }
+                    },
+                    "columns": { "$ref": "#/$defs/columns_map" },
+                    "run_id": { "$ref": "#/$defs/nullable_text" },
+                    "required_delivery_level": { "type": "integer", "minimum": 1, "maximum": 6 },
+                    "worker": { "type": "string", "minLength": 1, "maxLength": 100 }
+                  }
+                },
+                "observed": {
+                  "type": "object",
+                  "additionalProperties": false,
+                  "required": ["id", "identifier", "updatedAt", "columnId"],
+                  "properties": {
+                    "id": { "type": "integer", "minimum": 1 },
+                    "identifier": { "type": "string", "minLength": 1, "maxLength": 240 },
+                    "updatedAt": { "type": "string", "minLength": 1, "maxLength": 100 },
+                    "columnId": { "type": "integer", "minimum": 1 }
+                  }
+                }
+              }
+            }
+          }
+        },
+        "read_only": { "const": true },
+        "writes_performed": { "const": false },
+        "network_used": { "const": false }
+      }
+    }
+  }
+}

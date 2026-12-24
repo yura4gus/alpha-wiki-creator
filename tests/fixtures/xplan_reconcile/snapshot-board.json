@@ -1,0 +1,45 @@
+{
+  "schema": "alphadev.xplan-readonly-snapshot/1",
+  "synthetic": true,
+  "captured_at": "2026-12-24T00:00:00Z",
+  "project": {
+    "id": 2,
+    "ref": "ratexai.X2B",
+    "key": "X2B",
+    "name": "X2B synthetic reconciliation fixture"
+  },
+  "columns": [
+    { "id": 6, "name": "Backlog", "stateType": "backlog" },
+    { "id": 7, "name": "Todo", "stateType": "unstarted" },
+    { "id": 8, "name": "In Progress", "stateType": "started" },
+    { "id": 9, "name": "Done", "stateType": "completed" },
+    { "id": 10, "name": "Canceled", "stateType": "canceled" }
+  ],
+  "issues": [
+    {
+      "id": 637,
+      "identifier": "X2B-69",
+      "title": "Synthetic fixture issue in Todo",
+      "columnId": 7,
+      "updatedAt": "2026-11-20T23:09:07.414Z",
+      "labelIds": [],
+      "fieldValues": [],
+      "development": [],
+      "links": []
+    },
+    {
+      "id": 638,
+      "identifier": "X2B-70",
+      "title": "Synthetic fixture issue already in Done",
+      "columnId": 9,
+      "updatedAt": "2026-11-21T10:00:00.000Z"
+    },
+    {
+      "id": 639,
+      "identifier": "X2B-71",
+      "title": "Synthetic unbound fixture issue in progress",
+      "columnId": 8,
+      "updatedAt": "2026-11-22T10:00:00.000Z"
+    }
+  ]
+}
