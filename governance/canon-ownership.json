@@ -110,7 +110,7 @@
         "tools/governance_qualification.py"
       ],
       "consumers_status": "EXPLICIT",
-      "content_sha256": "f23461e45a4f1c151f67ea57361e4cc80562ef084ece00b90e2c5dec16b26cf4",
+      "content_sha256": "5e7b1dfbb6cb94c130774c4cc36eb4955984a3d017e43b5d921fab8ecfa7f041",
       "evidence_refs": [
         "architecture/module-boundaries.json#bounded_contexts.engineering_governance.owned_paths",
         "tools/module_architecture.py",
@@ -132,7 +132,7 @@
         "tools/governance_qualification.py"
       ],
       "consumers_status": "EXPLICIT",
-      "content_sha256": "a70ff5e4d0558a41d0db0bb658b7c4a6c1a2eb177c84287cd3beabd5e0169f7a",
+      "content_sha256": "eee4ec71bf63078525aee167c3ae1cc7b134cacb6ac43e7df20025020ce5a2a1",
       "evidence_refs": [
         "architecture/module-boundaries.json#bounded_contexts.engineering_governance.owned_paths",
         "tools/module_architecture.py",
@@ -152,7 +152,7 @@
         "tools/project_standard.py"
       ],
       "consumers_status": "EXPLICIT",
-      "content_sha256": "2df21bfb9a91a9c25510cb0740cb507fa63babd0ece69faa62f9798c9d350562",
+      "content_sha256": "1e0b58e178cba0eaa9c1523a062aa614b6c8fe3a0668097d073b2bd701886381",
       "evidence_refs": [
         "architecture/module-boundaries.json#bounded_contexts.engineering_governance.owned_paths",
         "tools/architecture_governance.py",
@@ -169,7 +169,7 @@
         "tools/governance_qualification.py"
       ],
       "consumers_status": "EXPLICIT",
-      "content_sha256": "d27e8321c264b84f4181cd66d431bf87840cf5bc034b9591dbd5087c2c053b06",
+      "content_sha256": "2e1a1d98d225a2082905f5929d763863bd25a124b5e7bea369eca923943f004b",
       "evidence_refs": [
         "architecture/module-boundaries.json#bounded_contexts.engineering_governance.owned_paths",
         "tools/solid_governance.py",
@@ -630,7 +630,7 @@
         "tools/governance_qualification.py"
       ],
       "consumers_status": "EXPLICIT",
-      "content_sha256": "2847e262007be4e0ddf833f16e4f44881f7bbe92c927bfd3c896007cf061d6bb",
+      "content_sha256": "f87809be4b2aa363a8f633ff4c20e11af193f594839e8cfff862db8decbdb721",
       "evidence_refs": [
         "architecture/module-boundaries.json#bounded_contexts.shared_contracts.owned_paths",
         "scripts/alphadev_console.py",
@@ -888,6 +888,25 @@
         "tests/unit/test_repo_extraction.py"
       ],
       "rationale": "Shared extraction schema consumed by repository extraction tool and its tests."
+    },
+    {
+      "source_path": "contracts/service-connectivity.schema.json",
+      "content_sha256": "e5b3843db1d897e848544061982dd7983d2b7a933ebde97c38306eaa0c287f5b",
+      "owner": "shared_contracts",
+      "owner_status": "EXPLICIT",
+      "consumers": [
+        "tools/service_topology.py",
+        "scripts/alphadev_console.py",
+        "tests/unit/test_service_topology.py"
+      ],
+      "consumers_status": "EXPLICIT",
+      "evidence_refs": [
+        "architecture/module-boundaries.json#bounded_contexts.shared_contracts.owned_paths",
+        "tools/service_topology.py",
+        "scripts/alphadev_console.py",
+        "tests/unit/test_service_topology.py"
+      ],
+      "rationale": "Shared service connectivity schema consumed by topology collector, console view model and tests."
     },
     {
       "consumers": [
