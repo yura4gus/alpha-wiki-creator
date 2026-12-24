@@ -8,7 +8,7 @@
       "id": "alpha-wiki-creator",
       "url": "https://github.com/yura4gus/alpha-wiki-creator",
       "local": "/Users/yuragus/Documents/GitLab/alpha-wiki-creator",
-      "baseline": "release v0.8.2 (dc9f768); local main contains V4/V5 + V6 + V7 through 92b6f63 + docs (verify live HEAD; ahead of local origin/main 9815492; not pushed)",
+      "baseline": "release v0.8.2 (dc9f768); local main contains V4/V5 + V6 + V7 + A2 OpenFlowKit/SCIP through d977df7 + docs (verify live HEAD; ahead of local origin/main 9815492; not pushed)",
       "active_branch": "main (clean); V7 evidence durable under docs/operations/evidence/v7/; final verdict NOT_QUALIFIED / INSUFFICIENT_EVIDENCE",
       "live_remote": "UNKNOWN (no fetch/push)"
     },
@@ -1202,6 +1202,24 @@
         "collector-coverage-receipt.json"
       ],
       "notes": "Post-integration clean main 92b6f63 durable receipts: governance 48-check NOT_QUALIFIED / INSUFFICIENT_EVIDENCE, local PASS, 38 PASS/0 FAIL/1 PARTIAL/6 NOT_RUN/2 UNKNOWN/1 BLOCKED, 43/43 negatives, 9 blockers, sha256 2db91cb7...; architecture 41-check NOT_QUALIFIED / ARCHITECTURE_QUALIFICATION_NOT_ACHIEVED, local PASS, 33 PASS/0 FAIL/1 PARTIAL/4 NOT_RUN/2 UNKNOWN/1 BLOCKED, 23/23 negatives, 7 blockers; collector coverage 96.29/94.44 PASS; service snapshot 20 services/40 links after temp cleanup; no CONTROLLED_OPERATIONAL_READY/release admission."
+    },
+    {
+      "id": "EV-A2-OPENFLOWKIT-SCIP",
+      "kind": "openflowkit-scip-native-qualification",
+      "task_id": "A2",
+      "project": "AlphaDev",
+      "status": "DONE_NATIVE_SCIP_QUALIFIED_FIXTURE",
+      "source_sha": "e1ce258fe4fb16f19f71715559d0bdc87517b8f4",
+      "candidate_sha": "fe86ac5",
+      "evidence_path": "docs/operations/evidence/a2-native-openflowkit-scip-20261225/",
+      "key_files": [
+        "report.md",
+        "qualification.json",
+        "adaptive-routing.json",
+        "capabilities.json",
+        "openflowkit-smoke.log"
+      ],
+      "notes": "Decision NATIVE_SCIP_QUALIFIED (no exception; SpannerCG optional). Code commit ec9dbd3; native SCIP lookup + adaptive OpenFlowKit routing; FAST/SMART graph calls 0; critical anchors 11/11 recall/precision 1.0; SCIP definitions 8/symbol 8/references 7/implementations 2/imports 2/navigation 7; every reference provenance scip + source SHA/artifact SHA; OPENFLOWKIT baseline unchanged and drift contract passes; DEEP optional SpannerCG unavailable EX-05 fallback PASS; module check 112 modules/190 edges/0 violations/0 cycles; real merged SCIP artifact Import role EX-06 remains; full call graph not claimed; durable evidence committed."
     }
   ]
 }
