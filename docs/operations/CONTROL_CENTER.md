@@ -46,6 +46,10 @@ UNKNOWN/NOT_RUN/STALE explicit, and is not yet wired to live X-Plan/GitLab/Railw
 V6-A10 adds read-only `collect-local` wiring real local validators/repo/canon/SQL/coverage/
 qualification data + allowlisted `/api/source` drill-down (18 tests, headless desktop/mobile QA);
 live external APIs remain UNKNOWN and synthetic fixtures are explicitly not qualification evidence.
+V7-A01 adds a generated **Service connectivity** view in Overview: service records/dependencies derived
+from Runtime Registry/contracts/release/evidence (`contracts/service-connectivity.schema.json`,
+`tools/service_topology.py`), with runtime/readiness, qualification states, performance `null`s and
+evidence drill-down; no separate manual registry; missing/stale evidence stays `UNKNOWN/NOT_RUN/STALE`.
 
 ## Quality First primary screen (owner correction 2026-12-23)
 

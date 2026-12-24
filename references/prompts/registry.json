@@ -96,14 +96,14 @@
       "side_effects": "none",
       "primary": {
         "path": "docs/operations/STARTUP.md",
-        "sha256": "7d758838af9ba79405f34c22e28beb1f8189be5701bbac03f6a1bf4b6913ba36",
+        "sha256": "1627af030dbbf0a38dd0284d24162b25b89825d5ecaa01a081c4856a6cfac804",
         "source_type": "doc",
         "description": "Operational startup reading order and read-only preflight"
       },
       "supports": [
         {
           "path": "AGENTS.md",
-          "sha256": "5b079aeb033a0bd69752cb7a1e20e03518533eb3c205a0de85b81766303426ea",
+          "sha256": "454f56b3cea00b3dda7de25631fa492697bf08006d4873932914a4a5c214c429",
           "source_type": "contract",
           "description": "Repository agent contract and AlphaDev V1 execution rules"
         },
@@ -226,7 +226,7 @@
       "supports": [
         {
           "path": "AGENTS.md",
-          "sha256": "5b079aeb033a0bd69752cb7a1e20e03518533eb3c205a0de85b81766303426ea",
+          "sha256": "454f56b3cea00b3dda7de25631fa492697bf08006d4873932914a4a5c214c429",
           "source_type": "contract",
           "description": "Repository agent contract and AlphaDev V1 execution rules"
         },
@@ -412,7 +412,7 @@
       "supports": [
         {
           "path": "docs/operations/READINESS_GATES.md",
-          "sha256": "b07b6e74be22dc7a67072c46d5b6391e640c4e1afc3470f68a6a65d1eeb1f49e",
+          "sha256": "dc8e63de12191638804406e710e3ebec6c6f9eb5dde3b0220d4e89c511096c06",
           "source_type": "doc",
           "description": "Operational readiness and G01-G15/AlphaDev gate ledger"
         },

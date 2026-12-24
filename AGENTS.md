@@ -126,6 +126,33 @@ V6 reconciliation.
 - Update existing GOV-G1–G11 and QUAL-05–13 statuses; `CONTROLLED_OPERATIONAL_READY` stays false
   until mandatory gates pass independently.
 
+## AlphaDev V7 — Service Connectivity, Tool Decisions & Efficiency Qualification (2026-12-25)
+
+V7 extends V6 with service integration and evidence-bound efficiency; canonical results:
+`docs/roadmap-execution.md` §34.16, `docs/operations/ENGINEERING_BACKLOG.md` Track I (V7),
+`docs/operations/READINESS_GATES.md` V7 reconciliation, `docs/operations/evidence/v7/`.
+
+- **Service connectivity** is a machine-readable projection derived automatically from existing
+  `RUNTIME_REGISTRY.md`, contracts, architecture/ownership, release BOM/candidate manifest and
+  evidence/qualification receipts (`contracts/service-connectivity.schema.json`,
+  `tools/service_topology.py`); do not create or hand-maintain a second independent registry.
+  Console renders the generated connectivity/readiness/qualification/evidence drill-down; missing,
+  stale or wrong-SHA evidence stays `UNKNOWN/NOT_RUN/STALE`, never PASS.
+- **Tool decisions** use `KEEP | OPTIMIZE | OPTIONAL | CONSOLIDATE | REMOVE` grounded in raw
+  benchmark/capability evidence (`governance/tool-decisions.json`); mandatory safety, financial
+  invariant and independent acceptance controls are evaluated on correctness/overhead and never
+  removed solely for runtime cost. No efficiency improvement claim without comparable accepted-task
+  measurements; provider cost remains `UNKNOWN` unless billed provenance exists.
+- **Execution waves:** Wave 0 fresh backup/baseline → service topology/architecture → runtime/CI/BOM
+  → Factory/Context/X-Plan → telemetry/console → efficiency benchmark → integrated release BOM →
+  independent acceptance. Live runtime/database/X-Plan/CI actions require explicit owner approval.
+- **Evidence durability:** receipts/reports needed for qualification must be committed under
+  `docs/operations/evidence/` or existing durable stores; ephemeral temp paths are provenance only
+  and may be cleaned by host restart. A missing receipt is `UNKNOWN/NOT_RUN`, never reconstructed as
+  PASS.
+- **Acceptance:** V7 checklist items require executable/live receipts; local fixtures/screenshots/
+  component tests alone do not grant release admission or `CONTROLLED_OPERATIONAL_READY`.
+
 ## Mutability
 
 - `raw/**` is source evidence. Do not rewrite it during normal agent work.

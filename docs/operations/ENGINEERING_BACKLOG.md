@@ -225,3 +225,35 @@ remaining blockers: 7 co-located components, BOM DB matrix mismatch, runtime EX-
 live DB catalog/DSN, current-HEAD full coverage/CI hosted run, SOLID qualitative review/DIP gaps,
 X-Plan write authorization/4Prime project/X2B-69 MR conflict, real longitudinal QUAL-05..13/QUAL-13
 acceptance. No platform PASS is claimed from local component tests.
+
+### V7 campaign — Service Connectivity, Tool Decisions & Efficiency Qualification
+
+Baseline `9e16934` preserved (Git bundle `alpha-wiki-creator-backup-9e16934.bundle` verified).
+Details/blockers: roadmap §34.16, `docs/architecture/V7-*.md`, durable receipts
+`docs/operations/evidence/v7/`. Host restart cleaned ephemeral temp evidence during the campaign;
+missing external evidence is `UNKNOWN/NOT_RUN`, durable receipts were regenerated at clean
+`92b6f63` where required.
+
+| ID | Task | Status (2026-12-25) | Commit / outcome |
+|---|---|---|---|
+| V7-A00 | Wave 0 preservation | **DONE** | verified bundle 2,961,845 bytes; restore clone HEAD matches `9e16934`; no push |
+| V7-A01 | Service connectivity contract/collector/Console | **DONE local / live E2E blocked** | `d15f6d8`; `contracts/service-connectivity.schema.json`, `tools/service_topology.py`, Console Service connectivity panel; 20 services/40 links derived from existing sources (no second registry); 16 new + 18 Console tests PASS; durable snapshot in `docs/operations/evidence/v7/service-connectivity.json` shows post-cleanup UNKNOWN/DEGRADED statuses, 0 e2e PASS; live blockers EX-02/owner gates |
+| V7-A02 | Tool decisions after benchmark | **DONE local** | `f2ef977`; `contracts/tool-decision.schema.json`, `governance/tool-decisions.json` (29 entries), `tools/tool_decisions.py`, 26 tests PASS; KEEP 20 (8 mandatory), OPTIONAL 7, OPTIMIZE 1, CONSOLIDATE 1, REMOVE 0; mandatory controls 9; X2B-69 n=1 facts verified, no efficiency improvement claim; provider cost UNKNOWN |
+| V7-A03 | Residual SOLID remediation | **DONE bounded / residual documented** | `554c221` (+ profile registration `6d4813f`/`1f9df31`); shared `qualification_common.py`/`release_policy.py`, planner port validation, explicit WikiRefreshProvider facade, dynamic loader removed; −636 lines in owned files; 92 targeted tests PASS; no SOLID score; residual monolith/port/global-provider gaps documented |
+| V7-A04 | Fresh coverage & CI local enforcement | **PARTIAL / full coverage FAIL / hosted CI NOT_RUN** | `e1ce258`; at `9e16934`: collector 96.29% line/94.44% branch PASS (47 tests); full root 819 tests (816 pass/3 Python-3.11 env fail verified passing under 3.12), line 69.51%/branch 62.67% FAIL honestly, 36 unauthorized exclusions; Factory/X2B/4Prime NOT_RUN; `scripts/run_governance_local.sh` + 11 tests; local Fast MR/Full QA/Release ledgers fail-closed; hosted GitHub Actions NOT_RUN; durable `92b6f63` collector coverage receipt PASS in `docs/operations/evidence/v7/` |
+| V7-A10 | Independent service integration & efficiency QA | **DONE — NOT_QUALIFIED** | `ab131c2` report at `9e16934`; E2E-01..12 0 integrated live PASS (10 local PARTIAL, E2E-09 BLOCKED, E2E-10 NOT_RUN); governance 48-check/architecture 41-check with 43/43 + 23/23 negative controls rejected; BOM candidate identity verified, artifacts 11/11 PASS, validator sole DB matrix mismatch, admission NOT GRANTED; efficiency raw recomputation rejects unsupported savings; Console desktop/mobile/source-link QA PASS with stale-blocker finding fixed in `9b14869` |
+
+**V7 post-integration durable verification (`92b6f63`, committed evidence):**
+- Governance 48-check: `NOT_QUALIFIED / INSUFFICIENT_EVIDENCE`; local components **PASS**; 38 PASS /
+  0 FAIL / 1 PARTIAL / 6 NOT_RUN / 2 UNKNOWN / 1 BLOCKED; 43/43 negative controls rejected; 9 blockers.
+- Architecture 41-check: `NOT_QUALIFIED / ARCHITECTURE_QUALIFICATION_NOT_ACHIEVED`; local component
+  **PASS**; 33 PASS / 0 FAIL / 1 PARTIAL / 4 NOT_RUN / 2 UNKNOWN / 1 BLOCKED; 23/23 negative controls
+  rejected; 7 blockers.
+- Baseline: 110 modules / 188 edges / 0 violations / 0 cycles; architecture fixture + adopted
+  profile PASS; SOLID PASS 0 findings; canon 91 records / 0 violations; project_standard PASS;
+  tool_decisions PASS; collector coverage PASS 96.29/94.44.
+- **V7 16-item acceptance checklist: 0/16 fully accepted**; local partial evidence exists for
+  service links/ownership/SOLID/collector coverage/Console; live runtime/Temporal/Harness², X-Plan
+  writes/4Prime, live DB catalog, full current-HEAD coverage + hosted CI, real admitted BOM,
+  QUAL-05..13 and independent E2E remain `NOT_RUN/BLOCKED`. `CONTROLLED_OPERATIONAL_READY` NOT
+  ACHIEVED; release admission NOT GRANTED; no proven engineering efficiency improvement.

@@ -1,15 +1,15 @@
 {
   "schema": "alpha-wiki.operations.evidence-index/v1",
   "generated_at": "2026-12-24",
-  "note": "Local evidence references; temp paths live under the operator temp root and may be ephemeral. Re-run startup verification before relying on older entries. Never store credentials in this file.",
+  "note": "Local evidence references; temp paths under the operator temp root are ephemeral and were cleaned by a host restart during V7 (missing = UNKNOWN/NOT_RUN, never PASS). Durable V7 receipts live under docs/operations/evidence/v7/. Re-run verification before relying on older entries. Never store credentials in this file.",
   "temp_root": "/private/var/folders/y8/615f29r920b7rjkmk6lz6lfh0000gn/T/opencode",
   "repositories": [
     {
       "id": "alpha-wiki-creator",
       "url": "https://github.com/yura4gus/alpha-wiki-creator",
       "local": "/Users/yuragus/Documents/GitLab/alpha-wiki-creator",
-      "baseline": "release v0.8.2 (dc9f768); local main contains V4/V5 foundation + V6 self-governance campaign through df1a82d + A12/docs (verify live HEAD; ahead of local origin/main 9815492; not pushed)",
-      "active_branch": "main (clean); V6 integration worktrees retained for evidence; final independent verdict NOT_QUALIFIED / INSUFFICIENT_EVIDENCE",
+      "baseline": "release v0.8.2 (dc9f768); local main contains V4/V5 + V6 + V7 through 92b6f63 + docs (verify live HEAD; ahead of local origin/main 9815492; not pushed)",
+      "active_branch": "main (clean); V7 evidence durable under docs/operations/evidence/v7/; final verdict NOT_QUALIFIED / INSUFFICIENT_EVIDENCE",
       "live_remote": "UNKNOWN (no fetch/push)"
     },
     {
@@ -1102,6 +1102,106 @@
         "architecture-qualification.json"
       ],
       "notes": "Post-A12 fixes 4556173 (remove remaining dynamic loaders, align architecture/adopted profiles, manifest hashes, solid profile mapping), 35f8aea (solid baseline digest), df1a82d (canon overlay refresh); clean main rerun: governance verdict NOT_QUALIFIED / INSUFFICIENT_EVIDENCE, local components PASS, 38 PASS/1 FAIL/6 NOT_RUN/1 PARTIAL/1 UNKNOWN/1 BLOCKED, 43/43 negatives, 9 blockers, receipt sha256 44abfe24889ec4e97361631a4a2a3437b75e8493c1fed9443f370d9fb4211688; architecture verdict NOT_QUALIFIED / ARCHITECTURE_QUALIFICATION_NOT_ACHIEVED, local component PASS, 33 PASS/0 FAIL/4 NOT_RUN/2 PARTIAL/1 UNKNOWN/1 BLOCKED, 23/23 negatives, 7 blockers, receipt sha256 29c9237dcc87c4485fd235517b8471c34f18abb09c78f6d6a6401677fd02ddc4; module 106/180/0/0; architecture fixture+adopted profile PASS; solid PASS 0 findings; project_standard PASS; data_boundaries static PASS; canon validate PASS 89 records/0 violations; remaining blockers runtime EX-02, live DB/catalog, live projects, real coverage/CI hosted, 7 co-located components, BOM DB matrix mismatch, SOLID qualitative/context runtime/UI live, QUAL-05..13."
+    },
+    {
+      "id": "EV-V7-A00-PRESERVATION",
+      "kind": "baseline-preservation",
+      "task_id": "V7-A00",
+      "project": "AlphaDev",
+      "status": "DONE",
+      "source_sha": "9e16934e7352be05a6cbf9a85d24c055b5b79e87",
+      "evidence_path": "docs/operations/evidence/v7/README.md",
+      "key_files": [
+        "README.md"
+      ],
+      "notes": "Wave 0 backup /Users/yuragus/Documents/GitLab/alpha-wiki-creator-backup-9e16934.bundle (2,961,845 bytes), bundle verify PASS, restore clone HEAD matches 9e16934; original temp report cleaned by host restart; no push."
+    },
+    {
+      "id": "EV-V7-A01-SERVICE-CONNECTIVITY",
+      "kind": "service-connectivity-implementation",
+      "task_id": "V7-A01",
+      "project": "AlphaDev",
+      "status": "DONE_LOCAL_PASS_LIVE_E2E_BLOCKED",
+      "source_sha": "9e16934e7352be05a6cbf9a85d24c055b5b79e87",
+      "candidate_sha": "d15f6d8",
+      "evidence_path": "docs/operations/evidence/v7/",
+      "key_files": [
+        "service-connectivity.json"
+      ],
+      "notes": "contracts/service-connectivity.schema.json + tools/service_topology.py + Console Service connectivity panel; derived 20 services/40 links from existing Runtime Registry/contracts/release/evidence (not second registry); tests 12 topology + 4 console service (plus existing console 18) PASS; pre-restart snapshot had 5 BLOCKED/1 NOT_RUN links; post-restart durable snapshot at 92b6f63 reflects cleaned temp evidence: readiness UNKNOWN 10/DEGRADED 8/READY 1/NOT_RUN 1, links PASS 20/PARTIAL 9/UNKNOWN 10/NOT_RUN 1, E2E PASS 0; report docs/architecture/V7-A01-SERVICE-CONNECTIVITY.md; original temp evidence cleaned."
+    },
+    {
+      "id": "EV-V7-A02-TOOL-DECISIONS",
+      "kind": "tool-decision-register",
+      "task_id": "V7-A02",
+      "project": "AlphaDev",
+      "status": "DONE_LOCAL_PASS",
+      "source_sha": "9e16934e7352be05a6cbf9a85d24c055b5b79e87",
+      "candidate_sha": "f2ef977",
+      "evidence_path": "governance/",
+      "key_files": [
+        "tool-decisions.json"
+      ],
+      "notes": "contracts/tool-decision.schema.json + governance/tool-decisions.json (29 entries) + tools/tool_decisions.py + 26 tests PASS; KEEP 20 (8 mandatory), OPTIONAL 7 (OpenFlowKit/SCIP/SpannerCG/etc), OPTIMIZE 1 (gitleaks derivative), CONSOLIDATE 1 (operator_dashboard prototype), REMOVE 0; mandatory controls 9; X2B-69 raw facts verified (n=1, A oracle 9/9 wall 340.529s uncached 123,501; B oracle 9/9 wall 484.799s +42.37% setup 85.765+74.952; C oracle 8/9 wall 356.845s setup 111.492; D blocked; cost UNKNOWN); no efficiency/savings claim; report docs/architecture/V7-A02-TOOL-DECISIONS.md; original temp evidence cleaned."
+    },
+    {
+      "id": "EV-V7-A03-SOLID-REMEDIATION",
+      "kind": "solid-remediation",
+      "task_id": "V7-A03",
+      "project": "AlphaDev",
+      "status": "DONE_BOUNDED_RESIDUAL_DOCUMENTED",
+      "source_sha": "9e16934e7352be05a6cbf9a85d24c055b5b79e87",
+      "candidate_sha": "554c221",
+      "evidence_path": "docs/architecture/",
+      "key_files": [
+        "V7-A03-SOLID-REMEDIATION.md"
+      ],
+      "notes": "tools/qualification_common.py + release_policy.py extracted; governance/architecture qualification, governance_store, platform_assemble, release_bom, xplan_reconcile wired; TransitionPlanner result validation; dynamic click-stub loader removed; WikiRefreshProvider facade; 15,999→15,363 lines in owned files; 92 targeted tests PASS; SOLID library PASS 0 findings, no score; residual large-module/port/global-provider gaps documented; report docs/architecture/V7-A03-SOLID-REMEDIATION.md."
+    },
+    {
+      "id": "EV-V7-A04-COVERAGE-CI",
+      "kind": "fresh-coverage-ci-enforcement",
+      "task_id": "V7-A04",
+      "project": "AlphaDev",
+      "status": "PARTIAL_FULL_COVERAGE_FAIL_HOSTED_CI_NOT_RUN",
+      "source_sha": "9e16934e7352be05a6cbf9a85d24c055b5b79e87",
+      "candidate_sha": "e1ce258",
+      "evidence_path": "docs/operations/evidence/v7/",
+      "key_files": [
+        "collector-coverage-receipt.json",
+        "collector-coverage-report.json"
+      ],
+      "notes": "At 9e16934: collector 47 tests line 2101/2182=96.29%, branch 1188/1258=94.44% PASS; full root 67 files/819 tests (816 pass/3 Python3.11 env failures verified under 3.12) line 28398/40856=69.51%, branch 12308/19640=62.67% FAIL; 36 unauthorized exclusions; Factory/X2B/4Prime NOT_RUN; scripts/run_governance_local.sh + 11 tests; local Fast MR/Full QA/Release ledgers fail-closed; hosted GitHub Actions NOT_RUN; durable 92b6f63 collector coverage receipt PASS (line 96.29/branch 94.44); report docs/architecture/V7-A04-COVERAGE-CI.md; original temp evidence cleaned by host restart."
+    },
+    {
+      "id": "EV-V7-A10-INDEPENDENT-QUALIFICATION",
+      "kind": "independent-service-efficiency-qualification",
+      "task_id": "V7-A10",
+      "project": "AlphaDev",
+      "status": "DONE_NOT_QUALIFIED",
+      "source_sha": "9e16934e7352be05a6cbf9a85d24c055b5b79e87",
+      "candidate_sha": "ab131c2",
+      "evidence_path": "docs/architecture/",
+      "key_files": [
+        "V7-A10-INDEPENDENT-QUALIFICATION.md"
+      ],
+      "notes": "Independent report at 9e16934: verdict NOT_QUALIFIED; governance 48-check 39 PASS/1 FAIL/1 PARTIAL/5 NOT_RUN/1 UNKNOWN/1 BLOCKED, 43/43 negatives, 9 blockers; architecture 41-check 33 PASS/0 FAIL/2 PARTIAL/4 NOT_RUN/1 UNKNOWN/1 BLOCKED, 23/23 negatives, 7 blockers; E2E-01..12 0 live PASS (10 partial, E2E-09 blocked, E2E-10 not run); platform candidate identity release alphadev-v6-a11-local-candidate-2026.12.24 source 53e20de candidate 87917eef, BOM sha256 e2008f85, integration receipt 33557691, artifacts 11/11 PASS, validator sole INCOMPATIBLE_DATABASE_REVISION; release admission NOT GRANTED; CONTROLLED_OPERATIONAL_READY NOT ACHIEVED; efficiency savings rejected; Console desktop/mobile/source QA PASS; original temp evidence cleaned by host restart."
+    },
+    {
+      "id": "EV-V7-POST-INTEGRATION-RECEIPTS",
+      "kind": "durable-qualification-receipts",
+      "task_id": "V7-A10/Controller",
+      "project": "AlphaDev",
+      "status": "LOCAL_COMPONENTS_PASS_FINAL_NOT_QUALIFIED",
+      "source_sha": "92b6f63",
+      "evidence_path": "docs/operations/evidence/v7/",
+      "key_files": [
+        "governance-qualification.json",
+        "architecture-qualification.json",
+        "service-connectivity.json",
+        "collector-coverage-receipt.json"
+      ],
+      "notes": "Post-integration clean main 92b6f63 durable receipts: governance 48-check NOT_QUALIFIED / INSUFFICIENT_EVIDENCE, local PASS, 38 PASS/0 FAIL/1 PARTIAL/6 NOT_RUN/2 UNKNOWN/1 BLOCKED, 43/43 negatives, 9 blockers, sha256 2db91cb7...; architecture 41-check NOT_QUALIFIED / ARCHITECTURE_QUALIFICATION_NOT_ACHIEVED, local PASS, 33 PASS/0 FAIL/1 PARTIAL/4 NOT_RUN/2 UNKNOWN/1 BLOCKED, 23/23 negatives, 7 blockers; collector coverage 96.29/94.44 PASS; service snapshot 20 services/40 links after temp cleanup; no CONTROLLED_OPERATIONAL_READY/release admission."
     }
   ]
 }

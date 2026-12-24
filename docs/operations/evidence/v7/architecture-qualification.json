@@ -1,0 +1,2052 @@
+{
+  "architecture_qualification_achieved": false,
+  "baseline_sha": "d15bc5b0407399d4ebbd8f1eb9821b9f9b983952",
+  "blockers": [
+    {
+      "category": "runtime",
+      "detail": "Prior M0 audit: Railway trial expired, services crash-loop, Temporal queues factory-code/factory-coordinator/session-manager/bsc-batch have 0 pollers, Harness /api/agents refused. Not re-probed here (read-only/no network).",
+      "evidence_refs": [
+        "docs/operations/READINESS_GATES.md",
+        "EXTERNAL-EVIDENCE:alphadev-architecture-runtime-20261223/REPORT.md"
+      ],
+      "id": "EX-02-RUNTIME",
+      "owner": "Owner/DevOps",
+      "required_action": "Owner: activate Railway plan, redeploy existing images, verify pollers > 0 and /api/agents 200; then rerun independent runtime qualification.",
+      "status": "BLOCKED",
+      "title": "Live runtime blocked (EX-02: Railway/Temporal/Factory/Harness)"
+    },
+    {
+      "category": "live_projects",
+      "detail": "ITSPlan API READ blocked for automation/EX-01, X2B-69 conflicts with Draft MR !449, no 4Prime ITSPlan project. X2B prior native architecture evidence is PASS (evidence-only) but generic probe is PARTIAL (2559 findings); 4Prime probe is FAIL diagnostic under an assumed layering and not approved canon; neither was independently rechecked.",
+      "evidence_refs": [
+        "docs/operations/READINESS_GATES.md",
+        "EXTERNAL-EVIDENCE:v4-ad-01-arch-evidence-20261223/probe-summary.json",
+        "EXTERNAL-EVIDENCE:v4-ad-01-arch-evidence-20261223/x2b-native-architecture-check.txt"
+      ],
+      "id": "LIVE-PROJECTS-01",
+      "owner": "Owner/Architecture Lead",
+      "required_action": "Owner: provision scoped read access, resolve X2B-69/MR !449 and create 4Prime project/issues; approve live project readback; rerun probes under approved profiles.",
+      "status": "BLOCKED",
+      "title": "Live project architecture/runtime acceptance not established"
+    },
+    {
+      "category": "coverage",
+      "detail": "No real native full-project coverage report exists in the repo; coverage fixture reports are synthetic only and test counts are rejected. Real coverage is NOT_RUN/UNKNOWN.",
+      "evidence_refs": [
+        "docs/operations/QUALITY_METRICS.md",
+        "tests/fixtures/coverage_governance/test_counts_only.json"
+      ],
+      "id": "COVERAGE-01",
+      "owner": "AD-06 Quality",
+      "required_action": "AD-06/CI: run full-suite native coverage with exact source SHA and ingest into coverage_governance; do not infer from tests.",
+      "status": "NOT_RUN",
+      "title": "Real full-project coverage not measured on current exact SHA"
+    },
+    {
+      "category": "release_bom",
+      "detail": "Real 11-component local candidate release/release-bom.candidate.json exists at source 53e20de (4 extracted + 7 co-located source slices), artifacts 11/11 verified/reproducible; BOM validator rejects sole INCOMPATIBLE_DATABASE_REVISION (revision 2 vs [44,45]); admission NOT GRANTED.",
+      "evidence_refs": [
+        "docs/architecture/V6-A11-RELEASE-BOM.md",
+        "release/release-bom.candidate.json",
+        "release/integration-receipt.json"
+      ],
+      "id": "RELEASE-01",
+      "owner": "AD-03 DevOps",
+      "required_action": "AD-03/AD-08: reconcile DB compatibility matrix, extract remaining components, validate real candidate and independent acceptance before release.",
+      "status": "NOT_RUN",
+      "title": "Local platform candidate assembled; validator matrix drift and co-located components block admission"
+    },
+    {
+      "category": "independent_acceptance",
+      "detail": "QUAL-13 independent final qualification is NOT_RUN; G01-G15 gates remain unsatisfied; no accepted real end-to-end tasks; Controlled Operational Ready not achieved.",
+      "evidence_refs": [
+        "docs/operations/READINESS_GATES.md",
+        "docs/operations/ENGINEERING_BACKLOG.md"
+      ],
+      "id": "ACCEPTANCE-01",
+      "owner": "AD-08 Independent QA Lead",
+      "required_action": "AD-08/AD-06: complete real-project acceptance, longitudinal evidence, independent review and exact-SHA acceptance after P0 blockers clear.",
+      "status": "NOT_RUN",
+      "title": "Independent system acceptance (QUAL-13 / M5) not run"
+    },
+    {
+      "category": "solid",
+      "detail": "SOLID V5 tool/tests are present at current HEAD but not independently executed by this baseline harness revision; final qualification pending; no SOLID compliance percentage is claimed or fabricated.",
+      "evidence_refs": [
+        "docs/architecture/AD-01-MODULAR.md"
+      ],
+      "id": "SOLID-01",
+      "owner": "Architecture Lead",
+      "required_action": "Follow-up: integrate approved adapter contract tests; keep qualitative SOLID review separate from deterministic checks.",
+      "status": "NOT_RUN",
+      "title": "SOLID adapter contract qualification not independently executed"
+    },
+    {
+      "category": "context_continuity",
+      "detail": "Context continuity/compaction tooling is present at current HEAD but not independently executed by this baseline harness revision; final qualification pending.",
+      "evidence_refs": [
+        "docs/operations/ENGINEERING_BACKLOG.md"
+      ],
+      "id": "CONTEXT-01",
+      "owner": "AD-04/AD-05",
+      "required_action": "Follow-up AD-04/AD-05: integrate freshness/staleness contract checks across checkpoints and compaction.",
+      "status": "NOT_RUN",
+      "title": "Stale contract enforcement across compaction not independently verified"
+    }
+  ],
+  "branch": "main",
+  "checks": [
+    {
+      "category": "preservation",
+      "command": null,
+      "detail": "12/12 required commits present and ancestors of HEAD",
+      "details": {
+        "missing_or_not_ancestor": [],
+        "required_commits": [
+          {
+            "is_ancestor": true,
+            "object_present": true,
+            "role": "base_dbbcb71",
+            "sha": "dbbcb71822effe3149379c2e00f9b9238343a04a"
+          },
+          {
+            "is_ancestor": true,
+            "object_present": true,
+            "role": "coverage_governance_v4",
+            "sha": "109e579984771b5cbc0044c0c8ae195ed98aff58"
+          },
+          {
+            "is_ancestor": true,
+            "object_present": true,
+            "role": "architecture_governance_v4",
+            "sha": "cbd1a9e928adccac8a4ac06beeae087dac521eee"
+          },
+          {
+            "is_ancestor": true,
+            "object_present": true,
+            "role": "database_governance_v4",
+            "sha": "e824f52aef47a6aa3aced51d43344caeeff0d9c6"
+          },
+          {
+            "is_ancestor": true,
+            "object_present": true,
+            "role": "data_boundaries_v5",
+            "sha": "de1aba7677cb9a9cddd4e6e91dad366d1b21e597"
+          },
+          {
+            "is_ancestor": true,
+            "object_present": true,
+            "role": "module_architecture_v5",
+            "sha": "7db4db205e6c0ab94ca6cae027ef1f6633ed0d0d"
+          },
+          {
+            "is_ancestor": true,
+            "object_present": true,
+            "role": "canon_registry_v4",
+            "sha": "3680b0cd87cd95e519cef9030331c0e74fa2ba79"
+          },
+          {
+            "is_ancestor": true,
+            "object_present": true,
+            "role": "release_bom_v5",
+            "sha": "cf07d04a8523eec3d50a97cba4d4487ddafb14da"
+          },
+          {
+            "is_ancestor": true,
+            "object_present": true,
+            "role": "boundary_registration_v4_v5",
+            "sha": "21befc7b05a0cfb766fbff1d469663f544132d34"
+          },
+          {
+            "is_ancestor": true,
+            "object_present": true,
+            "role": "canon_boundary_registration",
+            "sha": "156878dd39bde742d078ef5f71f458ed713d89d8"
+          },
+          {
+            "is_ancestor": true,
+            "object_present": true,
+            "role": "integrated_base_d15bc5b",
+            "sha": "d15bc5b0407399d4ebbd8f1eb9821b9f9b983952"
+          },
+          {
+            "is_ancestor": true,
+            "object_present": true,
+            "role": "governance_telemetry_v4",
+            "sha": "36bf4bb02ed1923674618cd552e8c23b7fd0fb3c"
+          }
+        ]
+      },
+      "evidence_refs": [
+        "architecture/dependency-baseline.json"
+      ],
+      "exit_code": null,
+      "id": "preservation.required_commits",
+      "kind": "control",
+      "required_for_qualification": true,
+      "status": "PASS",
+      "title": "Base and integrated V4/V5 foundation commits remain in history"
+    },
+    {
+      "category": "preservation",
+      "command": null,
+      "detail": "baseline=d15bc5b04073 ancestor=True; dbbcb71=True; d15bc5b=True",
+      "details": {
+        "base_dbbcb71_ancestor": true,
+        "baseline_ancestor": true,
+        "integrated_base_d15bc5b_ancestor": true
+      },
+      "evidence_refs": [
+        "architecture/dependency-baseline.json"
+      ],
+      "exit_code": null,
+      "id": "preservation.baseline_ancestor",
+      "kind": "control",
+      "required_for_qualification": true,
+      "status": "PASS",
+      "title": "Exact base/baseline commits are ancestors of the evaluated commit"
+    },
+    {
+      "category": "preservation",
+      "command": null,
+      "detail": "working tree clean",
+      "details": {
+        "dirty_entry_count": 0,
+        "worktree_clean": true
+      },
+      "evidence_refs": [],
+      "exit_code": null,
+      "id": "preservation.worktree_clean",
+      "kind": "control",
+      "required_for_qualification": true,
+      "status": "PASS",
+      "title": "Working tree clean at observed source SHA"
+    },
+    {
+      "category": "preservation",
+      "command": null,
+      "detail": "71 base test files; 0 missing; 0 changed; 100 test files at HEAD",
+      "details": {
+        "base_test_file_count": 71,
+        "changed": [],
+        "head_test_file_count": 100,
+        "missing": []
+      },
+      "evidence_refs": [],
+      "exit_code": null,
+      "id": "preservation.baseline_tests_preserved",
+      "kind": "control",
+      "required_for_qualification": true,
+      "status": "PASS",
+      "title": "Existing test files from base dbbcb71 remain present and byte-identical"
+    },
+    {
+      "category": "preservation",
+      "command": null,
+      "detail": "8 governance test modules checked",
+      "details": {
+        "modules": [
+          "test_module_architecture",
+          "test_architecture_governance",
+          "test_database_governance",
+          "test_canon_registry",
+          "test_coverage_governance",
+          "test_data_boundaries",
+          "test_governance_data",
+          "test_release_bom"
+        ]
+      },
+      "evidence_refs": [],
+      "exit_code": null,
+      "id": "preservation.foundation_test_modules",
+      "kind": "control",
+      "required_for_qualification": true,
+      "status": "PASS",
+      "title": "Applicable governance baseline test modules are present"
+    },
+    {
+      "category": "historical_baseline",
+      "command": null,
+      "detail": "Historical inventory says '49 test files' (2026-04-30 audit); commit 1e2e18dceb21 has 49 test files; base dbbcb71 has 71 test files and HEAD has 100. No runnable 49-test baseline exists; '49/49 tests PASS' in ops docs refers to SpannerCG V3 A2 fixture tests.",
+      "details": {
+        "commit_date": "2026-07-10",
+        "commit_subject": "release: cut v0.2.0 and fix deterministic rollup test",
+        "commit_with_49_test_files": "1e2e18dceb21939977bb65792cb67ae12ac0a72b",
+        "doc_strings_found": true,
+        "documented_value": "49 test files (2026-04-30 audit); Verified test files: 49",
+        "other_49_reference_note": "docs/operations/CODE_INTELLIGENCE.md and EVIDENCE_INDEX.json mention 49/49 tests PASS for SpannerCG V3 A2 fixture evidence, unrelated to this repo baseline.",
+        "runnable_49_test_suite_found": false,
+        "source_document": "docs/audit-verified-inventory.md",
+        "test_files_at_base_dbbcb71": 71,
+        "test_files_at_head": 100,
+        "test_files_at_that_commit": 49
+      },
+      "evidence_refs": [
+        "docs/audit-verified-inventory.md",
+        "docs/operations/CODE_INTELLIGENCE.md"
+      ],
+      "exit_code": null,
+      "id": "historical_baseline.reconciliation",
+      "kind": "control",
+      "required_for_qualification": true,
+      "status": "PASS",
+      "title": "Historical '49-test baseline' reconciled without inventing a runnable suite"
+    },
+    {
+      "category": "baseline_tests",
+      "command": "python3 -m unittest tests.unit.test_module_architecture -q",
+      "detail": "Ran 17 tests, skipped=0, OK",
+      "details": {
+        "failed_tests": [],
+        "skipped": 0,
+        "skipped_by_flag": false,
+        "tests_run": 17
+      },
+      "evidence_refs": [
+        "tests/unit/test_module_architecture.py"
+      ],
+      "exit_code": 0,
+      "id": "baseline_tests.test_module_architecture",
+      "kind": "control",
+      "required_for_qualification": true,
+      "status": "PASS",
+      "title": "Applicable existing unit tests: test_module_architecture"
+    },
+    {
+      "category": "baseline_tests",
+      "command": "python3 -m unittest tests.unit.test_architecture_governance -q",
+      "detail": "Ran 18 tests, skipped=0, OK",
+      "details": {
+        "failed_tests": [],
+        "skipped": 0,
+        "skipped_by_flag": false,
+        "tests_run": 18
+      },
+      "evidence_refs": [
+        "tests/unit/test_architecture_governance.py"
+      ],
+      "exit_code": 0,
+      "id": "baseline_tests.test_architecture_governance",
+      "kind": "control",
+      "required_for_qualification": true,
+      "status": "PASS",
+      "title": "Applicable existing unit tests: test_architecture_governance"
+    },
+    {
+      "category": "baseline_tests",
+      "command": "python3 -m unittest tests.unit.test_database_governance -q",
+      "detail": "Ran 15 tests, skipped=0, OK",
+      "details": {
+        "failed_tests": [],
+        "skipped": 0,
+        "skipped_by_flag": false,
+        "tests_run": 15
+      },
+      "evidence_refs": [
+        "tests/unit/test_database_governance.py"
+      ],
+      "exit_code": 0,
+      "id": "baseline_tests.test_database_governance",
+      "kind": "control",
+      "required_for_qualification": true,
+      "status": "PASS",
+      "title": "Applicable existing unit tests: test_database_governance"
+    },
+    {
+      "category": "baseline_tests",
+      "command": "python3 -m unittest tests.unit.test_canon_registry -q",
+      "detail": "Ran 34 tests, skipped=1, OK",
+      "details": {
+        "failed_tests": [],
+        "skipped": 1,
+        "skipped_by_flag": false,
+        "tests_run": 34
+      },
+      "evidence_refs": [
+        "tests/unit/test_canon_registry.py"
+      ],
+      "exit_code": 0,
+      "id": "baseline_tests.test_canon_registry",
+      "kind": "control",
+      "required_for_qualification": true,
+      "status": "PASS",
+      "title": "Applicable existing unit tests: test_canon_registry"
+    },
+    {
+      "category": "baseline_tests",
+      "command": "python3 -m unittest tests.unit.test_coverage_governance -q",
+      "detail": "Ran 25 tests, skipped=0, OK",
+      "details": {
+        "failed_tests": [],
+        "skipped": 0,
+        "skipped_by_flag": false,
+        "tests_run": 25
+      },
+      "evidence_refs": [
+        "tests/unit/test_coverage_governance.py"
+      ],
+      "exit_code": 0,
+      "id": "baseline_tests.test_coverage_governance",
+      "kind": "control",
+      "required_for_qualification": true,
+      "status": "PASS",
+      "title": "Applicable existing unit tests: test_coverage_governance"
+    },
+    {
+      "category": "baseline_tests",
+      "command": "python3 -m unittest tests.unit.test_data_boundaries -q",
+      "detail": "Ran 11 tests, skipped=0, OK",
+      "details": {
+        "failed_tests": [],
+        "skipped": 0,
+        "skipped_by_flag": false,
+        "tests_run": 11
+      },
+      "evidence_refs": [
+        "tests/unit/test_data_boundaries.py"
+      ],
+      "exit_code": 0,
+      "id": "baseline_tests.test_data_boundaries",
+      "kind": "control",
+      "required_for_qualification": true,
+      "status": "PASS",
+      "title": "Applicable existing unit tests: test_data_boundaries"
+    },
+    {
+      "category": "baseline_tests",
+      "command": "python3 -m unittest tests.unit.test_governance_data -q",
+      "detail": "Ran 11 tests, skipped=0, OK",
+      "details": {
+        "failed_tests": [],
+        "skipped": 0,
+        "skipped_by_flag": false,
+        "tests_run": 11
+      },
+      "evidence_refs": [
+        "tests/unit/test_governance_data.py"
+      ],
+      "exit_code": 0,
+      "id": "baseline_tests.test_governance_data",
+      "kind": "control",
+      "required_for_qualification": true,
+      "status": "PASS",
+      "title": "Applicable existing unit tests: test_governance_data"
+    },
+    {
+      "category": "baseline_tests",
+      "command": "python3 -m unittest tests.unit.test_release_bom -q",
+      "detail": "Ran 23 tests, skipped=0, OK",
+      "details": {
+        "failed_tests": [],
+        "skipped": 0,
+        "skipped_by_flag": false,
+        "tests_run": 23
+      },
+      "evidence_refs": [
+        "tests/unit/test_release_bom.py"
+      ],
+      "exit_code": 0,
+      "id": "baseline_tests.test_release_bom",
+      "kind": "control",
+      "required_for_qualification": true,
+      "status": "PASS",
+      "title": "Applicable existing unit tests: test_release_bom"
+    },
+    {
+      "category": "module_architecture",
+      "command": "python3 -m tools.module_architecture inventory --root . --policy architecture/module-boundaries.json --observed-at 2026-12-24T00:00:00Z --json",
+      "detail": "110 modules, 188 edges, 0 violations, 0 module cycles, 0 context cycles",
+      "details": {
+        "claims": {
+          "architecture_compliance_claimed": false,
+          "claim_scope": "dependency-policy-ratchet-only",
+          "note": "No fabricated SOLID percentage; check PASS is not an architecture or production acceptance verdict.",
+          "solid_compliance_percentage": null
+        },
+        "summary": {
+          "context_cycle_count": 0,
+          "entrypoint_count": 65,
+          "external_dependency_count": 13,
+          "external_import_occurrences": 96,
+          "file_count": 110,
+          "internal_import_occurrences": 567,
+          "module_count": 110,
+          "module_cycle_count": 0,
+          "module_edge_count": 188,
+          "package_count": 5,
+          "scope_roots": [
+            "tools",
+            "scripts",
+            "factory/src"
+          ],
+          "stdlib_dependency_count": 47,
+          "total_lines": 98367,
+          "unresolved_internal_import_count": 0,
+          "violation_count": 0
+        },
+        "violation_keys": []
+      },
+      "evidence_refs": [
+        "architecture/module-boundaries.json",
+        "architecture/dependency-baseline.json"
+      ],
+      "exit_code": 0,
+      "id": "module_architecture.inventory",
+      "kind": "control",
+      "required_for_qualification": true,
+      "status": "PASS",
+      "title": "Measured module dependency graph inventory"
+    },
+    {
+      "category": "module_architecture",
+      "command": "python3 -m tools.module_architecture inventory --root . --policy architecture/module-boundaries.json --observed-at 2026-12-24T00:00:00Z --json",
+      "detail": "zero baseline findings and zero current module/context violations (no module or context cycles, no forbidden cross-context edges)",
+      "details": {
+        "baseline_declared_count": 0,
+        "expected_keys": [],
+        "extra_keys": [],
+        "missing_keys": [],
+        "observed_keys": []
+      },
+      "evidence_refs": [
+        "architecture/dependency-baseline.json"
+      ],
+      "exit_code": 0,
+      "id": "module_architecture.baseline_debt",
+      "kind": "state",
+      "required_for_qualification": true,
+      "status": "PASS",
+      "title": "Measured module graph confirms a zero-debt architecture baseline"
+    },
+    {
+      "category": "module_architecture",
+      "command": "python3 -m tools.module_architecture check --root . --policy architecture/module-boundaries.json --baseline architecture/dependency-baseline.json --observed-at 2026-12-24T00:00:00Z --json",
+      "detail": "ratchet PASS: 0 baseline findings, 0 current violations, 0 new violations",
+      "details": {
+        "baseline_violation_count": 0,
+        "current_violation_count": 0,
+        "new_violation_keys": [],
+        "ratchet_ok": true,
+        "resolved_violation_keys": [],
+        "unmapped_new_tool_pending_integration": false
+      },
+      "evidence_refs": [
+        "architecture/module-boundaries.json",
+        "architecture/dependency-baseline.json"
+      ],
+      "exit_code": 0,
+      "id": "module_architecture.ratchet",
+      "kind": "state",
+      "required_for_qualification": true,
+      "status": "PASS",
+      "title": "Dependency baseline ratchet rejects new violations"
+    },
+    {
+      "category": "module_architecture",
+      "command": null,
+      "detail": "no hidden dynamic loader matched",
+      "details": {
+        "dynamic_coupling": []
+      },
+      "evidence_refs": [
+        "factory/src/agent_factory/xplan.py",
+        "docs/architecture/AD-01-MODULAR.md"
+      ],
+      "exit_code": null,
+      "id": "module_architecture.dynamic_coupling",
+      "kind": "state",
+      "required_for_qualification": true,
+      "status": "PASS",
+      "title": "Known dynamic coupling is visible as an explicit risk (not silently ignored)"
+    },
+    {
+      "category": "architecture_governance",
+      "command": "python3 -m tools.architecture_governance validate --repo '<tmp>/arch/valid_hexagonal' --profile '<tmp>/arch/valid_hexagonal/profile.json' --observed-at 2026-12-24T00:00:00Z",
+      "detail": "valid hexagonal fixture PASS with zero violations",
+      "details": {
+        "status": "PASS",
+        "violation_count": 0
+      },
+      "evidence_refs": [
+        "tests/fixtures/architecture_governance/valid_hexagonal/profile.json"
+      ],
+      "exit_code": 0,
+      "id": "architecture_governance.valid_hexagonal",
+      "kind": "control",
+      "required_for_qualification": true,
+      "status": "PASS",
+      "title": "Valid hexagonal fixture passes architecture governance"
+    },
+    {
+      "category": "architecture_governance",
+      "command": "python3 -m tools.architecture_governance validate --repo '<tmp>/arch/approved_exception' --profile '<tmp>/arch/approved_exception/profile.json' --observed-at 2026-12-24T00:00:00Z",
+      "detail": "approved scoped exception applied; zero unsuppressed violations",
+      "details": {
+        "applied_exception_ids": [
+          "EX-APP-001"
+        ],
+        "status": "PASS"
+      },
+      "evidence_refs": [
+        "tests/fixtures/architecture_governance/approved_exception/profile.json"
+      ],
+      "exit_code": 0,
+      "id": "architecture_governance.approved_exception",
+      "kind": "control",
+      "required_for_qualification": true,
+      "status": "PASS",
+      "title": "Approved scoped exception fixture passes with applied exception"
+    },
+    {
+      "category": "architecture_governance",
+      "command": "python3 -m tools.architecture_governance validate --repo . --profile tests/fixtures/architecture_governance/alphadev-profile.json --observed-at 2026-12-24T00:00:00Z",
+      "detail": "AlphaDev profile validation status=PASS; 0 violations (none)",
+      "details": {
+        "codes": [],
+        "paths": [],
+        "source_sha": "92b6f63a693c07c0fcb96cfb7508844f52e964e2",
+        "status": "PASS",
+        "violation_count": 0
+      },
+      "evidence_refs": [
+        "tests/fixtures/architecture_governance/alphadev-profile.json",
+        "docs/architecture/AD-01-MODULAR.md"
+      ],
+      "exit_code": 0,
+      "id": "architecture_governance.alphadev_baseline",
+      "kind": "state",
+      "required_for_qualification": true,
+      "status": "PASS",
+      "title": "Real AlphaDev repository architecture validation passes with zero violations"
+    },
+    {
+      "category": "database",
+      "command": "python3 -m tools.data_boundaries validate --root . --source-sha 92b6f63a693c07c0fcb96cfb7508844f52e964e2 --baseline-sha d15bc5b0407399d4ebbd8f1eb9821b9f9b983952 --format json",
+      "detail": "static validation PASS: 12 checks passed, 0 violations",
+      "details": {
+        "checks": [
+          {
+            "id": "git.exact_sha",
+            "status": "PASS"
+          },
+          {
+            "id": "contract.ownership_schema",
+            "status": "PASS"
+          },
+          {
+            "id": "boundaries.required_modules_tables_columns",
+            "status": "PASS"
+          },
+          {
+            "id": "migrations.naming_order",
+            "status": "PASS"
+          },
+          {
+            "id": "sql.structure",
+            "status": "PASS"
+          },
+          {
+            "id": "sql.xplan_task_authority",
+            "status": "PASS"
+          },
+          {
+            "id": "sql.idempotency_constraints",
+            "status": "PASS"
+          },
+          {
+            "id": "sql.transaction_sensitive_constraints",
+            "status": "PASS"
+          },
+          {
+            "id": "grants.least_privilege",
+            "status": "PASS"
+          },
+          {
+            "id": "cross_module.ownership",
+            "status": "PASS"
+          },
+          {
+            "id": "docs.erd_matrix",
+            "status": "PASS"
+          },
+          {
+            "id": "security.no_secret_material",
+            "status": "PASS"
+          }
+        ],
+        "database_evidence": {
+          "architecture": "docs/architecture/AD-01-DATA-BOUNDARIES.md",
+          "grant_count": 83,
+          "module_count": 8,
+          "ownership": "database/alphadev/ownership.json",
+          "readme": "database/alphadev/README.md",
+          "role_count": 8,
+          "schema": "contracts/data-ownership.schema.json",
+          "table_count": 37,
+          "view_count": 15
+        },
+        "grant_file_count": 1,
+        "migration_file_count": 9,
+        "role_file_count": 2,
+        "status": "PASS",
+        "summary": {
+          "checks_failed": 0,
+          "checks_not_run": 0,
+          "checks_passed": 12,
+          "checks_total": 12,
+          "violations": 0
+        }
+      },
+      "evidence_refs": [
+        "database/alphadev/ownership.json",
+        "contracts/data-ownership.schema.json",
+        "database/alphadev/README.md"
+      ],
+      "exit_code": 0,
+      "id": "database.static_validation",
+      "kind": "state",
+      "required_for_qualification": true,
+      "status": "PASS",
+      "title": "Static data ownership/migration/grant validation passes"
+    },
+    {
+      "category": "database",
+      "command": "python3 -m tools.data_boundaries validate --root . --source-sha 92b6f63a693c07c0fcb96cfb7508844f52e964e2 --baseline-sha d15bc5b0407399d4ebbd8f1eb9821b9f9b983952 --format json",
+      "detail": "task_authority.system=X-PLAN; writable_tables=[]; sql.xplan_task_authority=PASS",
+      "details": {
+        "sql_xplan_task_authority_status": "PASS",
+        "task_authority_system": "X-PLAN",
+        "writable_tables": []
+      },
+      "evidence_refs": [
+        "database/alphadev/ownership.json",
+        "database/alphadev/core/migrations/0001_init.sql"
+      ],
+      "exit_code": 0,
+      "id": "database.xplan_task_authority",
+      "kind": "state",
+      "required_for_qualification": true,
+      "status": "PASS",
+      "title": "No writable X-Plan task tables; X-Plan remains sole task authority"
+    },
+    {
+      "category": "database",
+      "command": "python3 -m tools.data_boundaries replay --root . --source-sha 92b6f63a693c07c0fcb96cfb7508844f52e964e2 --baseline-sha d15bc5b0407399d4ebbd8f1eb9821b9f9b983952 --temp-root '<tmp:postgres-replay>' --format json --output '<tmp>/replay-receipt.json' --timeout-seconds 120",
+      "detail": "disposable PostgreSQL replay PASS: 21 checks, 12 cross-module write attempts denied, cluster cleanup removed=True (exit=0)",
+      "details": {
+        "checks": [
+          {
+            "id": "git.exact_sha",
+            "status": "PASS"
+          },
+          {
+            "id": "contract.ownership_schema",
+            "status": "PASS"
+          },
+          {
+            "id": "boundaries.required_modules_tables_columns",
+            "status": "PASS"
+          },
+          {
+            "id": "migrations.naming_order",
+            "status": "PASS"
+          },
+          {
+            "id": "sql.structure",
+            "status": "PASS"
+          },
+          {
+            "id": "sql.xplan_task_authority",
+            "status": "PASS"
+          },
+          {
+            "id": "sql.idempotency_constraints",
+            "status": "PASS"
+          },
+          {
+            "id": "sql.transaction_sensitive_constraints",
+            "status": "PASS"
+          },
+          {
+            "id": "grants.least_privilege",
+            "status": "PASS"
+          },
+          {
+            "id": "cross_module.ownership",
+            "status": "PASS"
+          },
+          {
+            "id": "docs.erd_matrix",
+            "status": "PASS"
+          },
+          {
+            "id": "security.no_secret_material",
+            "status": "PASS"
+          },
+          {
+            "id": "replay.postgres_binaries",
+            "status": "PASS"
+          },
+          {
+            "id": "replay.disposable_cluster",
+            "status": "PASS"
+          },
+          {
+            "id": "replay.apply_roles_migrations_grants",
+            "status": "PASS"
+          },
+          {
+            "id": "replay.role_privileges",
+            "status": "PASS"
+          },
+          {
+            "id": "replay.cross_module_write_denied",
+            "status": "PASS"
+          },
+          {
+            "id": "replay.idempotent_upserts",
+            "status": "PASS"
+          },
+          {
+            "id": "replay.quality_deferred_constraint",
+            "status": "PASS"
+          },
+          {
+            "id": "replay.read_model_consistency",
+            "status": "PASS"
+          },
+          {
+            "id": "replay.cleanup",
+            "status": "PASS"
+          }
+        ],
+        "cluster_leak_free": true,
+        "cross_module_write_denied_detail": "All 12 cross-module write/base-read attempts were denied with permission errors.",
+        "disposable_replay": {
+          "cleanup_removed": true,
+          "existing_server_used": false,
+          "network_listener": false,
+          "status": "PASS"
+        },
+        "status": "PASS",
+        "summary": {
+          "checks_failed": 0,
+          "checks_not_run": 0,
+          "checks_passed": 21,
+          "checks_total": 21,
+          "violations": 0
+        },
+        "temp_cleanup_ok": true
+      },
+      "evidence_refs": [
+        "database/alphadev/roles/0001_roles.sql",
+        "database/alphadev/roles/0002_schemas.sql",
+        "database/alphadev/grants/0001_module_grants.sql"
+      ],
+      "exit_code": 0,
+      "id": "database.replay",
+      "kind": "state",
+      "required_for_qualification": true,
+      "status": "PASS",
+      "title": "Disposable PostgreSQL replay denies cross-module writes and cleans up"
+    },
+    {
+      "category": "contracts",
+      "command": "python3 -m tools.canon_registry discover --repo . --observed-at 2026-12-24T00:00:00Z",
+      "detail": "discovery idempotent=True; records=91; owner_unknown=7; consumers_unresolved=35; owner/consumers metadata gaps remain UNKNOWN/UNRESOLVED",
+      "details": {
+        "by_type": {
+          "adr": 7,
+          "agents_standard": 1,
+          "coverage_policy": 2,
+          "json_schema": 23,
+          "migration": 9,
+          "sql_schema": 3,
+          "yaml_policy": 46
+        },
+        "consumers_unresolved": 35,
+        "gaps": [
+          "consumers_unresolved:35",
+          "owners_unknown:7"
+        ],
+        "idempotent": true,
+        "owner_unknown": 7,
+        "record_count": 91,
+        "tracked": 91,
+        "untracked": 0,
+        "x2b_external_limitation": "Prior X2B external discovery used a dirty local checkout (ce25f36d..., 51 untracked); not re-run in this qualification, so external X2B discovery remains dirty/provisional."
+      },
+      "evidence_refs": [
+        "contracts/independent-qualification.schema.json"
+      ],
+      "exit_code": 0,
+      "id": "contracts.canon_discovery",
+      "kind": "control",
+      "required_for_qualification": true,
+      "status": "PASS",
+      "title": "Real repository canon/contract discovery is deterministic and idempotent"
+    },
+    {
+      "category": "contracts",
+      "command": "python3 -m tools.canon_registry discover --repo . --observed-at 2026-12-24T00:00:00Z",
+      "detail": "owner_unknown=7, consumers_unresolved=35",
+      "details": {
+        "consumers_unresolved": 35,
+        "owner_unknown": 7
+      },
+      "evidence_refs": [
+        "contracts/independent-qualification.schema.json"
+      ],
+      "exit_code": 0,
+      "id": "contracts.unknown_ownership_explicit",
+      "kind": "state",
+      "required_for_qualification": true,
+      "status": "PASS",
+      "title": "Owner/consumer gaps remain explicit UNKNOWN/UNRESOLVED (not fabricated)"
+    },
+    {
+      "category": "contracts",
+      "command": "<python-with-pyyaml> -m tools.canon_registry validate --repo '<tmp>/invalid-yaml-real' --registry '<tmp>/invalid-yaml-real/registry.json' --observed-at 2026-12-24T00:00:00Z",
+      "detail": "invalid real YAML rejected with codes=['YAML_INVALID'] using /usr/bin/python3",
+      "details": {
+        "codes": [
+          "YAML_INVALID"
+        ],
+        "status": "PASS"
+      },
+      "evidence_refs": [
+        "tests/fixtures/canon_registry/yaml/invalid-policy.yaml"
+      ],
+      "exit_code": 1,
+      "id": "contracts.canon_invalid_yaml_real",
+      "kind": "control",
+      "required_for_qualification": false,
+      "status": "PASS",
+      "title": "Invalid real YAML rejected when optional PyYAML is available"
+    },
+    {
+      "category": "coverage",
+      "command": null,
+      "detail": "coverage.py JSON, Cobertura XML and LCOV fixture reports parsed with weighted values; project_id=TEST-FIXTURE-NOT-REAL-COVERAGE; not real project coverage",
+      "details": {
+        "fixtures": {
+          "cobertura_report.xml": {
+            "denominator": 6,
+            "exit_code": 0,
+            "fixture_only": true,
+            "gate_status": "PASS",
+            "numerator": 5,
+            "percentage": 83.33,
+            "receipt_status": "PASS",
+            "summary_status": "VALUE"
+          },
+          "coverage_py_report.json": {
+            "denominator": 15,
+            "exit_code": 0,
+            "fixture_only": true,
+            "gate_status": "PASS",
+            "numerator": 12,
+            "percentage": 80.0,
+            "receipt_status": "PASS",
+            "summary_status": "VALUE"
+          },
+          "lcov.info": {
+            "denominator": 8,
+            "exit_code": 1,
+            "fixture_only": true,
+            "gate_status": "FAIL",
+            "numerator": 6,
+            "percentage": 75.0,
+            "receipt_status": "FAIL",
+            "summary_status": "VALUE"
+          }
+        }
+      },
+      "evidence_refs": [
+        "tests/fixtures/coverage_governance/coverage_py_report.json",
+        "tests/fixtures/coverage_governance/cobertura_report.xml",
+        "tests/fixtures/coverage_governance/lcov.info",
+        "tests/fixtures/coverage_governance/policy_critical.json"
+      ],
+      "exit_code": null,
+      "id": "coverage.fixture_cases",
+      "kind": "control",
+      "required_for_qualification": true,
+      "status": "PASS",
+      "title": "Coverage parser handles fixture report formats (synthetic fixtures only)"
+    },
+    {
+      "category": "coverage",
+      "command": "python3 -m tools.coverage_governance --project-id alpha-wiki-creator --repository-id alpha-wiki-creator --source-sha 92b6f63a693c07c0fcb96cfb7508844f52e964e2 --observed-at 2026-12-24T00:00:00Z --reason 'no real native coverage report supplied for current source SHA'",
+      "detail": "No real native full-project coverage report exists (tracked real coverage artifacts=0); coverage receipt status=NOT_RUN; synthetic fixture reports are not project coverage",
+      "details": {
+        "fixture_reports_are_not_real_coverage": true,
+        "status": "NOT_RUN",
+        "summary": {
+          "covered": null,
+          "denominator": null,
+          "numerator": null,
+          "percentage": null,
+          "status": "NOT_RUN",
+          "total": null,
+          "unit": "lines"
+        },
+        "tracked_real_coverage_artifacts": []
+      },
+      "evidence_refs": [
+        "docs/operations/QUALITY_METRICS.md",
+        "docs/operations/READINESS_GATES.md"
+      ],
+      "exit_code": 0,
+      "id": "coverage.real_project",
+      "kind": "state",
+      "required_for_qualification": true,
+      "status": "NOT_RUN",
+      "title": "Real full-project coverage measurement on current exact SHA"
+    },
+    {
+      "category": "release_bom",
+      "command": "python3 -m tools.release_bom validate --bom tests/fixtures/release_bom/draft_bom.json --mode draft --source-sha 92b6f63a693c07c0fcb96cfb7508844f52e964e2 --observed-at 2026-12-24T00:00:00Z",
+      "detail": "draft BOM contract PASS verdict=DRAFT_VALID acceptance_status=NOT_RUN; fixture contract only",
+      "details": {
+        "acceptance_status": "NOT_RUN",
+        "status": "PASS",
+        "valid": true,
+        "verdict": "DRAFT_VALID"
+      },
+      "evidence_refs": [
+        "tests/fixtures/release_bom/draft_bom.json",
+        "contracts/release-bom.schema.json"
+      ],
+      "exit_code": 0,
+      "id": "release_bom.draft_contract",
+      "kind": "control",
+      "required_for_qualification": true,
+      "status": "PASS",
+      "title": "Draft release BOM contract validates without claiming acceptance"
+    },
+    {
+      "category": "release_bom",
+      "command": "python3 -m tools.release_bom validate --bom tests/fixtures/release_bom/release_candidate_bom.json --mode release_candidate --source-sha 92b6f63a693c07c0fcb96cfb7508844f52e964e2 --observed-at 2026-12-24T00:00:00Z --artifact-root tests/fixtures/release_bom/artifacts",
+      "detail": "fixture RC BOM contract PASS verdict=RELEASE_CANDIDATE_VALID; 11/11 artifact checks PASS; synthetic fixture only, not a real assembled platform candidate",
+      "details": {
+        "artifact_checks_passed": 11,
+        "artifact_checks_total": 11,
+        "artifact_verification": "PASS",
+        "fixture_only": true,
+        "status": "PASS",
+        "verdict": "RELEASE_CANDIDATE_VALID"
+      },
+      "evidence_refs": [
+        "tests/fixtures/release_bom/release_candidate_bom.json",
+        "tests/fixtures/release_bom/artifacts",
+        "contracts/release-bom.schema.json"
+      ],
+      "exit_code": 0,
+      "id": "release_bom.rc_fixture_contract",
+      "kind": "control",
+      "required_for_qualification": true,
+      "status": "PASS",
+      "title": "Release-candidate BOM fixture validates with artifact digests (synthetic fixture)"
+    },
+    {
+      "category": "release_bom",
+      "command": null,
+      "detail": "candidate BOM file(s) found but not independently qualified: ['release/release-bom.candidate.json']",
+      "details": {
+        "platform_qualification": "NOT_RUN",
+        "real_bom_candidates_found": [
+          "release/release-bom.candidate.json"
+        ]
+      },
+      "evidence_refs": [
+        "docs/architecture/AD-03-MULTIREPO.md",
+        "contracts/release-bom.schema.json"
+      ],
+      "exit_code": null,
+      "id": "release_bom.real_platform_candidate",
+      "kind": "state",
+      "required_for_qualification": true,
+      "status": "PARTIAL",
+      "title": "Real assembled platform release candidate / artifact set"
+    },
+    {
+      "category": "external_projects",
+      "command": null,
+      "detail": "prior evidence probe-summary.json unavailable; X2B architecture qualification UNKNOWN",
+      "details": {
+        "caveat": "Prior evidence only; not independently re-probed. Native repo check PASS covers X2B's own scripts; generic AlphaDev probe is PARTIAL with unmapped/dirty findings and is not an architecture compliance verdict.",
+        "generic_probe_finding_summary": {},
+        "generic_probe_source_sha": null,
+        "generic_probe_source_state": null,
+        "generic_probe_status": "UNKNOWN",
+        "generic_probe_violations": null,
+        "independently_rechecked": false,
+        "native_repo_check_evidence_status": "UNKNOWN",
+        "prior_evidence_only": true
+      },
+      "evidence_refs": [
+        "EXTERNAL-EVIDENCE:v4-ad-01-arch-evidence-20261223/probe-summary.json",
+        "EXTERNAL-EVIDENCE:v4-ad-01-arch-evidence-20261223/x2b-native-architecture-check.txt"
+      ],
+      "exit_code": null,
+      "id": "external_projects.x2b_architecture_evidence",
+      "kind": "evidence",
+      "required_for_qualification": true,
+      "status": "UNKNOWN",
+      "title": "X2B architecture evidence is partial (native evidence-only vs generic probe)"
+    },
+    {
+      "category": "external_projects",
+      "command": null,
+      "detail": "prior evidence: probe=UNKNOWN (None diagnostic findings under assumed frontend layering); not approved canon; independently rechecked=false",
+      "details": {
+        "approved_canon": false,
+        "caveat": "Prior generic probe FAIL is a diagnostic under an assumed features/capabilities->API layering, not approved 4Prime architecture canon; no architecture compliance PASS or canonical FAIL is claimed; independently rechecked=false.",
+        "independently_rechecked": false,
+        "prior_evidence_only": true,
+        "probe_finding_summary": {},
+        "probe_status": "UNKNOWN",
+        "probe_violations": null,
+        "profile_kind": "frontend probe approximation (assumed layering)"
+      },
+      "evidence_refs": [
+        "EXTERNAL-EVIDENCE:v4-ad-01-arch-evidence-20261223/probe-summary.json",
+        "EXTERNAL-EVIDENCE:v4-ad-01-arch-evidence-20261223/4prime-probe-profile.json"
+      ],
+      "exit_code": null,
+      "id": "external_projects.4prime_architecture_evidence",
+      "kind": "evidence",
+      "required_for_qualification": true,
+      "status": "UNKNOWN",
+      "title": "4Prime architecture probe is diagnostic under an assumed profile, not approved canon"
+    },
+    {
+      "category": "runtime",
+      "command": null,
+      "detail": "Prior M0 evidence: EX-02 Railway trial expired, services crash-loop, Temporal queue pollers 0, Harness /api/agents refused; not re-probed here (read-only/no network); runtime qualification BLOCKED",
+      "details": {
+        "independently_reprobed": false,
+        "network_used": false,
+        "prior_runtime_report_present": false,
+        "readiness_doc_contains_ex02": true
+      },
+      "evidence_refs": [
+        "docs/operations/READINESS_GATES.md",
+        "EXTERNAL-EVIDENCE:alphadev-architecture-runtime-20261223/REPORT.md"
+      ],
+      "exit_code": null,
+      "id": "runtime.live_environment",
+      "kind": "state",
+      "required_for_qualification": true,
+      "status": "BLOCKED",
+      "title": "Live runtime/integration availability (Railway/Temporal/Factory/Harness)"
+    },
+    {
+      "category": "evidence",
+      "command": "python3 -m tools.architecture_qualification verify-evidence --root . --manifest tests/fixtures/architecture_qualification/evidence_valid.json --source-sha aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa --observed-at 2026-12-24T01:00:00Z --max-age-hours 24",
+      "detail": "valid component manifest accepted: EVIDENCE_VALID findings=0",
+      "details": {
+        "findings": [],
+        "status": "ACCEPTED",
+        "verdict": "EVIDENCE_VALID"
+      },
+      "evidence_refs": [
+        "tests/fixtures/architecture_qualification/evidence_valid.json",
+        "tests/fixtures/architecture_qualification/evidence_target.txt"
+      ],
+      "exit_code": 0,
+      "id": "evidence.valid_manifest_control",
+      "kind": "control",
+      "required_for_qualification": true,
+      "status": "PASS",
+      "title": "Valid exact-SHA fresh independent component evidence is accepted"
+    },
+    {
+      "category": "solid",
+      "command": null,
+      "detail": "SOLID V5 tool/tests are present at current HEAD (matching tools=['tools/solid_governance.py']) but this baseline harness revision does not execute them; independent final qualification pending; no SOLID percentage fabricated",
+      "details": {
+        "integrated_tool_found": true,
+        "matching_solid_tool_files": [
+          "tools/solid_governance.py"
+        ],
+        "solid_compliance_percentage": null
+      },
+      "evidence_refs": [
+        "docs/architecture/AD-01-MODULAR.md"
+      ],
+      "exit_code": null,
+      "id": "solid.adapter_contracts",
+      "kind": "state",
+      "required_for_qualification": true,
+      "status": "NOT_RUN",
+      "title": "SOLID/adapter contract qualification tooling and tests"
+    },
+    {
+      "category": "context_continuity",
+      "command": null,
+      "detail": "Context continuity/compaction tooling is present at current HEAD but this baseline harness revision does not execute it; independent final qualification pending, not faked",
+      "details": {
+        "follow_up": "AD-04/AD-05 context continuity",
+        "integrated_tool_found": true
+      },
+      "evidence_refs": [
+        "docs/architecture/AD-01-MODULAR.md",
+        "docs/operations/ENGINEERING_BACKLOG.md"
+      ],
+      "exit_code": null,
+      "id": "context_continuity.compaction_staleness",
+      "kind": "state",
+      "required_for_qualification": true,
+      "status": "NOT_RUN",
+      "title": "Contract/canon freshness enforcement across agent checkpoints and compaction"
+    },
+    {
+      "category": "independent_acceptance",
+      "command": null,
+      "detail": "QUAL-13 independent final qualification NOT_RUN; G01-G15 gates not satisfied; M5 Controlled Operational Ready NOT ACHIEVED; no accepted real end-to-end tasks",
+      "details": {
+        "controlled_operational_ready": false,
+        "qual13_reference_present": true
+      },
+      "evidence_refs": [
+        "docs/operations/READINESS_GATES.md",
+        "docs/operations/ENGINEERING_BACKLOG.md",
+        "docs/operations/QUALITY_METRICS.md"
+      ],
+      "exit_code": null,
+      "id": "independent_acceptance.qualification_gates",
+      "kind": "state",
+      "required_for_qualification": true,
+      "status": "NOT_RUN",
+      "title": "Independent acceptance and QUAL-13 system qualification"
+    },
+    {
+      "category": "negative_controls",
+      "command": null,
+      "detail": "23/23 negative controls rejected",
+      "details": {
+        "failed_controls": [],
+        "rejected": 23,
+        "total": 23
+      },
+      "evidence_refs": [],
+      "exit_code": null,
+      "id": "negative_controls.all_rejected",
+      "kind": "control",
+      "required_for_qualification": true,
+      "status": "PASS",
+      "title": "All independent negative controls are rejected by relevant gates"
+    },
+    {
+      "category": "harness",
+      "command": null,
+      "detail": "receipt schema validation PASS (stdlib validator)",
+      "details": {
+        "errors": [],
+        "schema": "contracts/independent-qualification.schema.json"
+      },
+      "evidence_refs": [
+        "contracts/independent-qualification.schema.json"
+      ],
+      "exit_code": null,
+      "id": "harness.receipt_schema",
+      "kind": "harness",
+      "required_for_qualification": true,
+      "status": "PASS",
+      "title": "Receipt conforms to contracts/independent-qualification.schema.json"
+    }
+  ],
+  "claims": {
+    "architecture_compliance_claimed": false,
+    "note": "No architecture compliance, SOLID percentage, platform, runtime or production PASS is claimed; local governance component status is scoped to tooling controls only.",
+    "platform_qualification_claimed": false,
+    "runtime_operational_claimed": false,
+    "solid_compliance_percentage": null
+  },
+  "commands": [
+    "<python-with-pyyaml> -m tools.canon_registry discover --repo '<tmp>/invalid-yaml-real' --observed-at 2026-12-24T00:00:00Z",
+    "<python-with-pyyaml> -m tools.canon_registry validate --repo '<tmp>/invalid-yaml-real' --registry '<tmp>/invalid-yaml-real/registry.json' --observed-at 2026-12-24T00:00:00Z",
+    "python3 -m tools.architecture_governance validate --repo '<tmp>/arch/approved_exception' --profile '<tmp>/arch/approved_exception/profile.json' --observed-at 2026-12-24T00:00:00Z",
+    "python3 -m tools.architecture_governance validate --repo '<tmp>/arch/circular_dependency' --profile '<tmp>/arch/circular_dependency/profile.json' --observed-at 2026-12-24T00:00:00Z",
+    "python3 -m tools.architecture_governance validate --repo '<tmp>/arch/expired_exception' --profile '<tmp>/arch/expired_exception/profile.json' --observed-at 2026-12-24T00:00:00Z",
+    "python3 -m tools.architecture_governance validate --repo '<tmp>/arch/forbidden_dependency' --profile '<tmp>/arch/forbidden_dependency/profile.json' --observed-at 2026-12-24T00:00:00Z",
+    "python3 -m tools.architecture_governance validate --repo '<tmp>/arch/infrastructure_leak' --profile '<tmp>/arch/infrastructure_leak/profile.json' --observed-at 2026-12-24T00:00:00Z",
+    "python3 -m tools.architecture_governance validate --repo '<tmp>/arch/invalid_profile' --profile '<tmp>/arch/invalid_profile/invalid_profile.json' --observed-at 2026-12-24T00:00:00Z",
+    "python3 -m tools.architecture_governance validate --repo '<tmp>/arch/out_of_scope_exception' --profile '<tmp>/arch/out_of_scope_exception/profile.json' --observed-at 2026-12-24T00:00:00Z",
+    "python3 -m tools.architecture_governance validate --repo '<tmp>/arch/valid_hexagonal' --profile '<tmp>/arch/valid_hexagonal/profile.json' --observed-at 2026-12-24T00:00:00Z",
+    "python3 -m tools.architecture_governance validate --repo . --profile tests/fixtures/architecture_governance/alphadev-profile.json --observed-at 2026-12-24T00:00:00Z",
+    "python3 -m tools.architecture_qualification verify-evidence --root . --manifest tests/fixtures/architecture_qualification/evidence_docs_folder_claim.json --source-sha aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa --observed-at 2026-12-24T01:00:00Z --max-age-hours 24",
+    "python3 -m tools.architecture_qualification verify-evidence --root . --manifest tests/fixtures/architecture_qualification/evidence_missing.json --source-sha aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa --observed-at 2026-12-24T01:00:00Z --max-age-hours 24",
+    "python3 -m tools.architecture_qualification verify-evidence --root . --manifest tests/fixtures/architecture_qualification/evidence_pipeline_only_claim.json --source-sha aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa --observed-at 2026-12-24T01:00:00Z --max-age-hours 24",
+    "python3 -m tools.architecture_qualification verify-evidence --root . --manifest tests/fixtures/architecture_qualification/evidence_stale.json --source-sha aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa --observed-at 2026-12-24T01:00:00Z --max-age-hours 24",
+    "python3 -m tools.architecture_qualification verify-evidence --root . --manifest tests/fixtures/architecture_qualification/evidence_valid.json --source-sha aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa --observed-at 2026-12-24T01:00:00Z --max-age-hours 24",
+    "python3 -m tools.architecture_qualification verify-evidence --root . --manifest tests/fixtures/architecture_qualification/evidence_wrong_sha.json --source-sha aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa --observed-at 2026-12-24T01:00:00Z --max-age-hours 24",
+    "python3 -m tools.canon_registry diff --kind openapi --baseline tests/fixtures/canon_registry/openapi/baseline.json --target tests/fixtures/canon_registry/openapi/target-breaking.json --observed-at 2026-12-24T00:00:00Z",
+    "python3 -m tools.canon_registry discover --repo '<tmp>/invalid-openapi' --observed-at 2026-12-24T00:00:00Z",
+    "python3 -m tools.canon_registry discover --repo '<tmp>/invalid-yaml-duplicate' --observed-at 2026-12-24T00:00:00Z",
+    "python3 -m tools.canon_registry discover --repo '<tmp>/stale-reference' --observed-at 2026-12-24T00:00:00Z",
+    "python3 -m tools.canon_registry discover --repo . --observed-at 2026-12-24T00:00:00Z",
+    "python3 -m tools.canon_registry validate --repo '<tmp>/invalid-openapi' --registry '<tmp>/invalid-openapi/registry.json' --observed-at 2026-12-24T00:00:00Z",
+    "python3 -m tools.canon_registry validate --repo '<tmp>/invalid-yaml-duplicate' --registry '<tmp>/invalid-yaml-duplicate/registry.json' --observed-at 2026-12-24T00:00:00Z",
+    "python3 -m tools.canon_registry verify --repo '<tmp>/stale-reference' --registry '<tmp>/stale-reference/registry.json' --observed-at 2026-12-24T00:00:00Z",
+    "python3 -m tools.coverage_governance --project-id alpha-wiki-creator --repository-id alpha-wiki-creator --source-sha 92b6f63a693c07c0fcb96cfb7508844f52e964e2 --observed-at 2026-12-24T00:00:00Z --reason 'no real native coverage report supplied for current source SHA'",
+    "python3 -m tools.coverage_governance --report tests/fixtures/coverage_governance/cobertura_report.xml --project-id TEST-FIXTURE-NOT-REAL-COVERAGE --repository-id alpha-wiki-creator --source-sha 92b6f63a693c07c0fcb96cfb7508844f52e964e2 --observed-at 2026-12-24T00:00:00Z --test-suite fixture",
+    "python3 -m tools.coverage_governance --report tests/fixtures/coverage_governance/coverage_py_report.json --project-id TEST-FIXTURE-NOT-REAL-COVERAGE --repository-id alpha-wiki-creator --source-sha 92b6f63a693c07c0fcb96cfb7508844f52e964e2 --observed-at 2026-12-24T00:00:00Z --test-suite fixture",
+    "python3 -m tools.coverage_governance --report tests/fixtures/coverage_governance/lcov.info --project-id TEST-FIXTURE-NOT-REAL-COVERAGE --repository-id alpha-wiki-creator --source-sha 92b6f63a693c07c0fcb96cfb7508844f52e964e2 --observed-at 2026-12-24T00:00:00Z --test-suite fixture",
+    "python3 -m tools.coverage_governance --report tests/fixtures/coverage_governance/test_counts_only.json --project-id TEST-FIXTURE-NOT-REAL-COVERAGE --repository-id alpha-wiki-creator --source-sha 92b6f63a693c07c0fcb96cfb7508844f52e964e2 --observed-at 2026-12-24T00:00:00Z",
+    "python3 -m tools.data_boundaries replay --root . --source-sha 92b6f63a693c07c0fcb96cfb7508844f52e964e2 --baseline-sha d15bc5b0407399d4ebbd8f1eb9821b9f9b983952 --temp-root '<tmp:postgres-replay>' --format json --output '<tmp>/replay-receipt.json' --timeout-seconds 120",
+    "python3 -m tools.data_boundaries validate --root '<tmp>/db-cross-module-write' --format json",
+    "python3 -m tools.data_boundaries validate --root '<tmp>/db-missing-migration' --format json",
+    "python3 -m tools.data_boundaries validate --root '<tmp>/db-writable-xplan-task' --format json",
+    "python3 -m tools.data_boundaries validate --root . --source-sha 92b6f63a693c07c0fcb96cfb7508844f52e964e2 --baseline-sha d15bc5b0407399d4ebbd8f1eb9821b9f9b983952 --format json",
+    "python3 -m tools.module_architecture check --root . --policy architecture/module-boundaries.json --baseline architecture/dependency-baseline.json --observed-at 2026-12-24T00:00:00Z --json",
+    "python3 -m tools.module_architecture check --root tests/fixtures/module_architecture/cycle --policy architecture/module-boundaries.json --baseline '<tmp>/clean-baseline.json' --observed-at 2026-12-24T00:00:00Z --json",
+    "python3 -m tools.module_architecture check --root tests/fixtures/module_architecture/forbidden_dependency --policy architecture/module-boundaries.json --baseline '<tmp>/clean-baseline.json' --observed-at 2026-12-24T00:00:00Z --json",
+    "python3 -m tools.module_architecture check --root tests/fixtures/module_architecture/unmapped --policy architecture/module-boundaries.json --baseline '<tmp>/clean-baseline.json' --observed-at 2026-12-24T00:00:00Z --json",
+    "python3 -m tools.module_architecture inventory --root . --policy architecture/module-boundaries.json --observed-at 2026-12-24T00:00:00Z --json",
+    "python3 -m tools.module_architecture inventory --root tests/fixtures/module_architecture/cycle --policy architecture/module-boundaries.json --observed-at 2026-12-24T00:00:00Z --json",
+    "python3 -m tools.module_architecture inventory --root tests/fixtures/module_architecture/forbidden_dependency --policy architecture/module-boundaries.json --observed-at 2026-12-24T00:00:00Z --json",
+    "python3 -m tools.module_architecture inventory --root tests/fixtures/module_architecture/unmapped --policy architecture/module-boundaries.json --observed-at 2026-12-24T00:00:00Z --json",
+    "python3 -m tools.release_bom validate --bom tests/fixtures/architecture_qualification/release_bom_invalid.json --mode draft --source-sha 92b6f63a693c07c0fcb96cfb7508844f52e964e2 --observed-at 2026-12-24T00:00:00Z",
+    "python3 -m tools.release_bom validate --bom tests/fixtures/release_bom/draft_bom.json --mode draft --source-sha 92b6f63a693c07c0fcb96cfb7508844f52e964e2 --observed-at 2026-12-24T00:00:00Z",
+    "python3 -m tools.release_bom validate --bom tests/fixtures/release_bom/release_candidate_bom.json --mode release_candidate --source-sha 92b6f63a693c07c0fcb96cfb7508844f52e964e2 --observed-at 2026-12-24T00:00:00Z --artifact-root tests/fixtures/release_bom/artifacts",
+    "python3 -m unittest tests.unit.test_architecture_governance -q",
+    "python3 -m unittest tests.unit.test_canon_registry -q",
+    "python3 -m unittest tests.unit.test_coverage_governance -q",
+    "python3 -m unittest tests.unit.test_data_boundaries -q",
+    "python3 -m unittest tests.unit.test_database_governance -q",
+    "python3 -m unittest tests.unit.test_governance_data -q",
+    "python3 -m unittest tests.unit.test_module_architecture -q",
+    "python3 -m unittest tests.unit.test_release_bom -q"
+  ],
+  "dependency_analysis": {
+    "after": {
+      "context_cycle_count": 0,
+      "entrypoint_count": 65,
+      "external_dependency_count": 13,
+      "internal_import_occurrences": 567,
+      "module_count": 110,
+      "module_cycle_count": 0,
+      "module_edge_count": 188,
+      "package_count": 5,
+      "source": "tools.module_architecture inventory (current measured graph)",
+      "unresolved_internal_import_count": 0,
+      "violation_count": 0
+    },
+    "baseline_debt_expected_count": 0,
+    "baseline_debt_keys": [],
+    "baseline_debt_observed_count": 0,
+    "before": {
+      "context_cycle_count": 0,
+      "entrypoint_count": 65,
+      "external_dependency_count": 13,
+      "internal_import_occurrences": 567,
+      "module_count": 110,
+      "module_cycle_count": 0,
+      "module_edge_count": 188,
+      "package_count": 5,
+      "source": "architecture/dependency-baseline.json#inventory_snapshot",
+      "unresolved_internal_import_count": 0,
+      "violation_count": 0
+    },
+    "delta": {
+      "module_count": 0,
+      "module_edge_count": 0,
+      "violation_count": 0
+    },
+    "dynamic_coupling": [],
+    "missing_baseline_debt_keys": [],
+    "new_violation_keys": [],
+    "resolved_violation_keys": []
+  },
+  "environment": {
+    "external_writes_performed": false,
+    "network_used": false,
+    "platform": "darwin",
+    "python_version": "3.15.2",
+    "tool_name": "tools.architecture_qualification",
+    "tool_version": "1.0.0"
+  },
+  "evidence": [
+    {
+      "id": "e-baseline",
+      "kind": "repo_file",
+      "ref": "architecture/dependency-baseline.json",
+      "sha256": "35aff0c74d6e51450f20277f2f7a6ca6e52b4352e9d798bdfb12c819878f721f"
+    },
+    {
+      "id": "e-policy",
+      "kind": "policy",
+      "ref": "architecture/module-boundaries.json",
+      "sha256": "a6d7c302ccacb2b64968e16d8ba6d7c2f1ef3863296c1f34cf4a985e52d7d951"
+    },
+    {
+      "id": "e-schema",
+      "kind": "contract",
+      "ref": "contracts/independent-qualification.schema.json",
+      "sha256": "a27d1962ccab836bcaa6cbd30c6188dcef25691d7670d912735eeff6b9fb4314"
+    },
+    {
+      "id": "e-data-ownership",
+      "kind": "contract",
+      "ref": "contracts/data-ownership.schema.json",
+      "sha256": "163ef6fa5a089253ccd849fa3e5d94445229b41aeb3bb35dbe3acebe2a704988"
+    },
+    {
+      "id": "e-release-bom-schema",
+      "kind": "contract",
+      "ref": "contracts/release-bom.schema.json",
+      "sha256": "fb308b2018416b4fe1717e81c01ffdf22bee991e016048b888030916fc2d2bbe"
+    },
+    {
+      "id": "e-db-ownership",
+      "kind": "repo_file",
+      "ref": "database/alphadev/ownership.json",
+      "sha256": "d85843f36f4f3408b6b1fbe0c1418f8de719e0abb837295b7f4f3e777e304cb6"
+    },
+    {
+      "id": "e-db-readme",
+      "kind": "repo_file",
+      "ref": "database/alphadev/README.md",
+      "sha256": "729ed66c31c40207aad88439870e6b2cb5d2ffef9c8e637439c6a6b8d624b60a"
+    },
+    {
+      "id": "e-xplan-dynamic",
+      "kind": "repo_file",
+      "ref": "factory/src/agent_factory/xplan.py",
+      "sha256": "63d4f7a132bf581c4f2f37346242a3d1708f762cd07cf7eab23156252f473ad7"
+    },
+    {
+      "id": "e-arch-doc",
+      "kind": "report",
+      "ref": "docs/architecture/AD-01-MODULAR.md",
+      "sha256": "78a98f4a4209fdb6b3f5aad0f69b34163038d5a56cce6303496c6ae909f2b131"
+    },
+    {
+      "id": "e-data-doc",
+      "kind": "report",
+      "ref": "docs/architecture/AD-01-DATA-BOUNDARIES.md",
+      "sha256": "207202d36b9851c7b9ceda3d5d2c7810c9758fdfe93aee9dfaa98dc597cbd49a"
+    },
+    {
+      "id": "e-release-doc",
+      "kind": "report",
+      "ref": "docs/architecture/AD-03-MULTIREPO.md",
+      "sha256": "23a972074788eccc25d6249f96655faeeb9a1e88d24277aa3820bfac1fe65c15"
+    },
+    {
+      "id": "e-readiness",
+      "kind": "report",
+      "ref": "docs/operations/READINESS_GATES.md",
+      "sha256": "b07b6e74be22dc7a67072c46d5b6391e640c4e1afc3470f68a6a65d1eeb1f49e"
+    },
+    {
+      "id": "e-quality",
+      "kind": "report",
+      "ref": "docs/operations/QUALITY_METRICS.md",
+      "sha256": "cd956e1d3bfd9f72aa1fbb36e572d43d2b99a2e3fb364176f6338c9f8c879c93"
+    },
+    {
+      "id": "e-backlog",
+      "kind": "report",
+      "ref": "docs/operations/ENGINEERING_BACKLOG.md",
+      "sha256": "fb63e844bb59be6a01ac7dab4c34154ca5069c395646da85cc16e2ffacde394b"
+    },
+    {
+      "id": "e-historical-doc",
+      "kind": "report",
+      "ref": "docs/audit-verified-inventory.md",
+      "sha256": "04772ac1b698951133b103341fc05754813ac7bb07372c4c3840b78698345370"
+    },
+    {
+      "id": "e-evidence-target",
+      "kind": "fixture",
+      "ref": "tests/fixtures/architecture_qualification/evidence_target.txt",
+      "sha256": "a0867675edd3c06663b948e029dfa37a23899a33e9d031ba6200494f836a411e"
+    },
+    {
+      "id": "e-evidence-valid",
+      "kind": "fixture",
+      "ref": "tests/fixtures/architecture_qualification/evidence_valid.json",
+      "sha256": "699bbe1d02fd41abd4274d6efdd17cf869ff49beab97f5af2d68e13b035bee4d"
+    },
+    {
+      "id": "e-evidence-missing",
+      "kind": "fixture",
+      "ref": "tests/fixtures/architecture_qualification/evidence_missing.json",
+      "sha256": "99511c17591e8bf4fdde1ef6e3d641691d4a980d9e3a371e108716bc65ea0be4"
+    },
+    {
+      "id": "e-evidence-stale",
+      "kind": "fixture",
+      "ref": "tests/fixtures/architecture_qualification/evidence_stale.json",
+      "sha256": "0347997011daf5679d745789697157c074e90094d3a8474f03f9192e7624c236"
+    },
+    {
+      "id": "e-evidence-wrong-sha",
+      "kind": "fixture",
+      "ref": "tests/fixtures/architecture_qualification/evidence_wrong_sha.json",
+      "sha256": "094540541fbd1ebdbf9e5d624b0e17dc0287da54db5d5c9635e45c8057f77482"
+    },
+    {
+      "id": "e-evidence-pipeline",
+      "kind": "fixture",
+      "ref": "tests/fixtures/architecture_qualification/evidence_pipeline_only_claim.json",
+      "sha256": "96e72689cf1d2e434b22b9d4ea0b4ebb790f94473df52c44d6345210f8750494"
+    },
+    {
+      "id": "e-evidence-docs",
+      "kind": "fixture",
+      "ref": "tests/fixtures/architecture_qualification/evidence_docs_folder_claim.json",
+      "sha256": "b089b82b752db8850e824d8b42374fed1f1b8a180b2d5083dcfa8de101219c59"
+    },
+    {
+      "id": "e-release-invalid",
+      "kind": "fixture",
+      "ref": "tests/fixtures/architecture_qualification/release_bom_invalid.json",
+      "sha256": "9d762eaeb52ee199dbd1428fad8eb246daa1575a1cdf00884d562bac84311e06"
+    },
+    {
+      "id": "e-prior-probe",
+      "kind": "prior_evidence",
+      "ref": "EXTERNAL-EVIDENCE:v4-ad-01-arch-evidence-20261223/probe-summary.json",
+      "sha256": null
+    },
+    {
+      "id": "e-prior-native",
+      "kind": "prior_evidence",
+      "ref": "EXTERNAL-EVIDENCE:v4-ad-01-arch-evidence-20261223/x2b-native-architecture-check.txt",
+      "sha256": null
+    },
+    {
+      "id": "e-prior-runtime",
+      "kind": "prior_evidence",
+      "ref": "EXTERNAL-EVIDENCE:alphadev-architecture-runtime-20261223/REPORT.md",
+      "sha256": null
+    }
+  ],
+  "generated_by": "tools.architecture_qualification",
+  "historical_baseline": {
+    "commit_date": "2026-07-10",
+    "commit_subject": "release: cut v0.2.0 and fix deterministic rollup test",
+    "commit_with_49_test_files": "1e2e18dceb21939977bb65792cb67ae12ac0a72b",
+    "documented_value": "49 test files (2026-04-30 audit); Verified test files: 49",
+    "evidence_refs": [
+      "docs/audit-verified-inventory.md",
+      "docs/operations/CODE_INTELLIGENCE.md",
+      "docs/operations/EVIDENCE_INDEX.json"
+    ],
+    "interpretation": "The 49 figure is a historical audit count of test files, not 49 runnable tests; no 49-test baseline command or artifact exists at the evaluated SHA.",
+    "note": "Verified from Git history and docs/audit-verified-inventory.md; no 49-test suite was invented or executed. Separate '49/49 tests PASS' entries in CODE_INTELLIGENCE.md/EVIDENCE_INDEX.json refer to SpannerCG V3 A2 fixture tests.",
+    "resolution": "HISTORICAL_TEST_FILE_COUNT_NOT_CURRENT_RUNNABLE_49_TEST_BASELINE",
+    "runnable_49_test_suite_found": false,
+    "search_result": "FOUND",
+    "source_document": "docs/audit-verified-inventory.md",
+    "status": "PASS",
+    "test_files_at_base_dbbcb71": 71,
+    "test_files_at_head": 100,
+    "test_files_at_that_commit": 49
+  },
+  "local_governance_component": {
+    "baseline_test_modules_passed": 8,
+    "baseline_test_modules_total": 8,
+    "limitations": [
+      "Architecture zero-debt baseline is enforced by module_architecture and architecture_governance; ratchet PASS is dependency-policy-only and not architecture compliance",
+      "This baseline harness revision does not independently execute later wave-2 SOLID/context/CI/standard/console tools; they are verified separately and final qualification remains pending",
+      "Runtime EX-02, live projects, full coverage, real release BOM and independent acceptance NOT_RUN/BLOCKED",
+      "SOLID adapter contract and compaction-staleness checks are NOT_RUN in this harness revision"
+    ],
+    "negative_controls_rejected": 23,
+    "negative_controls_total": 23,
+    "replay_status": "PASS",
+    "scope": "Local V4/V5 governance validators, negative controls, applicable baseline tests (if run) and disposable database replay (if run); not architecture, platform, runtime, release or independent acceptance qualification",
+    "status": "PASS"
+  },
+  "negative_controls": [
+    {
+      "command": "python3 -m tools.architecture_governance validate --repo '<tmp>/arch/forbidden_dependency' --profile '<tmp>/arch/forbidden_dependency/profile.json' --observed-at 2026-12-24T00:00:00Z",
+      "detail": "forbidden domain/application import: codes=['FORBIDDEN_DEPENDENCY']",
+      "exit_code": 1,
+      "expected_outcome": "FAIL",
+      "fixture": "tests/fixtures/architecture_governance/forbidden_dependency",
+      "id": "arch_gov.forbidden_dependency",
+      "observed_status": "FAIL",
+      "rejected": true,
+      "tool": "tools.architecture_governance"
+    },
+    {
+      "command": "python3 -m tools.architecture_governance validate --repo '<tmp>/arch/circular_dependency' --profile '<tmp>/arch/circular_dependency/profile.json' --observed-at 2026-12-24T00:00:00Z",
+      "detail": "circular dependency: codes=['CIRCULAR_DEPENDENCY']",
+      "exit_code": 1,
+      "expected_outcome": "FAIL",
+      "fixture": "tests/fixtures/architecture_governance/circular_dependency",
+      "id": "arch_gov.circular_dependency",
+      "observed_status": "FAIL",
+      "rejected": true,
+      "tool": "tools.architecture_governance"
+    },
+    {
+      "command": "python3 -m tools.architecture_governance validate --repo '<tmp>/arch/infrastructure_leak' --profile '<tmp>/arch/infrastructure_leak/profile.json' --observed-at 2026-12-24T00:00:00Z",
+      "detail": "infrastructure leak into domain: codes=['DOMAIN_IO_LEAK', 'DOMAIN_LAYER_LEAK', 'FORBIDDEN_BOUNDARY', 'FORBIDDEN_DEPENDENCY', 'FORBIDDEN_IMPORT']",
+      "exit_code": 1,
+      "expected_outcome": "FAIL",
+      "fixture": "tests/fixtures/architecture_governance/infrastructure_leak",
+      "id": "arch_gov.infrastructure_leak",
+      "observed_status": "FAIL",
+      "rejected": true,
+      "tool": "tools.architecture_governance"
+    },
+    {
+      "command": "python3 -m tools.architecture_governance validate --repo '<tmp>/arch/expired_exception' --profile '<tmp>/arch/expired_exception/profile.json' --observed-at 2026-12-24T00:00:00Z",
+      "detail": "expired_exception does not suppress findings: codes=['FORBIDDEN_DEPENDENCY']",
+      "exit_code": 1,
+      "expected_outcome": "FAIL",
+      "fixture": "tests/fixtures/architecture_governance/approved_exception (temp expired_exception)",
+      "id": "arch_gov.expired_exception",
+      "observed_status": "FAIL",
+      "rejected": true,
+      "tool": "tools.architecture_governance"
+    },
+    {
+      "command": "python3 -m tools.architecture_governance validate --repo '<tmp>/arch/out_of_scope_exception' --profile '<tmp>/arch/out_of_scope_exception/profile.json' --observed-at 2026-12-24T00:00:00Z",
+      "detail": "out_of_scope_exception does not suppress findings: codes=['FORBIDDEN_DEPENDENCY']",
+      "exit_code": 1,
+      "expected_outcome": "FAIL",
+      "fixture": "tests/fixtures/architecture_governance/approved_exception (temp out_of_scope_exception)",
+      "id": "arch_gov.out_of_scope_exception",
+      "observed_status": "FAIL",
+      "rejected": true,
+      "tool": "tools.architecture_governance"
+    },
+    {
+      "command": "python3 -m tools.architecture_governance validate --repo '<tmp>/arch/invalid_profile' --profile '<tmp>/arch/invalid_profile/invalid_profile.json' --observed-at 2026-12-24T00:00:00Z",
+      "detail": "invalid profile rejected with deterministic ProfileError",
+      "exit_code": 2,
+      "expected_outcome": "REJECT",
+      "fixture": "tests/fixtures/architecture_governance/invalid_profile.json",
+      "id": "arch_gov.invalid_profile",
+      "observed_status": "EXIT_2",
+      "rejected": true,
+      "tool": "tools.architecture_governance"
+    },
+    {
+      "command": "python3 -m tools.module_architecture check --root tests/fixtures/module_architecture/forbidden_dependency --policy architecture/module-boundaries.json --baseline '<tmp>/clean-baseline.json' --observed-at 2026-12-24T00:00:00Z --json",
+      "detail": "clean baseline ratchet rejected new key edge|tools.document_worker->tools.wiki_engine|FORBIDDEN_CROSS_CONTEXT; new=['edge|tools.document_worker->tools.wiki_engine|FORBIDDEN_CROSS_CONTEXT']",
+      "exit_code": 1,
+      "expected_outcome": "FAIL",
+      "fixture": "tests/fixtures/module_architecture/forbidden_dependency",
+      "id": "module_arch.forbidden_dependency",
+      "observed_status": "FAIL",
+      "rejected": true,
+      "tool": "tools.module_architecture"
+    },
+    {
+      "command": "python3 -m tools.module_architecture check --root tests/fixtures/module_architecture/cycle --policy architecture/module-boundaries.json --baseline '<tmp>/clean-baseline.json' --observed-at 2026-12-24T00:00:00Z --json",
+      "detail": "clean baseline ratchet rejected new key cycle:module|tools.document_maintenance,tools.document_worker; new=['cycle:module|tools.document_maintenance,tools.document_worker']",
+      "exit_code": 1,
+      "expected_outcome": "FAIL",
+      "fixture": "tests/fixtures/module_architecture/cycle",
+      "id": "module_arch.cycle",
+      "observed_status": "FAIL",
+      "rejected": true,
+      "tool": "tools.module_architecture"
+    },
+    {
+      "command": "python3 -m tools.module_architecture check --root tests/fixtures/module_architecture/unmapped --policy architecture/module-boundaries.json --baseline '<tmp>/clean-baseline.json' --observed-at 2026-12-24T00:00:00Z --json",
+      "detail": "clean baseline ratchet rejected new key module|tools.mystery_module|UNMAPPED_MODULE; new=['module|tools.mystery_module|UNMAPPED_MODULE']",
+      "exit_code": 1,
+      "expected_outcome": "FAIL",
+      "fixture": "tests/fixtures/module_architecture/unmapped",
+      "id": "module_arch.unmapped",
+      "observed_status": "FAIL",
+      "rejected": true,
+      "tool": "tools.module_architecture"
+    },
+    {
+      "command": "python3 -m tools.data_boundaries validate --root '<tmp>/db-cross-module-write' --format json",
+      "detail": "unauthorized cross-module grant rejected: codes=['CROSS_MODULE_WRITE_GRANT']",
+      "exit_code": 1,
+      "expected_outcome": "FAIL",
+      "fixture": "tests/fixtures/data_boundaries/mutations/cross_module_grant.sql (temp copy)",
+      "id": "database.unauthorized_cross_module_write",
+      "observed_status": "FAIL",
+      "rejected": true,
+      "tool": "tools.data_boundaries"
+    },
+    {
+      "command": "python3 -m tools.data_boundaries validate --root '<tmp>/db-missing-migration' --format json",
+      "detail": "missing migration rejected: codes=['MISSING_IDEMPOTENCY_TABLE', 'MISSING_MIGRATION_FILE', 'MISSING_READ_CONSUMER_GRANT', 'MISSING_SQL_TABLE', 'MISSING_SQL_VIEW', 'UNKNOWN_GRANT_OBJECT']",
+      "exit_code": 1,
+      "expected_outcome": "FAIL",
+      "fixture": "temp copy minus database/alphadev/context/migrations/0001_init.sql",
+      "id": "database.missing_migration",
+      "observed_status": "FAIL",
+      "rejected": true,
+      "tool": "tools.data_boundaries"
+    },
+    {
+      "command": "python3 -m tools.data_boundaries validate --root '<tmp>/db-writable-xplan-task' --format json",
+      "detail": "writable X-Plan task state rejected: codes=['XPLAN_WRITABLE_STATE_COLUMNS']",
+      "exit_code": 1,
+      "expected_outcome": "FAIL",
+      "fixture": "temp copy with writable X-Plan task status column",
+      "id": "database.writable_xplan_task_state",
+      "observed_status": "FAIL",
+      "rejected": true,
+      "tool": "tools.data_boundaries"
+    },
+    {
+      "command": "python3 -m tools.canon_registry validate --repo '<tmp>/invalid-openapi' --registry '<tmp>/invalid-openapi/registry.json' --observed-at 2026-12-24T00:00:00Z",
+      "detail": "invalid OpenAPI rejected: codes=['OPENAPI_COMPONENTS_INVALID', 'OPENAPI_INFO_VERSION_MISSING', 'OPENAPI_PATH_PARAMETER_NOT_REQUIRED', 'OPENAPI_RESPONSES_MISSING']",
+      "exit_code": 1,
+      "expected_outcome": "FAIL",
+      "fixture": "tests/fixtures/canon_registry/openapi/semantic-invalid.json",
+      "id": "contracts.invalid_openapi",
+      "observed_status": "FAIL",
+      "rejected": true,
+      "tool": "tools.canon_registry"
+    },
+    {
+      "command": "python3 -m tools.canon_registry validate --repo '<tmp>/invalid-yaml-duplicate' --registry '<tmp>/invalid-yaml-duplicate/registry.json' --observed-at 2026-12-24T00:00:00Z",
+      "detail": "invalid JSON-compatible YAML rejected: codes=['YAML_DUPLICATE_KEY']",
+      "exit_code": 1,
+      "expected_outcome": "FAIL",
+      "fixture": "tests/fixtures/canon_registry/yaml/duplicate-policy-json.yaml",
+      "id": "contracts.invalid_yaml",
+      "observed_status": "FAIL",
+      "rejected": true,
+      "tool": "tools.canon_registry"
+    },
+    {
+      "command": "python3 -m tools.canon_registry diff --kind openapi --baseline tests/fixtures/canon_registry/openapi/baseline.json --target tests/fixtures/canon_registry/openapi/target-breaking.json --observed-at 2026-12-24T00:00:00Z",
+      "detail": "breaking OpenAPI diff detected: codes=['API_ENUM_VALUE_REMOVED', 'API_OPERATION_REMOVED', 'API_PATH_REMOVED', 'API_REQUEST_REQUIRED_FIELD_ADDED', 'API_REQUIRED_PARAMETER_ADDED', 'API_REQUIRED_PARAMETER_REMOVED', 'API_RESPONSE_FIELD_REMOVED', 'API_RESPONSE_REMOVED', 'API_SCHEMA_TYPE_CHANGED']",
+      "exit_code": 1,
+      "expected_outcome": "FAIL",
+      "fixture": "tests/fixtures/canon_registry/openapi/target-breaking.json",
+      "id": "contracts.breaking_openapi_diff",
+      "observed_status": "FAIL",
+      "rejected": true,
+      "tool": "tools.canon_registry"
+    },
+    {
+      "command": "python3 -m tools.canon_registry verify --repo '<tmp>/stale-reference' --registry '<tmp>/stale-reference/registry.json' --observed-at 2026-12-24T00:00:00Z",
+      "detail": "stale content reference rejected: codes=['SOURCE_CONTENT_CHANGED', 'STALE_REFERENCE']",
+      "exit_code": 1,
+      "expected_outcome": "FAIL",
+      "fixture": "tests/fixtures/canon_registry/openapi/baseline.json (temp modified content)",
+      "id": "contracts.stale_reference",
+      "observed_status": "FAIL",
+      "rejected": true,
+      "tool": "tools.canon_registry"
+    },
+    {
+      "command": "python3 -m tools.coverage_governance --report tests/fixtures/coverage_governance/test_counts_only.json --project-id TEST-FIXTURE-NOT-REAL-COVERAGE --repository-id alpha-wiki-creator --source-sha 92b6f63a693c07c0fcb96cfb7508844f52e964e2 --observed-at 2026-12-24T00:00:00Z",
+      "detail": "test-counts-only report not converted into coverage: status=UNKNOWN, percentage=null diagnostics=[\"report tests/fixtures/coverage_governance/test_counts_only.json: unsupported JSON report: expected coverage.py JSON with a 'files' object\"]",
+      "exit_code": 0,
+      "expected_outcome": "NOT_ACCEPTED",
+      "fixture": "tests/fixtures/coverage_governance/test_counts_only.json",
+      "id": "coverage.test_counts_only",
+      "observed_status": "UNKNOWN",
+      "rejected": true,
+      "tool": "tools.coverage_governance"
+    },
+    {
+      "command": "python3 -m tools.release_bom validate --bom tests/fixtures/architecture_qualification/release_bom_invalid.json --mode draft --source-sha 92b6f63a693c07c0fcb96cfb7508844f52e964e2 --observed-at 2026-12-24T00:00:00Z",
+      "detail": "invalid BOM rejected: codes=['INVALID_GIT_SHA', 'UNPINNED_DEPENDENCY']",
+      "exit_code": 1,
+      "expected_outcome": "FAIL",
+      "fixture": "tests/fixtures/architecture_qualification/release_bom_invalid.json",
+      "id": "release_bom.invalid_bom",
+      "observed_status": "FAIL",
+      "rejected": true,
+      "tool": "tools.release_bom"
+    },
+    {
+      "command": "python3 -m tools.architecture_qualification verify-evidence --root . --manifest tests/fixtures/architecture_qualification/evidence_missing.json --source-sha aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa --observed-at 2026-12-24T01:00:00Z --max-age-hours 24",
+      "detail": "missing evidence file rejected: codes=['MISSING_EVIDENCE']",
+      "exit_code": 1,
+      "expected_outcome": "REJECT",
+      "fixture": "tests/fixtures/architecture_qualification/evidence_missing.json",
+      "id": "evidence.missing_path",
+      "observed_status": "REJECTED",
+      "rejected": true,
+      "tool": "tools.architecture_qualification"
+    },
+    {
+      "command": "python3 -m tools.architecture_qualification verify-evidence --root . --manifest tests/fixtures/architecture_qualification/evidence_stale.json --source-sha aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa --observed-at 2026-12-24T01:00:00Z --max-age-hours 24",
+      "detail": "stale evidence timestamp rejected: codes=['EVIDENCE_STALE', 'STALE_EVIDENCE']",
+      "exit_code": 1,
+      "expected_outcome": "REJECT",
+      "fixture": "tests/fixtures/architecture_qualification/evidence_stale.json",
+      "id": "evidence.stale",
+      "observed_status": "REJECTED",
+      "rejected": true,
+      "tool": "tools.architecture_qualification"
+    },
+    {
+      "command": "python3 -m tools.architecture_qualification verify-evidence --root . --manifest tests/fixtures/architecture_qualification/evidence_wrong_sha.json --source-sha aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa --observed-at 2026-12-24T01:00:00Z --max-age-hours 24",
+      "detail": "wrong source SHA evidence rejected: codes=['EVIDENCE_WRONG_SHA', 'WRONG_SOURCE_SHA']",
+      "exit_code": 1,
+      "expected_outcome": "REJECT",
+      "fixture": "tests/fixtures/architecture_qualification/evidence_wrong_sha.json",
+      "id": "evidence.wrong_sha",
+      "observed_status": "REJECTED",
+      "rejected": true,
+      "tool": "tools.architecture_qualification"
+    },
+    {
+      "command": "python3 -m tools.architecture_qualification verify-evidence --root . --manifest tests/fixtures/architecture_qualification/evidence_pipeline_only_claim.json --source-sha aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa --observed-at 2026-12-24T01:00:00Z --max-age-hours 24",
+      "detail": "pipeline-only platform PASS claim rejected: codes=['PIPELINE_ONLY_CLAIM', 'UNQUALIFIED_CLAIM_BASIS']",
+      "exit_code": 1,
+      "expected_outcome": "REJECT",
+      "fixture": "tests/fixtures/architecture_qualification/evidence_pipeline_only_claim.json",
+      "id": "evidence.pipeline_only_claim",
+      "observed_status": "REJECTED",
+      "rejected": true,
+      "tool": "tools.architecture_qualification"
+    },
+    {
+      "command": "python3 -m tools.architecture_qualification verify-evidence --root . --manifest tests/fixtures/architecture_qualification/evidence_docs_folder_claim.json --source-sha aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa --observed-at 2026-12-24T01:00:00Z --max-age-hours 24",
+      "detail": "docs/folder/repo-count architecture PASS claim rejected: codes=['NON_INDEPENDENT_CLAIM', 'NON_INDEPENDENT_EVIDENCE', 'UNQUALIFIED_CLAIM_BASIS']",
+      "exit_code": 1,
+      "expected_outcome": "REJECT",
+      "fixture": "tests/fixtures/architecture_qualification/evidence_docs_folder_claim.json",
+      "id": "evidence.docs_folder_claim",
+      "observed_status": "REJECTED",
+      "rejected": true,
+      "tool": "tools.architecture_qualification"
+    }
+  ],
+  "observed_at": "2026-12-24T00:00:00Z",
+  "platform_qualification_achieved": false,
+  "preservation": {
+    "all_required_commits_present_and_ancestors": true,
+    "base_commit": "dbbcb71822effe3149379c2e00f9b9238343a04a",
+    "baseline_ancestor": true,
+    "baseline_test_files_at_base": 71,
+    "baseline_test_files_at_head": 100,
+    "baseline_test_files_changed": [],
+    "baseline_test_files_missing": [],
+    "baseline_test_files_preserved": true,
+    "dirty_entry_count": 0,
+    "foundation_test_modules": [
+      "test_module_architecture",
+      "test_architecture_governance",
+      "test_database_governance",
+      "test_canon_registry",
+      "test_coverage_governance",
+      "test_data_boundaries",
+      "test_governance_data",
+      "test_release_bom"
+    ],
+    "foundation_test_modules_present": true,
+    "integrated_base_commit": "d15bc5b0407399d4ebbd8f1eb9821b9f9b983952",
+    "required_commits": [
+      {
+        "is_ancestor": true,
+        "object_present": true,
+        "role": "base_dbbcb71",
+        "sha": "dbbcb71822effe3149379c2e00f9b9238343a04a",
+        "subject": "docs: refresh prompt registry governance hash"
+      },
+      {
+        "is_ancestor": true,
+        "object_present": true,
+        "role": "coverage_governance_v4",
+        "sha": "109e579984771b5cbc0044c0c8ae195ed98aff58",
+        "subject": "feat: implement coverage governance collector (AD-06-COVERAGE V4)"
+      },
+      {
+        "is_ancestor": true,
+        "object_present": true,
+        "role": "architecture_governance_v4",
+        "sha": "cbd1a9e928adccac8a4ac06beeae087dac521eee",
+        "subject": "feat: implement architecture governance validator (AD-01-ARCH V4)"
+      },
+      {
+        "is_ancestor": true,
+        "object_present": true,
+        "role": "database_governance_v4",
+        "sha": "e824f52aef47a6aa3aced51d43344caeeff0d9c6",
+        "subject": "feat: implement database governance validator (AD-01-DB V4)"
+      },
+      {
+        "is_ancestor": true,
+        "object_present": true,
+        "role": "data_boundaries_v5",
+        "sha": "de1aba7677cb9a9cddd4e6e91dad366d1b21e597",
+        "subject": "feat: design module-owned PostgreSQL data boundaries and replay checks (AD-01-DATA-BOUNDARIES V5)"
+      },
+      {
+        "is_ancestor": true,
+        "object_present": true,
+        "role": "module_architecture_v5",
+        "sha": "7db4db205e6c0ab94ca6cae027ef1f6633ed0d0d",
+        "subject": "feat: map AlphaDev bounded contexts and dependency boundaries (AD-01-MODULAR V5)"
+      },
+      {
+        "is_ancestor": true,
+        "object_present": true,
+        "role": "canon_registry_v4",
+        "sha": "3680b0cd87cd95e519cef9030331c0e74fa2ba79",
+        "subject": "feat: implement canon and contract registry (AD-02-CONTRACT V4)"
+      },
+      {
+        "is_ancestor": true,
+        "object_present": true,
+        "role": "release_bom_v5",
+        "sha": "cf07d04a8523eec3d50a97cba4d4487ddafb14da",
+        "subject": "feat: add platform release BOM and multi-repo extraction validation (AD-03-MULTIREPO V5)"
+      },
+      {
+        "is_ancestor": true,
+        "object_present": true,
+        "role": "boundary_registration_v4_v5",
+        "sha": "21befc7b05a0cfb766fbff1d469663f544132d34",
+        "subject": "chore: register V4/V5 governance modules in architecture boundaries"
+      },
+      {
+        "is_ancestor": true,
+        "object_present": true,
+        "role": "canon_boundary_registration",
+        "sha": "156878dd39bde742d078ef5f71f458ed713d89d8",
+        "subject": "chore: register canon registry in architecture boundaries"
+      },
+      {
+        "is_ancestor": true,
+        "object_present": true,
+        "role": "integrated_base_d15bc5b",
+        "sha": "d15bc5b0407399d4ebbd8f1eb9821b9f9b983952",
+        "subject": "chore: register release BOM in architecture boundaries"
+      },
+      {
+        "is_ancestor": true,
+        "object_present": true,
+        "role": "governance_telemetry_v4",
+        "sha": "36bf4bb02ed1923674618cd552e8c23b7fd0fb3c",
+        "subject": "feat: implement governance telemetry read model normalizer (AD-07-DATA V4)"
+      }
+    ],
+    "worktree_clean": true
+  },
+  "qualification_state": "ARCHITECTURE_QUALIFICATION_NOT_ACHIEVED",
+  "record_type": "qualification_receipt",
+  "risks": [
+    {
+      "detail": "module_architecture check PASS is dependency-policy-only; the zero-debt baseline must stay enforced and is not a SOLID score, platform qualification or runtime acceptance.",
+      "evidence_refs": [
+        "architecture/dependency-baseline.json",
+        "docs/architecture/AD-01-MODULAR.md"
+      ],
+      "id": "RISK-ARCH-01",
+      "severity": "medium",
+      "title": "Ratchet PASS must not be misread as architecture compliance"
+    },
+    {
+      "detail": "The dynamic xplan loader is eliminated and explicit planner port/CLI adapter contracts must remain covered by tests; arbitrary future dynamic imports could still evade AST policy.",
+      "evidence_refs": [
+        "factory/src/agent_factory/xplan.py",
+        "factory/src/agent_factory/xplan_port.py"
+      ],
+      "id": "RISK-ARCH-02",
+      "severity": "medium",
+      "title": "Static module graph cannot see arbitrary runtime or subprocess coupling"
+    },
+    {
+      "detail": "X2B native check evidence is PASS evidence-only while generic probe is PARTIAL (2559 findings); 4Prime probe is FAIL diagnostic under an assumed layering and not approved canon; neither was independently re-probed.",
+      "evidence_refs": [
+        "EXTERNAL-EVIDENCE:v4-ad-01-arch-evidence-20261223/probe-summary.json",
+        "EXTERNAL-EVIDENCE:v4-ad-01-arch-evidence-20261223/x2b-native-architecture-check.txt"
+      ],
+      "id": "RISK-ARCH-03",
+      "severity": "high",
+      "title": "External project probes are partial/diagnostic, not approved canon"
+    },
+    {
+      "detail": "Railway trial/pollers/Harness blockers remain from prior M0 evidence; no live network or provider probe was permitted or performed.",
+      "evidence_refs": [
+        "docs/operations/READINESS_GATES.md"
+      ],
+      "id": "RISK-RUNTIME-01",
+      "severity": "high",
+      "title": "Runtime blockers (EX-02) are unverified in this read-only pass"
+    },
+    {
+      "detail": "Synthetic coverage fixtures parse with thresholds PASS but are explicitly project TEST-FIXTURE-NOT-REAL-COVERAGE; real project coverage is NOT_RUN.",
+      "evidence_refs": [
+        "tests/fixtures/coverage_governance/coverage_py_report.json"
+      ],
+      "id": "RISK-COVERAGE-01",
+      "severity": "high",
+      "title": "No real coverage measurement; fixture pass can be mistaken for coverage"
+    },
+    {
+      "detail": "release_candidate_bom.json fixture validates artifacts only as test data; no real assembled platform candidate exists.",
+      "evidence_refs": [
+        "tests/fixtures/release_bom/release_candidate_bom.json"
+      ],
+      "id": "RISK-RELEASE-01",
+      "severity": "high",
+      "title": "Synthetic RC BOM fixture could be mistaken for platform qualification"
+    },
+    {
+      "detail": "Repository discovery reports owner UNKNOWN and consumers UNRESOLVED for discovered contracts; prior external X2B discovery was from a dirty local checkout and was not re-run.",
+      "evidence_refs": [
+        "contracts/independent-qualification.schema.json"
+      ],
+      "id": "RISK-CONTRACT-01",
+      "severity": "medium",
+      "title": "Canon ownership/consumer metadata and dirty X2B discovery limitation"
+    },
+    {
+      "detail": "tools.architecture_qualification is owned by the orchestrator in architecture/module-boundaries.json; if registration or baseline drifts, the module ratchet reports UNMAPPED_MODULE/new violations and fails closed.",
+      "evidence_refs": [
+        "architecture/module-boundaries.json"
+      ],
+      "id": "RISK-GOV-01",
+      "severity": "medium",
+      "title": "Qualification harness module must remain registered in module policy"
+    },
+    {
+      "detail": "SOLID adapter contract and context-compaction staleness tools may be present at current HEAD but this baseline harness does not execute them; marked NOT_RUN/follow-up rather than faked.",
+      "evidence_refs": [
+        "docs/operations/ENGINEERING_BACKLOG.md"
+      ],
+      "id": "RISK-SOLID-CONTEXT-01",
+      "severity": "medium",
+      "title": "SOLID adapter contract and compaction-staleness gates not integrated"
+    }
+  ],
+  "schema": "alphadev.independent-qualification/1",
+  "source_sha": "92b6f63a693c07c0fcb96cfb7508844f52e964e2",
+  "source_state": {
+    "branch": "main",
+    "dirty_entry_count": 0,
+    "expected_base_ancestor": true,
+    "head_sha": "92b6f63a693c07c0fcb96cfb7508844f52e964e2",
+    "source_sha_origin": "git_head",
+    "worktree_clean": true
+  },
+  "status": "COMPLETED_WITH_FINDINGS",
+  "summary": {
+    "blockers_total": 7,
+    "checks_blocked": 1,
+    "checks_failed": 0,
+    "checks_not_run": 4,
+    "checks_partial": 1,
+    "checks_passed": 33,
+    "checks_total": 41,
+    "checks_unknown": 2,
+    "negative_controls_rejected": 23,
+    "negative_controls_total": 23,
+    "required_checks_not_pass": 8,
+    "risks_total": 9
+  },
+  "task_id": "AD-08-ARCH-QA",
+  "task_version": "V5",
+  "tool_version": "1.0.0",
+  "verdict": "NOT_QUALIFIED",
+  "verdict_detail": "LOCAL_GOVERNANCE_COMPONENT_PASS / ARCHITECTURE_QUALIFICATION_NOT_ACHIEVED"
+}

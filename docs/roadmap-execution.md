@@ -2607,3 +2607,59 @@ HEAD matches `5e779c6…`). No push/remote mutation performed.
   extract remaining 7 components; authorize runtime redeploy and live DB/X-Plan scope; produce fresh
   exact-SHA full coverage and wire CI; clear remaining SOLID qualitative findings; then run fresh
   independent qualification and QUAL-05..13 on approved X2B/4Prime tasks.
+
+
+### 34.16 AlphaDev V7 — Service Connectivity, Tool Decisions & Efficiency Qualification
+
+Date: 2026-12-25. Baseline `main` `9e16934e7352be05a6cbf9a85d24c055b5b79e87` (preserved; local backup
+`/Users/yuragus/Documents/GitLab/alpha-wiki-creator-backup-9e16934.bundle`, 2,961,845 bytes, restore
+HEAD verified). V7 adds service connectivity, evidence-bound tool decisions, SOLID follow-through,
+fresh coverage/CI verification and independent service/efficiency qualification. No remote push or
+live runtime/DB/X-Plan writes performed.
+
+| Task | Commit / result | Summary / gaps |
+|---|---|---|
+| V7-A00 Baseline preservation | Wave 0 complete (`v7-a00` backup) | Verified local Git bundle + restore clone; push NOT_RUN |
+| V7-A01 Service Connectivity | `d15f6d8` | `contracts/service-connectivity.schema.json` + `tools/service_topology.py` deriving 20 services/40 links from Runtime Registry/contracts/release/evidence (not a second registry); Console Overview adds Service connectivity panel + source drill-down; 16 new tests + 18 Console tests pass; post-restart durable snapshot in `docs/operations/evidence/v7/service-connectivity.json`: readiness UNKNOWN 10 / DEGRADED 8 / READY 1 / NOT_RUN 1; links PASS 20 / PARTIAL 9 / UNKNOWN 10 / NOT_RUN 1; end-to-end PASS 0; pre-restart snapshot had 4 BLOCKED/1 NOT_RUN readiness and 5 BLOCKED/1 NOT_RUN links (EX-02/owner gates) |
+| V7-A02 Tool decisions | `f2ef977` | `contracts/tool-decision.schema.json`, `governance/tool-decisions.json` (29 entries), `tools/tool_decisions.py`, 26 tests PASS; decisions: KEEP 20 (8 mandatory), OPTIONAL 7, OPTIMIZE 1 (gitleaks derivative under owner review), CONSOLIDATE 1 (`operator_dashboard_prototype`), REMOVE 0; mandatory controls 9 retained for correctness/overhead; benchmark X2B-69 n=1: A wall 340.529s / uncached 123,501 / oracle 9/9 / blind #2; B 484.799s (+42.37%) / 167,531 (+35.65%) / oracle 9/9 / blind #1 / setup 85.765s+74.952s; C 356.845s (+4.79%) / 143,370 (+16.09%) / oracle 8/9 / blind #3 / setup 111.492s; D blocked; cost UNKNOWN (stored 0 not actual); quality lead B preliminary, resource lead A, overall `INSUFFICIENT_EVIDENCE`; no efficiency improvement proven |
+| V7-A03 SOLID remediation | `554c221` (+ profile registration `6d4813f`/`1f9df31`) | Shared stdlib `tools/qualification_common.py` + `tools/release_policy.py`; planner port receipt validation (`xplan_port.py`/`xplan_planner.py`); dynamic click-stub loader removed from `xplan_reconcile.py`; explicit WikiRefreshProvider facade; owned files 15,999→15,363 lines; 92 targeted tests PASS; architecture/main SOLID PASS 0 findings; residual large-module/port-validation/global-provider gaps documented honestly, no SOLID score fabricated |
+| V7-A04 Fresh coverage & CI | `e1ce258` | At exact `9e16934`: collector 47 tests, line 2101/2182=96.29%, branch 1188/1258=94.44% PASS; full root 67 files/819 tests (816 pass, 3 Python-3.11 env failures verified passing under 3.12), line 28398/40856=69.51%, branch 12308/19640=62.67% FAIL honestly; 36 unauthorized exclusions; Factory/X2B/4Prime NOT_RUN; `.github/workflows/governance.yml` valid unchanged; new local wrapper `scripts/run_governance_local.sh` + 11 tests; local Fast MR/Full QA/Release ledgers fail-closed; hosted GitHub Actions NOT_RUN; durable `92b6f63` collector coverage regenerated line 96.29%/branch 94.44% PASS |
+| V7-A10 Independent service/efficiency QA | `ab131c2` | Report `docs/architecture/V7-A10-INDEPENDENT-QUALIFICATION.md` at `9e16934`: verdict `NOT_QUALIFIED`; governance 48-check 39 PASS/1 FAIL/1 PARTIAL/5 NOT_RUN/1 UNKNOWN/1 BLOCKED, 43/43 negatives, 9 blockers; architecture 41-check 33 PASS/0 FAIL/2 PARTIAL/4 NOT_RUN/1 UNKNOWN/1 BLOCKED, 23/23 negatives, 7 blockers; E2E-01..12: 0 integrated live PASS, 10 local-only PARTIAL, E2E-09 BLOCKED, E2E-10 NOT_RUN; BOM candidate identity `alphadev-v6-a11-local-candidate-2026.12.24` source `53e20de` candidate `87917eef…`, BOM sha256 `e2008f85…`, integration receipt sha256 `33557691…`, validator FAIL sole DB revision matrix mismatch, artifacts 11/11 PASS; release admission `LOCAL_CANDIDATE_ASSEMBLED / RELEASE_ADMISSION_NOT_GRANTED`; no efficiency improvement claim; console desktop/mobile QA and source links PASS with stale-blocker finding |
+| Console/harness freshness fixes | `9b14869` + tests `92b6f63` | Console prefers latest valid qualification receipt from index (no stale V4 blockers), stale profile message fixed; release blocker text in governance/architecture harnesses updated to real candidate/admission state; qualification tests tolerate missing cleaned temp evidence as UNKNOWN |
+
+#### V7 post-integration durable verification (source SHA `92b6f63`)
+
+Host restart cleaned ephemeral operator temp evidence during V7; required receipts are now committed in
+`docs/operations/evidence/v7/` and missing external evidence is reported as `UNKNOWN/NOT_RUN`.
+
+- **Governance 48-check:** `NOT_QUALIFIED / INSUFFICIENT_EVIDENCE`; local components **PASS**;
+  **38 PASS / 0 FAIL / 1 PARTIAL / 6 NOT_RUN / 2 UNKNOWN / 1 BLOCKED**; **43/43 negative controls
+  rejected**; 9 blockers; receipt `governance-qualification.json` (sha256 `2db91cb7…`).
+- **Architecture 41-check:** `NOT_QUALIFIED / ARCHITECTURE_QUALIFICATION_NOT_ACHIEVED`; local
+  component **PASS**; **33 PASS / 0 FAIL / 1 PARTIAL / 4 NOT_RUN / 2 UNKNOWN / 1 BLOCKED**;
+  **23/23 negative controls rejected**; 7 blockers; receipt `architecture-qualification.json`.
+- **Architecture baseline:** 110 modules, 188 edges, 0 baseline/current violations, 0 cycles;
+  architecture fixture + adopted profile PASS 0; SOLID library PASS 0 findings; canon 91 records /
+  0 violations; project_standard PASS MATCH; data_boundaries static PASS; tool decisions PASS;
+  servicetopology and console tests PASS.
+- **V7 16-item acceptance checklist:** **0/16 fully accepted**; local partial evidence exists for
+  service links, ownership, physical boundaries, SOLID/static checks, current-HEAD collector
+  coverage and Console; live runtime/Temporal/Harness², X-Plan writes, live DB catalog, full
+  coverage/CI hosted run, real admitted BOM, QUAL-05–13 and independent E2E acceptance remain
+  NOT_RUN/BLOCKED. `CONTROLLED_OPERATIONAL_READY` NOT ACHIEVED; release admission NOT GRANTED.
+
+#### Remaining V7 blockers
+
+- Runtime EX-02 owner redeploy/rebuild (Railway runtime CRASHED/stale env key, Temporal 0 pollers,
+  Harness² SSH/Vault blocked) and live X-Plan write/4Prime project/X2B-69 MR !449 owner decisions.
+- 7/11 components co-located; Release BOM DB compatibility matrix mismatch (revision 2 vs [44,45]);
+  candidate source 13 commits behind V7 baseline; real cross-repo lifecycle not admitted.
+- Live PostgreSQL catalog/DSN and migrations not authorized; full current-HEAD root coverage
+  (69.51%/62.67% FAIL at `9e16934`, now stale) and hosted CI not run; Factory/X2B/4Prime coverage
+  NOT_RUN.
+- E2E-09 outage recovery and E2E-10 optional-tool-unavailable fallback not qualified; no accepted
+  real task-for-task efficiency measurement (X2B-69 n=1 screening only; provider cost UNKNOWN).
+- SOLID qualitative residual issues (large harness modules, port validation propagation, provider/
+  context coupling) and stale evidence-index temp references (durable V7 evidence now committed;
+  historical temp receipts missing after host restart) remain. No `CONTROLLED_OPERATIONAL_READY`
+  or efficiency-improvement claim.

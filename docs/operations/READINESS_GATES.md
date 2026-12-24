@@ -186,3 +186,53 @@ co-located components; BOM database compatibility matrix mismatch; runtime EX-02
 live DB catalog/DSN; fresh current-HEAD full coverage and hosted CI; SOLID qualitative/DIP issues;
 X-Plan write authorization/4Prime project/X2B-69 MR conflict; QUAL-05–13 longitudinal and independent
 acceptance; no remote publication/deployment.
+
+
+## V7 campaign reconciliation (2026-12-25)
+
+Baseline `9e16934` preserved; durable V7 receipts live under `docs/operations/evidence/v7/`
+(generated at clean `92b6f63`). Host restart cleaned ephemeral temp evidence; missing external
+evidence is `UNKNOWN/NOT_RUN` and was not reconstructed as PASS. Full details:
+`docs/architecture/V7-A01-SERVICE-CONNECTIVITY.md`, `V7-A02-TOOL-DECISIONS.md`,
+`V7-A03-SOLID-REMEDIATION.md`, `V7-A04-COVERAGE-CI.md`, `V7-A10-INDEPENDENT-QUALIFICATION.md`.
+
+### V7 qualification result (durable receipts)
+
+- **Governance 48-check:** `NOT_QUALIFIED / INSUFFICIENT_EVIDENCE`; local components **PASS**;
+  **38 PASS / 0 FAIL / 1 PARTIAL / 6 NOT_RUN / 2 UNKNOWN / 1 BLOCKED**; **43/43 negative controls
+  rejected**; 9 blockers. Receipt: `docs/operations/evidence/v7/governance-qualification.json`
+  (sha256 `2db91cb7c1a93314…`).
+- **Architecture 41-check:** `NOT_QUALIFIED / ARCHITECTURE_QUALIFICATION_NOT_ACHIEVED`; local
+  component **PASS**; **33 PASS / 0 FAIL / 1 PARTIAL / 4 NOT_RUN / 2 UNKNOWN / 1 BLOCKED**;
+  **23/23 negative controls rejected**; 7 blockers. Receipt:
+  `docs/operations/evidence/v7/architecture-qualification.json`.
+- **Module/SOLID/canon:** 110 modules / 188 edges / 0 violations / 0 cycles; architecture fixture +
+  adopted profile PASS 0; SOLID library PASS 0 findings (`solid_compliance_percentage=null`); canon
+  91 records / 0 violations; `project_standard validate` PASS MATCH; `data_boundaries` static PASS;
+  `collector-coverage-receipt.json` line 96.29% / branch 94.44% PASS (47 tests, no exclusions).
+- **V7 16-item acceptance checklist:** **0/16 fully accepted**. Local partial evidence for service
+  connectivity/ownership/SOLID/collector coverage/Console; mandatory live items remain
+  `BLOCKED/NOT_RUN` (runtime EX-02, Harness², X-Plan writes, live DB catalog/migrations, full
+  current-HEAD coverage/CI hosted, real admitted BOM, QUAL-05–13, independent E2E).
+- **Release admission:** `LOCAL_CANDIDATE_ASSEMBLED / RELEASE_ADMISSION_NOT_GRANTED`;
+  **`CONTROLLED_OPERATIONAL_READY` NOT ACHIEVED**; no proven efficiency improvement.
+
+### Service integration matrix and E2E map
+
+| Area / E2E | V7 status | Evidence / blocker |
+|---|---|---|
+| Agent Factory + Temporal + Railway | Local PASS / live **BLOCKED_EX02** | runtime CRASHED, stale expired env key vs active variable store, 0 pollers, Harness² SSH/Vault blocked; E2E-01/02/09 NOT_RUN/BLOCKED |
+| Harness² independent acceptance | offline PASS / live **BLOCKED_AUTH** | SSH transport/Vault blocked; E2E-07 local negative controls 43/43 + 23/23 rejected, live acceptance NOT_RUN |
+| X-Plan / ITSPlan | read-only API verified; writes **BLOCKED** | v1.15.0/450 paths via Keychain; X2B-69 id 637 Todo; MR !449 open/draft; 4Prime no project; E2E-01/08 local reconcile NO_CHANGE/NOT_ACCEPTED, live NOT_RUN |
+| PostgreSQL / SQL governance | local static+disposable replay PASS; live **BLOCKED** | static 12/12, replay 21/21, E2E-05 partial; live catalog `OWNER_DSN_AUTHORIZATION_REQUIRED` |
+| GitLab/GitHub/CI | local config/tests PASS; hosted **NOT_RUN** | workflow valid, local wrapper added, Fast MR/Full QA/Release ledgers fail-closed; E2E-06 partial |
+| AlphaWiki/Document Worker | local PASS; live **NOT_RUN** | document_worker check 0 errors, lint 0; E2E-03 compaction tests PASS, live runtime NOT_RUN |
+| Console + service topology | local PASS / live APIs UNKNOWN | 18+16 tests, source links/drawer/theme/mobile 390×844 QA, service panel; E2E-12 partial; stale temp evidence handled as UNKNOWN |
+| Multi-repo/Release BOM | local candidate only / **ADMISSION NOT GRANTED** | 11 components (4 extracted + 7 co-located), artifacts 11/11 PASS, validator fails sole DB matrix revision 2 vs [44,45]; E2E-11 partial |
+| Optional intelligence tools | **NOT_RUN/OPTIONAL** | SCIP native-not-qualified, SpannerCG arm D blocked, OpenFlowKit drift; E2E-10 NOT_RUN; decisions KEEP 20/OPTIONAL 7/OPTIMIZE 1/CONSOLIDATE 1/REMOVE 0 |
+| Context continuity | local 44 tests PASS; live **NOT_RUN** | checkpoint/handoff/resume/invalidations/acceptance-bypass block pass; real delta stale invalidation verified; QUAL-08/09 NOT_RUN |
+
+**V7 conclusion:** the service connectivity/tool decision/SOLID/coverage/Console work is implemented
+and locally verified with durable receipts, but all live integration, admitted release, longitudinal
+accepted-task efficiency and independent operational acceptance gates remain open. Do not mark any
+V7 checklist item fully accepted from local fixtures or screenshots.
