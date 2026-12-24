@@ -1,0 +1,6 @@
+{
+  "policy_id": "fixture-solid",
+  "rules": {},
+  "schema": "alphadev.solid-engineering-policy/v1",
+  "solid_compliance_percentage": null
+}

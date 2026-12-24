@@ -1,0 +1,30 @@
+{
+  "blockers": [
+    {
+      "id": "RUNTIME-01",
+      "owner": "Owner/DevOps",
+      "required_action": "Restore runtime",
+      "status": "BLOCKED",
+      "title": "Live runtime blocked (EX-02)"
+    }
+  ],
+  "observed_at": "2026-12-24T00:00:00Z",
+  "record_type": "governance_qualification_receipt",
+  "schema": "alphadev.governance-qualification/1",
+  "source_sha": "7777777777777777777777777777777777777777",
+  "status": "COMPLETED_WITH_FINDINGS",
+  "summary": {
+    "blockers_total": 10,
+    "checks_blocked": 1,
+    "checks_failed": 2,
+    "checks_not_run": 5,
+    "checks_partial": 3,
+    "checks_passed": 36,
+    "checks_total": 48,
+    "checks_unknown": 1,
+    "negative_controls_rejected": 43,
+    "negative_controls_total": 43
+  },
+  "verdict": "NOT_QUALIFIED",
+  "verdict_detail": "LOCAL_GOVERNANCE_COMPONENTS_FAIL / FULL_ENGINEERING_QUALIFICATION_NOT_ACHIEVED"
+}

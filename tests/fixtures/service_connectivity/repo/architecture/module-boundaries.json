@@ -1,0 +1,150 @@
+{
+  "bounded_contexts": [
+    {
+      "id": "shared_contracts",
+      "layer": 0,
+      "name": "Shared Contracts",
+      "presence": "partial",
+      "status": "json_schemas_only",
+      "target_repo": "alphadev-contracts"
+    },
+    {
+      "id": "engineering_governance",
+      "layer": 2,
+      "name": "Engineering Governance",
+      "presence": "present",
+      "status": "present",
+      "target_repo": "alphadev-governance"
+    },
+    {
+      "id": "agent_factory",
+      "layer": 2,
+      "name": "Agent Factory",
+      "presence": "present",
+      "status": "present",
+      "target_repo": "alphadev-agent-factory"
+    },
+    {
+      "id": "context_continuity",
+      "layer": 2,
+      "name": "Context & Continuity",
+      "presence": "partial",
+      "status": "partial",
+      "target_repo": "alphadev-context"
+    },
+    {
+      "id": "alpha_wiki_knowledge",
+      "layer": 2,
+      "name": "Alpha-Wiki Knowledge",
+      "presence": "present",
+      "status": "present",
+      "target_repo": "alpha-wiki-creator"
+    },
+    {
+      "id": "quality_intelligence",
+      "layer": 2,
+      "name": "Quality Intelligence",
+      "presence": "partial",
+      "status": "partial",
+      "target_repo": "alphadev-quality"
+    },
+    {
+      "id": "analytics",
+      "layer": 2,
+      "name": "Analytics",
+      "presence": "partial",
+      "status": "partial",
+      "target_repo": "alphadev-analytics"
+    },
+    {
+      "id": "console",
+      "layer": 3,
+      "name": "Console",
+      "presence": "partial",
+      "status": "present",
+      "target_repo": "alphadev-console"
+    },
+    {
+      "id": "platform_composition",
+      "layer": 3,
+      "name": "Platform Composition",
+      "presence": "partial",
+      "status": "partial",
+      "target_repo": "alphadev-platform"
+    },
+    {
+      "id": "integrations",
+      "layer": 2,
+      "name": "Integrations",
+      "presence": "partial",
+      "status": "partial",
+      "target_repo": "alphadev-integrations"
+    }
+  ],
+  "policy_id": "fixture-policy",
+  "responsibility_matrix": [],
+  "runtime_services": [
+    {
+      "id": "local-cli-tools",
+      "kind": "local_process_and_library",
+      "paths": [
+        "tools/**",
+        "scripts/**"
+      ],
+      "status": "present_local"
+    },
+    {
+      "id": "temporal-cloud",
+      "kind": "external_orchestration",
+      "paths": [
+        "factory/src/agent_factory/connection.py"
+      ],
+      "status": "external_documented_runtime_blocked_prior_audit"
+    },
+    {
+      "id": "agent-factory-runtime",
+      "kind": "external_deployment",
+      "paths": [
+        "factory/Dockerfile"
+      ],
+      "status": "external_documented_runtime_blocked_prior_audit"
+    },
+    {
+      "id": "harness2",
+      "kind": "external_verification_package",
+      "paths": [
+        "scripts/harness2_alpha_wiki.py"
+      ],
+      "status": "optional_external_dependency"
+    },
+    {
+      "id": "xplan",
+      "kind": "external_control_plane",
+      "paths": [
+        "tools/xplan_dry_run.py"
+      ],
+      "status": "read_only_adapter_external_authority"
+    },
+    {
+      "id": "postgresql",
+      "kind": "external_data_store",
+      "paths": [
+        "docs/operations/RUNTIME_REGISTRY.md"
+      ],
+      "status": "external_existing_product_read_models"
+    },
+    {
+      "id": "console-service",
+      "kind": "ui_service",
+      "paths": [],
+      "status": "local_read_only_console"
+    }
+  ],
+  "schema": "alphadev.module-architecture-policy/v1",
+  "scope_roots": [
+    "tools",
+    "scripts"
+  ],
+  "target_repositories": [],
+  "version": 1
+}

@@ -1,0 +1,224 @@
+{
+  "admission_decision": "LOCAL_CANDIDATE_ASSEMBLED / RELEASE_ADMISSION_NOT_GRANTED",
+  "admission_reasons": [
+    "fixture release admission not granted",
+    "co-located components remain"
+  ],
+  "candidate_sha": "6666666666666666666666666666666666666666",
+  "checks": [
+    {
+      "detail": "7/7 fixture artifact digests match BOM",
+      "id": "artifact_digests",
+      "scope": "artifacts",
+      "status": "PASS"
+    },
+    {
+      "detail": "7/7 fixture artifacts reproducible",
+      "id": "artifact_reproducibility",
+      "scope": "artifacts",
+      "status": "PASS"
+    },
+    {
+      "detail": "fixture BOM validation blocked for negative control",
+      "id": "bom_validation",
+      "scope": "release-bom",
+      "status": "PARTIAL"
+    },
+    {
+      "detail": "fixture contracts tests OK",
+      "id": "component_test.contracts",
+      "scope": "contracts",
+      "status": "PASS"
+    },
+    {
+      "detail": "fixture governance tests OK",
+      "id": "component_test.governance",
+      "scope": "governance",
+      "status": "PASS"
+    },
+    {
+      "detail": "fixture factory layout tests OK",
+      "id": "component_test.agent_factory",
+      "scope": "agent_factory",
+      "status": "PASS"
+    },
+    {
+      "detail": "fixture platform tests OK",
+      "id": "component_test.platform",
+      "scope": "platform",
+      "status": "PASS"
+    },
+    {
+      "detail": "fixture co-located component test NOT_RUN",
+      "id": "component_test.analytics",
+      "scope": "analytics",
+      "status": "NOT_RUN"
+    },
+    {
+      "detail": "fixture co-located component test NOT_RUN",
+      "id": "component_test.console",
+      "scope": "console",
+      "status": "NOT_RUN"
+    },
+    {
+      "detail": "fixture co-located component test NOT_RUN",
+      "id": "component_test.knowledge",
+      "scope": "knowledge",
+      "status": "NOT_RUN"
+    },
+    {
+      "detail": "co-located components remain in alpha-wiki-creator",
+      "id": "component_isolation",
+      "scope": "components",
+      "status": "PARTIAL"
+    },
+    {
+      "detail": "fixture contract pins verified",
+      "id": "contract_pins",
+      "scope": "contracts",
+      "status": "PASS"
+    },
+    {
+      "detail": "fixture exact pins acyclic",
+      "id": "dependency_graph",
+      "scope": "compatibility",
+      "status": "PASS"
+    },
+    {
+      "detail": "fixture source SHA binding",
+      "id": "source_sha_binding",
+      "scope": "source",
+      "status": "PASS"
+    }
+  ],
+  "claims": {
+    "package_published": false,
+    "platform_release_qualified": false,
+    "production_ready": false,
+    "remote_push_performed": false,
+    "remote_repository_created": false
+  },
+  "components": {
+    "agent_factory": {
+      "artifact_digest": "sha256:cccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccc",
+      "artifact_file": "agent_factory.tar.gz",
+      "co_located": false,
+      "component": "agent_factory",
+      "contract_pin": null,
+      "dependencies": {
+        "contracts": "==1.0.0"
+      },
+      "git_sha": "cccccccccccccccccccccccccccccccccccccccc",
+      "version": "0.1.0"
+    },
+    "analytics": {
+      "artifact_digest": "sha256:eeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeee",
+      "artifact_file": "analytics.tar.gz",
+      "co_located": true,
+      "component": "analytics",
+      "contract_pin": null,
+      "dependencies": {
+        "contracts": "==1.0.0"
+      },
+      "git_sha": "5555555555555555555555555555555555555555",
+      "version": "0.8.2"
+    },
+    "console": {
+      "artifact_digest": "sha256:ffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffff",
+      "artifact_file": "console.tar.gz",
+      "co_located": true,
+      "component": "console",
+      "contract_pin": null,
+      "dependencies": {
+        "analytics": "==0.8.2",
+        "contracts": "==1.0.0"
+      },
+      "git_sha": "5555555555555555555555555555555555555555",
+      "version": "0.8.2"
+    },
+    "contracts": {
+      "artifact_digest": "sha256:aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+      "artifact_file": "contracts.tar.gz",
+      "co_located": false,
+      "component": "contracts",
+      "contract_pin": null,
+      "dependencies": {},
+      "git_sha": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+      "version": "1.0.0"
+    },
+    "governance": {
+      "artifact_digest": "sha256:bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb",
+      "artifact_file": "governance.tar.gz",
+      "co_located": false,
+      "component": "governance",
+      "contract_pin": null,
+      "dependencies": {
+        "contracts": "==1.0.0"
+      },
+      "git_sha": "bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb",
+      "version": "0.1.0"
+    },
+    "knowledge": {
+      "artifact_digest": "sha256:1111111111111111111111111111111111111111111111111111111111111111",
+      "artifact_file": "knowledge.tar.gz",
+      "co_located": true,
+      "component": "knowledge",
+      "contract_pin": null,
+      "dependencies": {
+        "contracts": "==1.0.0"
+      },
+      "git_sha": "5555555555555555555555555555555555555555",
+      "version": "0.8.2"
+    },
+    "platform": {
+      "artifact_digest": "sha256:dddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddd",
+      "artifact_file": "platform.tar.gz",
+      "co_located": false,
+      "component": "platform",
+      "contract_pin": null,
+      "dependencies": {
+        "agent_factory": "==0.1.0",
+        "analytics": "==0.8.2",
+        "console": "==0.8.2",
+        "contracts": "==1.0.0",
+        "governance": "==0.1.0",
+        "knowledge": "==0.8.2"
+      },
+      "git_sha": "dddddddddddddddddddddddddddddddddddddddd",
+      "version": "0.1.0"
+    }
+  },
+  "contract_version": "1.0.0",
+  "not_run": [
+    {
+      "id": "factory_full_offline_sync",
+      "reason": "fixture offline sync NOT_RUN"
+    },
+    {
+      "id": "live_database_catalog",
+      "reason": "fixture live DB NOT_RUN"
+    },
+    {
+      "id": "runtime_qualification",
+      "reason": "fixture runtime qualification NOT_RUN"
+    },
+    {
+      "id": "independent_acceptance",
+      "reason": "fixture independent acceptance NOT_RUN"
+    },
+    {
+      "id": "full_project_coverage",
+      "reason": "fixture full coverage NOT_RUN"
+    },
+    {
+      "id": "remote_publication",
+      "reason": "fixture remote publication NOT_RUN"
+    }
+  ],
+  "observed_at": "2026-12-24T00:00:00Z",
+  "release_id": "fixture-candidate-20261224",
+  "schema": "alphadev.platform-integration/1",
+  "source_sha": "5555555555555555555555555555555555555555",
+  "status": "PARTIAL",
+  "verdict": "LOCAL_CANDIDATE_ASSEMBLED"
+}

@@ -27,6 +27,7 @@ SCRIPT_PATH = REPO_ROOT / "scripts" / "alphadev_console.py"
 CONSOLE_DIR = REPO_ROOT / "console"
 GOV_FIXTURE_DIR = REPO_ROOT / "tests" / "fixtures" / "governance_telemetry"
 UI_FIXTURE_DIR = REPO_ROOT / "tests" / "fixtures" / "console_ui"
+SERVICE_FIXTURE_DIR = REPO_ROOT / "tests" / "fixtures" / "service_connectivity" / "repo"
 ANALYTICS_FIXTURE = UI_FIXTURE_DIR / "analytics-snapshot.json"
 COVERAGE_A = UI_FIXTURE_DIR / "coverage-receipt-a.json"
 COVERAGE_B = UI_FIXTURE_DIR / "coverage-receipt-b.json"
@@ -2031,6 +2032,253 @@ class AlphadevConsoleTests(unittest.TestCase):
         self.assertEqual(_validate(good, schema, schema), [])
         broken = copy.deepcopy(good)
         broken["overview"]["metrics"][0]["provenance"]["source_shas"] = ["not-a-sha"]
+        self.assertTrue(_validate(broken, schema, schema))
+
+
+    # ------------------------------------------------------------------
+    # V7-A01 service connectivity view block
+    # ------------------------------------------------------------------
+
+    def _make_service_fixture_repo(self) -> tuple[Path, str]:
+        repo = self.tmp / "service-fixture-repo"
+        shutil.copytree(SERVICE_FIXTURE_DIR, repo)
+        init = _git(repo, "init", "-q")
+        self.assertEqual(init.returncode, 0, init.stderr)
+        _git(repo, "config", "user.email", "fixture@example.invalid")
+        _git(repo, "config", "user.name", "Fixture")
+        add = _git(repo, "add", ".")
+        self.assertEqual(add.returncode, 0, add.stderr)
+        commit = _git(repo, "commit", "-q", "-m", "fixture: service connectivity repo")
+        self.assertEqual(commit.returncode, 0, commit.stderr)
+        head = _git(repo, "rev-parse", "HEAD").stdout.strip()
+        self.assertRegex(head, r"^[0-9a-f]{40}$")
+        return repo, head
+
+    def test_services_block_missing_inputs_stays_not_run_and_schema_valid(self) -> None:
+        schema = _load_schema()
+        self.assertIn("services", schema["required"])
+        self.assertIn("services", schema["properties"])
+        self.assertIn("services_block", schema["$defs"])
+        model = ac.build_view_model()
+        self.assertEqual(_validate(model, schema, schema), [])
+        self.assertEqual(ac.validate_view_model(model), [])
+        services = model["services"]
+        self.assertEqual(services["state"], "NOT_RUN")
+        self.assertEqual(services["dataset_schema"], "alphadev.service-connectivity/1")
+        self.assertIsNone(services["service_count"])
+        self.assertIsNone(services["required_service_count"])
+        self.assertIsNone(services["link_count"])
+        self.assertIsNone(services["required_link_count"])
+        self.assertEqual(services["services"], [])
+        self.assertEqual(services["links"], [])
+        self.assertEqual(services["measurements"][0]["status"], "NOT_RUN")
+        self.assertIsNone(services["measurements"][0]["value"])
+
+        rendered = _render_fixture(self.tmp)
+        self.assertEqual(_validate(rendered, schema, schema), [])
+        self.assertEqual(rendered["services"]["state"], "NOT_RUN")
+        _assert_measurement_envelopes(self, rendered)
+        _assert_no_forbidden_keys(self, rendered)
+
+    def test_collect_local_fixture_services_view_model_deterministic_and_traceable(self) -> None:
+        schema = _load_schema()
+        repo, head = self._make_service_fixture_repo()
+        as_of = "2026-12-24T15:00:00Z"
+        out1 = self.tmp / "service-model-1.json"
+        out2 = self.tmp / "service-model-2.json"
+        first = _collect_cli(repo, "--no-validators", "--as-of", as_of, "--output", str(out1))
+        self.assertEqual(first.returncode, 0, first.stderr)
+        second = _collect_cli(repo, "--no-validators", "--as-of", as_of, "--output", str(out2))
+        self.assertEqual(second.returncode, 0, second.stderr)
+        self.assertEqual(out1.read_bytes(), out2.read_bytes(), "service view collection must be deterministic")
+        model = json.loads(out1.read_text(encoding="utf-8"))
+        self.assertEqual(_validate(model, schema, schema), [])
+        self.assertEqual(ac.validate_view_model(model), [])
+        _assert_measurement_envelopes(self, model)
+        _assert_no_forbidden_keys(self, model)
+        self.assertEqual(model["filters"]["candidate_sha"], head)
+        self.assertEqual(model["as_of"], as_of)
+
+        services = model["services"]
+        self.assertEqual(services["state"], "PARTIAL")
+        self.assertEqual(services["observed_at"], as_of)
+        self.assertEqual(services["service_count"], 20)
+        self.assertEqual(services["required_service_count"], 18)
+        self.assertEqual(services["link_count"], 40)
+        self.assertEqual(services["required_link_count"], 39)
+        self.assertEqual(len(services["services"]), 20)
+        self.assertEqual(len(services["links"]), 40)
+        self.assertEqual(services["dataset_schema"], "alphadev.service-connectivity/1")
+
+        measurements = {m["id"]: m for m in services["measurements"]}
+        self.assertEqual(measurements["service_connectivity_services"]["value"], 20)
+        self.assertEqual(measurements["service_connectivity_required_services"]["value"], 18)
+        self.assertEqual(measurements["service_connectivity_links"]["value"], 40)
+        self.assertEqual(measurements["service_connectivity_required_links"]["value"], 39)
+        self.assertEqual(measurements["service_connectivity_links_blocked"]["value"], 5)
+        self.assertEqual(measurements["service_connectivity_links_partial"]["value"], 14)
+        self.assertEqual(measurements["service_connectivity_links_pass"]["value"], 20)
+        self.assertEqual(measurements["service_connectivity_links_not_run"]["value"], 1)
+        self.assertEqual(measurements["service_connectivity_end_to_end_pass"]["value"], 0)
+        self.assertEqual(measurements["service_connectivity_services_ready"]["value"], 1)
+        self.assertEqual(measurements["service_connectivity_services_blocked"]["value"], 4)
+        self.assertEqual(measurements["service_connectivity_links"]["status"], "VALUE")
+
+        service_rows = {row["service_id"]: row for row in services["services"]}
+        link_rows = {row["id"]: row for row in services["links"]}
+        self.assertEqual(service_rows["temporal"]["runtime"]["readiness"], "DEGRADED")
+        self.assertEqual(service_rows["railway"]["runtime"]["readiness"], "BLOCKED")
+        self.assertEqual(service_rows["harness2"]["runtime"]["readiness"], "BLOCKED")
+        self.assertEqual(service_rows["agent-factory"]["runtime"]["readiness"], "BLOCKED")
+        self.assertEqual(service_rows["postgresql"]["runtime"]["readiness"], "BLOCKED")
+        self.assertEqual(service_rows["git"]["runtime"]["readiness"], "READY")
+        self.assertEqual(service_rows["x-plan"]["runtime"]["readiness"], "DEGRADED")
+        for row in services["services"]:
+            self.assertEqual(row["kind"], "service")
+            self.assertIn("provenance", row)
+            self.assertIn("drilldown", row)
+            for key in ("latency_p50_ms", "latency_p95_ms", "error_rate", "recovery_time_ms"):
+                self.assertIsNone(row["performance"][key], row["service_id"])
+            self.assertNotEqual(row["qualification"]["end_to_end"], "PASS", row["service_id"])
+
+        # Stale / wrong-SHA handling is explicit and preserves original statuses.
+        console_row = service_rows["console"]
+        self.assertEqual(console_row["provenance"]["candidate_match"], False)
+        self.assertEqual(console_row["provenance"]["freshness"]["status"], "STALE")
+        self.assertEqual(console_row["git_sha"], "5" * 40)
+        self.assertNotEqual(console_row["runtime"]["readiness"], "UNKNOWN")  # original derived readiness retained
+        self.assertTrue(any("STALE" in note for note in console_row["notes"]))
+        runtime_row = service_rows["temporal"]
+        self.assertEqual(runtime_row["provenance"]["freshness"]["status"], "STALE")
+        self.assertEqual(runtime_row["runtime"]["readiness"], "DEGRADED")
+        self.assertEqual(service_rows["git"]["provenance"]["candidate_match"], True)
+        self.assertEqual(service_rows["git"]["provenance"]["freshness"]["status"], "CURRENT")
+
+        temporal_link = link_rows["link:agent-factory->temporal"]
+        self.assertEqual(temporal_link["connectivity"], "BLOCKED")
+        self.assertEqual(temporal_link["owner"], "Owner/DevOps")
+        self.assertIn("0 pollers", temporal_link["reason"])
+        self.assertIn("python3 -m unittest tests.unit.test_service_topology", temporal_link["verification"]["ref"])
+        self.assertEqual(temporal_link["provenance"]["freshness"]["status"], "STALE")
+        harness_link = link_rows["link:platform->harness2"]
+        self.assertEqual(harness_link["connectivity"], "BLOCKED")
+        self.assertIn("SSH_TRANSPORT_UNAVAILABLE", harness_link["reason"])
+        pg_link = link_rows["link:governance->postgresql"]
+        self.assertEqual(pg_link["connectivity"], "BLOCKED")
+        self.assertIn("OWNER_DSN_AUTHORIZATION_REQUIRED", pg_link["reason"])
+        contract_link = link_rows["link:console->contracts"]
+        self.assertEqual(contract_link["connectivity"], "PASS")
+        self.assertIn("Release candidate BOM pins build dependency", contract_link["reason"])
+        self.assertEqual(contract_link["evidence_ref"], "release/integration-receipt.json#checks.dependency_graph")
+
+        # Source-file drill-down links resolve in the fixture repo and are allowlisted.
+        allowlist = ac._collect_source_allowlist(model, repo)
+        self.assertIn("docs/operations/RUNTIME_REGISTRY.md", allowlist)
+        self.assertIn("release/integration-receipt.json", allowlist)
+        checked = 0
+        for _path, ref in _all_refs(model):
+            if ref.get("kind") in ("source_file", "contract", "canon") and isinstance(ref.get("path"), str):
+                ref_path = ref["path"]
+                if ref_path.startswith("/") or ref_path == "(not provided)" or ":" in ref_path:
+                    continue
+                if ref_path and not ref_path.startswith("contracts/"):
+                    self.assertTrue((repo / ref_path).exists(), f"broken service source link {ref_path}")
+                    checked += 1
+            if ref.get("kind") == "source_file" and isinstance(ref.get("ref"), str):
+                ref_path = ref["ref"]
+                if ref_path.startswith("/") or ref_path == "(not provided)" or ":" in ref_path:
+                    continue
+                if ref_path and "*" not in ref_path:
+                    self.assertTrue((repo / ref_path).exists(), f"broken service source ref {ref_path}")
+                    checked += 1
+        self.assertGreater(checked, 0)
+        # No absolute path or secret values leak into the generated service block/measurements.
+        service_text = json.dumps(services, sort_keys=True)
+        self.assertNotIn(str(self.tmp), service_text)
+        self.assertNotIn("/Users/", service_text)
+        self.assertNotIn("/private/var/", service_text)
+        self.assertTrue(any("Service connectivity derived read-only" in note for note in model["notes"]))
+
+    def test_services_view_missing_evidence_not_pass_and_stale_rows_explicit(self) -> None:
+        schema = _load_schema()
+        repo, _head = self._make_service_fixture_repo()
+        shutil.rmtree(repo / "evidence")
+        (repo / "docs" / "operations" / "EVIDENCE_INDEX.json").unlink()
+        _git(repo, "add", "-A")
+        _git(repo, "commit", "-q", "-m", "fixture: remove evidence")
+        out = self.tmp / "service-model-missing-evidence.json"
+        result = _collect_cli(repo, "--no-validators", "--as-of", "2026-12-24T15:00:00Z", "--output", str(out))
+        self.assertEqual(result.returncode, 0, result.stderr)
+        model = json.loads(out.read_text(encoding="utf-8"))
+        self.assertEqual(_validate(model, schema, schema), [])
+        _assert_measurement_envelopes(self, model)
+        services = model["services"]
+        rows = {row["service_id"]: row for row in services["services"]}
+        links = {row["id"]: row for row in services["links"]}
+        self.assertEqual(rows["temporal"]["runtime"]["readiness"], "UNKNOWN")
+        self.assertEqual(rows["railway"]["runtime"]["readiness"], "UNKNOWN")
+        self.assertEqual(rows["harness2"]["runtime"]["readiness"], "UNKNOWN")
+        self.assertEqual(rows["postgresql"]["runtime"]["readiness"], "UNKNOWN")
+        self.assertEqual(rows["x-plan"]["runtime"]["readiness"], "UNKNOWN")
+        self.assertEqual(rows["harness2"]["qualification"]["live_integration"], "UNKNOWN")
+        for link_id in (
+            "link:agent-factory->temporal",
+            "link:agent-factory->railway",
+            "link:platform->harness2",
+            "link:governance->postgresql",
+            "link:platform->postgresql",
+            "link:x-plan->gitlab",
+        ):
+            link = links[link_id]
+            self.assertNotEqual(link["connectivity"], "PASS", link_id)
+            self.assertIn(link["connectivity"], ("UNKNOWN", "NOT_RUN"), link_id)
+            self.assertTrue(link["reason"])
+        self.assertEqual(rows["console"]["provenance"]["candidate_match"], False)
+        self.assertEqual(rows["console"]["provenance"]["freshness"]["status"], "STALE")
+        metrics = {m["id"]: m for m in services["measurements"]}
+        self.assertEqual(metrics["service_connectivity_links_blocked"]["value"], 0)
+        self.assertEqual(metrics["service_connectivity_end_to_end_pass"]["value"], 0)
+        self.assertTrue(any("EVIDENCE_INDEX.json missing/disabled" in note for note in services["notes"]))
+
+    def test_services_schema_and_frontend_static_contracts(self) -> None:
+        schema = _load_schema()
+        block = schema["$defs"]["services_block"]
+        self.assertEqual(block["type"], "object")
+        self.assertEqual(block["additionalProperties"], False)
+        for field in ("state", "dataset_schema", "service_count", "measurements", "services", "links", "provenance", "drilldown", "notes"):
+            self.assertIn(field, block["required"])
+        app_js = (CONSOLE_DIR / "app.js").read_text(encoding="utf-8")
+        index = (CONSOLE_DIR / "index.html").read_text(encoding="utf-8")
+        for needle in (
+            "renderServicesBlock",
+            "Service connectivity",
+            "Dependency links & executable verification",
+            "renderLinkDetail",
+            "latency_p50_ms",
+            "recovery_time_ms",
+            "WRONG_SHA",
+            "candidate_match",
+            "performanceText",
+            "Qualification statuses",
+        ):
+            self.assertIn(needle, app_js, needle)
+        # Four primary screens are preserved; no fifth nav entry.
+        self.assertEqual(index.count("data-screen="), 4)
+        for screen in ("overview", "code", "agents", "models"):
+            self.assertIn(f'data-screen="{screen}"', index)
+        for token in ("X2B", "4Prime", "Alpha-Wiki"):
+            self.assertNotIn(token, app_js, token)
+
+        # Invalid service block state/schema rejected by schema validator.
+        model = ac.build_view_model()
+        broken = copy.deepcopy(model)
+        broken["services"]["state"] = "SUPER_READY"
+        self.assertTrue(_validate(broken, schema, schema))
+        broken = copy.deepcopy(model)
+        del broken["services"]["provenance"]
+        self.assertTrue(_validate(broken, schema, schema))
+        broken = copy.deepcopy(model)
+        broken["services"]["service_count"] = -1
         self.assertTrue(_validate(broken, schema, schema))
 
 

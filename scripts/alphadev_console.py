@@ -51,6 +51,7 @@ ARCHITECTURE_SCHEMA = "alphadev.engineering-architecture/1"
 SOLID_SCHEMA = "alphadev.solid-engineering-receipt/v1"
 CANON_REGISTRY_SCHEMA = "alphadev.canon-registry/1"
 CANON_VALIDATION_SCHEMA = "alphadev.canon-registry-receipt/1"
+SERVICE_CONNECTIVITY_SCHEMA = "alphadev.service-connectivity/1"
 MAX_LOCAL_ARTIFACT_BYTES = 64 * 1024 * 1024
 LOCAL_SOURCE_PREFIX = "local-collector"
 
@@ -5344,6 +5345,443 @@ def _resolve_candidate_sha(telemetry_src: InputSource, explicit: str | None) -> 
     return None
 
 
+# ---------------------------------------------------------------------------
+# service connectivity view block (V7-A01)
+# ---------------------------------------------------------------------------
+
+
+def _service_topology_module():
+    """Import tools.service_topology from the console's repository root (read-only)."""
+    root = Path(__file__).resolve().parents[1]
+    if str(root) not in sys.path:
+        sys.path.insert(0, str(root))
+    from tools import service_topology
+
+    return service_topology
+
+
+def _doc_source_facts(doc: dict[str, Any]) -> tuple[list[str], list[str], list[str]]:
+    sources = doc.get("sources") if isinstance(doc.get("sources"), list) else []
+    repo_refs: list[str] = []
+    digests: list[str] = []
+    evidence_refs: list[str] = []
+    for source in sources:
+        if not isinstance(source, dict):
+            continue
+        ref = source.get("ref")
+        if isinstance(ref, str) and ref:
+            evidence_refs.append(ref)
+            if (
+                source.get("status") == "PRESENT"
+                and not ref.startswith("EVIDENCE_INDEX:")
+                and "*" not in ref
+                and ":" not in ref
+            ):
+                repo_refs.append(ref)
+        digest = source.get("sha256")
+        if isinstance(digest, str) and _SHA256_RE.match(digest):
+            digests.append(digest)
+    return _dedupe_sorted(repo_refs), _dedupe_sorted(digests), _dedupe_sorted(evidence_refs)
+
+
+def _drilldown_source_refs(doc: dict[str, Any]) -> list[dict[str, Any]]:
+    sources = doc.get("sources") if isinstance(doc.get("sources"), list) else []
+    refs: list[dict[str, Any]] = []
+    for source in sources:
+        if not isinstance(source, dict) or source.get("status") != "PRESENT":
+            continue
+        ref = source.get("ref")
+        if not isinstance(ref, str) or not ref or ref.startswith("EVIDENCE_INDEX:") or "*" in ref or ":" in ref:
+            continue
+        refs.append(
+            {
+                "kind": "source_file",
+                "ref": ref,
+                "path": ref,
+                "label": f"Derived source ({source.get('kind') or 'file'})",
+                "status": "PRESENT",
+            }
+        )
+        if len(refs) >= 6:
+            break
+    for ref in ("docs/operations/RUNTIME_REGISTRY.md", "architecture/module-boundaries.json", "contracts/service-connectivity.schema.json"):
+        if all(item.get("ref") != ref for item in refs):
+            # schema/config source reference; only attach a path when the document saw it present.
+            if any(isinstance(s, dict) and s.get("ref") == ref and s.get("status") == "PRESENT" for s in sources):
+                refs.append({"kind": "source_file", "ref": ref, "path": ref, "label": "Service connectivity source", "status": "PRESENT"})
+    return refs
+
+
+def _row_provenance(
+    ctx: _Ctx,
+    *,
+    observed_at: str | None,
+    source_sha: str,
+    candidate_match: bool | None,
+    evidence_refs: list[str],
+    source_paths: list[str],
+    digests: list[str],
+    stale_reason: str | None,
+) -> dict[str, Any]:
+    fresh = _local_freshness(
+        observed_at,
+        ctx.as_of,
+        ctx.max_age_seconds,
+        candidate_match=candidate_match,
+        reason=stale_reason,
+    )
+    return _provenance(
+        source_ids=[ctx.telemetry_src.source_id or f"{LOCAL_SOURCE_PREFIX}:services", "tools.service_topology"],
+        source_paths=source_paths,
+        evidence_refs=evidence_refs,
+        source_shas=[source_sha if _SHA40_RE.match(source_sha or "") else "UNKNOWN"],
+        candidate_shas=[ctx.candidate_sha or "UNKNOWN"],
+        observed_at=observed_at,
+        freshness=fresh,
+        content_digests=digests,
+        candidate_match=candidate_match,
+        stale=fresh.get("status") == "STALE",
+    )
+
+
+def _build_services(ctx: _Ctx) -> dict[str, Any]:
+    doc = ctx.local.get("service_connectivity") if isinstance(ctx.local, dict) else None
+    if not isinstance(doc, dict):
+        fresh = _empty_freshness(status="UNKNOWN", observed_at=None, max_age_seconds=ctx.max_age_seconds, reason="service connectivity not collected")
+        prov = _provenance(
+            source_ids=[ctx.telemetry_src.source_id or f"{LOCAL_SOURCE_PREFIX}:services", "tools.service_topology"],
+            source_paths=["docs/operations/RUNTIME_REGISTRY.md"],
+            evidence_refs=["docs/operations/RUNTIME_REGISTRY.md#services-and-endpoints", "contracts/service-connectivity.schema.json"],
+            source_shas=[ctx.candidate_sha or "UNKNOWN"],
+            candidate_shas=[ctx.candidate_sha or "UNKNOWN"],
+            observed_at=None,
+            freshness=fresh,
+            content_digests=[],
+            candidate_match=None,
+            stale=False,
+        )
+        dd_refs = [
+            {"kind": "source_file", "ref": "docs/operations/RUNTIME_REGISTRY.md", "path": "docs/operations/RUNTIME_REGISTRY.md", "label": "Runtime Registry", "status": "REFERENCED"},
+            {"kind": "contract", "ref": "service-connectivity", "contract_id": "alphadev.service-connectivity/1", "label": "Service connectivity contract", "status": "DEFINED"},
+        ]
+        # Do not expose missing repo paths as source links; keep only contract ref without path.
+        dd_refs = [dd_refs[1]]
+        dd = _drilldown("Service connectivity not supplied to this console view (run collect-local or provide --service-connectivity).", dd_refs)
+        reason = "Service connectivity data not collected/supplied; counts and statuses remain NOT_RUN, never zero/PASS."
+        missing_measurement = _measurement(
+            "service_connectivity_services",
+            "Services observed",
+            None,
+            "services",
+            "NOT_RUN",
+            prov,
+            dd,
+            [reason],
+            display="NOT_RUN",
+        )
+        return {
+            "state": "NOT_RUN",
+            "dataset_schema": SERVICE_CONNECTIVITY_SCHEMA,
+            "observed_at": None,
+            "service_count": None,
+            "required_service_count": None,
+            "link_count": None,
+            "required_link_count": None,
+            "measurements": [missing_measurement],
+            "services": [],
+            "links": [],
+            "provenance": prov,
+            "drilldown": dd,
+            "notes": [reason],
+        }
+
+    validation_errors: list[str] = []
+    if doc.get("schema") != SERVICE_CONNECTIVITY_SCHEMA:
+        validation_errors.append(f"Unsupported service connectivity schema {doc.get('schema')!r}; expected {SERVICE_CONNECTIVITY_SCHEMA!r}.")
+    else:
+        try:
+            validation_errors = _service_topology_module().validate_service_connectivity(doc)
+        except Exception as exc:  # pragma: no cover - defensive
+            validation_errors = [_sanitize(f"service connectivity validation failed: {exc}", 240)]
+
+    observed_at = _normalize_ts(doc.get("observed_at"))
+    repo_refs, doc_digests, all_source_refs = _doc_source_facts(doc)
+    base_dd_refs = _drilldown_source_refs(doc)
+    safe_source_paths = repo_refs or ["docs/operations/RUNTIME_REGISTRY.md"]
+    doc_candidate_sha = _sha_or_unknown(doc.get("candidate_sha"))
+    doc_candidate_match = doc_candidate_sha == ctx.candidate_sha if doc_candidate_sha != "UNKNOWN" and ctx.candidate_sha else None
+    doc_stale_reason = "service connectivity evidence snapshot is older/different from current candidate" if doc_candidate_match is False else None
+
+    service_rows: list[dict[str, Any]] = []
+    link_rows: list[dict[str, Any]] = []
+    raw_services = [s for s in (doc.get("services") or []) if isinstance(s, dict)]
+    for service in sorted(raw_services, key=lambda item: str(item.get("id") or "")):
+        sid = str(service.get("id") or "UNKNOWN")
+        service_prov = service.get("provenance") if isinstance(service.get("provenance"), dict) else {}
+        git_sha = _sha_or_unknown(service.get("git_sha"))
+        bound_candidate_match = service_prov.get("candidate_match")
+        candidate_match = bound_candidate_match if isinstance(bound_candidate_match, bool) else None
+        source_sha = git_sha if git_sha != "UNKNOWN" else _sha_or_unknown(service_prov.get("bound_sha"))
+        runtime_info = service.get("runtime") if isinstance(service.get("runtime"), dict) else {}
+        qualification = service.get("qualification") if isinstance(service.get("qualification"), dict) else {}
+        performance = service.get("performance") if isinstance(service.get("performance"), dict) else {}
+        dependencies = [d for d in (service.get("dependencies") or []) if isinstance(d, dict)]
+        readiness = runtime_info.get("readiness") if isinstance(runtime_info.get("readiness"), str) else "UNKNOWN"
+        required_dep_blocked = any(
+            d.get("required") is True and d.get("connectivity") in ("BLOCKED", "FAIL") for d in dependencies
+        )
+        required_dep_partial = any(
+            d.get("required") is True and d.get("connectivity") in ("PARTIAL", "NOT_RUN", "UNKNOWN") for d in dependencies
+        )
+        if readiness == "BLOCKED" or required_dep_blocked:
+            overall = "BLOCKED"
+        elif readiness in ("DEGRADED", "UNKNOWN", "NOT_RUN") or required_dep_partial:
+            overall = "PARTIAL"
+        else:
+            overall = "OK"
+        evidence_refs = _dedupe_sorted([str(x) for x in (service.get("evidence_refs") or []) if isinstance(x, str)])
+        source_refs = _dedupe_sorted([str(x) for x in (service.get("source_refs") or []) if isinstance(x, str)])
+        observed = _normalize_ts(service_prov.get("observed_at")) or observed_at
+        prov = _row_provenance(
+            ctx,
+            observed_at=observed,
+            source_sha=source_sha,
+            candidate_match=candidate_match,
+            evidence_refs=evidence_refs + source_refs,
+            source_paths=safe_source_paths,
+            digests=doc_digests,
+            stale_reason=service_prov.get("reason") if isinstance(service_prov.get("reason"), str) else doc_stale_reason,
+        )
+        dd_refs: list[dict[str, Any]] = [{"kind": "record", "ref": f"service:{sid}", "label": f"{service.get('name') or sid}", "status": overall}]
+        dd_refs.extend(base_dd_refs[:3])
+        for ev in evidence_refs[:6]:
+            dd_refs.append({"kind": "evidence", "ref": ev, "evidence_ref": ev, "status": "REFERENCED"})
+        summary = (
+            f"Service {sid} ({service.get('component') or 'UNKNOWN'}): required={service.get('required')}, "
+            f"runtime readiness={readiness}, health={runtime_info.get('health') or 'UNKNOWN'}, "
+            f"qualification static={qualification.get('static') or 'UNKNOWN'} local={qualification.get('local_integration') or 'UNKNOWN'} "
+            f"live={qualification.get('live_integration') or 'UNKNOWN'} e2e={qualification.get('end_to_end') or 'UNKNOWN'}."
+        )
+        notes: list[str] = [str(n) for n in (service.get("notes") or []) if isinstance(n, str)]
+        if prov.get("freshness", {}).get("status") == "STALE":
+            notes.append("Service provenance is STALE/wrong-SHA relative to current candidate; original statuses are preserved but not current-HEAD credit.")
+        if not any(k in performance for k in ("latency_p50_ms", "latency_p95_ms", "error_rate", "recovery_time_ms")):
+            notes.append("Performance metrics not supplied; latency/error/recovery remain null/UNKNOWN.")
+        service_rows.append(
+            {
+                "id": f"service:{sid}",
+                "kind": "service",
+                "status": overall,
+                "service_id": sid,
+                "name": str(service.get("name") or sid),
+                "description": service.get("description"),
+                "component": str(service.get("component") or "UNKNOWN"),
+                "required": service.get("required") is True,
+                "repository_ref": service.get("repository_ref"),
+                "git_sha": git_sha,
+                "artifact_digest": service.get("artifact_digest"),
+                "release_component": service.get("release_component"),
+                "bounded_context": service.get("bounded_context"),
+                "contracts": service.get("contracts") if isinstance(service.get("contracts"), dict) else {"provided": [], "consumed": []},
+                "runtime": runtime_info,
+                "performance": performance,
+                "qualification": qualification,
+                "dependency_count": len(dependencies),
+                "required_dependency_count": sum(1 for d in dependencies if d.get("required") is True),
+                "dependencies": dependencies,
+                "evidence_refs": evidence_refs,
+                "source_refs": source_refs,
+                "provenance": prov,
+                "drilldown": _drilldown(summary, dd_refs),
+                "notes": _dedupe_sorted(notes),
+            }
+        )
+
+        for dep in dependencies:
+            target = str(dep.get("service_id") or "UNKNOWN")
+            connectivity = str(dep.get("connectivity") or "UNKNOWN")
+            verification = dep.get("verification") if isinstance(dep.get("verification"), dict) else {}
+            dep_evidence = _dedupe_sorted(
+                [str(x) for x in ([dep.get("evidence_ref")] + list(dep.get("evidence_refs") or [])) if isinstance(x, str) and x]
+            )
+            dep_prov = _provenance(
+                source_ids=[ctx.telemetry_src.source_id or f"{LOCAL_SOURCE_PREFIX}:services", "tools.service_topology"],
+                source_paths=safe_source_paths,
+                evidence_refs=dep_evidence,
+                source_shas=[source_sha],
+                candidate_shas=[ctx.candidate_sha or "UNKNOWN"],
+                observed_at=_normalize_ts(dep.get("observed_at")) or observed,
+                freshness=_local_freshness(
+                    _normalize_ts(dep.get("observed_at")) or observed,
+                    ctx.as_of,
+                    ctx.max_age_seconds,
+                    candidate_match=candidate_match,
+                ),
+                content_digests=doc_digests,
+                candidate_match=candidate_match,
+                stale=False,
+            )
+            dep_dd_refs: list[dict[str, Any]] = [
+                {"kind": "record", "ref": f"service_link:{sid}->{target}", "label": f"{sid} -> {target}", "status": connectivity}
+            ]
+            dep_dd_refs.extend(base_dd_refs[:2])
+            for ev in dep_evidence[:6]:
+                dep_dd_refs.append({"kind": "evidence", "ref": ev, "evidence_ref": ev, "status": "REFERENCED"})
+            if isinstance(verification.get("ref"), str) and verification.get("ref"):
+                dep_dd_refs.append({"kind": "rule", "ref": verification["ref"], "rule": "local_test", "label": "Executable link check", "status": verification.get("status")})
+            link_reason = str(dep.get("reason") or verification.get("reason") or "No reason recorded.")
+            link_rows.append(
+                {
+                    "id": f"link:{sid}->{target}",
+                    "kind": "service_link",
+                    "status": connectivity,
+                    "service_id": sid,
+                    "dependency_service_id": target,
+                    "required": dep.get("required") is True,
+                    "link_kind": dep.get("kind") or "operational",
+                    "connectivity": connectivity,
+                    "evidence_ref": dep.get("evidence_ref") or "",
+                    "evidence_refs": dep_evidence,
+                    "observed_at": _normalize_ts(dep.get("observed_at")),
+                    "reason": link_reason,
+                    "owner": dep.get("owner"),
+                    "verification": verification,
+                    "provenance": dep_prov,
+                    "drilldown": _drilldown(
+                        f"Link {sid} -> {target} ({dep.get('kind') or 'operational'}, required={dep.get('required')}): connectivity={connectivity}; {link_reason}",
+                        dep_dd_refs,
+                    ),
+                    "notes": [f"Verification {verification.get('kind') or 'none'}: {verification.get('ref') or 'no executable ref'}; status={verification.get('status') or 'UNKNOWN'}."],
+                }
+            )
+
+    # Dataset-level provenance and summary measurements.
+    doc_prov = _row_provenance(
+        ctx,
+        observed_at=observed_at,
+        source_sha=doc_candidate_sha,
+        candidate_match=doc_candidate_match,
+        evidence_refs=all_source_refs,
+        source_paths=safe_source_paths,
+        digests=doc_digests,
+        stale_reason=doc_stale_reason,
+    )
+    base_dd = _drilldown(
+        f"Service connectivity document derived at {observed_at or 'UNKNOWN'}; {len(service_rows)} service(s), {len(link_rows)} dependency link(s).",
+        ([{"kind": "record", "ref": "service-connectivity:document", "label": "Derived service connectivity", "status": "INVALID" if validation_errors else "PRESENT"}] + base_dd_refs)[:8],
+    )
+    counts = {
+        "services_total": len(service_rows),
+        "required_services_total": sum(1 for row in service_rows if row.get("required") is True),
+        "links_total": len(link_rows),
+        "required_links_total": sum(1 for row in link_rows if row.get("required") is True),
+    }
+    connectivity_counts = {status: 0 for status in ("PASS", "PARTIAL", "BLOCKED", "NOT_RUN", "UNKNOWN", "FAIL")}
+    for link in link_rows:
+        value = str(link.get("connectivity") or "UNKNOWN")
+        if value in connectivity_counts:
+            connectivity_counts[value] += 1
+    readiness_counts = {status: 0 for status in ("READY", "DEGRADED", "BLOCKED", "UNKNOWN", "NOT_RUN")}
+    for row in service_rows:
+        value = str(row.get("runtime", {}).get("readiness") or "UNKNOWN")
+        if value in readiness_counts:
+            readiness_counts[value] += 1
+    e2e_pass = sum(1 for row in service_rows if row.get("qualification", {}).get("end_to_end") == "PASS")
+    measurements: list[dict[str, Any]] = []
+
+    def add_count(mid: str, label: str, value: int, unit: str, note: str | None = None) -> None:
+        measurements.append(
+            _measurement(
+                mid,
+                label,
+                value,
+                unit,
+                "VALUE",
+                doc_prov,
+                base_dd,
+                [note] if note else [],
+                display=f"{value} {unit}",
+            )
+        )
+
+    add_count("service_connectivity_services", "Services observed", counts["services_total"], "services")
+    add_count("service_connectivity_required_services", "Required services", counts["required_services_total"], "services")
+    add_count("service_connectivity_links", "Dependency links", counts["links_total"], "links")
+    add_count("service_connectivity_required_links", "Required dependency links", counts["required_links_total"], "links")
+    for status in ("PASS", "PARTIAL", "BLOCKED", "NOT_RUN", "UNKNOWN", "FAIL"):
+        add_count(
+            f"service_connectivity_links_{status.lower()}",
+            f"Links {status}",
+            connectivity_counts[status],
+            "links",
+            "PASS is scoped to cited local/release pin or read-only probe evidence; not live E2E.",
+        )
+    for status in ("READY", "DEGRADED", "BLOCKED", "UNKNOWN", "NOT_RUN"):
+        add_count(f"service_connectivity_services_{status.lower()}", f"Services {status}", readiness_counts[status], "services")
+    add_count(
+        "service_connectivity_end_to_end_pass",
+        "Services end-to-end PASS",
+        e2e_pass,
+        "services",
+        "No service is claimed end-to-end PASS from local evidence unless explicitly recorded; zero here means no e2e PASS recorded.",
+    )
+
+    if validation_errors:
+        state = "INVALID"
+    elif not service_rows:
+        state = "UNKNOWN"
+    else:
+        required_service_bad = any(
+            row.get("required") is True and row.get("runtime", {}).get("readiness") not in ("READY", "DEGRADED")
+            for row in service_rows
+        )
+        required_link_bad = any(
+            link.get("required") is True and link.get("connectivity") not in ("PASS", "PARTIAL") for link in link_rows
+        )
+        all_stale = bool(service_rows) and all(
+            (row.get("provenance") or {}).get("freshness", {}).get("status") == "STALE" for row in service_rows
+        )
+        if required_service_bad or required_link_bad:
+            state = "PARTIAL"
+        elif all_stale:
+            state = "STALE"
+        elif all(
+            row.get("required") is not True or row.get("runtime", {}).get("readiness") == "READY"
+            for row in service_rows
+        ) and all(link.get("connectivity") == "PASS" for link in link_rows if link.get("required") is True):
+            state = "OK"
+        else:
+            state = "PARTIAL"
+
+    notes = [
+        "Service connectivity records are derived read-only from Runtime Registry, architecture ownership, contracts, release evidence and sanitized evidence receipts; no manual duplicate registry and no live API/DB/Railway/Temporal calls were performed by this view.",
+        "Dependency PASS is scoped to cited local contract/release pin or local read-only probe evidence; live end-to-end runtime remains NOT_RUN/BLOCKED where recorded.",
+        "Performance metrics stay null where no real latency/error/recovery measurement exists; UNKNOWN/NOT_RUN are never displayed as zero or PASS.",
+        "Stale/wrong-SHA service/link rows preserve original statuses in notes but carry STALE freshness and candidate_match=false (not current-HEAD credit).",
+    ]
+    for note in doc.get("notes") or []:
+        if isinstance(note, str) and note.strip():
+            notes.append(_sanitize(note, 400))
+    if validation_errors:
+        notes.append("Service connectivity validation errors: " + "; ".join(validation_errors[:6]))
+        state = "INVALID"
+    return {
+        "state": state,
+        "dataset_schema": str(doc.get("schema") or SERVICE_CONNECTIVITY_SCHEMA),
+        "observed_at": observed_at,
+        "service_count": counts["services_total"],
+        "required_service_count": counts["required_services_total"],
+        "link_count": counts["links_total"],
+        "required_link_count": counts["required_links_total"],
+        "measurements": measurements,
+        "services": service_rows,
+        "links": link_rows,
+        "provenance": doc_prov,
+        "drilldown": base_dd,
+        "notes": _dedupe_sorted(notes),
+    }
+
+
 def _assemble_view_model(
     *,
     telemetry_src: InputSource,
@@ -5399,6 +5837,7 @@ def _assemble_view_model(
     code = _build_code(ctx, overview["governance"], coverage)
     agents = _build_agents(ctx)
     models = _build_models(ctx, quality)
+    services = _build_services(ctx)
     filters = _build_filters(ctx)
     # Navigation states.
     navigation = [
@@ -5443,6 +5882,7 @@ def _assemble_view_model(
         "code": code,
         "agents": agents,
         "models": models,
+        "services": services,
         "notes": _build_notes(ctx, quality["state"]),
     }
     _demote_stale_measurements(view_model)
@@ -5544,6 +5984,7 @@ def validate_view_model(model: Any) -> list[str]:
         "code",
         "agents",
         "models",
+        "services",
         "notes",
     ):
         if key not in model:
@@ -5562,7 +6003,7 @@ def validate_view_model(model: Any) -> list[str]:
         for item in nav:
             if item.get("state") not in SCREEN_STATES:
                 errors.append(f"invalid navigation state for {item.get('id')}")
-    for key in ("quality", "overview", "code", "agents", "models"):
+    for key in ("quality", "overview", "code", "agents", "models", "services"):
         block = model.get(key)
         if not isinstance(block, dict):
             errors.append(f"{key} must be an object")
@@ -7888,6 +8329,28 @@ def _collect_local_view_model(args: argparse.Namespace) -> dict[str, Any]:
                 display="UNKNOWN",
             )
         )
+    # service connectivity (V7-A01 derived read-only from existing sources/evidence)
+    service_connectivity: dict[str, Any] | None = None
+    if reference_as_of:
+        try:
+            service_module = _service_topology_module()
+            service_connectivity = service_module.collect_service_connectivity(
+                repo_root,
+                observed_at=reference_as_of,
+                max_age_seconds=max_age,
+                use_evidence_index=not getattr(args, "no_evidence_index", False),
+            )
+            service_count = len(service_connectivity.get("services") or [])
+            link_count = service_connectivity.get("summary", {}).get("links_total", "UNKNOWN")
+            notes.append(
+                f"Service connectivity derived read-only from Runtime Registry/contracts/release/evidence: {service_count} service(s), {link_count} link(s); live runtime/E2E remains NOT_RUN/BLOCKED where evidence records blockers."
+            )
+        except Exception as exc:
+            service_connectivity = None
+            notes.append(f"Service connectivity collection failed read-only: {_sanitize(exc, 240)}; service block remains UNKNOWN/NOT_RUN.")
+    else:
+        notes.append("Service connectivity not collected: no deterministic reference observed_at available.")
+
     # local notes
     notes.append(
         f"Local read-only collector snapshot: repository {repo_id} at HEAD {head_sha} (branch={git.get('branch') or 'UNKNOWN'}, dirty={dirty}); "
@@ -8232,6 +8695,7 @@ def _collect_local_view_model(args: argparse.Namespace) -> dict[str, Any]:
         "acceptance_records": acceptance_records,
         "acceptance_measurements": acceptance_measurements,
         "blocker_items": blocker_items,
+        "service_connectivity": service_connectivity,
         "repository_stale": current_fresh.get("status") == "STALE",
     }
     default_label = f"REAL LOCAL REPOSITORY SNAPSHOT {repo_id}@{head_sha[:12] if candidate_sha else 'UNKNOWN'} ({'dirty worktree' if dirty else 'clean'}) — read-only local evidence; live APIs NOT queried"

@@ -1,0 +1,10 @@
+{
+  "$id": "https://alpha-wiki.local/contracts/xplan-sync.schema.json",
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "Fixture xplan-sync.schema.json",
+  "x-schema-ids": [
+    "alphadev.xplan-reconciliation/1",
+    "alphadev.xplan-native-binding/1",
+    "alphadev.agent-context-binding/1"
+  ]
+}

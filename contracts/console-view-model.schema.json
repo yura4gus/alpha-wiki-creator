@@ -19,6 +19,7 @@
     "code",
     "agents",
     "models",
+    "services",
     "notes"
   ],
   "properties": {
@@ -43,6 +44,7 @@
     "code": { "$ref": "#/$defs/code_block" },
     "agents": { "$ref": "#/$defs/agents_block" },
     "models": { "$ref": "#/$defs/models_block" },
+    "services": { "$ref": "#/$defs/services_block" },
     "notes": {
       "type": "array",
       "items": { "type": "string" }
@@ -633,6 +635,40 @@
         "total_profiles": { "type": "integer", "minimum": 0 },
         "comparisons": { "type": "array", "items": { "$ref": "#/$defs/entity_row" } },
         "quality": { "$ref": "#/$defs/quality_block" },
+        "provenance": { "$ref": "#/$defs/provenance" },
+        "drilldown": { "$ref": "#/$defs/drilldown" },
+        "notes": { "type": "array", "items": { "type": "string" } }
+      }
+    },
+    "services_block": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "state",
+        "dataset_schema",
+        "observed_at",
+        "service_count",
+        "required_service_count",
+        "link_count",
+        "required_link_count",
+        "measurements",
+        "services",
+        "links",
+        "provenance",
+        "drilldown",
+        "notes"
+      ],
+      "properties": {
+        "state": { "$ref": "#/$defs/screen_state" },
+        "dataset_schema": { "type": "string", "minLength": 1, "maxLength": 100 },
+        "observed_at": { "$ref": "#/$defs/timestamp_or_null" },
+        "service_count": { "type": ["integer", "null"], "minimum": 0 },
+        "required_service_count": { "type": ["integer", "null"], "minimum": 0 },
+        "link_count": { "type": ["integer", "null"], "minimum": 0 },
+        "required_link_count": { "type": ["integer", "null"], "minimum": 0 },
+        "measurements": { "$ref": "#/$defs/measurement_list" },
+        "services": { "type": "array", "items": { "$ref": "#/$defs/entity_row" } },
+        "links": { "type": "array", "items": { "$ref": "#/$defs/entity_row" } },
         "provenance": { "$ref": "#/$defs/provenance" },
         "drilldown": { "$ref": "#/$defs/drilldown" },
         "notes": { "type": "array", "items": { "type": "string" } }

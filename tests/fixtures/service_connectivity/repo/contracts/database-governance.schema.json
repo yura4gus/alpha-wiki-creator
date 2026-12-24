@@ -1,0 +1,9 @@
+{
+  "$id": "https://alpha-wiki.local/contracts/database-governance.schema.json",
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "Fixture database-governance.schema.json",
+  "x-schema-ids": [
+    "alphadev.database-governance/1",
+    "alphadev.postgres-catalog/1"
+  ]
+}

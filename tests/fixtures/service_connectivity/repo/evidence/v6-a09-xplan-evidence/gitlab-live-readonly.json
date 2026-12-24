@@ -1,0 +1,14 @@
+{
+  "checked_at_utc": "2026-12-24T11:17:40Z",
+  "probes": {
+    "mr449": {
+      "draft": true,
+      "returncode": 0,
+      "state": "opened"
+    },
+    "x2b_open_issues": {
+      "count": 10,
+      "returncode": 0
+    }
+  }
+}

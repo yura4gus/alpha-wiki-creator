@@ -9,7 +9,7 @@
   var SCREEN_META = {
     overview: {
       label: "Overview",
-      subtitle: "Projects, engineering quality & health, agent execution, acceptance, blockers, coverage and governance summary."
+      subtitle: "Projects, engineering quality & health, service connectivity, agent execution, acceptance, blockers, coverage and governance summary."
     },
     code: {
       label: "Code",
@@ -184,10 +184,10 @@
 
   function statusTone(status) {
     var value = String(status || "UNKNOWN").toUpperCase();
-    if (value === "OK" || value === "VALUE" || value === "PASS" || value === "CURRENT" || value === "VERIFIED" || value === "PRESENT" || value === "ACCEPT" || value === "COMPARABLE" || value === "DECLARED" || value === "CLEAN" || value === "SUFFICIENT_EVIDENCE") {
+    if (value === "OK" || value === "VALUE" || value === "PASS" || value === "CURRENT" || value === "VERIFIED" || value === "PRESENT" || value === "ACCEPT" || value === "COMPARABLE" || value === "DECLARED" || value === "CLEAN" || value === "SUFFICIENT_EVIDENCE" || value === "READY") {
       return "ok";
     }
-    if (value === "PARTIAL" || value === "STALE" || value === "BLOCKED" || value === "NOT_RUN" || value === "NOT_APPLICABLE" || value === "HISTORICAL" || value === "INSUFFICIENT_EVIDENCE" || value === "REWORK" || value === "REVIEW_REQUIRED" || value === "BASELINED") {
+    if (value === "PARTIAL" || value === "STALE" || value === "BLOCKED" || value === "NOT_RUN" || value === "NOT_APPLICABLE" || value === "HISTORICAL" || value === "INSUFFICIENT_EVIDENCE" || value === "REWORK" || value === "REVIEW_REQUIRED" || value === "BASELINED" || value === "DEGRADED" || value === "WRONG_SHA") {
       return "warn";
     }
     if (value === "FAIL" || value === "INVALID" || value === "REJECT" || value === "ERROR" || value === "MISMATCH" || value === "NOT_QUALIFIED" || value === "MISSING" || value === "DIRTY" || value === "ERROR_EXIT") {
@@ -1087,6 +1087,215 @@
   // screens
   // ---------------------------------------------------------------------
 
+  function qualificationLine(qualification) {
+    var q = qualification && typeof qualification === "object" ? qualification : {};
+    return el("span", { class: "cell-stack" }, [
+      el("span", { class: "small", text: "static: " + (q.static || "UNKNOWN") }),
+      el("span", { class: "small", text: "local: " + (q.local_integration || "UNKNOWN") }),
+      el("span", { class: "small", text: "live: " + (q.live_integration || "UNKNOWN") }),
+      el("span", { class: "small", text: "e2e: " + (q.end_to_end || "UNKNOWN") })
+    ]);
+  }
+
+  function performanceText(value) {
+    return value === null || value === undefined ? "UNKNOWN (no measurement)" : String(value);
+  }
+
+  function renderServiceDetail(row) {
+    var extras = [];
+    extras.push(extraSection("Service identity", [kvList([
+      ["Service ID", row.service_id || row.id],
+      ["Name", row.name || "UNKNOWN"],
+      ["Component", row.component || "UNKNOWN"],
+      ["Required", row.required === true ? "yes" : row.required === false ? "no" : "UNKNOWN"],
+      ["Overall status", row.status || "UNKNOWN"],
+      ["Description", row.description || "UNKNOWN"],
+      ["Repository ref", row.repository_ref || "UNKNOWN"],
+      ["Git SHA", row.git_sha || "UNKNOWN"],
+      ["Artifact digest", row.artifact_digest || "UNKNOWN"],
+      ["Release component", row.release_component || "UNKNOWN"],
+      ["Bounded context", row.bounded_context || "UNKNOWN"]
+    ])]));
+    var rt = row.runtime && typeof row.runtime === "object" ? row.runtime : {};
+    extras.push(extraSection("Runtime health / readiness", [kvList([
+      ["Readiness", badge(rt.readiness || "UNKNOWN")],
+      ["Health", rt.health || "UNKNOWN"],
+      ["Observed at", rt.observed_at || "UNKNOWN"],
+      ["Evidence ref", rt.evidence_ref || "UNKNOWN"],
+      ["Reason", rt.reason || "UNKNOWN"]
+    ])]));
+    var perf = row.performance && typeof row.performance === "object" ? row.performance : {};
+    extras.push(extraSection("Performance (null unless real measurement exists)", [kvList([
+      ["Measurement status", perf.measurement_status || "UNKNOWN"],
+      ["Latency p50 (ms)", performanceText(perf.latency_p50_ms)],
+      ["Latency p95 (ms)", performanceText(perf.latency_p95_ms)],
+      ["Error rate", performanceText(perf.error_rate)],
+      ["Recovery time (ms)", performanceText(perf.recovery_time_ms)],
+      ["Reason", perf.reason || "UNKNOWN"]
+    ])]));
+    extras.push(extraSection("Qualification statuses", [
+      kvList([
+        ["Static", badge((row.qualification && row.qualification.static) || "UNKNOWN")],
+        ["Local integration", badge((row.qualification && row.qualification.local_integration) || "UNKNOWN")],
+        ["Live integration", badge((row.qualification && row.qualification.live_integration) || "UNKNOWN")],
+        ["End-to-end", badge((row.qualification && row.qualification.end_to_end) || "UNKNOWN")]
+      ])
+    ]));
+    var contracts = row.contracts && typeof row.contracts === "object" ? row.contracts : {};
+    extras.push(extraSection("Contracts", [kvList([
+      ["Provided", pillList(contracts.provided, "none recorded")],
+      ["Consumed", pillList(contracts.consumed, "none recorded")]
+    ])]));
+    var deps = Array.isArray(row.dependencies) ? row.dependencies : [];
+    extras.push(extraSection("Dependencies (progressive detail)", [
+      deps.length === 0
+        ? el("p", { class: "small muted", text: "No dependency links recorded for this service." })
+        : dataTable([
+            { label: "Dependency", render: function (dep) { return el("code", { text: dep.service_id || "UNKNOWN" }); } },
+            { label: "Required", render: function (dep) { return dep.required === true ? "required" : "optional"; } },
+            { label: "Kind / connectivity", render: function (dep) { return (dep.kind || "UNKNOWN") + " · " + (dep.connectivity || "UNKNOWN"); } },
+            { label: "Reason", render: function (dep) { return dep.reason || "UNKNOWN"; } },
+            { label: "Evidence", render: function (dep) { return el("code", { text: dep.evidence_ref || "UNKNOWN" }); } }
+          ], deps, { caption: "Service dependencies", emptyLabel: "No dependencies recorded.", state: row.status || "UNKNOWN" })
+    ]));
+    extras.push(extraSection("Trace references", [kvList([
+      ["Source refs", pillList(row.source_refs, "UNKNOWN")],
+      ["Evidence refs", pillList(row.evidence_refs, "UNKNOWN")]
+    ])]));
+    return extras;
+  }
+
+  function renderLinkDetail(row) {
+    var verification = row.verification && typeof row.verification === "object" ? row.verification : {};
+    return [extraSection("Dependency link detail", [kvList([
+      ["Service", row.service_id || "UNKNOWN"],
+      ["Dependency", row.dependency_service_id || "UNKNOWN"],
+      ["Required", row.required === true ? "yes" : "optional"],
+      ["Link kind", row.link_kind || "UNKNOWN"],
+      ["Connectivity", badge(row.connectivity || "UNKNOWN")],
+      ["Evidence ref", row.evidence_ref || "UNKNOWN"],
+      ["Observed at", row.observed_at || "UNKNOWN"],
+      ["Owner", row.owner || "UNKNOWN"],
+      ["Reason", row.reason || "UNKNOWN"],
+      ["Verification kind", verification.kind || "none"],
+      ["Verification status", badge(verification.status || "UNKNOWN")],
+      ["Verification ref", verification.ref || "none"],
+      ["Verification reason", verification.reason || "UNKNOWN"],
+      ["Verification owner", verification.owner || "UNKNOWN"],
+      ["Evidence refs", pillList(row.evidence_refs, "none recorded")]
+    ])])];
+  }
+
+  function renderServicesBlock(services) {
+    var svc = services && typeof services === "object" ? services : {};
+    var state = svc.state || "UNKNOWN";
+    var rows = Array.isArray(svc.services) ? svc.services : [];
+    var links = Array.isArray(svc.links) ? svc.links : [];
+    var children = [];
+    children.push(el("p", {
+      class: "small muted",
+      text: "Derived read-only from Runtime Registry, architecture ownership, contracts, release evidence and sanitized receipts. Link PASS is scoped to local/release/read-only evidence; live E2E stays NOT_RUN/BLOCKED where recorded; performance remains null/UNKNOWN unless measured."
+    }));
+    children.push(metricsGrid(svc.measurements, "Service connectivity measurements", state));
+    var serviceTable = rows.length === 0
+      ? emptyState("No service rows supplied (" + state + ").", state)
+      : dataTable([
+          { label: "Service", render: function (row) {
+              return el("span", { class: "cell-stack" }, [
+                el("code", { text: row.service_id || row.id }),
+                el("span", { class: "small muted", text: row.name || "UNKNOWN" })
+              ]);
+            } },
+          { label: "Component / required", render: function (row) {
+              return el("span", { class: "cell-stack" }, [
+                el("span", { class: "small", text: row.component || "UNKNOWN" }),
+                el("span", { class: "small muted", text: row.required === true ? "required" : "optional" })
+              ]);
+            } },
+          { label: "Runtime readiness", render: function (row) {
+              var rt = row.runtime && typeof row.runtime === "object" ? row.runtime : {};
+              return el("span", { class: "cell-stack" }, [badge(rt.readiness || "UNKNOWN"), el("span", { class: "small muted", text: rt.health || "UNKNOWN" })]);
+            } },
+          { label: "Qualification", render: function (row) { return qualificationLine(row.qualification); } },
+          { label: "Git SHA / artifact", render: function (row) {
+              return el("span", { class: "cell-stack" }, [
+                el("code", { text: String(row.git_sha || "UNKNOWN").slice(0, 16) }),
+                el("span", { class: "small muted", text: row.artifact_digest ? String(row.artifact_digest).slice(0, 22) + "…" : "artifact UNKNOWN" })
+              ]);
+            } },
+          { label: "Performance", render: function (row) {
+              var perf = row.performance && typeof row.performance === "object" ? row.performance : {};
+              var latency = perf.latency_p50_ms === null || perf.latency_p50_ms === undefined ? "latency UNKNOWN" : "p50 " + String(perf.latency_p50_ms) + "ms";
+              var errors = perf.error_rate === null || perf.error_rate === undefined ? "error rate UNKNOWN" : "error rate " + String(perf.error_rate);
+              return el("span", { class: "cell-stack" }, [
+                el("span", { class: "small", text: (perf.measurement_status || "UNKNOWN") + " · no synthetic values" }),
+                el("span", { class: "small muted", text: latency + " · " + errors })
+              ]);
+            } },
+          { label: "Dependencies", className: "numeric", render: function (row) {
+              return el("span", { class: "small", text: String(row.dependency_count === undefined ? "UNKNOWN" : row.dependency_count) + " (" + String(row.required_dependency_count === undefined ? "UNKNOWN" : row.required_dependency_count) + " required)" });
+            } },
+          { label: "Freshness", render: function (row) {
+              var fresh = row.provenance && row.provenance.freshness ? row.provenance.freshness : {};
+              var nodes = [badge(fresh.status || "UNKNOWN")];
+              if (row.provenance && row.provenance.candidate_match === false) {
+                nodes.push(badge("WRONG_SHA"));
+              }
+              return el("span", { class: "ref-meta" }, nodes);
+            } },
+          { label: "", render: function (row) {
+              return inspectButton(row, "Service " + (row.service_id || row.id), function (item) { return renderServiceDetail(item); });
+            } }
+        ], rows, { caption: "Service connectivity records", emptyLabel: "No services supplied.", state: state });
+    children.push(el("div", { class: "subsection" }, [
+      el("div", { class: "subsection-title" }, [el("span", { text: "Services" }), el("span", { class: "section-count", text: rows.length + " row(s)" })]),
+      serviceTable
+    ]));
+    var linkTable = links.length === 0
+      ? emptyState("No dependency links supplied (" + state + ").", state)
+      : dataTable([
+          { label: "Service → dependency", render: function (row) {
+              return el("span", { class: "cell-stack" }, [
+                el("code", { text: (row.service_id || "UNKNOWN") + " → " + (row.dependency_service_id || "UNKNOWN") }),
+                el("span", { class: "small muted", text: (row.required === true ? "required" : "optional") + " · " + (row.link_kind || "UNKNOWN") })
+              ]);
+            } },
+          { label: "Connectivity", render: function (row) { return statusCell(row.connectivity); } },
+          { label: "Verification", render: function (row) {
+              var verification = row.verification && typeof row.verification === "object" ? row.verification : {};
+              return el("span", { class: "cell-stack" }, [
+                el("span", { class: "ref-meta" }, [badge(verification.status || "UNKNOWN"), el("span", { class: "small muted", text: verification.kind || "none" })]),
+                el("code", { class: "small", text: verification.ref || "no executable ref" })
+              ]);
+            } },
+          { label: "Evidence ref", render: function (row) { return el("code", { class: "small", text: row.evidence_ref || "UNKNOWN" }); } },
+          { label: "Freshness", render: function (row) {
+              var fresh = row.provenance && row.provenance.freshness ? row.provenance.freshness : {};
+              var nodes = [badge(fresh.status || "UNKNOWN")];
+              if (row.provenance && row.provenance.candidate_match === false) {
+                nodes.push(badge("WRONG_SHA"));
+              }
+              return el("span", { class: "ref-meta" }, nodes);
+            } },
+          { label: "Reason", render: function (row) { return el("span", { class: "small", text: row.reason || "UNKNOWN" }); } },
+          { label: "", render: function (row) {
+              return inspectButton(row, "Dependency link " + (row.service_id || "UNKNOWN") + " -> " + (row.dependency_service_id || "UNKNOWN"), function (item) { return renderLinkDetail(item); });
+            } }
+        ], links, { caption: "Service dependency links", emptyLabel: "No dependency links supplied.", state: state });
+    children.push(detailsDisclosure(
+      "Dependency links & executable verification (" + links.length + " link(s))",
+      state,
+      linkTable,
+      false
+    ));
+    return section("Service connectivity", {
+      state: state,
+      count: rows.length + " service(s) · " + links.length + " link(s)",
+      subtitle: "Derived services, dependencies, connectivity, runtime health/readiness, qualification and evidence drill-down (no synthetic operational values).",
+      notes: svc.notes
+    }, children);
+  }
+
   function screenHeader(screen, state) {
     var meta = SCREEN_META[screen] || SCREEN_META.overview;
     return el("div", { class: "screen-header" }, [
@@ -1220,6 +1429,8 @@
       subtitle: "Data integrity, governance gates, schema drift and architecture checks. No readiness percentage is fabricated.",
       notes: health.notes
     }, metricsGrid(health.measurements, "Engineering health measurements", health.state)));
+
+    frag.appendChild(renderServicesBlock(vm.services));
 
     var governanceChildren = [];
     var governanceSubblocks = [

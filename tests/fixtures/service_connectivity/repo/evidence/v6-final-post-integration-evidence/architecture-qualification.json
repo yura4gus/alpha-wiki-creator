@@ -1,0 +1,21 @@
+{
+  "observed_at": "2026-12-24T00:00:00Z",
+  "record_type": "independent_qualification_receipt",
+  "schema": "alphadev.independent-qualification/1",
+  "source_sha": "7777777777777777777777777777777777777777",
+  "status": "COMPLETED_WITH_FINDINGS",
+  "summary": {
+    "blockers_total": 8,
+    "checks_blocked": 1,
+    "checks_failed": 2,
+    "checks_not_run": 4,
+    "checks_partial": 3,
+    "checks_passed": 30,
+    "checks_total": 41,
+    "checks_unknown": 1,
+    "negative_controls_rejected": 23,
+    "negative_controls_total": 23
+  },
+  "verdict": "NOT_QUALIFIED",
+  "verdict_detail": "LOCAL_GOVERNANCE_COMPONENT_FAIL / ARCHITECTURE_QUALIFICATION_NOT_ACHIEVED"
+}

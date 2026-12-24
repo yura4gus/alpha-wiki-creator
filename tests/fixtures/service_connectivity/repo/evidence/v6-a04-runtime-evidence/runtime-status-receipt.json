@@ -1,0 +1,142 @@
+{
+  "checks": {
+    "harness2_auth_status": {
+      "exit_code": 2,
+      "parsed": {
+        "error": {
+          "code": "SSH_TRANSPORT_UNAVAILABLE"
+        },
+        "status": "BLOCKED"
+      }
+    },
+    "harness2_profile_check": {
+      "exit_code": 0
+    },
+    "harness_api_localhost": {
+      "exit_code": 7
+    },
+    "harness_local_api_ssh": {
+      "exit_code": 7
+    },
+    "railway_logs_agent-factory-harness": {
+      "exit_code": 0
+    },
+    "railway_logs_agent-factory-runtime": {
+      "exit_code": 0
+    },
+    "railway_service_list": {
+      "exit_code": 0
+    },
+    "repo_head": {
+      "exit_code": 0
+    },
+    "runtime_private_dns_api_ssh": {
+      "exit_code": 1
+    },
+    "temporal_queues": {
+      "exit_code": 0
+    }
+  },
+  "completed_at_utc": "2026-12-24T11:31:28Z",
+  "generated_at_utc": "2026-12-24T11:30:11Z",
+  "local_tools": {
+    "codex": {
+      "exit_code": 0,
+      "finished_at_utc": "2026-12-24T11:30:12Z",
+      "sanitized_output": "codex-cli fixture"
+    },
+    "git": {
+      "exit_code": 0,
+      "finished_at_utc": "2026-12-24T11:30:12Z",
+      "sanitized_output": "git version fixture"
+    },
+    "opencode": {
+      "exit_code": 0,
+      "finished_at_utc": "2026-12-24T11:30:12Z",
+      "sanitized_output": "opencode fixture"
+    },
+    "railway": {
+      "exit_code": 0,
+      "finished_at_utc": "2026-12-24T11:30:12Z",
+      "sanitized_output": "railway fixture"
+    }
+  },
+  "not_run": [
+    {
+      "check": "railway redeploy",
+      "reason": "owner authorization required"
+    }
+  ],
+  "railway": {
+    "services": {
+      "agent-factory-harness": {
+        "latest_deployment": {
+          "created_at_utc": "2026-11-24T22:51:09.498Z",
+          "deployment_stopped": false,
+          "status": "SUCCESS"
+        }
+      },
+      "agent-factory-runtime": {
+        "latest_deployment": {
+          "created_at_utc": "2026-11-24T22:51:06.476Z",
+          "deployment_stopped": true,
+          "status": "CRASHED"
+        }
+      }
+    }
+  },
+  "repository": {
+    "base_head_sha": "2222222222222222222222222222222222222222",
+    "branch": "fixture/branch"
+  },
+  "safety": {
+    "secret_values_in_evidence": false,
+    "secrets_printed": false
+  },
+  "schema": "alphadev.v6-a04-runtime-status-receipt/v1",
+  "task": "fixture runtime status",
+  "temporal": {
+    "local_key_exp_utc": "2027-03-23T09:47:31Z",
+    "local_key_expired": false,
+    "queues": {
+      "bsc-batch": {
+        "activity": {
+          "poller_count": 0
+        },
+        "workflow": {
+          "poller_count": 0
+        }
+      },
+      "factory-code": {
+        "activity": {
+          "poller_count": 0
+        },
+        "workflow": {
+          "poller_count": 0
+        }
+      },
+      "factory-coordinator": {
+        "activity": {
+          "poller_count": 0
+        },
+        "workflow": {
+          "poller_count": 0
+        }
+      },
+      "session-manager": {
+        "activity": {
+          "poller_count": 0
+        },
+        "workflow": {
+          "poller_count": 0
+        }
+      }
+    }
+  },
+  "verdict": {
+    "mutations_performed": [],
+    "overall": "BLOCKED_OWNER_ACTION_REQUIRED",
+    "primary_blocker_class": "DEPLOYMENT_ENV_STALE_CREDENTIAL",
+    "runtime_state": "BLOCKED_EX02"
+  }
+}

@@ -1,0 +1,149 @@
+{
+  "acceptance_evidence_refs": [
+    "release/README.md"
+  ],
+  "candidate_sha": "6666666666666666666666666666666666666666",
+  "components": {
+    "agent_factory": {
+      "artifact_file": "agent_factory.tar.gz",
+      "component": "agent_factory",
+      "dependencies": {
+        "contracts": "==1.0.0"
+      },
+      "git_sha": "cccccccccccccccccccccccccccccccccccccccc",
+      "kind": "extracted",
+      "repo_name": "alphadev-agent-factory",
+      "source_paths": [
+        "factory"
+      ],
+      "test": {
+        "command": [
+          "python3",
+          "-m",
+          "unittest"
+        ]
+      },
+      "version": "0.1.0"
+    },
+    "analytics": {
+      "artifact_file": "analytics.tar.gz",
+      "component": "analytics",
+      "dependencies": {
+        "contracts": "==1.0.0"
+      },
+      "git_sha": "5555555555555555555555555555555555555555",
+      "kind": "co-located",
+      "source_paths": [
+        "scripts/alphadev_analytics.py"
+      ],
+      "test": null,
+      "version": "0.8.2"
+    },
+    "console": {
+      "artifact_file": "console.tar.gz",
+      "component": "console",
+      "dependencies": {
+        "analytics": "==0.8.2",
+        "contracts": "==1.0.0"
+      },
+      "git_sha": "5555555555555555555555555555555555555555",
+      "kind": "co-located",
+      "source_paths": [
+        "console",
+        "scripts/alphadev_console.py"
+      ],
+      "test": null,
+      "version": "0.8.2"
+    },
+    "contracts": {
+      "artifact_file": "contracts.tar.gz",
+      "component": "contracts",
+      "dependencies": {},
+      "git_sha": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+      "kind": "extracted",
+      "repo_name": "alphadev-contracts",
+      "source_paths": [
+        "contracts"
+      ],
+      "test": {
+        "command": [
+          "./run-tests.sh"
+        ]
+      },
+      "version": "1.0.0"
+    },
+    "governance": {
+      "artifact_file": "governance.tar.gz",
+      "component": "governance",
+      "dependencies": {
+        "contracts": "==1.0.0"
+      },
+      "git_sha": "bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb",
+      "kind": "extracted",
+      "repo_name": "alphadev-governance",
+      "source_paths": [
+        "tools"
+      ],
+      "test": {
+        "command": [
+          "python3",
+          "-m",
+          "unittest"
+        ]
+      },
+      "version": "0.1.0"
+    },
+    "knowledge": {
+      "artifact_file": "knowledge.tar.gz",
+      "component": "knowledge",
+      "dependencies": {
+        "contracts": "==1.0.0"
+      },
+      "git_sha": "5555555555555555555555555555555555555555",
+      "kind": "co-located",
+      "source_paths": [
+        "AGENTS.md"
+      ],
+      "test": null,
+      "version": "0.8.2"
+    },
+    "platform": {
+      "artifact_file": "platform.tar.gz",
+      "component": "platform",
+      "dependencies": {
+        "agent_factory": "==0.1.0",
+        "analytics": "==0.8.2",
+        "console": "==0.8.2",
+        "contracts": "==1.0.0",
+        "governance": "==0.1.0",
+        "knowledge": "==0.8.2"
+      },
+      "git_sha": "dddddddddddddddddddddddddddddddddddddddd",
+      "kind": "extracted",
+      "repo_name": "alphadev-platform",
+      "source_paths": [
+        "release"
+      ],
+      "test": {
+        "command": [
+          "python3",
+          "-m",
+          "unittest"
+        ]
+      },
+      "version": "0.1.0"
+    }
+  },
+  "contract_range": ">=1.0.0 <2.0.0",
+  "contract_version": "1.0.0",
+  "integration_receipt_ref": "release/integration-receipt.json",
+  "notes": [
+    "fixture release candidate"
+  ],
+  "platform_metadata_sha": null,
+  "release_id": "fixture-candidate-20261224",
+  "schema": "alphadev.platform-candidate-manifest/1",
+  "source_branch": "fixture/branch",
+  "source_repository": "alpha-wiki-creator",
+  "source_sha": "5555555555555555555555555555555555555555"
+}

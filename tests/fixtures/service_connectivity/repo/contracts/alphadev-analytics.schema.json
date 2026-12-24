@@ -1,0 +1,9 @@
+{
+  "$id": "https://alpha-wiki.local/contracts/alphadev-analytics.schema.json",
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "Fixture alphadev-analytics.schema.json",
+  "x-schema-ids": [
+    "alphadev-analytics.snapshot/v1",
+    "alphadev.governance-telemetry/1"
+  ]
+}

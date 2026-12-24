@@ -1,0 +1,13 @@
+{
+  "credential_values_stored": false,
+  "data_boundaries_replay_status": 0,
+  "data_boundaries_validate_status": 0,
+  "governance_store_tests_status": "PASS",
+  "local_disposable_replay": "PASS",
+  "observed_at_utc": "2026-12-24T11:37:35Z",
+  "schema": "alphadev.sql-live-evidence-summary/1",
+  "source_sha": "3333333333333333333333333333333333333333",
+  "status": "PARTIAL_LOCAL_PASS_X2B_LIVE_BLOCKED",
+  "x2b_live_catalog": "BLOCKED",
+  "x2b_migrations_executed": false
+}

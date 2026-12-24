@@ -1,0 +1,99 @@
+{
+  "acceptance": {
+    "evidence_refs": [
+      "release/README.md"
+    ],
+    "status": "NOT_RUN"
+  },
+  "candidate_sha": "6666666666666666666666666666666666666666",
+  "compatibility": {
+    "contract_version": "1.0.0",
+    "database_revision": 1,
+    "integration_receipt": {
+      "candidate_sha": "6666666666666666666666666666666666666666",
+      "component_shas": {
+        "agent_factory": "cccccccccccccccccccccccccccccccccccccccc",
+        "analytics": "5555555555555555555555555555555555555555",
+        "console": "5555555555555555555555555555555555555555",
+        "contracts": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+        "governance": "bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb",
+        "knowledge": "5555555555555555555555555555555555555555",
+        "platform": "dddddddddddddddddddddddddddddddddddddddd"
+      },
+      "evidence_ref": "release/integration-receipt.json",
+      "receipt_id": "fixture-candidate-20261224",
+      "status": "UNKNOWN"
+    }
+  },
+  "components": {
+    "agent_factory": {
+      "artifact_digest": "sha256:cccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccc",
+      "artifact_file": "agent_factory.tar.gz",
+      "dependencies": {
+        "contracts": "==1.0.0"
+      },
+      "git_sha": "cccccccccccccccccccccccccccccccccccccccc",
+      "version": "0.1.0"
+    },
+    "analytics": {
+      "artifact_digest": "sha256:eeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeee",
+      "artifact_file": "analytics.tar.gz",
+      "dependencies": {
+        "contracts": "==1.0.0"
+      },
+      "git_sha": "5555555555555555555555555555555555555555",
+      "version": "0.8.2"
+    },
+    "console": {
+      "artifact_digest": "sha256:ffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffff",
+      "artifact_file": "console.tar.gz",
+      "dependencies": {
+        "analytics": "==0.8.2",
+        "contracts": "==1.0.0"
+      },
+      "git_sha": "5555555555555555555555555555555555555555",
+      "version": "0.8.2"
+    },
+    "contracts": {
+      "artifact_digest": "sha256:aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+      "artifact_file": "contracts.tar.gz",
+      "dependencies": {},
+      "git_sha": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+      "version": "1.0.0"
+    },
+    "governance": {
+      "artifact_digest": "sha256:bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb",
+      "artifact_file": "governance.tar.gz",
+      "dependencies": {
+        "contracts": "==1.0.0"
+      },
+      "git_sha": "bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb",
+      "version": "0.1.0"
+    },
+    "knowledge": {
+      "artifact_digest": "sha256:1111111111111111111111111111111111111111111111111111111111111111",
+      "artifact_file": "knowledge.tar.gz",
+      "dependencies": {
+        "contracts": "==1.0.0"
+      },
+      "git_sha": "5555555555555555555555555555555555555555",
+      "version": "0.8.2"
+    },
+    "platform": {
+      "artifact_digest": "sha256:dddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddd",
+      "artifact_file": "platform.tar.gz",
+      "dependencies": {
+        "agent_factory": "==0.1.0",
+        "analytics": "==0.8.2",
+        "console": "==0.8.2",
+        "contracts": "==1.0.0",
+        "governance": "==0.1.0",
+        "knowledge": "==0.8.2"
+      },
+      "git_sha": "dddddddddddddddddddddddddddddddddddddddd",
+      "version": "0.1.0"
+    }
+  },
+  "release_id": "fixture-candidate-20261224",
+  "schema_version": "alphadev.release-bom/1"
+}

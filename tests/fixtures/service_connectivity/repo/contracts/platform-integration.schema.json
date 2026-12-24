@@ -1,0 +1,8 @@
+{
+  "$id": "https://alpha-wiki.local/contracts/platform-integration.schema.json",
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "Fixture platform-integration.schema.json",
+  "x-schema-ids": [
+    "alphadev.platform-integration/1"
+  ]
+}
