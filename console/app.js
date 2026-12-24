@@ -27,7 +27,8 @@
   var appState = {
     viewModel: null,
     screen: "overview",
-    lastFocus: null
+    lastFocus: null,
+    sourceLinksEnabled: false
   };
 
   // ---------------------------------------------------------------------
@@ -51,6 +52,21 @@
       return null;
     }
     return null;
+  }
+
+  function sourceHref(rawPath, line) {
+    if (typeof rawPath !== "string" || !rawPath || appState.sourceLinksEnabled !== true) {
+      return null;
+    }
+    var trimmed = rawPath.trim();
+    if (!trimmed || /^[a-zA-Z][a-zA-Z0-9+.-]*:/.test(trimmed) || trimmed.charAt(0) === "/" || trimmed.indexOf("\\") >= 0 || trimmed.indexOf("..") >= 0) {
+      return null;
+    }
+    var target = "/api/source?path=" + encodeURIComponent(trimmed);
+    if (typeof line === "number" && line >= 0) {
+      target += "#L" + String(line);
+    }
+    return target;
   }
 
   function setAttr(node, key, value) {
@@ -83,10 +99,15 @@
     }
     if (key === "href") {
       var href = safeUrl(value);
+      if (!href && typeof value === "string" && value.indexOf("/api/source?path=") === 0) {
+        href = value;
+      }
       if (href) {
         node.setAttribute("href", href);
         node.setAttribute("rel", "noopener noreferrer");
-        node.setAttribute("target", "_blank");
+        if (safeUrl(value)) {
+          node.setAttribute("target", "_blank");
+        }
       }
       return;
     }
@@ -163,13 +184,13 @@
 
   function statusTone(status) {
     var value = String(status || "UNKNOWN").toUpperCase();
-    if (value === "OK" || value === "VALUE" || value === "PASS" || value === "CURRENT" || value === "VERIFIED" || value === "ACCEPT" || value === "COMPARABLE") {
+    if (value === "OK" || value === "VALUE" || value === "PASS" || value === "CURRENT" || value === "VERIFIED" || value === "PRESENT" || value === "ACCEPT" || value === "COMPARABLE" || value === "DECLARED" || value === "CLEAN" || value === "SUFFICIENT_EVIDENCE") {
       return "ok";
     }
-    if (value === "PARTIAL" || value === "STALE" || value === "BLOCKED" || value === "NOT_RUN" || value === "NOT_APPLICABLE" || value === "HISTORICAL" || value === "INSUFFICIENT_EVIDENCE" || value === "REWORK") {
+    if (value === "PARTIAL" || value === "STALE" || value === "BLOCKED" || value === "NOT_RUN" || value === "NOT_APPLICABLE" || value === "HISTORICAL" || value === "INSUFFICIENT_EVIDENCE" || value === "REWORK" || value === "REVIEW_REQUIRED" || value === "BASELINED") {
       return "warn";
     }
-    if (value === "FAIL" || value === "INVALID" || value === "REJECT" || value === "ERROR" || value === "MISMATCH") {
+    if (value === "FAIL" || value === "INVALID" || value === "REJECT" || value === "ERROR" || value === "MISMATCH" || value === "NOT_QUALIFIED" || value === "MISSING" || value === "DIRTY" || value === "ERROR_EXIT") {
       return "danger";
     }
     if (value === "DISCONNECTED") {
@@ -542,7 +563,16 @@
       meta.push(badge(ref.status));
     }
     var url = safeUrl(target);
-    var main = url ? el("a", { href: url, class: "mono", text: target }) : el("code", { text: target });
+    var sourceKinds = ["source_file", "contract", "canon", "rule", "artifact"];
+    var relativeSource = ref && (ref.path || ref.ref) && sourceKinds.indexOf(kind) >= 0 && !url ? sourceHref(ref.path || ref.ref, ref.line) : null;
+    var main;
+    if (url) {
+      main = el("a", { href: url, class: "mono", text: target });
+    } else if (relativeSource) {
+      main = el("a", { href: relativeSource, class: "mono source-link", text: target, title: "Open allowlisted repository source (read-only)" });
+    } else {
+      main = el("code", { text: target });
+    }
     return el("li", {}, [
       badge(kind),
       el("div", { class: "ref-main" }, [main]),
@@ -751,6 +781,24 @@
     }, children);
   }
 
+  function inspectChips(row) {
+    var chips = [];
+    if (row && row.verification_status) {
+      chips.push(el("span", { class: "pill", text: "validation=" + row.verification_status }));
+    }
+    if (row && row.candidate_match === false) {
+      chips.push(badge("WRONG_SHA"));
+    } else if (row && row.candidate_match === true) {
+      chips.push(el("span", { class: "small muted", text: "candidate_match=true" }));
+    }
+    if (row && Array.isArray(row.flags) && row.flags.length > 0) {
+      row.flags.slice(0, 4).forEach(function (flag) {
+        chips.push(el("span", { class: "pill", text: String(flag) }));
+      });
+    }
+    return el("div", { class: "ref-meta" }, chips);
+  }
+
   function renderGovernanceSubblock(name, block) {
     var b = block || {};
     var state = b.state || "UNKNOWN";
@@ -764,37 +812,118 @@
       children.push(dataTable([
         { label: "Canon ID", render: function (row) { return el("code", { text: row.canon_id || row.id }); } },
         { label: "Title / version", render: function (row) { return (row.title || "UNKNOWN") + (row.version ? " · " + row.version : ""); } },
+        { label: "Type / validation", render: function (row) {
+            return el("div", { class: "cell-stack" }, [
+              el("span", { class: "small", text: row.contract_type || "UNKNOWN" }),
+              badge(row.verification_status || "UNKNOWN")
+            ]);
+          } },
         { label: "Status", render: function (row) { return statusCell(row.status); } },
         { label: "Freshness", render: function (row) { return el("span", { class: "small", text: freshnessText(row.freshness) }); } },
         { label: "SHA-256", className: "nowrap", render: function (row) { return el("code", { text: row.sha256 ? String(row.sha256).slice(0, 16) + "…" : "UNKNOWN" }); } },
-        { label: "", render: function (row) { return inspectButton(row, "Canon " + (row.canon_id || row.id)); } }
+        { label: "", render: function (row) {
+            return inspectButton(row, "Canon " + (row.canon_id || row.id), function (item) {
+              return [extraSection("Canon registry record", [kvList([
+                ["Canon ID / path", item.canon_id || item.path],
+                ["Title", item.title],
+                ["Contract type", item.contract_type || "UNKNOWN"],
+                ["Lifecycle status", item.status || "UNKNOWN"],
+                ["Validation status", item.verification_status || "UNKNOWN"],
+                ["Version", item.version || "UNKNOWN"],
+                ["Owners", item.owner_status || "UNKNOWN"],
+                ["Consumers", item.consumers_status || "UNKNOWN"],
+                ["Content SHA-256", item.content_sha256 || item.sha256 || "UNKNOWN"],
+                ["Current pass eligible", item.current_pass_eligible === null || item.current_pass_eligible === undefined ? "UNKNOWN" : String(item.current_pass_eligible)],
+                ["Freshness", freshnessText(item.freshness)]
+              ]), inspectChips(item)])];
+            });
+          } }
       ], items, { emptyLabel: "No canon reference rows supplied.", state: state }));
     } else if (name === "contracts") {
       children.push(dataTable([
         { label: "Kind", render: function (row) { return row.kind || "UNKNOWN"; } },
         { label: "Contract", render: function (row) { return el("code", { text: row.contract_id || "UNKNOWN" }); } },
         { label: "Detail", render: function (row) {
+            if (row.kind === "contract_revision") {
+              return (row.revision_id || "UNKNOWN") + " · " + (row.change_type || "UNKNOWN") + (row.content_sha256 ? " · sha " + String(row.content_sha256).slice(0, 12) : "");
+            }
             return row.name || row.consumer_id || row.revision_id || row.lineage_status || row.change_type || "UNKNOWN";
           } },
-        { label: "Lineage / change", render: function (row) { return row.lineage_status || row.change_type || row.relation || "UNKNOWN"; } },
+        { label: "Type / lineage", render: function (row) {
+            return el("span", { class: "cell-stack" }, [
+              el("span", { class: "small", text: row.contract_type || row.relation || "UNKNOWN" }),
+              badge(row.lineage_status || row.change_type || row.relation || row.verification_status || "UNKNOWN")
+            ]);
+          } },
         { label: "Freshness", render: function (row) { return el("span", { class: "small", text: freshnessText(row.freshness) }); } },
-        { label: "", render: function (row) { return inspectButton(row, "Contract record " + (row.contract_id || row.id)); } }
+        { label: "", render: function (row) {
+            return inspectButton(row, "Contract record " + (row.contract_id || row.id), function (item) {
+              return [extraSection("Contract registry record", [kvList([
+                ["Contract ID", item.contract_id],
+                ["Kind", item.kind],
+                ["Name", item.name],
+                ["Contract type", item.contract_type || "UNKNOWN"],
+                ["Revision / version", (item.revision_id || item.version || "UNKNOWN") + (item.previous_version ? " (prev " + item.previous_version + ")" : "")],
+                ["Change type / lineage", item.change_type || item.lineage_status || item.relation || "UNKNOWN"],
+                ["Content SHA-256", item.content_sha256 || "UNKNOWN"],
+                ["Blob SHA", item.blob_sha || "UNKNOWN"],
+                ["Git commit SHA", item.git_commit_sha || "UNKNOWN"],
+                ["Git path", item.git_path || item.contract_path || item.consumer_path || "UNKNOWN"],
+                ["Revision basis", item.revision_basis || "UNKNOWN"],
+                ["Resolution", item.resolution_detail || "UNKNOWN"],
+                ["Validation status", item.verification_status || "UNKNOWN"],
+                ["Current pass eligible", item.current_pass_eligible === null || item.current_pass_eligible === undefined ? "UNKNOWN" : String(item.current_pass_eligible)],
+                ["Freshness", freshnessText(item.freshness)]
+              ]), inspectChips(item)])];
+            });
+          } }
       ], items, { emptyLabel: "No contract references/revisions/consumers supplied.", state: state }));
     } else if (name === "sql") {
       children.push(dataTable([
         { label: "Kind", render: function (row) { return row.kind || "UNKNOWN"; } },
         { label: "ID", render: function (row) { return el("code", { text: row.observation_id || row.migration_id || row.id }); } },
         { label: "Subject / migration", render: function (row) {
-            return row.subject || row.schema_name || [row.from_version, row.to_version].filter(Boolean).join("→") || "UNKNOWN";
+            return row.subject || row.schema_name || [row.from_version, row.to_version].filter(Boolean).join("→") || (row.migration_path ? row.migration_path : "UNKNOWN") || "UNKNOWN";
           } },
         { label: "Drift / test", render: function (row) {
             if (row.kind === "schema_observation") {
-              return statusCell(row.drift_status);
+              return statusCell(row.drift_status || "UNKNOWN");
             }
             return el("span", { class: "small", text: "rollback=" + (row.rollback_tested === null || row.rollback_tested === undefined ? "UNKNOWN" : String(row.rollback_tested)) + " · destructive=" + (row.destructive === null || row.destructive === undefined ? "UNKNOWN" : String(row.destructive)) });
           } },
+        { label: "Validation", render: function (row) { return statusCell(row.verification_status || "UNKNOWN"); } },
         { label: "Freshness", render: function (row) { return el("span", { class: "small", text: freshnessText(row.freshness) }); } },
-        { label: "", render: function (row) { return inspectButton(row, "SQL governance " + (row.observation_id || row.migration_id || row.id)); } }
+        { label: "", render: function (row) {
+            return inspectButton(row, "SQL governance " + (row.observation_id || row.migration_id || row.id), function (item) {
+              var pairs;
+              if (item.kind === "schema_observation") {
+                pairs = [
+                  ["Observation scope", item.observation_scope || "UNKNOWN"],
+                  ["Subject", item.subject],
+                  ["Schema", item.schema_name || "UNKNOWN"],
+                  ["Drift status", item.drift_status || "UNKNOWN"],
+                  ["Drift details", Array.isArray(item.drift_details) && item.drift_details.length ? item.drift_details.join("; ") : "none"],
+                  ["Fingerprint", item.fingerprint || "UNKNOWN"],
+                  ["Verification status", item.verification_status || "UNKNOWN"],
+                  ["Current pass eligible", item.current_pass_eligible === null || item.current_pass_eligible === undefined ? "UNKNOWN" : String(item.current_pass_eligible)],
+                  ["Notes", Array.isArray(item.notes) && item.notes.length ? item.notes.join(" | ") : "none"]
+                ];
+              } else {
+                pairs = [
+                  ["Migration ID", item.migration_id || item.id],
+                  ["Migration path", item.migration_path || "UNKNOWN"],
+                  ["From / to version", (item.from_version || "UNKNOWN") + " → " + (item.to_version || "UNKNOWN")],
+                  ["Reversible", item.reversible === null || item.reversible === undefined ? "UNKNOWN" : String(item.reversible)],
+                  ["Forward tested", item.forward_tested === null || item.forward_tested === undefined ? "UNKNOWN" : String(item.forward_tested)],
+                  ["Rollback tested", item.rollback_tested === null || item.rollback_tested === undefined ? "UNKNOWN" : String(item.rollback_tested)],
+                  ["Destructive", item.destructive === null || item.destructive === undefined ? "UNKNOWN" : String(item.destructive)],
+                  ["Verification status", item.verification_status || "UNKNOWN"],
+                  ["Notes", Array.isArray(item.notes) && item.notes.length ? item.notes.join(" | ") : "none"]
+                ];
+              }
+              return [extraSection("SQL governance record", [kvList(pairs), inspectChips(item)])];
+            });
+          } }
       ], items, { emptyLabel: "No schema observations or migration checks supplied.", state: state }));
     } else if (name === "gates" || name === "independent_acceptance") {
       children.push(dataTable([
@@ -878,6 +1007,7 @@
                 return row.percent === null || row.percent === undefined ? "UNKNOWN" : String(row.percent) + "%";
               } },
             { label: "Reports", className: "numeric", render: function (row) { return formatCell(row.report_count); } },
+            { label: "Freshness", render: function (row) { return el("span", { class: "small", text: freshnessText(row.freshness) }); } },
             { label: "", render: function (row) { return inspectButton(row, "Coverage " + (row.project_id || "") + " " + (row.metric || "")); } }
           ], rows, { caption: "Coverage rows", emptyLabel: "No coverage rows supplied.", state: state })
     ]));
@@ -902,6 +1032,12 @@
               return c.percent === null || c.percent === undefined ? (c.status || "UNKNOWN") : String(c.percent) + "%";
             } },
           { label: "Regression", render: function (row) { return row.regression_flag === true ? badge("FAIL") : row.regression_flag === false ? badge("PASS") : badge("UNKNOWN"); } },
+          { label: "Candidate match", render: function (row) {
+              if (row.candidate_match === false) { return badge("WRONG_SHA"); }
+              if (row.candidate_match === true) { return badge("CURRENT"); }
+              return badge("UNKNOWN");
+            } },
+          { label: "Freshness", render: function (row) { return el("span", { class: "small", text: freshnessText(row.freshness) }); } },
           { label: "", render: function (row) {
               return inspectButton(row, "Coverage receipt " + (row.receipt_id || row.id), function (item) {
                 return [extraSection("Coverage receipt detail", [kvList([
@@ -909,6 +1045,7 @@
                   ["Project", item.project_id],
                   ["Repository", item.repository_id],
                   ["Source SHA", item.source_sha],
+                  ["Candidate match", item.candidate_match === null || item.candidate_match === undefined ? "UNKNOWN" : String(item.candidate_match)],
                   ["Baseline SHA", item.baseline_sha],
                   ["Status / gate", String(item.status) + " / " + String(item.gate_status)],
                   ["Line summary", JSON.stringify(item.summary)],
@@ -917,6 +1054,7 @@
                   ["Regression flag", item.regression_flag === null || item.regression_flag === undefined ? "UNKNOWN" : String(item.regression_flag)],
                   ["Policy profile", item.policy_profile_id || "UNKNOWN"],
                   ["Observed at", item.observed_at || "UNKNOWN"],
+                  ["Freshness", freshnessText(item.freshness)],
                   ["Gate checks", Array.isArray(item.gate_checks) && item.gate_checks.length ? item.gate_checks.map(function (check) { return (check.id || "check") + "=" + (check.status || "UNKNOWN"); }).join("; ") : "none"]
                 ])])];
               });
@@ -961,6 +1099,8 @@
   }
 
   function renderProjectDetail(row) {
+    var ts = row.task_snapshot && typeof row.task_snapshot === "object" ? row.task_snapshot : null;
+    var countsText = ts && ts.counts && typeof ts.counts === "object" ? Object.keys(ts.counts).map(function (key) { return key + "=" + ts.counts[key]; }).join(", ") : "UNKNOWN";
     var extras = [extraSection("Project detail", [kvList([
       ["Project ID", row.project_id || row.id],
       ["Source origin", row.source_origin || "UNKNOWN"],
@@ -968,12 +1108,39 @@
       ["Source IDs", Array.isArray(row.source_ids) && row.source_ids.length ? row.source_ids.join(", ") : "UNKNOWN"],
       ["Repositories", Array.isArray(row.repositories) && row.repositories.length ? row.repositories.join(", ") : "UNKNOWN"],
       ["Entity counts", row.entity_counts && typeof row.entity_counts === "object" ? JSON.stringify(row.entity_counts) : "UNKNOWN"],
-      ["Task outcomes", row.task_outcomes && typeof row.task_outcomes === "object" ? JSON.stringify(row.task_outcomes) : "UNKNOWN"]
+      ["Task outcomes", row.task_outcomes && typeof row.task_outcomes === "object" ? JSON.stringify(row.task_outcomes) : "UNKNOWN"],
+      ["Runtime status", row.runtime_status || "UNKNOWN"],
+      ["Runtime detail", row.runtime_detail || "UNKNOWN"],
+      ["Qualification verdict", row.qualification_verdict || "UNKNOWN"],
+      ["Qualification detail", row.qualification_detail || "UNKNOWN"],
+      ["Module count", row.module_count === null || row.module_count === undefined ? "UNKNOWN" : String(row.module_count)],
+      ["Bounded contexts", row.bounded_context_count === null || row.bounded_context_count === undefined ? "UNKNOWN" : String(row.bounded_context_count)],
+      ["Evidence index entries", row.evidence_index_count === null || row.evidence_index_count === undefined ? "UNKNOWN" : String(row.evidence_index_count)]
     ])])];
     if (Array.isArray(row.governance_gates) && row.governance_gates.length > 0) {
       extras.push(extraSection("Project governance gates", [el("div", { class: "provenance-inline" }, row.governance_gates.map(function (gate) {
         return el("span", { class: "pill", text: (gate.gate || "gate") + "=" + (gate.status || "UNKNOWN") + (gate.current_candidate_pass === true ? " (current)" : " (not current)") });
       }))]));
+    }
+    if (ts) {
+      var taskRows = Array.isArray(ts.tasks) ? ts.tasks : [];
+      extras.push(extraSection("Task snapshot (board states, not verified acceptance)", [
+        kvList([
+          ["Source", ts.source_path || "UNKNOWN"],
+          ["Total tasks", ts.total === null || ts.total === undefined ? "UNKNOWN" : String(ts.total)],
+          ["State counts", countsText],
+          ["Latest update", ts.latest_updated_at || "UNKNOWN"],
+          ["Accepted tasks", ts.accepted_tasks === null || ts.accepted_tasks === undefined ? "UNKNOWN" : String(ts.accepted_tasks)],
+          ["Acceptance status", ts.acceptance_status || "UNKNOWN"],
+          ["Freshness", freshnessText(ts.freshness)]
+        ]),
+        dataTable([
+          { label: "Identifier", render: function (task) { return el("code", { text: task.identifier || "UNKNOWN" }); } },
+          { label: "State", render: function (task) { return statusCell(task.state); } },
+          { label: "Title", render: function (task) { return task.title || "UNKNOWN"; } },
+          { label: "Updated", className: "nowrap", render: function (task) { return el("code", { text: task.updated_at || "UNKNOWN" }); } }
+        ], taskRows.slice(0, 40), { caption: "Board tasks", emptyLabel: "No task rows in snapshot.", state: taskRows.length ? "OK" : "UNKNOWN" })
+      ]));
     }
     return extras;
   }
@@ -1017,6 +1184,23 @@
                 el("span", { class: "small", text: "contracts: " + (contracts.status || "UNKNOWN") + (contracts.unresolved_lineage ? " · unresolved " + contracts.unresolved_lineage : "") }),
                 el("span", { class: "small", text: "canons: " + (canons.status || "UNKNOWN") })
               ]);
+            } },
+          { label: "Tasks / runtime", render: function (row) {
+              var ts = row.task_snapshot && typeof row.task_snapshot === "object" ? row.task_snapshot : null;
+              if (ts) {
+                var counts = ts.counts && typeof ts.counts === "object" ? Object.keys(ts.counts).map(function (key) { return key + " " + ts.counts[key]; }).join(" · ") : "UNKNOWN";
+                return el("span", { class: "cell-stack" }, [
+                  el("span", { class: "small", text: (ts.total === null || ts.total === undefined ? "UNKNOWN" : String(ts.total)) + " board task(s): " + counts }),
+                  el("span", { class: "small muted", text: "not verified acceptance" })
+                ]);
+              }
+              if (row.runtime_status || row.qualification_verdict) {
+                return el("span", { class: "cell-stack" }, [
+                  el("span", { class: "small", text: "runtime: " }), badge(row.runtime_status || "UNKNOWN"),
+                  el("span", { class: "small", text: "qualification: " }), badge(row.qualification_verdict || "UNKNOWN")
+                ]);
+              }
+              return el("span", { class: "cell-missing", text: "UNKNOWN" });
             } },
           { label: "Last observed", className: "nowrap", render: function (row) { return el("code", { text: row.last_observed || "UNKNOWN" }); } },
           { label: "", render: function (row) { return inspectButton(row, "Project " + (row.project_id || row.id), renderProjectDetail); } }
@@ -1081,7 +1265,26 @@
                 return row.accepted === true ? badge("ACCEPT") : row.accepted === false ? badge("NOT_ACCEPTED") : badge("UNKNOWN");
               } },
             { label: "Candidate SHA", className: "nowrap", render: function (row) { return el("code", { text: row.candidate_sha || "UNKNOWN" }); } },
-            { label: "", render: function (row) { return inspectButton(row, "Acceptance evidence " + row.id); } }
+            { label: "", render: function (row) {
+                return inspectButton(row, "Acceptance evidence " + row.id, function (item) {
+                  return [extraSection("Acceptance evidence detail", [kvList([
+                    ["Evidence ID", item.id],
+                    ["Task", item.task_id || "UNKNOWN"],
+                    ["Project", item.project_id || "UNKNOWN"],
+                    ["Kind", item.evidence_kind || "UNKNOWN"],
+                    ["Status", item.status || "UNKNOWN"],
+                    ["Accepted", item.accepted === null || item.accepted === undefined ? "UNKNOWN" : String(item.accepted)],
+                    ["Verdict", item.verdict || "UNKNOWN"],
+                    ["Verdict detail", item.verdict_detail || "UNKNOWN"],
+                    ["Source SHA", item.source_sha || "UNKNOWN"],
+                    ["Candidate SHA", item.candidate_sha || "UNKNOWN"],
+                    ["Candidate match", item.candidate_match === null || item.candidate_match === undefined ? "UNKNOWN" : String(item.candidate_match)],
+                    ["Recorded at", item.recorded_at || "UNKNOWN"],
+                    ["Evidence refs", Array.isArray(item.evidence_refs) && item.evidence_refs.length ? item.evidence_refs.join(" | ") : "none"],
+                    ["Summary", item.summary && typeof item.summary === "object" ? JSON.stringify(item.summary) : "UNKNOWN"]
+                  ])])];
+                });
+              } }
           ], acceptanceRecords, { caption: "Acceptance evidence records", emptyLabel: "No acceptance evidence supplied.", state: acceptance.state }),
       notesList(acceptance.notes)
     ];
@@ -1112,8 +1315,25 @@
           { label: "Severity", render: function (row) { return statusCell(row.severity || "UNKNOWN"); } },
           { label: "Blocker", render: function (row) { return row.title || row.id; } },
           { label: "Status", render: function (row) { return statusCell(row.status); } },
+          { label: "Owner", render: function (row) { return row.owner || "UNKNOWN"; } },
           { label: "Evidence", render: function (row) { return pillList(row.evidence_refs, "none"); } },
-          { label: "", render: function (row) { return inspectButton(row, "Blocker " + (row.id || "")); } }
+          { label: "", render: function (row) {
+              return inspectButton(row, "Blocker " + (row.id || ""), function (item) {
+                return [extraSection("Blocker detail", [kvList([
+                  ["Blocker ID", item.blocker_id || item.id],
+                  ["Kind", item.kind || "UNKNOWN"],
+                  ["Category", item.category || "UNKNOWN"],
+                  ["Status", item.status || "UNKNOWN"],
+                  ["Severity", item.severity || "UNKNOWN"],
+                  ["Owner", item.owner || "UNKNOWN"],
+                  ["Required action", item.required_action || "UNKNOWN"],
+                  ["Detail", item.detail || "UNKNOWN"],
+                  ["Observed at", item.observed_at || "UNKNOWN"],
+                  ["Freshness", freshnessText(item.freshness)],
+                  ["Evidence refs", Array.isArray(item.evidence_refs) && item.evidence_refs.length ? item.evidence_refs.join(" | ") : "none"]
+                ])])];
+              });
+            } }
         ], blockerItems, { caption: "Blocker rows", emptyLabel: "No blockers observed in supplied snapshot.", state: blockers.state });
     frag.appendChild(section("Blockers & open issues", {
       state: blockers.state,
@@ -1153,11 +1373,63 @@
         repos.length === 0
           ? emptyState("No repository rows supplied (" + (rc.state || "UNKNOWN") + ").", rc.state || "UNKNOWN")
           : dataTable([
-              { label: "Project", render: function (row) { return row.project_id || row.id; } },
+              { label: "Repository / project", render: function (row) {
+                  if (row.kind === "bounded_context") { return el("code", { text: row.context_id || row.id }); }
+                  if (row.kind === "repository_inventory") { return el("code", { text: row.repository || row.id }); }
+                  return row.project_id || row.id;
+                } },
               { label: "Name", render: function (row) { return row.name || "UNKNOWN"; } },
-              { label: "Repositories", render: function (row) { return pillList(row.repositories, "UNKNOWN"); } },
-              { label: "", render: function (row) { return inspectButton(row, "Repositories for " + (row.project_id || row.id)); } }
-            ], repos, { caption: "Repositories", emptyLabel: "No repositories supplied.", state: rc.state })
+              { label: "Ownership / target repo", render: function (row) {
+                  if (row.kind === "bounded_context") { return pillList([row.target_repo || "UNKNOWN"], "UNKNOWN"); }
+                  return pillList(row.repositories, "UNKNOWN");
+                } },
+              { label: "Modules / layer / dirty", render: function (row) {
+                  if (row.kind === "bounded_context") {
+                    return el("span", { class: "cell-stack" }, [
+                      el("span", { class: "small", text: (row.module_count === null || row.module_count === undefined ? "UNKNOWN" : String(row.module_count)) + " module(s) · " + (row.lines === null || row.lines === undefined ? "lines UNKNOWN" : String(row.lines) + " lines") }),
+                      el("span", { class: "small muted", text: "layer " + (row.layer === null || row.layer === undefined ? "UNKNOWN" : String(row.layer)) })
+                    ]);
+                  }
+                  if (row.kind === "repository_inventory") {
+                    return el("span", { class: "cell-stack" }, [
+                      el("span", { class: "small", text: (row.modules === null || row.modules === undefined ? "UNKNOWN" : String(row.modules)) + " modules · " + (row.bounded_contexts === null || row.bounded_contexts === undefined ? "UNKNOWN" : String(row.bounded_contexts)) + " contexts · " + (row.target_repositories_proposed === null || row.target_repositories_proposed === undefined ? "UNKNOWN" : String(row.target_repositories_proposed)) + " proposed target repos" }),
+                      el("span", { class: "small muted", text: "HEAD " + String(row.commit_sha || "UNKNOWN").slice(0, 12) + " · " + (row.branch || "UNKNOWN") + " · " + (row.dirty === true ? "dirty" : row.dirty === false ? "clean" : "dirty UNKNOWN") })
+                    ]);
+                  }
+                  return formatCell(null);
+                } },
+              { label: "Status", render: function (row) {
+                  if (row.kind === "bounded_context") { return statusCell(row.status || "UNKNOWN"); }
+                  if (row.kind === "repository_inventory") { return row.dirty === true ? badge("DIRTY") : row.dirty === false ? badge("CLEAN") : badge("UNKNOWN"); }
+                  return badge("OBSERVED");
+                } },
+              { label: "", render: function (row) {
+                  return inspectButton(row, "Repository/ownership " + (row.repository || row.context_id || row.project_id || row.id), function (item) {
+                    var groups = Array.isArray(item.inventory_groups) ? item.inventory_groups : [];
+                    var groupText = groups.length ? groups.map(function (group) { return (group.id || "group") + "=" + (group.files === null || group.files === undefined ? "UNKNOWN" : group.files) + " files"; }).join("; ") : "none";
+                    var moduleNames = Array.isArray(item.module_names) ? item.module_names : [];
+                    return [extraSection("Repository / module ownership", [kvList([
+                      ["Kind", item.kind || "UNKNOWN"],
+                      ["Repository", item.repository || item.project_id || item.context_id || "UNKNOWN"],
+                      ["Name", item.name || "UNKNOWN"],
+                      ["Branch", item.branch || "UNKNOWN"],
+                      ["Commit SHA", item.commit_sha || "UNKNOWN"],
+                      ["Dirty", item.dirty === null || item.dirty === undefined ? "UNKNOWN" : String(item.dirty) + (item.dirty_count === null || item.dirty_count === undefined ? "" : " (" + item.dirty_count + " entries)")],
+                      ["Modules", item.modules === null || item.modules === undefined ? "UNKNOWN" : String(item.modules)],
+                      ["Bounded contexts", item.bounded_contexts === null || item.bounded_contexts === undefined ? "UNKNOWN" : String(item.bounded_contexts)],
+                      ["Internal edges", item.internal_edges === null || item.internal_edges === undefined ? "UNKNOWN" : String(item.internal_edges)],
+                      ["Externals", item.external_dependencies === null || item.external_dependencies === undefined ? "UNKNOWN" : String(item.external_dependencies)],
+                      ["Target repo / ownership", item.target_repo || item.ownership || "UNKNOWN"],
+                      ["Layer", item.layer === null || item.layer === undefined ? "UNKNOWN" : String(item.layer)],
+                      ["Lines", item.lines === null || item.lines === undefined ? "UNKNOWN" : String(item.lines)],
+                      ["Proposed target repos", item.target_repositories_proposed === null || item.target_repositories_proposed === undefined ? "UNKNOWN" : String(item.target_repositories_proposed)],
+                      ["Physical split performed", item.physical_split_performed === null || item.physical_split_performed === undefined ? "UNKNOWN" : String(item.physical_split_performed)],
+                      ["Inventory groups", groupText],
+                      ["Module names", moduleNames.length ? moduleNames.join(", ") : "UNKNOWN"]
+                    ])])];
+                  });
+                } }
+            ], repos, { caption: "Repositories and module ownership", emptyLabel: "No repositories supplied.", state: rc.state })
       ]),
       el("div", { class: "subsection" }, [
         el("div", { class: "subsection-title" }, [el("span", { text: "Commits" }), el("span", { class: "section-count", text: commits.length + " row(s)" })]),
@@ -1230,8 +1502,27 @@
               { label: "Rule", render: function (row) { return el("code", { text: row.rule || "UNKNOWN" }); } },
               { label: "Verification", render: function (row) { return statusCell(row.verification_status); } },
               { label: "Findings", className: "numeric", render: function (row) { return formatCell(row.findings_count); } },
+              { label: "Scope / profile", render: function (row) { return el("span", { class: "small muted", text: (row.profile || "UNKNOWN") + " · " + (row.check_scope || "scope UNKNOWN") }); } },
               { label: "Freshness", render: function (row) { return el("span", { class: "small", text: freshnessText(row.freshness) }); } },
-              { label: "", render: function (row) { return inspectButton(row, "Architecture check " + (row.check_id || row.id)); } }
+              { label: "", render: function (row) {
+                  return inspectButton(row, "Architecture check " + (row.check_id || row.id), function (item) {
+                    return [extraSection("Architecture / SOLID check", [kvList([
+                      ["Check ID", item.check_id || item.id],
+                      ["Check type", item.check_type || "UNKNOWN"],
+                      ["Rule", item.rule || "UNKNOWN"],
+                      ["Subject", item.subject || "UNKNOWN"],
+                      ["Verification status", item.verification_status || "UNKNOWN"],
+                      ["Violations count", item.violations_count === null || item.violations_count === undefined ? "UNKNOWN" : String(item.violations_count)],
+                      ["Findings", item.findings_count === null || item.findings_count === undefined ? "UNKNOWN" : String(item.findings_count)],
+                      ["Files checked", item.files_checked === null || item.files_checked === undefined ? "UNKNOWN" : String(item.files_checked)],
+                      ["Profile", item.profile || "UNKNOWN"],
+                      ["Scope", item.check_scope || "UNKNOWN"],
+                      ["Current pass eligible", item.current_pass_eligible === null || item.current_pass_eligible === undefined ? "UNKNOWN" : String(item.current_pass_eligible)],
+                      ["Notes", Array.isArray(item.notes) && item.notes.length ? item.notes.join(" | ") : "none"],
+                      ["Freshness", freshnessText(item.freshness)]
+                    ]), inspectChips(item)])];
+                  });
+                } }
             ], checks, { caption: "Architecture checks", emptyLabel: "No architecture checks supplied.", state: arch.state })
       ]),
       el("div", { class: "subsection" }, [
@@ -1246,7 +1537,27 @@
                   var loc = row.path ? row.path + (row.line !== null && row.line !== undefined ? ":" + row.line : "") : "UNKNOWN";
                   return el("code", { text: loc });
                 } },
-              { label: "", render: function (row) { return inspectButton(row, "Finding " + (row.rule || row.id)); } }
+              { label: "Baseline / principle", render: function (row) {
+                  return el("span", { class: "small muted", text: (row.baseline_status || "UNKNOWN") + " · " + (row.principle || "UNKNOWN") });
+                } },
+              { label: "", render: function (row) {
+                  return inspectButton(row, "Finding " + (row.rule || row.id), function (item) {
+                    return [extraSection("Architecture finding", [kvList([
+                      ["Rule", item.rule || "UNKNOWN"],
+                      ["Code", item.code || "UNKNOWN"],
+                      ["Severity", item.severity || "UNKNOWN"],
+                      ["Original severity", item.original_severity || "UNKNOWN"],
+                      ["Baseline status", item.baseline_status || "UNKNOWN"],
+                      ["Principle", item.principle || "UNKNOWN"],
+                      ["Check", item.check_id || "UNKNOWN"],
+                      ["Message", item.message || "UNKNOWN"],
+                      ["Path", item.path || "UNKNOWN"],
+                      ["Line", item.line === null || item.line === undefined ? "UNKNOWN" : String(item.line)],
+                      ["Source", item.source || "UNKNOWN"],
+                      ["Freshness", freshnessText(item.freshness)]
+                    ])])];
+                  });
+                } }
             ], findings, { caption: "Architecture findings", emptyLabel: "No architecture findings supplied.", state: arch.state })
       ])
     ]));
@@ -1292,13 +1603,38 @@
         ? emptyState("No evidence links supplied (" + (ci.state || "UNKNOWN") + ").", ci.state || "UNKNOWN")
         : dataTable([
             { label: "Kind", render: function (row) { return row.evidence_kind || "UNKNOWN"; } },
+            { label: "Evidence / ID", render: function (row) {
+                return el("span", { class: "cell-stack" }, [
+                  el("span", { class: "small", text: row.evidence_id || row.id || "UNKNOWN" }),
+                  row.project_id ? el("span", { class: "small muted", text: "project=" + row.project_id + (row.task_id ? " · task=" + row.task_id : "") }) : null
+                ]);
+              } },
             { label: "Reference", render: function (row) {
                 var url = safeUrl(row.reference);
                 return url ? el("a", { href: url, text: row.reference }) : el("code", { text: row.reference || "UNKNOWN" });
               } },
-            { label: "Status", render: function (row) { return statusCell(row.status); } },
+            { label: "Status", render: function (row) { return statusCell(row.entry_status || row.status); } },
             { label: "SHA-256", className: "nowrap", render: function (row) { return el("code", { text: row.sha256 ? String(row.sha256).slice(0, 16) + "…" : "UNKNOWN" }); } },
-            { label: "", render: function (row) { return inspectButton(row, "Evidence " + (row.reference || row.id)); } }
+            { label: "", render: function (row) {
+                return inspectButton(row, "Evidence " + (row.evidence_id || row.reference || row.id), function (item) {
+                  return [extraSection("Evidence reference", [kvList([
+                    ["Evidence ID", item.evidence_id || item.id],
+                    ["Kind", item.evidence_kind || "UNKNOWN"],
+                    ["Entry status", item.entry_status || "UNKNOWN"],
+                    ["Path / reference", item.reference || "UNKNOWN"],
+                    ["Path status", item.status || "UNKNOWN"],
+                    ["Project", item.project_id || "UNKNOWN"],
+                    ["Task", item.task_id || (Array.isArray(item.task_ids) && item.task_ids.length ? item.task_ids.join(", ") : "UNKNOWN")],
+                    ["MR", item.mr || "UNKNOWN"],
+                    ["Pipeline", item.pipeline || "UNKNOWN"],
+                    ["URL", item.url || "UNKNOWN"],
+                    ["Source SHA", item.source_sha || "UNKNOWN"],
+                    ["Candidate SHA", item.candidate_sha || "UNKNOWN"],
+                    ["Key files", Array.isArray(item.key_files) && item.key_files.length ? item.key_files.join(", ") : "UNKNOWN"],
+                    ["Notes", item.notes || "UNKNOWN"]
+                  ])])];
+                });
+              } }
           ], evidence, { caption: "Evidence links", emptyLabel: "No evidence links supplied.", state: ci.state })
     ]));
     frag.appendChild(section("CI, MRs & evidence links", {
@@ -1372,6 +1708,20 @@
     return extras;
   }
 
+  function renderRoleDetail(row) {
+    return [extraSection("Declared ownership role", [kvList([
+      ["Role ID", row.role_id || "UNKNOWN"],
+      ["Role / direction", row.role_name || "UNKNOWN"],
+      ["Agent binding", row.agent_id || "UNKNOWN"],
+      ["Team binding", row.team_id || "UNKNOWN"],
+      ["Project", row.project_id || "UNKNOWN"],
+      ["Task links", row.task_links || "UNKNOWN"],
+      ["Source", row.source_path || "UNKNOWN"],
+      ["Source line", row.source_line === null || row.source_line === undefined ? "UNKNOWN" : String(row.source_line)],
+      ["Status", row.status || "UNKNOWN"]
+    ])])];
+  }
+
   function renderAgents(vm) {
     var agents = vm.agents || {};
     var frag = document.createDocumentFragment();
@@ -1382,8 +1732,10 @@
     }, metricsGrid(agents.measurements, "Agent metrics", agents.state)));
 
     var rows = Array.isArray(agents.rows) ? agents.rows : [];
-    var tableNode = rows.length === 0
-      ? emptyState("No agent rows supplied (" + (agents.state || "UNKNOWN") + "). Agent identity requires an analytics snapshot; UNKNOWN is not zero.", agents.state || "UNKNOWN")
+    var agentRows = rows.filter(function (row) { return !row || row.kind !== "role_assignment"; });
+    var roleRows = rows.filter(function (row) { return row && row.kind === "role_assignment"; });
+    var tableNode = agentRows.length === 0
+      ? emptyState("No persistent agent rows supplied (" + (agents.state || "UNKNOWN") + "). Agent identity requires an analytics snapshot or source-attributed records; UNKNOWN is not zero.", agents.state || "UNKNOWN")
       : dataTable([
           { label: "AgentID", render: function (row) { return el("code", { text: row.agent_id || row.id }); } },
           { label: "RoleID", render: function (row) { return row.role_id || "UNKNOWN"; } },
@@ -1395,14 +1747,35 @@
           { label: "Git SHA", className: "nowrap", render: function (row) { return el("code", { text: row.git && row.git.sha ? row.git.sha : "UNKNOWN" }); } },
           { label: "Context", render: function (row) { return statusCell(row.context && row.context.freshness ? row.context.freshness.status : "UNKNOWN"); } },
           { label: "", render: function (row) { return inspectButton(row, "Agent " + (row.agent_id || row.id), renderAgentDetail); } }
-        ], rows, { caption: "Persistent agents", emptyLabel: "No agent rows supplied.", state: agents.state });
+        ], agentRows, { caption: "Persistent agents", emptyLabel: "No agent rows supplied.", state: agents.state });
 
+    var countText = typeof agents.total_count === "number" ? agentRows.length + " shown of " + agents.total_count + " persistent agent key(s)" : "agent count " + (agents.state || "UNKNOWN");
+    if (roleRows.length > 0) {
+      countText += " · " + roleRows.length + " declared role row(s)";
+    }
     frag.appendChild(section("Persistent agents", {
       state: agents.state,
-      count: typeof agents.total_count === "number" ? rows.length + " of " + agents.total_count + " agent(s)" : "count " + (agents.state || "UNKNOWN"),
-      subtitle: "Open an agent to inspect owned/consumed contracts, applicable canons, context continuity, violations and quality links.",
+      count: countText,
+      subtitle: "Open an agent to inspect owned/consumed contracts, applicable canons, context continuity, violations and quality links. Teams/roles are UNKNOWN unless source-attributed.",
       notes: agents.notes
     }, tableNode));
+
+    if (roleRows.length > 0) {
+      frag.appendChild(section("Declared ownership roles & task links", {
+        state: "PARTIAL",
+        count: roleRows.length + " role row(s)",
+        subtitle: "Source-attributed role declarations (AGENTS.md ownership directions); agent/team bindings and task links remain UNKNOWN unless explicitly attributed.",
+        notes: ["Role declarations are ownership directions, not agent performance data, scoring or ranking."]
+      }, dataTable([
+        { label: "Role ID", render: function (row) { return el("code", { text: row.role_id || row.id }); } },
+        { label: "Role / direction", render: function (row) { return row.role_name || "UNKNOWN"; } },
+        { label: "Source", render: function (row) { return el("code", { text: (row.source_path || "UNKNOWN") + (row.source_line ? ":" + row.source_line : "") }); } },
+        { label: "Agent / team binding", render: function (row) { return "agent=" + (row.agent_id || "UNKNOWN") + " · team=" + (row.team_id || "UNKNOWN"); } },
+        { label: "Task links", render: function (row) { return row.task_links || "UNKNOWN"; } },
+        { label: "Status", render: function (row) { return statusCell(row.status || "DECLARED"); } },
+        { label: "", render: function (row) { return inspectButton(row, "Role " + (row.role_id || row.id), renderRoleDetail); } }
+      ], roleRows, { caption: "Declared ownership roles", emptyLabel: "No role rows supplied.", state: "PARTIAL" })));
+    }
     return frag;
   }
 
@@ -1708,6 +2081,7 @@
       if (!response.ok) {
         throw new Error("View model request failed with HTTP " + response.status);
       }
+      appState.sourceLinksEnabled = Boolean(response.headers && response.headers.get("X-Console-Source-Links") === "enabled");
       return response.json();
     }).then(function (data) {
       if (!data || typeof data !== "object" || data.schema !== "alphadev.console-view-model/1") {
@@ -1718,6 +2092,7 @@
       renderApp();
     }).catch(function (error) {
       appState.viewModel = null;
+      appState.sourceLinksEnabled = false;
       var message = error && error.message ? error.message : "Unable to load the console view model.";
       showAppState("ERROR: " + message + " — no demo data is substituted. Serve a rendered view model with `alphadev_console.py serve`.", "error");
       var root = document.getElementById("screen-root");

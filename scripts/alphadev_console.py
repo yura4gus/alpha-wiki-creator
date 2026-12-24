@@ -27,7 +27,9 @@ from __future__ import annotations
 import argparse
 import hashlib
 import json
+import os
 import re
+import subprocess
 import sys
 import urllib.parse
 from dataclasses import dataclass, field
@@ -41,6 +43,16 @@ TELEMETRY_SCHEMA = "alphadev.governance-telemetry/1"
 ANALYTICS_SCHEMA = "alphadev-analytics.snapshot/v1"
 COVERAGE_SCHEMA = "alphadev.coverage-receipt/1"
 QUALITY_SCHEMA = "alpha-wiki.engineering-quality.v1"
+EVIDENCE_INDEX_SCHEMA = "alpha-wiki.operations.evidence-index/v1"
+QUALIFICATION_SCHEMA = "alphadev.governance-qualification/1"
+DATA_BOUNDARIES_SCHEMA = "alphadev.data-boundaries.receipt/v1"
+MODULE_ARCH_SCHEMA = "alphadev.module-architecture-receipt/v1"
+ARCHITECTURE_SCHEMA = "alphadev.engineering-architecture/1"
+SOLID_SCHEMA = "alphadev.solid-engineering-receipt/v1"
+CANON_REGISTRY_SCHEMA = "alphadev.canon-registry/1"
+CANON_VALIDATION_SCHEMA = "alphadev.canon-registry-receipt/1"
+MAX_LOCAL_ARTIFACT_BYTES = 64 * 1024 * 1024
+LOCAL_SOURCE_PREFIX = "local-collector"
 
 DEFAULT_MAX_AGE_SECONDS = 86400
 MAX_ROWS = 100
@@ -576,6 +588,7 @@ class InputSource:
     valid: bool = False
     provided: bool = False
     project_ids: list[str] = field(default_factory=list)
+    candidate_match: bool | None = None
 
     def public_row(self) -> dict[str, Any]:
         return {
@@ -969,6 +982,8 @@ class _Ctx:
         as_of: str | None,
         max_age_seconds: int,
         dataset_label: str | None,
+        candidate_sha: str | None = None,
+        local: dict[str, Any] | None = None,
     ) -> None:
         self.telemetry_src = telemetry_src
         self.analytics_src = analytics_src
@@ -978,6 +993,8 @@ class _Ctx:
         self.as_of = as_of
         self.max_age_seconds = max_age_seconds
         self.dataset_label = dataset_label
+        self.candidate_sha = candidate_sha if isinstance(candidate_sha, str) and _SHA40_RE.match(candidate_sha) else None
+        self.local: dict[str, Any] = local if isinstance(local, dict) else {}
         self.telemetry: dict[str, Any] | None = telemetry_src.data if telemetry_src.valid else None
         self.analytics: dict[str, Any] | None = analytics_src.data if analytics_src.valid else None
         self.coverage_receipts: list[InputSource] = [s for s in coverage_srcs if s.valid]
@@ -1037,6 +1054,8 @@ def _source_provenance(
     refs = list(src.evidence_refs) if evidence_refs is None else list(evidence_refs)
     shas = list(source_shas) if source_shas else list(src.source_shas)
     cands = list(candidate_shas) if candidate_shas else list(src.candidate_shas)
+    if candidate_match is None and isinstance(getattr(src, "candidate_match", None), bool):
+        candidate_match = src.candidate_match
     return _provenance(
         source_ids=[src.source_id],
         source_paths=[src.path],
@@ -1100,6 +1119,19 @@ def _finalize_source_freshness(ctx: _Ctx, source: InputSource) -> None:
                 source.freshness = {**computed, "status": "STALE", "reason": "receipt freshness declares STALE"}
             else:
                 source.freshness = computed
+        # Wrong-SHA receipt evidence is bound to another candidate and cannot be current.
+        source.candidate_match = None
+        if ctx.candidate_sha:
+            data = source.data if isinstance(source.data, dict) else {}
+            receipt_sha = data.get("candidate_sha" if source.kind == "quality_receipt" else "source_sha")
+            if isinstance(receipt_sha, str) and _SHA40_RE.match(receipt_sha):
+                source.candidate_match = receipt_sha == ctx.candidate_sha
+                if source.candidate_match is False:
+                    source.freshness = {
+                        **source.freshness,
+                        "status": "STALE",
+                        "reason": "receipt SHA does not match candidate_sha (wrong-SHA evidence; not current)",
+                    }
     else:
         source.freshness = _compute_freshness(
             source.observed_at,
@@ -1589,6 +1621,7 @@ def _quality_receipt_row(src: InputSource) -> dict[str, Any]:
         "metrics_summary": metrics_summary,
         "critical_gates": gates_summary,
         "evidence_refs": ev_refs,
+        "candidate_match": src.candidate_match,
         "provenance": prov,
         "drilldown": _drilldown(f"Quality receipt for {data.get('task_id')} verdict={data.get('verdict')}", refs),
     }
@@ -1938,6 +1971,12 @@ def _build_canons(ctx: _Ctx) -> dict[str, Any]:
                 "status": record.get("status"),
                 "belongs_to": record.get("belongs_to"),
                 "sha256": record.get("sha256"),
+                "contract_type": record.get("contract_type"),
+                "source_path": record.get("source_path") or record.get("path"),
+                "content_sha256": record.get("content_sha256"),
+                "owner_status": record.get("owner_status"),
+                "consumers_status": record.get("consumers_status"),
+                "version_status": record.get("version_status"),
                 "verification_status": record.get("verification_status"),
                 "freshness": _normalize_freshness(record.get("freshness")),
                 "current_pass_eligible": record.get("current_pass_eligible"),
@@ -2020,6 +2059,10 @@ def _build_contracts(ctx: _Ctx) -> dict[str, Any]:
                 "git_commit_sha": _sha_or_unknown(record.get("git_commit_sha")),
                 "git_path": record.get("git_path"),
                 "resolution_detail": record.get("resolution_detail"),
+                "contract_type": record.get("contract_type"),
+                "content_sha256": record.get("content_sha256"),
+                "blob_sha": record.get("blob_sha"),
+                "version_status": record.get("version_status"),
                 "verification_status": record.get("verification_status"),
                 "freshness": _normalize_freshness(record.get("freshness")),
                 "current_pass_eligible": record.get("current_pass_eligible"),
@@ -2047,6 +2090,10 @@ def _build_contracts(ctx: _Ctx) -> dict[str, Any]:
                 "migration_required": record.get("migration_required"),
                 "git_commit_sha": _sha_or_unknown(record.get("git_commit_sha")),
                 "git_path": record.get("git_path"),
+                "contract_type": record.get("contract_type"),
+                "content_sha256": record.get("content_sha256"),
+                "blob_sha": record.get("blob_sha"),
+                "revision_basis": record.get("revision_basis"),
                 "verification_status": record.get("verification_status"),
                 "freshness": _normalize_freshness(record.get("freshness")),
                 "current_pass_eligible": record.get("current_pass_eligible"),
@@ -2070,6 +2117,7 @@ def _build_contracts(ctx: _Ctx) -> dict[str, Any]:
                 "relation": record.get("relation"),
                 "declared": record.get("declared"),
                 "reverse_link": record.get("reverse_link"),
+                "consumer_status": record.get("consumer_status"),
                 "verification_status": record.get("verification_status"),
                 "freshness": _normalize_freshness(record.get("freshness")),
                 "current_pass_eligible": record.get("current_pass_eligible"),
@@ -2147,12 +2195,20 @@ def _build_sql(ctx: _Ctx) -> dict[str, Any]:
     base_refs = [_source_file_ref(src)]
     items: list[dict[str, Any]] = []
     runtime_drift = 0
+    runtime_observed = 0
+    runtime_not_run = 0
     expected_obs = 0
     reproduced_obs = 0
     for record in sorted(observations, key=lambda r: (str(r.get("observation_scope") or ""), str(r.get("subject") or ""), str(r.get("record_id") or ""))):
         scope = record.get("observation_scope")
+        drift_status_value = record.get("drift_status")
         if scope == "RUNTIME":
-            runtime_drift += 1
+            if drift_status_value in ("DRIFT", "NO_DRIFT"):
+                runtime_observed += 1
+                if drift_status_value == "DRIFT":
+                    runtime_drift += 1
+            else:
+                runtime_not_run += 1
         elif scope == "EXPECTED":
             expected_obs += 1
         elif scope == "REPRODUCED":
@@ -2168,16 +2224,17 @@ def _build_sql(ctx: _Ctx) -> dict[str, Any]:
                 "schema_name": record.get("schema_name"),
                 "fingerprint": record.get("fingerprint"),
                 "expected_fingerprint": record.get("expected_fingerprint"),
-                "drift_status": record.get("drift_status"),
+                "drift_status": drift_status_value,
                 "drift_details": record.get("drift_details") or [],
                 "verification_status": record.get("verification_status"),
+                "notes": record.get("notes") or [],
                 "freshness": _normalize_freshness(record.get("freshness")),
                 "current_pass_eligible": record.get("current_pass_eligible"),
                 "candidate_match": record.get("candidate_match"),
                 "flags": record.get("flags") or [],
                 "evidence_refs": record.get("evidence_refs") or [],
                 "provenance": _record_provenance(ctx, record),
-                "drilldown": _record_drilldown(record, f"Schema observation {record.get('observation_id')} scope={scope} drift={record.get('drift_status')}"),
+                "drilldown": _record_drilldown(record, f"Schema observation {record.get('observation_id')} scope={scope} drift={drift_status_value}"),
             }
         )
     rollback_true = 0
@@ -2201,6 +2258,7 @@ def _build_sql(ctx: _Ctx) -> dict[str, Any]:
                 "rollback_tested": rollback,
                 "destructive": record.get("destructive"),
                 "verification_status": record.get("verification_status"),
+                "notes": record.get("notes") or [],
                 "freshness": _normalize_freshness(record.get("freshness")),
                 "current_pass_eligible": record.get("current_pass_eligible"),
                 "candidate_match": record.get("candidate_match"),
@@ -2210,10 +2268,18 @@ def _build_sql(ctx: _Ctx) -> dict[str, Any]:
                 "drilldown": _record_drilldown(record, f"Migration {record.get('migration_id')} {record.get('from_version')}→{record.get('to_version')} rollback_tested={rollback}"),
             }
         )
+    runtime_detail = f"expected={expected_obs}; reproduced={reproduced_obs}; runtime_observed={runtime_observed}; runtime_not_run={runtime_not_run}"
+    runtime_value = runtime_drift if runtime_observed > 0 else None
+    if runtime_observed == 0:
+        runtime_status = "NOT_RUN" if (runtime_not_run > 0 or not observations) else "UNKNOWN"
+    elif runtime_not_run > 0:
+        runtime_status = "PARTIAL"
+    else:
+        runtime_status = "VALUE"
     measurements = []
     for mid, label, unit, value, notes in (
         ("schema_observations", "Schema observations", "observations", len(observations), [f"expected={expected_obs}; reproduced={reproduced_obs}; runtime={runtime_drift}"]),
-        ("runtime_schema_drift", "Runtime schema drift observations", "observations", runtime_drift, ["Runtime drift observations are explicit and excluded from clean schema claims."]),
+        ("runtime_schema_drift", "Runtime schema drift observations", "observations", runtime_value, [runtime_detail, "Runtime drift observations are explicit and excluded from clean schema claims."]),
         ("migration_checks", "Migration checks", "migrations", len(migrations), [f"rollback_tested_true={rollback_true}; rollback_unknown={rollback_unknown}"]),
         (
             "migrations_rollback_tested",
@@ -2223,7 +2289,11 @@ def _build_sql(ctx: _Ctx) -> dict[str, Any]:
             ["NOT_RUN/UNKNOWN when rollback coverage is not recorded."] if rollback_unknown or not migrations else [],
         ),
     ):
-        if value is None:
+        if mid == "runtime_schema_drift":
+            st = runtime_status
+        elif mid == "schema_observations":
+            st = "VALUE" if observations else "NOT_RUN"
+        elif value is None:
             st = "UNKNOWN" if migrations else "NOT_RUN"
         elif mid == "migrations_rollback_tested" and rollback_unknown:
             st = "PARTIAL"
@@ -2236,6 +2306,8 @@ def _build_sql(ctx: _Ctx) -> dict[str, Any]:
     state = _source_state_for_block(ctx, src, True)
     if drift or not observations:
         state = "PARTIAL" if drift else state
+    elif runtime_not_run and state in ("OK",):
+        state = "PARTIAL"
     return {
         "state": state,
         "measurements": measurements,
@@ -2286,6 +2358,9 @@ def _build_architecture(ctx: _Ctx) -> dict[str, Any]:
                 "severity": record.get("severity"),
                 "violations_count": record.get("violations_count"),
                 "files_checked": record.get("files_checked"),
+                "check_scope": record.get("check_scope"),
+                "profile": record.get("profile"),
+                "notes": record.get("notes") or [],
                 "verification_status": record.get("verification_status"),
                 "freshness": _normalize_freshness(record.get("freshness")),
                 "current_pass_eligible": record.get("current_pass_eligible"),
@@ -2312,6 +2387,10 @@ def _build_architecture(ctx: _Ctx) -> dict[str, Any]:
                     "rule": finding.get("rule") or record.get("rule"),
                     "severity": severity,
                     "message": finding.get("message"),
+                    "code": finding.get("code"),
+                    "principle": finding.get("principle"),
+                    "baseline_status": finding.get("baseline_status"),
+                    "original_severity": finding.get("original_severity"),
                     "path": finding.get("path"),
                     "line": finding.get("line"),
                     "verification_status": record.get("verification_status"),
@@ -2337,12 +2416,16 @@ def _build_architecture(ctx: _Ctx) -> dict[str, Any]:
                 }
             )
     measurement_specs = (
-        ("architecture_checks", "Architecture checks", "checks", len(checks), "VALUE"),
-        ("architecture_findings", "Architecture findings", "findings", len(findings_rows), "VALUE"),
-        ("architecture_errors", "Architecture ERROR findings", "findings", error_findings, "VALUE" if checks else "UNKNOWN"),
+        ("architecture_checks", "Architecture checks", "checks", len(checks) if checks else None, "VALUE" if checks else "UNKNOWN"),
+        ("architecture_findings", "Architecture findings", "findings", len(findings_rows) if checks else None, "VALUE" if checks else "UNKNOWN"),
+        ("architecture_errors", "Architecture ERROR findings", "findings", error_findings if checks else None, "VALUE" if checks else "UNKNOWN"),
     )
     measurements = [
-        _measurement(mid, label, value, unit, status, prov, _drilldown(f"{label}: {value}", base_refs), [])
+        _measurement(
+            mid, label, value, unit, status, prov,
+            _drilldown(f"{label}: {value if value is not None else 'not run/unknown'}", base_refs),
+            [] if checks else ["No architecture checks were produced in supplied telemetry; validators not run or unavailable."],
+        )
         for mid, label, unit, value, status in measurement_specs
     ]
     measurements.append(
@@ -2986,6 +3069,7 @@ def _coverage_receipt_row(src: InputSource) -> dict[str, Any]:
         "repository_id": data.get("repository_id"),
         "source_sha": _sha_or_unknown(data.get("source_sha")),
         "baseline_sha": _sha_or_unknown(data.get("baseline_sha")),
+        "candidate_match": src.candidate_match,
         "status": _coerce_status(data.get("status"), "UNKNOWN"),
         "gate_status": _coerce_status(data.get("gate_status"), "UNKNOWN"),
         "tool": data.get("tool") if isinstance(data.get("tool"), dict) else {},
@@ -3270,9 +3354,14 @@ def _build_coverage(ctx: _Ctx) -> dict[str, Any]:
         state = "PARTIAL" if any(m["status"] not in ("VALUE", "PASS", "FAIL") for m in measurements) else "OK"
         if any(row.get("freshness", {}).get("status") == "STALE" for row in primary_rows):
             state = "PARTIAL"
+        valid_receipt_sources = [s for s in ctx.coverage_srcs if s.provided and s.valid]
+        if valid_receipt_sources and receipt_rows_out and all(s.freshness.get("status") == "STALE" for s in valid_receipt_sources):
+            state = "STALE"
         if invalid_cov or (missing_cov and (receipt_rows_out or governance_rows)):
             state = "PARTIAL"
         state = _apply_stale_state(ctx, state, [*ctx.coverage_srcs, ctx.telemetry_src])
+    elif any(s.provided and s.status == "INVALID" for s in ctx.coverage_srcs) and not ctx.coverage_receipts:
+        state = "INVALID"
     elif all(m["status"] == "NOT_RUN" for m in measurements) or (
         any(m["status"] == "NOT_RUN" for m in measurements)
         and not any(m["status"] in ("VALUE", "PARTIAL", "PASS", "FAIL", "INVALID") for m in measurements)
@@ -3412,6 +3501,13 @@ def _project_rows(ctx: _Ctx) -> tuple[list[dict[str, Any]], str, list[str]]:
             )
         if not rows:
             rows = []
+    if isinstance(ctx.local.get("project_extras"), dict):
+        for row in rows:
+            extra = ctx.local["project_extras"].get(row["id"])
+            if isinstance(extra, dict):
+                for key, value in extra.items():
+                    if key not in ("id", "provenance", "drilldown"):
+                        row[key] = value
     rows.sort(key=lambda row: row["id"])
     if ctx.analytics and ctx.telemetry:
         notes.append("Project rows combine governance telemetry and analytics snapshot; source_origin identifies the source.")
@@ -3580,6 +3676,8 @@ def _build_blockers(ctx: _Ctx, gate_rows: list[dict[str, Any]]) -> dict[str, Any
                         "drilldown": _record_drilldown(record, f"Architecture ERROR finding {rule} at {path}:{line}"),
                     }
                 )
+    for item in _local_blocker_items(ctx):
+        add(item)
     if ctx.analytics:
         for entry in sorted(
             (row for row in (ctx.analytics.get("source_status") or []) if isinstance(row, dict)),
@@ -3594,8 +3692,14 @@ def _build_blockers(ctx: _Ctx, gate_rows: list[dict[str, Any]]) -> dict[str, Any
                 _source_file_ref(ctx.analytics_src),
                 {"kind": "record", "ref": f"source_status:{sid}", "label": entry.get("kind") if isinstance(entry.get("kind"), str) else None, "status": status},
             ]
-            if isinstance(entry.get("path_or_endpoint"), str):
-                refs.append({"kind": "source_file", "ref": entry["path_or_endpoint"], "path": entry["path_or_endpoint"], "status": status})
+            if isinstance(entry.get("path_or_endpoint"), str) and entry["path_or_endpoint"]:
+                raw_path = entry["path_or_endpoint"]
+                if raw_path.startswith(("http://", "https://")):
+                    refs.append({"kind": "record", "ref": raw_path, "label": "source endpoint", "status": status})
+                elif raw_path.startswith("/") or ((("/" in raw_path) or raw_path.endswith((".json", ".md", ".db", ".sqlite"))) and " " not in raw_path):
+                    refs.append({"kind": "source_file", "ref": raw_path, "path": raw_path, "status": status})
+                else:
+                    refs.append({"kind": "record", "ref": raw_path, "label": "source label", "status": status})
             add(
                 {
                     "id": f"source_status:{sid}",
@@ -3643,6 +3747,8 @@ def _build_blockers(ctx: _Ctx, gate_rows: list[dict[str, Any]]) -> dict[str, Any
 
 
 def _build_overview(ctx: _Ctx, quality: dict[str, Any], coverage: dict[str, Any], gate_rows: list[dict[str, Any]], gate_measurements: list[dict[str, Any]], gate_prov: dict[str, Any], gate_dd: dict[str, Any]) -> tuple[dict[str, Any], list[dict[str, Any]], dict[str, Any], dict[str, Any]]:
+    # Local repository/evidence measurements (only when a local collector supplied them).
+    local_overview_metrics = _local_overview_measurements(ctx)
     # Projects
     project_rows, project_status, project_notes = _project_rows(ctx)
     proj_prov = _source_provenance(ctx.telemetry_src if ctx.telemetry else ctx.analytics_src)
@@ -3709,6 +3815,7 @@ def _build_overview(ctx: _Ctx, quality: dict[str, Any], coverage: dict[str, Any]
                     [f"task_outcomes statuses={sorted(set(statuses))}"],
                 )
         kpis.append(m)
+    kpis.extend(local_overview_metrics)
     # Engineering health measurements.
     health: list[dict[str, Any]] = []
     data_integrity = ctx.telemetry.get("data_integrity") if ctx.telemetry and isinstance(ctx.telemetry.get("data_integrity"), dict) else None
@@ -3838,6 +3945,10 @@ def _build_overview(ctx: _Ctx, quality: dict[str, Any], coverage: dict[str, Any]
                 acceptance_measurements.append(
                     _measurement(mid, label, value, unit, "VALUE" if value is not None else "UNKNOWN", prov, _drilldown(f"{label}: {value}", refs), [])
                 )
+    local_qualification_records = _local_qualification_acceptance_records(ctx)
+    acceptance_records.extend(local_qualification_records)
+    local_qualification_measurements = _local_qualification_acceptance_measurements(ctx)
+    acceptance_measurements.extend(local_qualification_measurements)
     acceptance_state = _state_from_measurements(acceptance_measurements, default="UNKNOWN")
     if not ctx.any_provided:
         acceptance_state = "DISCONNECTED"
@@ -4163,6 +4274,17 @@ def _build_code(ctx: _Ctx, governance: dict[str, Any], coverage: dict[str, Any])
         for mid, label, unit in code_metric_ids[:6]:
             measurements.append(_missing_measurement(ctx, src_a, mid, label, unit, "UNKNOWN" if ctx.any_provided else "DISCONNECTED", "Analytics snapshot not provided/missing; code activity metric UNKNOWN."))
     repos, commits, mrs, pipelines, evidence_rows, _ = _analytics_entity_rows_code(ctx)
+    local_repo_rows = _local_repo_rows(ctx)
+    repos = local_repo_rows + repos
+    local_evidence = _local_evidence_rows(ctx)
+    seen_evidence_refs = {row.get("reference") for row in evidence_rows if isinstance(row.get("reference"), str)}
+    for row in local_evidence:
+        ref_value = row.get("reference")
+        if isinstance(ref_value, str) and ref_value in seen_evidence_refs:
+            continue
+        evidence_rows.append(row)
+        if isinstance(ref_value, str):
+            seen_evidence_refs.add(ref_value)
     repo_measurements = [
         _analytics_metric_measurement(ctx, "code", mid, label=label, default_unit=unit)
         for mid, label, unit in (
@@ -4173,16 +4295,29 @@ def _build_code(ctx: _Ctx, governance: dict[str, Any], coverage: dict[str, Any])
             ("binary_files", "Binary files", "files"),
         )
     ]
+    repo_measurements.extend(_local_repo_measurements(ctx))
     has_analytics_data = bool(ctx.analytics)
     rc_state = _state_from_measurements(repo_measurements, default="UNKNOWN")
     if not has_analytics_data:
-        rc_state = "DISCONNECTED" if not ctx.any_provided else ("INVALID" if src_a.provided and src_a.status == "INVALID" else "UNKNOWN")
+        if local_repo_rows:
+            rc_state = "PARTIAL"
+        else:
+            rc_state = "DISCONNECTED" if not ctx.any_provided else ("INVALID" if src_a.provided and src_a.status == "INVALID" else "UNKNOWN")
     else:
         rc_state = _apply_stale_state(ctx, rc_state, [src_a])
+    if local_repo_rows and ctx.local.get("repository_stale"):
+        rc_state = "STALE"
     rc_prov = _source_provenance(src_a)
     rc_refs: list[dict[str, Any]] = [_source_file_ref(src_a)]
     for commit in commits[:5]:
         rc_refs.append({"kind": "commit", "ref": commit["id"], "sha": commit["sha"], "label": commit.get("subject"), "status": "OBSERVED"})
+    if local_repo_rows:
+        first_local = local_repo_rows[0]
+        if isinstance(first_local.get("provenance"), dict):
+            rc_prov = first_local["provenance"]
+        for ref in (first_local.get("drilldown") or {}).get("references", [])[:6]:
+            if isinstance(ref, dict):
+                rc_refs.append(ref)
     repositories_commits = {
         "state": rc_state,
         "measurements": repo_measurements,
@@ -4192,11 +4327,12 @@ def _build_code(ctx: _Ctx, governance: dict[str, Any], coverage: dict[str, Any])
         "total_repositories": len(repos),
         "truncated": len(commits) > MAX_ROWS or len(repos) > MAX_ROWS,
         "provenance": rc_prov,
-        "drilldown": _drilldown(f"Repositories/commits observed: {len(commits)} commit(s), {len(repos)} project row(s)", rc_refs),
+        "drilldown": _drilldown(f"Repositories/commits observed: {len(commits)} commit(s), {len(repos)} repository/ownership row(s)", rc_refs),
         "notes": _dedupe_sorted(
             [
                 "Commits are exact repository:sha records from local read-only Git; worktree dirty counts are not mixed into delivered diff stats.",
                 "GitHub/GitLab live APIs are not queried; missing live status is UNKNOWN.",
+                "Repository/module ownership rows are from local architecture policy and validator results; target repositories are proposed-only until owner admission." if local_repo_rows else None,
                 f"Showing {min(len(commits), MAX_ROWS)} of {len(commits)} commit(s)." if len(commits) > MAX_ROWS else None,
             ]
         ),
@@ -4374,18 +4510,27 @@ def _build_agents(ctx: _Ctx) -> dict[str, Any]:
                 ["Derived from supplied quality receipt."],
             )
         measurements.append(m)
+    measurements.extend(_local_agent_measurements(ctx))
     rows: list[dict[str, Any]] = []
     total_agents = 0
     notes: list[str] = []
+    role_rows = [r for r in (ctx.local.get("role_rows") or []) if isinstance(r, dict)]
     if not ctx.analytics:
         state = "DISCONNECTED" if not ctx.any_provided else ("INVALID" if src.provided and src.status == "INVALID" else "UNKNOWN")
         notes.append("Analytics snapshot not provided/missing; agent rows are UNKNOWN (governance telemetry alone does not identify agents).")
+        if role_rows:
+            rows = sorted(role_rows, key=lambda row: str(row.get("id") or ""))
+            notes.append("Ownership roles declared in repository documents are listed separately; agent/team bindings and task links remain UNKNOWN.")
         prov = _source_provenance(src)
+        if role_rows and isinstance(role_rows[0].get("provenance"), dict):
+            prov = role_rows[0]["provenance"]
         dd = _drilldown("Agent rows unavailable without analytics snapshot", [_source_file_ref(src)])
+        if role_rows and isinstance(role_rows[0].get("drilldown"), dict):
+            dd = role_rows[0]["drilldown"]
         return {
-            "state": state,
+            "state": "PARTIAL" if role_rows else state,
             "measurements": measurements,
-            "rows": [],
+            "rows": rows[:MAX_ROWS],
             "total_count": None,
             "truncated": False,
             "provenance": prov,
@@ -4698,6 +4843,9 @@ def _build_agents(ctx: _Ctx) -> dict[str, Any]:
     rows.sort(key=lambda row: row["id"])
     if len(rows) < total_agents:
         notes.append(f"Showing {len(rows)} of {total_agents} persistent agent key(s); rows are deterministically sorted and truncated.")
+    if role_rows:
+        rows = rows[:MAX_ROWS] + sorted(role_rows, key=lambda row: str(row.get("id") or ""))
+        notes.append(f"{len(role_rows)} declared ownership role row(s) listed separately; agent/team bindings and task links are UNKNOWN unless source-attributed.")
     if ctx.quality_receipts:
         primary = sorted(ctx.quality_receipts, key=lambda s: (str((s.data or {}).get("generated_at_utc") or ""), s.source_id))[-1]
         pdata = primary.data or {}
@@ -4747,7 +4895,7 @@ def _build_agents(ctx: _Ctx) -> dict[str, Any]:
     return {
         "state": state,
         "measurements": measurements,
-        "rows": rows[:MAX_ROWS],
+        "rows": rows[: MAX_ROWS + len(role_rows)] if role_rows else rows[:MAX_ROWS],
         "total_count": total_agents,
         "truncated": total_agents > MAX_ROWS,
         "provenance": prov,
@@ -5177,28 +5325,37 @@ def _build_notes(ctx: _Ctx, quality_state: str) -> list[str]:
         notes.append(f"{len(ctx.invalid_provided)} provided input(s) were invalid/incompatible and excluded from aggregates (see sources).")
     if ctx.dataset_label:
         notes.append(f"Dataset label: {ctx.dataset_label}")
+    local_notes = ctx.local.get("notes") if isinstance(ctx.local.get("notes"), list) else []
+    for note in local_notes:
+        if isinstance(note, str) and note.strip():
+            notes.append(_sanitize(note, 400))
     return _dedupe_sorted(notes)
 
 
-def build_view_model(
-    *,
-    telemetry_path: str | Path | None = None,
-    analytics_path: str | Path | None = None,
-    coverage_receipt_paths: list[str] | None = None,
-    quality_receipt_paths: list[str] | None = None,
-    as_of: str | None = None,
-    max_age_seconds: int | None = None,
-    dataset_label: str | None = None,
-) -> dict[str, Any]:
-    telemetry_src = _load_input("governance_telemetry", telemetry_path)
-    analytics_src = _load_input("analytics_snapshot", analytics_path)
-    coverage_srcs = [_load_input("coverage_receipt", p) for p in _collect_paths(coverage_receipt_paths)]
-    if not coverage_srcs:
-        coverage_srcs = [_load_input("coverage_receipt", None)]
-    quality_srcs = [_load_input("quality_receipt", p) for p in _collect_paths(quality_receipt_paths)]
-    if not quality_srcs:
-        quality_srcs = [_load_input("quality_receipt", None)]
+def _resolve_candidate_sha(telemetry_src: InputSource, explicit: str | None) -> str | None:
+    if isinstance(explicit, str) and _SHA40_RE.match(explicit):
+        return explicit
+    if telemetry_src.valid and isinstance(telemetry_src.data, dict):
+        filters = telemetry_src.data.get("filters")
+        if isinstance(filters, dict):
+            sha = filters.get("candidate_sha")
+            if isinstance(sha, str) and _SHA40_RE.match(sha):
+                return sha
+    return None
 
+
+def _assemble_view_model(
+    *,
+    telemetry_src: InputSource,
+    analytics_src: InputSource,
+    coverage_srcs: list[InputSource],
+    quality_srcs: list[InputSource],
+    as_of: str | None,
+    max_age_seconds: int | None,
+    dataset_label: str | None,
+    candidate_sha: str | None = None,
+    local: dict[str, Any] | None = None,
+) -> dict[str, Any]:
     explicit_as_of = _normalize_ts(as_of)
     observed_candidates: list[str] = []
     for src in [telemetry_src, analytics_src, *coverage_srcs, *quality_srcs]:
@@ -5227,6 +5384,8 @@ def build_view_model(
         as_of=final_as_of,
         max_age_seconds=final_max_age,
         dataset_label=_text_or_none(dataset_label, 200) if dataset_label is not None else None,
+        candidate_sha=_resolve_candidate_sha(telemetry_src, candidate_sha),
+        local=local,
     )
     for src in ctx.all_sources:
         _finalize_source_freshness(ctx, src)
@@ -5288,6 +5447,39 @@ def build_view_model(
     }
     _demote_stale_measurements(view_model)
     return view_model
+
+
+def build_view_model(
+    *,
+    telemetry_path: str | Path | None = None,
+    analytics_path: str | Path | None = None,
+    coverage_receipt_paths: list[str] | None = None,
+    quality_receipt_paths: list[str] | None = None,
+    as_of: str | None = None,
+    max_age_seconds: int | None = None,
+    dataset_label: str | None = None,
+    candidate_sha: str | None = None,
+    local: dict[str, Any] | None = None,
+) -> dict[str, Any]:
+    telemetry_src = _load_input("governance_telemetry", telemetry_path)
+    analytics_src = _load_input("analytics_snapshot", analytics_path)
+    coverage_srcs = [_load_input("coverage_receipt", p) for p in _collect_paths(coverage_receipt_paths)]
+    if not coverage_srcs:
+        coverage_srcs = [_load_input("coverage_receipt", None)]
+    quality_srcs = [_load_input("quality_receipt", p) for p in _collect_paths(quality_receipt_paths)]
+    if not quality_srcs:
+        quality_srcs = [_load_input("quality_receipt", None)]
+    return _assemble_view_model(
+        telemetry_src=telemetry_src,
+        analytics_src=analytics_src,
+        coverage_srcs=coverage_srcs,
+        quality_srcs=quality_srcs,
+        as_of=as_of,
+        max_age_seconds=max_age_seconds,
+        dataset_label=dataset_label,
+        candidate_sha=candidate_sha,
+        local=local,
+    )
 
 
 _MEASUREMENT_KEYS = {
@@ -5403,6 +5595,55 @@ STATIC_ASSETS = {
 }
 
 
+def _collect_source_allowlist(view_model: dict[str, Any], repo_root: Path | None) -> dict[str, Path]:
+    if repo_root is None:
+        return {}
+    try:
+        repo = repo_root.expanduser().resolve()
+    except OSError:
+        return {}
+    if not repo.is_dir():
+        return {}
+    allowed: dict[str, Path] = {}
+    source_kinds = {"source_file", "contract", "canon", "rule", "artifact", "evidence"}
+
+    def consider(raw_path: Any) -> None:
+        if not isinstance(raw_path, str) or not raw_path:
+            return
+        if raw_path.startswith(("http://", "https://", "/", "~")) or "\x00" in raw_path or "\\" in raw_path:
+            return
+        parts = Path(raw_path).parts
+        if any(part in ("..", "") for part in parts):
+            return
+        try:
+            resolved = (repo / raw_path).resolve()
+            if repo != resolved and repo not in resolved.parents:
+                return
+            if not resolved.is_file():
+                return
+            rel = resolved.relative_to(repo).as_posix()
+        except (OSError, ValueError):
+            return
+        if len(allowed) < 512:
+            allowed[rel] = resolved
+
+    def walk(node: Any, depth: int = 0) -> None:
+        if depth > 12:
+            return
+        if isinstance(node, dict):
+            if isinstance(node.get("kind"), str) and "ref" in node and node.get("kind") in source_kinds:
+                consider(node.get("path"))
+                consider(node.get("ref"))
+            for value in node.values():
+                walk(value, depth + 1)
+        elif isinstance(node, list):
+            for item in node[:200]:
+                walk(item, depth + 1)
+
+    walk(view_model)
+    return allowed
+
+
 class ConsoleHTTPServer(ThreadingHTTPServer):
     allow_reuse_address = True
     daemon_threads = True
@@ -5413,6 +5654,8 @@ class ConsoleHTTPServer(ThreadingHTTPServer):
         server_address: tuple[str, int],
         view_model: dict[str, Any],
         console_dir: Path,
+        *,
+        repo_root: Path | None = None,
     ) -> None:
         host = server_address[0]
         if host not in LOOPBACK_HOSTS:
@@ -5424,6 +5667,10 @@ class ConsoleHTTPServer(ThreadingHTTPServer):
         self.view_model = view_model
         self.view_model_bytes = json.dumps(view_model, sort_keys=True, separators=(",", ":"), ensure_ascii=False).encode("utf-8")
         self.console_dir = console_dir.resolve()
+        self.repo_root = repo_root.expanduser().resolve() if repo_root is not None else None
+        if self.repo_root is not None and not self.repo_root.is_dir():
+            raise FileNotFoundError(f"Repository root not found: {self.repo_root}")
+        self.source_allowlist = _collect_source_allowlist(view_model, self.repo_root)
         self._assets: dict[str, tuple[bytes, str]] = {}
         for route, (filename, content_type) in STATIC_ASSETS.items():
             asset = self.console_dir / filename
@@ -5494,11 +5741,52 @@ class ConsoleRequestHandler(BaseHTTPRequestHandler):
             return
         path = decoded
         if path == "/api/view-model":
+            extra_headers = {"Cache-Control": "no-store", "Content-Security-Policy": "default-src 'none'"}
+            if self.server.repo_root is not None:
+                extra_headers["X-Console-Source-Links"] = "enabled"
             self._send(
                 200,
                 self.server.view_model_bytes,
                 "application/json; charset=utf-8",
-                {"Cache-Control": "no-store", "Content-Security-Policy": "default-src 'none'"},
+                extra_headers,
+                head=head,
+            )
+            return
+        if path == "/api/source":
+            if self.server.repo_root is None:
+                self._not_found(head=head)
+                return
+            try:
+                query = urllib.parse.parse_qs(split.query, keep_blank_values=True, strict_parsing=False)
+            except ValueError:
+                self._not_found(head=head)
+                return
+            raw_source = (query.get("path") or [None])[-1]
+            if not isinstance(raw_source, str) or not raw_source:
+                self._not_found(head=head)
+                return
+            candidate = raw_source.replace("\\", "/")
+            if candidate.startswith("/") or "\x00" in candidate or any(part in ("..", "") for part in Path(candidate).parts):
+                self._not_found(head=head)
+                return
+            allowed_path = self.server.source_allowlist.get(candidate)
+            if allowed_path is None:
+                self._not_found(head=head)
+                return
+            try:
+                size = allowed_path.stat().st_size
+                if size > 2 * 1024 * 1024:
+                    self._send(413, b"Source file too large to display\n", "text/plain; charset=utf-8", {"Cache-Control": "no-store", "Content-Security-Policy": "default-src 'none'"}, head=head)
+                    return
+                source_body = allowed_path.read_bytes()
+            except OSError:
+                self._not_found(head=head)
+                return
+            self._send(
+                200,
+                source_body,
+                "text/plain; charset=utf-8",
+                {"Cache-Control": "no-store", "Content-Security-Policy": "default-src 'none'", "X-Source-Path": candidate},
                 head=head,
             )
             return
@@ -5563,6 +5851,7 @@ def make_server(
     console_dir: str | Path = DEFAULT_CONSOLE_DIR,
     *,
     quiet: bool = False,
+    repo_root: str | Path | None = None,
 ) -> ConsoleHTTPServer:
     bind_host = LOOPBACK_HOSTS.get(host)
     if bind_host is None:
@@ -5572,7 +5861,8 @@ def make_server(
         raise ValueError("Invalid view model: " + "; ".join(errors[:4]))
     if not isinstance(port, int) or isinstance(port, bool) or port < 0 or port > 65535:
         raise ValueError("port must be an integer between 0 and 65535")
-    server = ConsoleHTTPServer((bind_host, port), view_model, Path(console_dir))
+    repo_path = Path(repo_root).expanduser() if repo_root is not None else None
+    server = ConsoleHTTPServer((bind_host, port), view_model, Path(console_dir), repo_root=repo_path)
     server.quiet = quiet
     return server
 
@@ -5609,6 +5899,2358 @@ def _load_view_model_path(path: str | Path) -> dict[str, Any]:
 # ---------------------------------------------------------------------------
 
 
+# ---------------------------------------------------------------------------
+# local read-only repository collector (V6-A10)
+# ---------------------------------------------------------------------------
+
+
+def _local_items(ctx: _Ctx, key: str) -> list[Any]:
+    value = ctx.local.get(key) if isinstance(ctx.local, dict) else None
+    return list(value) if isinstance(value, list) else []
+
+
+def _local_overview_measurements(ctx: _Ctx) -> list[dict[str, Any]]:
+    return [m for m in _local_items(ctx, "overview_measurements") if isinstance(m, dict)]
+
+
+def _local_qualification_acceptance_records(ctx: _Ctx) -> list[dict[str, Any]]:
+    return [r for r in _local_items(ctx, "acceptance_records") if isinstance(r, dict)]
+
+
+def _local_qualification_acceptance_measurements(ctx: _Ctx) -> list[dict[str, Any]]:
+    return [m for m in _local_items(ctx, "acceptance_measurements") if isinstance(m, dict)]
+
+
+def _local_blocker_items(ctx: _Ctx) -> list[dict[str, Any]]:
+    return [item for item in _local_items(ctx, "blocker_items") if isinstance(item, dict)]
+
+
+def _local_repo_rows(ctx: _Ctx) -> list[dict[str, Any]]:
+    return [row for row in _local_items(ctx, "repository_rows") if isinstance(row, dict)]
+
+
+def _local_repo_measurements(ctx: _Ctx) -> list[dict[str, Any]]:
+    return [m for m in _local_items(ctx, "repo_measurements") if isinstance(m, dict)]
+
+
+def _local_evidence_rows(ctx: _Ctx) -> list[dict[str, Any]]:
+    return [row for row in _local_items(ctx, "evidence_rows") if isinstance(row, dict)]
+
+
+def _local_agent_measurements(ctx: _Ctx) -> list[dict[str, Any]]:
+    return [m for m in _local_items(ctx, "agent_measurements") if isinstance(m, dict)]
+
+
+def _local_freshness(
+    observed_at: Any,
+    as_of: str | None,
+    max_age_seconds: int,
+    *,
+    candidate_match: bool | None = None,
+    reason: str | None = None,
+) -> dict[str, Any]:
+    freshness = _compute_freshness(observed_at, as_of, max_age_seconds, reason=reason)
+    if candidate_match is False:
+        base_reason = freshness.get("reason")
+        suffix = "bound to a different candidate SHA (not current)"
+        freshness = {
+            **freshness,
+            "status": "STALE",
+            "reason": f"{base_reason} | {suffix}" if base_reason else suffix,
+        }
+    return freshness
+
+
+def _input_source_from_data(
+    kind: str,
+    label_path: str,
+    data: dict[str, Any],
+    *,
+    observed_at: str | None = None,
+    source_id: str | None = None,
+    detail: str | None = None,
+    content_digest: str | None = None,
+) -> InputSource:
+    expected = _EXPECTED_SCHEMA[kind]
+    sid = source_id or f"{kind}:{label_path}"
+    source = InputSource(
+        source_id=sid,
+        kind=kind,
+        path=label_path,
+        expected_schema=expected,
+        provided=True,
+    )
+    schema = data.get("schema") if isinstance(data, dict) else None
+    source.schema = schema if isinstance(schema, str) else None
+    if not isinstance(data, dict) or schema != expected:
+        source.status = "INVALID"
+        source.detail = _sanitize(f"Unsupported schema {schema!r}; expected {expected!r}.", 300)
+        source.freshness = _empty_freshness(reason="schema mismatch")
+        return source
+    errors = _VALIDATORS[kind](data)
+    if errors:
+        source.status = "INVALID"
+        source.detail = _sanitize("Input validation failed: " + "; ".join(errors[:4]), 350)
+        source.freshness = _empty_freshness(reason="validation failed")
+        return source
+    source.data = data
+    source.valid = True
+    source.status = "OK"
+    if content_digest is None:
+        raw = json.dumps(data, sort_keys=True, separators=(",", ":"), ensure_ascii=False).encode("utf-8")
+        content_digest = _sha256_hex(raw)
+    source.content_digest = content_digest
+    _fill_source_metadata(source, data)
+    if observed_at is not None:
+        normalized = _normalize_ts(observed_at)
+        if normalized is not None:
+            source.observed_at = normalized
+    if detail:
+        source.detail = _sanitize(detail, 350)
+    return source
+
+
+def _git_readonly(repo_root: Path, args: list[str], timeout: float = 15.0) -> tuple[int, str, str]:
+    env = dict(os.environ)
+    env["GIT_OPTIONAL_LOCKS"] = "0"
+    try:
+        proc = subprocess.run(
+            ["git", "--no-optional-locks", "-C", str(repo_root), *args],
+            capture_output=True,
+            text=True,
+            timeout=timeout,
+            env=env,
+        )
+        return proc.returncode, proc.stdout, proc.stderr
+    except (OSError, subprocess.SubprocessError) as exc:
+        return 127, "", str(exc)
+
+
+def _collect_git_snapshot(repo_root: Path) -> dict[str, Any]:
+    info: dict[str, Any] = {
+        "git_available": False,
+        "head_sha": "UNKNOWN",
+        "branch": None,
+        "dirty": None,
+        "dirty_count": None,
+        "head_ts": None,
+        "head_subject": None,
+        "head_parents": [],
+        "common_dir": None,
+        "repo_id": repo_root.name,
+    }
+    rc, out, _err = _git_readonly(repo_root, ["rev-parse", "--is-inside-work-tree"])
+    if rc != 0 or out.strip() != "true":
+        return info
+    info["git_available"] = True
+    rc, out, _err = _git_readonly(repo_root, ["rev-parse", "HEAD"])
+    head = out.strip()
+    if rc == 0 and _SHA40_RE.match(head):
+        info["head_sha"] = head
+    rc, out, _err = _git_readonly(repo_root, ["rev-parse", "--abbrev-ref", "HEAD"])
+    if rc == 0 and out.strip():
+        info["branch"] = _sanitize(out.strip(), 120)
+    rc, out, _err = _git_readonly(repo_root, ["status", "--porcelain=v1", "--untracked-files=normal"])
+    if rc == 0:
+        lines = [line for line in out.splitlines() if line.strip()]
+        info["dirty_count"] = len(lines)
+        info["dirty"] = bool(lines)
+    rc, out, _err = _git_readonly(repo_root, ["show", "-s", "--format=%cI%n%s%n%P", "HEAD"])
+    if rc == 0 and out.strip():
+        lines = out.splitlines()
+        if len(lines) >= 1:
+            info["head_ts"] = _normalize_ts(lines[0])
+        if len(lines) >= 2:
+            info["head_subject"] = _sanitize(lines[1], 200)
+        if len(lines) >= 3:
+            info["head_parents"] = [p for p in lines[2].split() if _SHA40_RE.match(p)]
+    rc, out, _err = _git_readonly(repo_root, ["rev-parse", "--git-common-dir"])
+    if rc == 0 and out.strip():
+        common = Path(out.strip())
+        if not common.is_absolute():
+            common = (repo_root / common).resolve()
+        info["common_dir"] = str(common)
+        if common.name == ".git" and common.parent.name:
+            info["repo_id"] = common.parent.name
+    return info
+
+
+def _read_json_bounded(path: Path, max_bytes: int = MAX_LOCAL_ARTIFACT_BYTES) -> tuple[Any, str | None, str | None]:
+    try:
+        if not path.is_file():
+            return None, None, "file not found"
+        size = path.stat().st_size
+        if size > max_bytes:
+            return None, None, f"file exceeds bound ({size} > {max_bytes} bytes)"
+        raw = path.read_bytes()
+    except OSError as exc:
+        return None, None, _sanitize(f"unreadable: {exc}", 200)
+    digest = _sha256_hex(raw)
+    try:
+        data = json.loads(raw.decode("utf-8"))
+    except (UnicodeDecodeError, json.JSONDecodeError) as exc:
+        return None, digest, _sanitize(f"invalid JSON: {exc}", 200)
+    return data, digest, None
+
+
+def _artifact_path_from_index(index_data: dict[str, Any], entry_id: str, prefer_names: tuple[str, ...] = ()) -> Path | None:
+    entries = index_data.get("entries") if isinstance(index_data, dict) else None
+    if not isinstance(entries, list):
+        return None
+    for entry in entries:
+        if not isinstance(entry, dict) or entry.get("id") != entry_id:
+            continue
+        raw_path = entry.get("evidence_path")
+        if not isinstance(raw_path, str) or not raw_path:
+            return None
+        base = Path(raw_path)
+        if base.is_file():
+            return base if base.exists() else None
+        if base.is_dir():
+            key_files = entry.get("key_files") if isinstance(entry.get("key_files"), list) else []
+            candidates: list[Path] = []
+            for name in prefer_names:
+                candidates.append(base / name)
+            for name in key_files:
+                if isinstance(name, str) and name:
+                    candidates.append(base / name)
+            for candidate in candidates:
+                if candidate.is_file():
+                    return candidate
+        return None
+    return None
+
+
+def _discover_local_artifacts(repo_root: Path, args: argparse.Namespace, notes: list[str]) -> dict[str, Any]:
+    cache: dict[str, Any] = {}
+    observed: dict[str, str | None] = {}
+
+    def read(path: Path) -> Any:
+        key = str(path)
+        if key not in cache:
+            data, _digest, err = _read_json_bounded(path)
+            if err is not None:
+                notes.append(f"Artifact {path.name}: {err}")
+            cache[key] = data
+        return cache[key]
+
+    evidence_index: dict[str, Any] | None = None
+    evidence_index_path: str | None = None
+    evidence_index_digest: str | None = None
+    explicit_index = getattr(args, "evidence_index", None)
+    default_index = repo_root / "docs" / "operations" / "EVIDENCE_INDEX.json"
+    if not getattr(args, "no_evidence_index", False):
+        index_path = Path(explicit_index).expanduser() if explicit_index else default_index
+        if index_path.is_file():
+            data, digest, err = _read_json_bounded(index_path)
+            if err:
+                notes.append(f"Evidence index {index_path}: {err}")
+            elif isinstance(data, dict) and data.get("schema") == EVIDENCE_INDEX_SCHEMA and isinstance(data.get("entries"), list):
+                evidence_index = data
+                evidence_index_path = str(index_path)
+                evidence_index_digest = digest
+            else:
+                notes.append("Evidence index schema mismatch or malformed; ignored.")
+        elif explicit_index:
+            notes.append(f"Evidence index path not found: {index_path}")
+
+    coverage_paths: list[str] = []
+    analytics_path: str | None = None
+    qualification_path: str | None = None
+    xplan_path: str | None = None
+    data_receipt_path: str | None = None
+    quality_paths: list[str] = []
+
+    if evidence_index is not None:
+        p = _artifact_path_from_index(evidence_index, "EV-AD06-COVERAGE-V4", ("alpha-wiki-coverage-governance-module.coverage-receipt.json",))
+        if p and p.is_file():
+            coverage_paths.append(str(p))
+        p = _artifact_path_from_index(evidence_index, "EV-A07-3-NATIVE-TELEMETRY", ("snapshot-unfiltered.json",))
+        if p and p.is_file():
+            analytics_path = str(p)
+        p = _artifact_path_from_index(evidence_index, "EV-AD08-QA-V4", ("qualification-receipt-integrated.json", "qualification-receipt.json"))
+        if p and p.is_file():
+            qualification_path = str(p)
+        p = _artifact_path_from_index(evidence_index, "EV-XPLAN-BOARD-SNAPSHOT-20261223")
+        if p and p.is_file():
+            xplan_path = str(p)
+        p = _artifact_path_from_index(evidence_index, "EV-AD01-DATA-BOUNDARIES-V5", ("receipt.json",))
+        if p and p.is_file():
+            data_receipt_path = str(p)
+    explicit_analytics = getattr(args, "analytics", None)
+    if explicit_analytics:
+        analytics_path = str(Path(explicit_analytics).expanduser())
+    explicit_qualification = getattr(args, "qualification_receipt", None)
+    if explicit_qualification:
+        qualification_path = str(Path(explicit_qualification).expanduser())
+    explicit_xplan = getattr(args, "xplan_snapshot", None)
+    if explicit_xplan:
+        xplan_path = str(Path(explicit_xplan).expanduser())
+    explicit_data_receipt = getattr(args, "data_boundaries_receipt", None)
+    if explicit_data_receipt:
+        data_receipt_path = str(Path(explicit_data_receipt).expanduser())
+    explicit_coverage = getattr(args, "coverage_receipt", None)
+    if explicit_coverage:
+        coverage_paths = [str(Path(p).expanduser()) for p in explicit_coverage]
+    explicit_quality = getattr(args, "quality_receipt", None)
+    if explicit_quality:
+        quality_paths = [str(Path(p).expanduser()) for p in explicit_quality]
+    if not explicit_quality:
+        quality_dir = repo_root / "docs" / "operations" / "quality"
+        if quality_dir.is_dir():
+            for child in sorted(quality_dir.glob("*.json"), key=lambda p: str(p)):
+                if child.is_file():
+                    quality_paths.append(str(child))
+
+    # Explicit artifacts directories: bounded deterministic JSON scan (root + one level).
+    for raw_dir in getattr(args, "artifacts_dir", None) or []:
+        directory = Path(raw_dir).expanduser()
+        if not directory.is_dir():
+            notes.append(f"Artifacts directory not found: {directory}")
+            continue
+        files: list[Path] = []
+        for child in sorted(directory.iterdir(), key=lambda p: p.name):
+            if child.is_file() and child.suffix.lower() == ".json":
+                files.append(child)
+            elif child.is_dir():
+                for grand in sorted(child.glob("*.json"), key=lambda p: p.name):
+                    if grand.is_file():
+                        files.append(grand)
+            if len(files) >= 200:
+                break
+        for path in files[:200]:
+            data = read(path)
+            if data is None:
+                continue
+            schema = data.get("schema") if isinstance(data, dict) else None
+            if schema == ANALYTICS_SCHEMA:
+                if analytics_path is None:
+                    analytics_path = str(path)
+                elif not explicit_analytics:
+                    old = read(Path(analytics_path))
+                    old_ts = _normalize_ts(old.get("generated_at_utc")) if isinstance(old, dict) else None
+                    new_ts = _normalize_ts(data.get("generated_at_utc"))
+                    if new_ts and (not old_ts or new_ts > old_ts or (new_ts == old_ts and str(path) < analytics_path)):
+                        analytics_path = str(path)
+            elif schema == COVERAGE_SCHEMA:
+                if str(path) not in coverage_paths:
+                    coverage_paths.append(str(path))
+            elif schema == QUALIFICATION_SCHEMA:
+                if qualification_path is None:
+                    qualification_path = str(path)
+                elif not explicit_qualification:
+                    old = read(Path(qualification_path))
+                    old_ts = _normalize_ts(old.get("observed_at")) if isinstance(old, dict) else None
+                    new_ts = _normalize_ts(data.get("observed_at"))
+                    if new_ts and (not old_ts or new_ts > old_ts or (new_ts == old_ts and str(path) < qualification_path)):
+                        qualification_path = str(path)
+            elif schema == DATA_BOUNDARIES_SCHEMA:
+                if data_receipt_path is None:
+                    data_receipt_path = str(path)
+                elif not explicit_data_receipt:
+                    old = read(Path(data_receipt_path))
+                    old_ts = _normalize_ts(old.get("observed_at_utc")) if isinstance(old, dict) else None
+                    new_ts = _normalize_ts(data.get("observed_at_utc"))
+                    if new_ts and (not old_ts or new_ts > old_ts or (new_ts == old_ts and str(path) < data_receipt_path)):
+                        data_receipt_path = str(path)
+            elif schema == QUALITY_SCHEMA:
+                if str(path) not in quality_paths:
+                    quality_paths.append(str(path))
+            elif isinstance(data, list) and data and all(isinstance(item, dict) and "identifier" in item and "column" in item for item in data[:3]):
+                if xplan_path is None or (not explicit_xplan and xplan_path == str(path)):
+                    xplan_path = str(path)
+
+    coverage_paths = sorted(dict.fromkeys(coverage_paths))
+    quality_paths = sorted(dict.fromkeys(quality_paths))
+    for path_str in coverage_paths:
+        data = read(Path(path_str))
+        if isinstance(data, dict):
+            observed[path_str] = _normalize_ts(data.get("observed_at_utc"))
+    for path_str in quality_paths:
+        data = read(Path(path_str))
+        if isinstance(data, dict):
+            observed[path_str] = _normalize_ts(data.get("generated_at_utc"))
+    if analytics_path:
+        data = read(Path(analytics_path))
+        if isinstance(data, dict):
+            observed[analytics_path] = _normalize_ts(data.get("generated_at_utc"))
+    if qualification_path:
+        data = read(Path(qualification_path))
+        if isinstance(data, dict):
+            observed[qualification_path] = _normalize_ts(data.get("observed_at"))
+    if xplan_path:
+        data = read(Path(xplan_path))
+        if isinstance(data, list):
+            stamps = [_normalize_ts(item.get("updatedAt")) for item in data if isinstance(item, dict)]
+            stamps = [s for s in stamps if s]
+            observed[xplan_path] = max(stamps) if stamps else None
+    if data_receipt_path:
+        data = read(Path(data_receipt_path))
+        if isinstance(data, dict):
+            observed[data_receipt_path] = _normalize_ts(data.get("observed_at_utc"))
+
+    return {
+        "evidence_index": evidence_index,
+        "evidence_index_path": evidence_index_path,
+        "evidence_index_digest": evidence_index_digest,
+        "coverage_paths": coverage_paths,
+        "analytics_path": analytics_path,
+        "qualification_path": qualification_path,
+        "xplan_path": xplan_path,
+        "data_receipt_path": data_receipt_path,
+        "quality_paths": quality_paths,
+        "observed": observed,
+        "raw": cache,
+    }
+
+
+def _run_readonly_validator(repo_root: Path, module: str, args: list[str], timeout: float = 60.0) -> dict[str, Any]:
+    if not (repo_root / "tools" / f"{module}.py").exists():
+        return {"available": False, "rc": None, "data": None, "error": "validator module not present in repository"}
+    env = dict(os.environ)
+    env["GIT_OPTIONAL_LOCKS"] = "0"
+    env["PYTHONDONTWRITEBYTECODE"] = "1"
+    existing = env.get("PYTHONPATH")
+    env["PYTHONPATH"] = str(repo_root) if not existing else str(repo_root) + os.pathsep + existing
+    try:
+        proc = subprocess.run(
+            [sys.executable, "-B", "-m", f"tools.{module}", *args],
+            cwd=str(repo_root),
+            capture_output=True,
+            text=True,
+            timeout=timeout,
+            env=env,
+        )
+    except subprocess.TimeoutExpired:
+        return {"available": True, "rc": None, "data": None, "error": f"timeout after {int(timeout)}s"}
+    except OSError as exc:
+        return {"available": True, "rc": None, "data": None, "error": _sanitize(exc, 200)}
+    stdout = proc.stdout.strip()
+    data = None
+    if stdout.startswith("{"):
+        try:
+            data = json.loads(stdout)
+        except json.JSONDecodeError:
+            data = None
+    if data is None:
+        return {"available": True, "rc": proc.returncode, "data": None, "error": _sanitize(proc.stderr, 240) or "no JSON output"}
+    return {"available": True, "rc": proc.returncode, "data": data, "error": None}
+
+
+def _parse_ownership_summary(repo_root: Path) -> dict[str, Any]:
+    summary: dict[str, Any] = {"schema": None, "modules": None, "tables": None, "views": None, "roles": None, "migrations": []}
+    path = repo_root / "database" / "alphadev" / "ownership.json"
+    data, digest, _err = _read_json_bounded(path)
+    if isinstance(data, dict) and data.get("schema") == "alphadev.data-ownership/v1":
+        modules = data.get("modules") if isinstance(data.get("modules"), list) else []
+        summary["schema"] = data.get("schema")
+        summary["modules"] = len(modules)
+        summary["tables"] = sum(len(m.get("tables") or []) for m in modules if isinstance(m, dict))
+        summary["views"] = sum(len(m.get("views") or []) for m in modules if isinstance(m, dict))
+        roles = data.get("roles") if isinstance(data.get("roles"), dict) else {}
+        role_map = roles.get("module_roles") if isinstance(roles.get("module_roles"), dict) else {}
+        summary["roles"] = len(role_map)
+        summary["digest"] = digest
+    migration_dir = repo_root / "database" / "alphadev"
+    if migration_dir.is_dir():
+        for path in sorted(migration_dir.glob("*/migrations/*.sql"), key=lambda p: str(p)):
+            if path.is_file():
+                try:
+                    raw = path.read_bytes()
+                except OSError:
+                    continue
+                summary["migrations"].append(
+                    {
+                        "path": path.relative_to(repo_root).as_posix(),
+                        "sha256": _sha256_hex(raw),
+                        "bytes": len(raw),
+                    }
+                )
+    return summary
+
+
+def _collect_role_rows(repo_root: Path, head_sha: str, as_of: str | None, max_age: int, head_ts: str | None, local_source_id: str) -> list[dict[str, Any]]:
+    path = repo_root / "AGENTS.md"
+    if not path.is_file():
+        return []
+    try:
+        raw = path.read_bytes()
+    except OSError:
+        return []
+    text = raw.decode("utf-8", errors="replace")
+    digest = _sha256_hex(raw)
+    line_no = None
+    segment = None
+    for idx, line in enumerate(text.splitlines(), start=1):
+        if "Ownership directions:" in line:
+            line_no = idx
+            segment = line.split("Ownership directions:", 1)[1].strip()
+            break
+    if not segment or line_no is None:
+        return []
+    matches = re.findall(r"(AD-0[1-8])\s+([^,]+?)(?=,\s*AD-0[1-8]|\.\s*$|\.\s|\s*$)", segment)
+    freshness = _local_freshness(head_ts, as_of, max_age, candidate_match=True)
+    prov = _provenance(
+        source_ids=[local_source_id],
+        source_paths=["AGENTS.md"],
+        evidence_refs=["AGENTS.md"],
+        source_shas=[head_sha],
+        candidate_shas=[head_sha],
+        observed_at=head_ts,
+        freshness=freshness,
+        content_digests=[digest],
+    )
+    rows: list[dict[str, Any]] = []
+    for role_id, role_name in matches:
+        role_name = _sanitize(role_name.strip(), 120)
+        if not role_name:
+            continue
+        drilldown = _drilldown(
+            f"Declared ownership direction {role_id} {role_name} (AGENTS.md:{line_no}); agent/team binding and task links are UNKNOWN unless source-attributed.",
+            [
+                {"kind": "source_file", "ref": "AGENTS.md", "path": "AGENTS.md", "line": line_no, "label": "Ownership directions", "status": "PRESENT"},
+                {"kind": "record", "ref": f"role:{role_id}", "rule": role_id, "label": role_name, "status": "DECLARED"},
+                {"kind": "sha", "ref": head_sha, "sha": head_sha, "source_sha": head_sha, "label": "repository HEAD", "status": "CURRENT"},
+            ],
+        )
+        rows.append(
+            {
+                "id": f"role:{role_id}",
+                "kind": "role_assignment",
+                "role_id": role_id,
+                "role_name": role_name,
+                "roles": [role_id],
+                "team_id": "UNKNOWN",
+                "agent_id": "UNKNOWN",
+                "project_id": "AlphaDev",
+                "source_path": "AGENTS.md",
+                "source_line": line_no,
+                "task_links": "UNKNOWN",
+                "status": "DECLARED",
+                "provenance": prov,
+                "drilldown": drilldown,
+            }
+        )
+    return rows
+
+
+def _collect_evidence_rows(
+    repo_root: Path,
+    evidence_index: dict[str, Any] | None,
+    head_sha: str,
+    head_ts: str | None,
+    as_of: str | None,
+    max_age: int,
+    local_source_id: str,
+    index_path: str | None,
+    index_digest: str | None,
+) -> tuple[list[dict[str, Any]], dict[str, Any]]:
+    if not isinstance(evidence_index, dict):
+        return [], {"count": None, "status": "UNKNOWN", "projects": []}
+    entries = evidence_index.get("entries") if isinstance(evidence_index.get("entries"), list) else []
+    entries = [e for e in entries if isinstance(e, dict)]
+    digest = index_digest or _sha256_hex(json.dumps(evidence_index, sort_keys=True).encode("utf-8"))
+    freshness = _local_freshness(head_ts, as_of, max_age, candidate_match=True)
+    rows: list[dict[str, Any]] = []
+    project_counts: dict[str, int] = {}
+    for entry in sorted(entries, key=lambda e: str(e.get("id") or "")):
+        entry_id = str(entry.get("id") or "UNKNOWN")
+        raw_path = entry.get("evidence_path")
+        path_text = raw_path if isinstance(raw_path, str) and raw_path else None
+        mapped_status = "UNKNOWN"
+        if path_text:
+            if path_text.startswith(("http://", "https://")):
+                mapped_status = "UNKNOWN"
+            else:
+                parts = [part.strip() for part in path_text.split(";") if part.strip()]
+                part_statuses: list[bool] = []
+                for part in parts:
+                    base_part = part.split("#", 1)[0]
+                    candidate = Path(base_part)
+                    resolved = candidate if candidate.is_absolute() else (repo_root / candidate)
+                    part_statuses.append(resolved.exists())
+                if part_statuses and all(part_statuses):
+                    mapped_status = "PRESENT"
+                elif any(part_statuses):
+                    mapped_status = "PARTIAL"
+                elif part_statuses:
+                    mapped_status = "MISSING"
+        source_sha = entry.get("source_sha") if isinstance(entry.get("source_sha"), str) and _SHA40_RE.match(entry.get("source_sha", "")) else None
+        candidate_sha = entry.get("candidate_sha") if isinstance(entry.get("candidate_sha"), str) and _SHA40_RE.match(entry.get("candidate_sha", "")) else None
+        prov = _provenance(
+            source_ids=[local_source_id],
+            source_paths=[index_path or "docs/operations/EVIDENCE_INDEX.json"],
+            evidence_refs=[path_text] if path_text else [],
+            source_shas=[source_sha or head_sha],
+            candidate_shas=[candidate_sha or head_sha],
+            observed_at=head_ts,
+            freshness=freshness,
+            content_digests=[d for d in (digest,) if isinstance(d, str) and _SHA256_RE.match(d)],
+            candidate_match=(candidate_sha == head_sha) if candidate_sha else None,
+        )
+        refs: list[dict[str, Any]] = []
+        if index_path:
+            try:
+                rel_index = Path(index_path).resolve().relative_to(repo_root.resolve()).as_posix()
+            except (OSError, ValueError):
+                rel_index = None
+            if rel_index:
+                refs.append({"kind": "source_file", "ref": rel_index, "path": rel_index, "label": "EVIDENCE_INDEX.json", "status": "PRESENT"})
+            else:
+                refs.append({"kind": "source_file", "ref": Path(index_path).name, "label": "EVIDENCE_INDEX.json", "status": "PRESENT"})
+        refs.append({"kind": "record", "ref": f"evidence:{entry_id}", "label": str(entry.get("kind") or "evidence"), "status": mapped_status})
+        if path_text:
+            if path_text.startswith(("http://", "https://")):
+                refs.append({"kind": "evidence", "ref": path_text, "evidence_ref": path_text, "status": mapped_status})
+            elif not Path(path_text).is_absolute():
+                refs.append({"kind": "evidence", "ref": path_text, "evidence_ref": path_text, "path": path_text, "status": mapped_status, "label": "repo-relative evidence"})
+            else:
+                refs.append({"kind": "evidence", "ref": path_text, "evidence_ref": path_text, "status": mapped_status, "label": "external evidence path (provenance ref)"})
+        if source_sha:
+            refs.append({"kind": "sha", "ref": source_sha, "sha": source_sha, "source_sha": source_sha, "label": "evidence source SHA", "status": "CURRENT" if source_sha == head_sha else "HISTORICAL"})
+        if candidate_sha:
+            refs.append({"kind": "sha", "ref": candidate_sha, "sha": candidate_sha, "source_sha": candidate_sha, "label": "evidence candidate SHA", "status": "CURRENT" if candidate_sha == head_sha else "HISTORICAL"})
+        if isinstance(entry.get("url"), str) and entry["url"].startswith(("http://", "https://")):
+            refs.append({"kind": "merge_request", "ref": entry["url"], "status": str(entry.get("status") or "UNKNOWN")})
+        project_value = entry.get("project")
+        if isinstance(project_value, str):
+            for token in re.split(r"\s*/\s*|\s*,\s*", project_value):
+                if token:
+                    project_counts[token] = project_counts.get(token, 0) + 1
+        rows.append(
+            {
+                "id": f"evidence:index:{entry_id}",
+                "kind": "evidence_entry",
+                "evidence_id": entry_id,
+                "evidence_kind": entry.get("kind"),
+                "reference": path_text or f"EVIDENCE_INDEX:{entry_id}",
+                "status": mapped_status,
+                "entry_status": entry.get("status"),
+                "project_id": project_value if isinstance(project_value, str) else None,
+                "task_id": entry.get("task_id") if isinstance(entry.get("task_id"), str) else None,
+                "task_ids": entry.get("task_ids") if isinstance(entry.get("task_ids"), list) else [],
+                "mr": entry.get("mr"),
+                "pipeline": entry.get("pipeline"),
+                "url": entry.get("url") if isinstance(entry.get("url"), str) else entry.get("mr_url") if isinstance(entry.get("mr_url"), str) else None,
+                "key_files": entry.get("key_files") if isinstance(entry.get("key_files"), list) else [],
+                "notes": entry.get("notes") if isinstance(entry.get("notes"), str) else None,
+                "source_sha": source_sha,
+                "candidate_sha": candidate_sha,
+                "sha256": None,
+                "observed_at": head_ts,
+                "provenance": prov,
+                "drilldown": _drilldown(
+                    f"EVIDENCE_INDEX entry {entry_id} kind={entry.get('kind')} project={entry.get('project')} entry_status={entry.get('status')} path_status={mapped_status}",
+                    refs,
+                ),
+            }
+        )
+    summary = {
+        "count": len(entries),
+        "status": "VALUE",
+        "projects": sorted(project_counts),
+        "observed_at": head_ts,
+        "freshness": freshness,
+        "digest": digest,
+    }
+    return rows, summary
+
+
+def _file_sha256(path: Path) -> str | None:
+    try:
+        if not path.is_file():
+            return None
+        digest = hashlib.sha256()
+        with path.open("rb") as handle:
+            for chunk in iter(lambda: handle.read(1024 * 1024), b""):
+                digest.update(chunk)
+        return digest.hexdigest()
+    except OSError:
+        return None
+
+
+def _local_record_base(
+    *,
+    local_source_id: str,
+    head_sha: str,
+    head_ts: str | None,
+    freshness: dict[str, Any],
+    **fields: Any,
+) -> dict[str, Any]:
+    record: dict[str, Any] = {
+        "source_id": local_source_id,
+        "project_id": "AlphaDev",
+        "observed_at": head_ts,
+        "freshness": freshness,
+        "source_sha": head_sha,
+        "candidate_sha": head_sha,
+        "candidate_match": True,
+        "evidence_status": "PRESENT",
+    }
+    record.update(fields)
+    return record
+
+
+def _read_full_local_json(path: Path, cache: dict[str, Any]) -> Any:
+    key = str(path)
+    if key not in cache:
+        data, _digest, _err = _read_json_bounded(path)
+        cache[key] = data
+    return cache[key]
+
+
+def _collect_local_view_model(args: argparse.Namespace) -> dict[str, Any]:
+    repo_root = Path(getattr(args, "repo_root", ".")).expanduser()
+    if not repo_root.is_dir():
+        raise ValueError(f"--repo-root is not a directory: {repo_root}")
+    repo_root = repo_root.resolve()
+    max_age = args.max_age_seconds if args.max_age_seconds is not None else DEFAULT_MAX_AGE_SECONDS
+    if max_age < 0:
+        raise ValueError("--max-age-seconds must be >= 0")
+    explicit_as_of = _normalize_ts(args.as_of) if getattr(args, "as_of", None) else None
+    if getattr(args, "as_of", None) and explicit_as_of is None:
+        raise ValueError("--as-of must be a UTC timestamp (YYYY-MM-DDTHH:MM:SSZ)")
+
+    notes: list[str] = []
+    git = _collect_git_snapshot(repo_root)
+    artifacts = _discover_local_artifacts(repo_root, args, notes)
+    evidence_index = artifacts["evidence_index"]
+    head_sha = git["head_sha"]
+    head_ts = git["head_ts"]
+    candidate_sha = head_sha if _SHA40_RE.match(head_sha) else None
+    git_available = bool(git["git_available"])
+    dirty = git["dirty"]
+    dirty_count = git["dirty_count"]
+    repo_id = _sanitize(git["repo_id"] or repo_root.name, 80) or "repository"
+    local_source_id = f"{LOCAL_SOURCE_PREFIX}:{repo_id}"
+
+    observed_candidates = [head_ts] if head_ts else []
+    observed_candidates.extend(t for t in artifacts["observed"].values() if isinstance(t, str))
+    reference_as_of = explicit_as_of or (max(observed_candidates) if observed_candidates else None)
+    current_fresh = _local_freshness(head_ts, reference_as_of, max_age, candidate_match=True)
+    raw_cache: dict[str, Any] = artifacts.get("raw", {})
+
+    def artifact_data(path_str: str | None) -> Any:
+        if not path_str:
+            return None
+        return _read_full_local_json(Path(path_str), raw_cache)
+
+    # --- repository source files -------------------------------------------------
+    repo_source_files = (
+        ("architecture/module-boundaries.json", "alphadev.module-architecture-policy/v1"),
+        ("architecture/solid-policy.json", "alphadev.solid-engineering-policy/v1"),
+        ("architecture/dependency-baseline.json", "alphadev.module-architecture-baseline/v1"),
+        ("database/alphadev/ownership.json", "alphadev.data-ownership/v1"),
+        ("docs/operations/EVIDENCE_INDEX.json", EVIDENCE_INDEX_SCHEMA),
+        ("docs/operations/READINESS_GATES.md", None),
+        ("docs/operations/RUNTIME_REGISTRY.md", None),
+        ("docs/operations/ENGINEERING_BACKLOG.md", None),
+        ("docs/operations/ACTIVE_PROJECTS.md", None),
+        ("AGENTS.md", None),
+    )
+    file_digests: dict[str, str | None] = {}
+    repo_source_rows: list[dict[str, Any]] = []
+    for rel_path, artifact_schema in repo_source_files:
+        target = repo_root / rel_path
+        digest = _file_sha256(target)
+        file_digests[rel_path] = digest
+        exists = digest is not None
+        repo_source_rows.append(
+            {
+                "source_id": f"{LOCAL_SOURCE_PREFIX}:file:{rel_path}",
+                "source_path": rel_path,
+                "artifact_schema": artifact_schema,
+                "content_digest": digest,
+                "status": "OK" if exists else "MISSING",
+                "observed_at": head_ts if exists else None,
+                "source_sha": head_sha if exists else "UNKNOWN",
+                "candidate_sha": head_sha if exists else "UNKNOWN",
+                "project_ids": ["AlphaDev"],
+                "record_count": 1 if exists else 0,
+                "entity_counts": {"files": 1 if exists else 0},
+                "freshness": current_fresh if exists else _empty_freshness(status="UNKNOWN", reason="repository source file missing"),
+                "evidence_refs": [rel_path] if exists else [],
+                "detail": f"Repository source file at HEAD {head_sha}; read-only local snapshot." if exists else "Repository source file missing.",
+            }
+        )
+
+    # --- validators (read-only subprocess, deterministic observed_at) ------------
+    validators: dict[str, dict[str, Any]] = {}
+    profile_rel = "tests/fixtures/architecture_governance/alphadev-profile.json"
+    if not getattr(args, "no_validators", False) and git_available and head_ts and candidate_sha:
+        validators["module_architecture"] = _run_readonly_validator(
+            repo_root,
+            "module_architecture",
+            ["check", "--root", ".", "--json", "--observed-at", head_ts],
+        )
+        if (repo_root / profile_rel).is_file():
+            validators["architecture_governance"] = _run_readonly_validator(
+                repo_root,
+                "architecture_governance",
+                ["validate", "--repo", ".", "--profile", profile_rel, "--observed-at", head_ts, "--format", "json"],
+            )
+        else:
+            validators["architecture_governance"] = _run_readonly_validator(
+                repo_root,
+                "architecture_governance",
+                ["validate", "--repo", ".", "--preset", "backend-hexagonal", "--observed-at", head_ts, "--format", "json"],
+            )
+            profile_rel = ""
+        if (repo_root / "architecture" / "solid-policy.json").is_file():
+            validators["solid_governance"] = _run_readonly_validator(
+                repo_root,
+                "solid_governance",
+                ["check", "--root", ".", "--policy", "architecture/solid-policy.json", "--profile", "library", "--observed-at", head_ts, "--json"],
+            )
+        validators["canon_discover"] = _run_readonly_validator(
+            repo_root,
+            "canon_registry",
+            ["discover", "--repo", ".", "--project-id", repo_id, "--repository-id", repo_id, "--observed-at", head_ts],
+        )
+        validators["canon_validate"] = _run_readonly_validator(
+            repo_root,
+            "canon_registry",
+            ["validate", "--repo", ".", "--project-id", repo_id, "--repository-id", repo_id, "--observed-at", head_ts],
+        )
+        db_args = ["validate", "--root", ".", "--format", "json"]
+        if candidate_sha:
+            db_args += ["--source-sha", candidate_sha]
+        validators["data_boundaries"] = _run_readonly_validator(repo_root, "data_boundaries", db_args)
+        for key, result in validators.items():
+            if not result.get("available"):
+                notes.append(f"Validator {key} skipped: {result.get('error')}.")
+            elif result.get("error"):
+                notes.append(f"Validator {key} error: {result.get('error')}.")
+    else:
+        reason = "--no-validators" if getattr(args, "no_validators", False) else "Git metadata or validator runtime unavailable"
+        notes.append(f"Local architecture/SOLID/canon/SQL validators not executed ({reason}); validator-backed fields are NOT_RUN/UNKNOWN, not PASS.")
+
+    ma = (validators.get("module_architecture") or {}).get("data")
+    ma = ma if isinstance(ma, dict) and ma.get("schema") == MODULE_ARCH_SCHEMA else None
+    ag = (validators.get("architecture_governance") or {}).get("data")
+    ag = ag if isinstance(ag, dict) and (ag.get("schema_version") == ARCHITECTURE_SCHEMA or ag.get("schema") == ARCHITECTURE_SCHEMA) else None
+    sg = (validators.get("solid_governance") or {}).get("data")
+    sg = sg if isinstance(sg, dict) and sg.get("schema") == SOLID_SCHEMA else None
+    canon_discover = (validators.get("canon_discover") or {}).get("data")
+    canon_discover = canon_discover if isinstance(canon_discover, dict) and canon_discover.get("schema") == CANON_REGISTRY_SCHEMA else None
+    canon_validation = (validators.get("canon_validate") or {}).get("data")
+    canon_validation = canon_validation if isinstance(canon_validation, dict) and canon_validation.get("schema") == CANON_VALIDATION_SCHEMA else None
+    db_static = (validators.get("data_boundaries") or {}).get("data")
+    db_static = db_static if isinstance(db_static, dict) and db_static.get("schema") == DATA_BOUNDARIES_SCHEMA else None
+
+    ownership = _parse_ownership_summary(repo_root)
+    module_policy = _read_full_local_json(repo_root / "architecture" / "module-boundaries.json", raw_cache)
+    if not isinstance(module_policy, dict) or module_policy.get("schema") != "alphadev.module-architecture-policy/v1":
+        module_policy = None
+    solid_policy = _read_full_local_json(repo_root / "architecture" / "solid-policy.json", raw_cache)
+    if not isinstance(solid_policy, dict) or solid_policy.get("schema") != "alphadev.solid-engineering-policy/v1":
+        solid_policy = None
+
+    # --- canon/contract/SQL records ---------------------------------------------
+    canon_refs: list[dict[str, Any]] = []
+    contract_refs: list[dict[str, Any]] = []
+    contract_revisions: list[dict[str, Any]] = []
+    validation_checks = canon_validation.get("checks") if isinstance(canon_validation, dict) and isinstance(canon_validation.get("checks"), list) else []
+    checks_by_contract_id = {str(c.get("contract_id")): c for c in validation_checks if isinstance(c, dict) and c.get("contract_id")}
+    canon_record_count = 0
+    canon_pass_count = 0
+    canon_blocked_count = 0
+    contract_record_count = 0
+    if canon_discover:
+        for rec in sorted(
+            (r for r in (canon_discover.get("records") or []) if isinstance(r, dict)),
+            key=lambda r: (str(r.get("source_path") or ""), str(r.get("contract_id") or "")),
+        ):
+            path = rec.get("source_path")
+            if not isinstance(path, str) or not path:
+                continue
+            contract_type = str(rec.get("contract_type") or "UNKNOWN")
+            registry_id = str(rec.get("contract_id") or "UNKNOWN")
+            check = checks_by_contract_id.get(registry_id, {})
+            vstatus = _coerce_status(check.get("status"), "UNKNOWN") if check else "UNKNOWN"
+            pass_eligible = bool(vstatus == "PASS" and current_fresh.get("status") == "CURRENT" and candidate_sha)
+            content_sha = rec.get("content_sha256") if isinstance(rec.get("content_sha256"), str) else None
+            evidence_refs = [e for e in (rec.get("evidence_refs") or []) if isinstance(e, str)] or [f"{path}@{head_sha}"]
+            if contract_type in ("yaml_policy", "adr", "agents_standard"):
+                canon_record_count += 1
+                canon_pass_count += 1 if vstatus == "PASS" else 0
+                canon_blocked_count += 1 if vstatus == "BLOCKED" else 0
+                canon_refs.append(
+                    _local_record_base(
+                        local_source_id=local_source_id,
+                        head_sha=head_sha,
+                        head_ts=head_ts,
+                        freshness=current_fresh,
+                        record_id=registry_id,
+                        kind="canon_ref",
+                        canon_id=path,
+                        path=path,
+                        title=f"{Path(path).name} ({contract_type})",
+                        version=rec.get("version") if isinstance(rec.get("version"), str) else "UNKNOWN",
+                        version_status=rec.get("version_status") if isinstance(rec.get("version_status"), str) else "UNKNOWN",
+                        status="UNKNOWN",
+                        belongs_to=rec.get("project_id") if isinstance(rec.get("project_id"), str) else "UNKNOWN",
+                        sha256=content_sha,
+                        contract_type=contract_type,
+                        source_path=path,
+                        content_sha256=content_sha,
+                        owner_status=rec.get("owner_status") if isinstance(rec.get("owner_status"), str) else "UNKNOWN",
+                        consumers_status=rec.get("consumers_status") if isinstance(rec.get("consumers_status"), str) else "UNRESOLVED",
+                        verification_status=vstatus,
+                        current_pass_eligible=pass_eligible,
+                        flags=[] if vstatus == "PASS" else [f"VALIDATION_{vstatus}"],
+                        evidence_refs=evidence_refs,
+                        provenance={"source_id": local_source_id, "content_digest": content_sha},
+                    )
+                )
+            elif contract_type in ("json_schema", "coverage_policy"):
+                contract_record_count += 1
+                contract_refs.append(
+                    _local_record_base(
+                        local_source_id=local_source_id,
+                        head_sha=head_sha,
+                        head_ts=head_ts,
+                        freshness=current_fresh,
+                        record_id=f"ref:{registry_id}",
+                        kind="contract_ref",
+                        contract_id=path,
+                        name=f"{contract_type}: {Path(path).name}",
+                        version=rec.get("version") if isinstance(rec.get("version"), str) else "UNKNOWN",
+                        version_status=rec.get("version_status") if isinstance(rec.get("version_status"), str) else "UNKNOWN",
+                        contract_path=path,
+                        lineage_status="RESOLVED_TO_GIT",
+                        git_commit_sha=head_sha,
+                        git_path=path,
+                        resolution_detail=f"canon_registry discover blob_sha={rec.get('blob_sha')} content_sha256={content_sha} tracked={rec.get('tracked')}; file exists at HEAD",
+                        verification_status=vstatus,
+                        current_pass_eligible=pass_eligible,
+                        flags=[] if vstatus == "PASS" else [f"VALIDATION_{vstatus}"],
+                        evidence_refs=evidence_refs,
+                        contract_type=contract_type,
+                        content_sha256=content_sha,
+                        blob_sha=rec.get("blob_sha") if isinstance(rec.get("blob_sha"), str) else None,
+                        source_path=path,
+                        provenance={"source_id": local_source_id, "content_digest": content_sha},
+                    )
+                )
+                contract_revisions.append(
+                    _local_record_base(
+                        local_source_id=local_source_id,
+                        head_sha=head_sha,
+                        head_ts=head_ts,
+                        freshness=current_fresh,
+                        record_id=f"rev:{registry_id}:{(content_sha or 'UNKNOWN')[:12]}",
+                        kind="contract_revision",
+                        contract_id=path,
+                        revision_id=(content_sha or "UNKNOWN")[:12],
+                        version=rec.get("version") if isinstance(rec.get("version"), str) else "UNKNOWN",
+                        previous_version="UNKNOWN",
+                        change_type="OBSERVED",
+                        breaking=None,
+                        migration_required=None,
+                        git_commit_sha=head_sha,
+                        git_path=path,
+                        contract_type=contract_type,
+                        content_sha256=content_sha,
+                        blob_sha=rec.get("blob_sha") if isinstance(rec.get("blob_sha"), str) else None,
+                        revision_basis="content_sha256 at HEAD; no baseline/API diff computed (NOT_RUN)",
+                        verification_status=vstatus,
+                        current_pass_eligible=pass_eligible,
+                        flags=[] if vstatus == "PASS" else [f"VALIDATION_{vstatus}"],
+                        evidence_refs=evidence_refs,
+                        source_path=path,
+                        provenance={"source_id": local_source_id, "content_digest": content_sha},
+                    )
+                )
+
+    # --- architecture / SOLID checks --------------------------------------------
+    architecture_checks: list[dict[str, Any]] = []
+    architecture_baseline_findings = 0
+    architecture_validation_findings = 0
+    solid_findings_count = 0
+    if ma:
+        summary = ma.get("summary") if isinstance(ma.get("summary"), dict) else {}
+        violations = [v for v in (ma.get("violations") or []) if isinstance(v, dict)]
+        findings = []
+        for violation in violations:
+            rule_ids = [r for r in (violation.get("rule_ids") or []) if isinstance(r, str)]
+            locs = violation.get("locations") if isinstance(violation.get("locations"), list) else []
+            first_loc = locs[0] if locs and isinstance(locs[0], dict) else {}
+            path_value = first_loc.get("path")
+            if not isinstance(path_value, str):
+                if isinstance(violation.get("modules"), list) and violation["modules"]:
+                    path_value = ",".join(str(m) for m in violation["modules"][:2])
+                elif isinstance(violation.get("contexts"), list) and violation["contexts"]:
+                    path_value = ",".join(str(c) for c in violation["contexts"][:2])
+                elif isinstance(violation.get("source"), str):
+                    path_value = violation["source"]
+            findings.append(
+                {
+                    "rule": "+".join(rule_ids) if rule_ids else str(violation.get("kind") or "MODULE_POLICY"),
+                    "severity": "ERROR",
+                    "original_severity": "error",
+                    "baseline_status": "baselined",
+                    "code": violation.get("kind"),
+                    "message": violation.get("detail") or violation.get("key"),
+                    "path": path_value,
+                    "line": first_loc.get("line") if isinstance(first_loc.get("line"), int) else None,
+                }
+            )
+        architecture_baseline_findings = len(findings)
+        module_status = str(ma.get("status") or "UNKNOWN")
+        architecture_checks.append(
+            _local_record_base(
+                local_source_id=local_source_id,
+                head_sha=head_sha,
+                head_ts=head_ts,
+                freshness=current_fresh,
+                record_id="architecture:module_architecture_ratchet",
+                kind="architecture_check",
+                check_id="module_architecture_ratchet",
+                check_type="MODULE_OWNERSHIP_AND_RATCHET",
+                rule="alphadev-modular-v5 dependency policy ratchet",
+                subject=f"{summary.get('module_count', 'UNKNOWN')} modules / {summary.get('context_cycle_count', 'UNKNOWN')} context cycles / {summary.get('module_edge_count', 'UNKNOWN')} internal edges",
+                severity="WARNING" if violations else "INFO",
+                violations_count=len(violations),
+                files_checked=summary.get("file_count") if isinstance(summary.get("file_count"), int) else None,
+                check_scope="dependency-policy ratchet only; baseline debt visible; not architecture compliance or a SOLID score",
+                profile="alphadev-modular-v5",
+                notes=[
+                    f"status={module_status} scope=dependency-policy-ratchet-only; baseline_violations={summary.get('baseline_violation_count', 'UNKNOWN')}; new_violations={summary.get('new_violation_count', 'UNKNOWN')}; unchanged={summary.get('unchanged_violation_count', 'UNKNOWN')}",
+                    f"Real policy: architecture/module-boundaries.json + architecture/dependency-baseline.json; {len(violations)} baselined debt finding(s) remain open (visible, not hidden).",
+                ],
+                verification_status=module_status,
+                current_pass_eligible=bool(module_status == "PASS" and current_fresh.get("status") == "CURRENT" and candidate_sha),
+                findings=findings,
+                flags=["BASELINE_DEBT_VISIBLE"] if violations else [],
+                evidence_refs=["architecture/module-boundaries.json", "architecture/dependency-baseline.json", "docs/architecture/AD-01-MODULAR.md"],
+                source_path="architecture/module-boundaries.json",
+                provenance={"source_id": local_source_id, "content_digest": file_digests.get("architecture/module-boundaries.json")},
+            )
+        )
+    if ag:
+        details = ag.get("details") if isinstance(ag.get("details"), dict) else {}
+        violations = [v for v in (ag.get("violations") or []) if isinstance(v, dict)]
+        findings = []
+        for violation in violations:
+            sev = str(violation.get("severity") or "UNKNOWN").upper()
+            findings.append(
+                {
+                    "rule": str(violation.get("rule") or "architecture"),
+                    "severity": "ERROR" if sev == "ERROR" else ("WARNING" if sev == "WARNING" else "UNKNOWN"),
+                    "original_severity": sev.lower(),
+                    "code": violation.get("code"),
+                    "message": violation.get("message"),
+                    "path": violation.get("path"),
+                    "line": violation.get("line") if isinstance(violation.get("line"), int) else None,
+                }
+            )
+        architecture_validation_findings = len(findings)
+        ag_status = str(ag.get("status") or "UNKNOWN")
+        architecture_checks.append(
+            _local_record_base(
+                local_source_id=local_source_id,
+                head_sha=head_sha,
+                head_ts=head_ts,
+                freshness=current_fresh,
+                record_id="architecture:architecture_governance",
+                kind="architecture_check",
+                check_id="architecture_governance",
+                check_type="ARCHITECTURE_GOVERNANCE",
+                rule=f"architecture profile={ag.get('profile') or 'UNKNOWN'} ({profile_rel or 'built-in preset'})",
+                subject=f"{details.get('file_count', 'UNKNOWN')} files / {details.get('edge_count', 'UNKNOWN')} edges / {len(violations)} violations",
+                severity="ERROR" if violations else "WARNING",
+                violations_count=len(violations),
+                files_checked=details.get("file_count") if isinstance(details.get("file_count"), int) else None,
+                check_scope="static import/layer/cycle rules; no runtime proof",
+                profile=f"{ag.get('profile') or 'UNKNOWN'} @ {profile_rel}" if profile_rel else f"{ag.get('profile') or 'UNKNOWN'} (built-in preset)",
+                notes=[
+                    f"status={ag_status}; violations={len(violations)}; profile={profile_rel or 'built-in backend-hexagonal preset'}",
+                    "Profile tests/fixtures/architecture_governance/alphadev-profile.json is the AlphaDev baseline profile recorded by the independent qualification harness; no approved root alphadev.yaml profile exists (profile adoption pending).",
+                    "Built-in presets without an approved root alphadev.yaml profile do not map this monorepo layout reliably; they are not used as the AlphaDev debt list.",
+                ],
+                verification_status=ag_status,
+                current_pass_eligible=bool(ag_status == "PASS" and current_fresh.get("status") == "CURRENT" and candidate_sha),
+                findings=findings,
+                flags=[] if ag_status == "PASS" else ["REAL_ARCHITECTURE_VIOLATIONS"],
+                evidence_refs=[profile_rel or "tests/fixtures/architecture_governance/alphadev-profile.json", "docs/architecture/AD-01-MODULAR.md", "architecture/module-boundaries.json"],
+                source_path=profile_rel or "architecture/module-boundaries.json",
+                provenance={"source_id": local_source_id, "content_digest": file_digests.get("architecture/module-boundaries.json")},
+            )
+        )
+    if sg:
+        baseline = sg.get("baseline_comparison") if isinstance(sg.get("baseline_comparison"), dict) else {}
+        raw_findings = [f for f in (sg.get("findings") or []) if isinstance(f, dict)]
+        findings = []
+        for finding in raw_findings:
+            baseline_status = finding.get("baseline_status") or ("baselined" if baseline.get("baseline_source") else None)
+            original_severity = str(finding.get("severity") or "UNKNOWN").upper()
+            severity = "WARNING" if baseline_status == "baselined" else ("ERROR" if original_severity == "ERROR" else "UNKNOWN")
+            findings.append(
+                {
+                    "rule": finding.get("rule") or "SOLID",
+                    "severity": severity,
+                    "original_severity": original_severity.lower(),
+                    "baseline_status": baseline_status,
+                    "principle": finding.get("principle"),
+                    "code": finding.get("code"),
+                    "message": finding.get("message"),
+                    "path": finding.get("path"),
+                    "line": finding.get("line") if isinstance(finding.get("line"), int) else None,
+                }
+            )
+        solid_findings_count = len(findings)
+        sg_status = str(sg.get("status") or "UNKNOWN")
+        architecture_checks.append(
+            _local_record_base(
+                local_source_id=local_source_id,
+                head_sha=head_sha,
+                head_ts=head_ts,
+                freshness=current_fresh,
+                record_id="architecture:solid_governance_static_ratchet",
+                kind="architecture_check",
+                check_id="solid_governance_static_ratchet",
+                check_type="SOLID_STATIC_RATCHET",
+                rule=f"alphadev-solid-policy-v5 profile={sg.get('profile') or 'UNKNOWN'}",
+                subject="11 SOLID principles; qualitative review items remain REVIEW_REQUIRED; no compliance percentage",
+                severity="WARNING" if findings else "INFO",
+                violations_count=baseline.get("current_violation_count") if isinstance(baseline.get("current_violation_count"), int) else len(findings),
+                files_checked=(sg.get("metrics") or {}).get("architecture_file_count") if isinstance(sg.get("metrics"), dict) and isinstance((sg.get("metrics") or {}).get("architecture_file_count"), int) else None,
+                check_scope="static policy and adoption ratchet only; SOLID qualitative review remains NOT_RUN/REVIEW_REQUIRED",
+                profile=str(sg.get("profile") or "UNKNOWN"),
+                notes=[
+                    f"status={sg_status}; baseline_source={baseline.get('baseline_source', 'none')}; baseline_violations={baseline.get('baseline_violation_count', 'UNKNOWN')}; new_violations={baseline.get('new_violation_count', 'UNKNOWN')}",
+                    "Policy embedded baseline profile=library is the ratchet baseline recorded by AD-02-SOLID; default backend-hexagonal without an approved baseline fails closed and is not used as a SOLID score. solid_compliance_percentage is null (not computed).",
+                ],
+                verification_status=sg_status,
+                current_pass_eligible=bool(sg_status == "PASS" and current_fresh.get("status") == "CURRENT" and candidate_sha),
+                findings=findings,
+                flags=["BASELINE_DEBT_VISIBLE", "QUALITATIVE_REVIEW_REQUIRED"],
+                evidence_refs=["architecture/solid-policy.json", "docs/architecture/AD-02-SOLID.md"],
+                source_path="architecture/solid-policy.json",
+                provenance={"source_id": local_source_id, "content_digest": file_digests.get("architecture/solid-policy.json")},
+            )
+        )
+
+    # --- SQL observations / migrations -------------------------------------------
+    schema_observations: list[dict[str, Any]] = []
+    migration_checks: list[dict[str, Any]] = []
+    ownership_digest = file_digests.get("database/alphadev/ownership.json")
+    if db_static:
+        checks = [c for c in (db_static.get("checks") or []) if isinstance(c, dict)]
+        passed = sum(1 for c in checks if c.get("status") == "PASS")
+        failed_details = [f"{c.get('id')}={c.get('status')}" for c in checks if c.get("status") != "PASS"]
+        static_status = str(db_static.get("status") or "UNKNOWN")
+        schema_observations.append(
+            _local_record_base(
+                local_source_id=local_source_id,
+                head_sha=head_sha,
+                head_ts=head_ts,
+                freshness=current_fresh,
+                record_id="sql:data_boundaries_static",
+                kind="schema_observation",
+                observation_id="data_boundaries_static",
+                observation_scope="EXPECTED",
+                subject="module data ownership / migrations / grants (static validation at HEAD)",
+                schema_name="alphadev",
+                fingerprint=ownership_digest,
+                expected_fingerprint=None,
+                drift_status="NO_DRIFT" if static_status == "PASS" else "DRIFT",
+                drift_details=failed_details,
+                verification_status=static_status,
+                notes=[
+                    f"data_boundaries validate static: {passed}/{len(checks)} checks PASS; mode=static; status={static_status}",
+                    "Covers ownership schema, module/table/column boundaries, migration naming/order, SQL structure, X-Plan task authority, idempotency/grants/security; no live database touched.",
+                ],
+                current_pass_eligible=bool(static_status == "PASS" and current_fresh.get("status") == "CURRENT" and candidate_sha),
+                flags=[] if static_status == "PASS" else ["STATIC_VALIDATION_FINDINGS"],
+                evidence_refs=["database/alphadev/ownership.json", "contracts/data-ownership.schema.json", "database/alphadev/README.md", "docs/architecture/AD-01-DATA-BOUNDARIES.md"],
+                source_path="database/alphadev/ownership.json",
+                provenance={"source_id": local_source_id, "content_digest": ownership_digest},
+            )
+        )
+    replay_data = artifact_data(artifacts.get("data_receipt_path"))
+    if isinstance(replay_data, dict) and replay_data.get("schema") == DATA_BOUNDARIES_SCHEMA:
+        replay_sha = replay_data.get("source_sha") if isinstance(replay_data.get("source_sha"), str) and _SHA40_RE.match(replay_data.get("source_sha", "")) else "UNKNOWN"
+        replay_match = (replay_sha == head_sha) if candidate_sha else None
+        replay_obs = _normalize_ts(replay_data.get("observed_at_utc"))
+        replay_fresh = _local_freshness(replay_obs, reference_as_of, max_age, candidate_match=replay_match)
+        replay_status = str(replay_data.get("status") or "UNKNOWN")
+        rs = replay_data.get("summary") if isinstance(replay_data.get("summary"), dict) else {}
+        replay_block = replay_data.get("disposable_replay") if isinstance(replay_data.get("disposable_replay"), dict) else {}
+        schema_observations.append(
+            _local_record_base(
+                local_source_id=local_source_id,
+                head_sha=head_sha,
+                head_ts=head_ts,
+                freshness=replay_fresh,
+                source_sha=replay_sha,
+                candidate_sha="UNKNOWN",
+                candidate_match=replay_match,
+                observed_at=replay_obs,
+                record_id="sql:data_boundaries_replay_receipt",
+                kind="schema_observation",
+                observation_id="data_boundaries_replay_receipt",
+                observation_scope="REPRODUCED",
+                subject=f"disposable PostgreSQL replay receipt @ {replay_sha[:12]} ({replay_data.get('mode') or 'replay'})",
+                schema_name="alphadev",
+                fingerprint=None,
+                expected_fingerprint=None,
+                drift_status="NO_DRIFT" if replay_status == "PASS" else "DRIFT",
+                drift_details=[] if replay_status == "PASS" else [f"replay_status={replay_status}"],
+                verification_status=replay_status,
+                notes=[
+                    f"Historical replay receipt: status={replay_status}; checks {rs.get('checks_passed', 'UNKNOWN')}/{rs.get('checks_total', 'UNKNOWN')}; disposable_replay={replay_block.get('status', 'UNKNOWN')}; bound to SHA {replay_sha} (not current HEAD {head_sha}) — not current-candidate credit and not rerun.",
+                ],
+                current_pass_eligible=False,
+                flags=["HISTORICAL_SHA", "NOT_RERUN"] if replay_match is False else [],
+                evidence_refs=[str(artifacts.get("data_receipt_path")), "docs/architecture/AD-01-DATA-BOUNDARIES.md"],
+                source_path=str(artifacts.get("data_receipt_path")),
+                provenance={"source_id": local_source_id, "content_digest": _file_sha256(Path(artifacts["data_receipt_path"])) if artifacts.get("data_receipt_path") else None},
+            )
+        )
+    schema_observations.append(
+        _local_record_base(
+            local_source_id=local_source_id,
+            head_sha=head_sha,
+            head_ts=head_ts,
+            freshness=_empty_freshness(status="UNKNOWN", as_of=reference_as_of, max_age_seconds=max_age, reason="no live PostgreSQL connection/catalog probe was performed"),
+            source_sha="UNKNOWN",
+            candidate_sha="UNKNOWN",
+            candidate_match=None,
+            observed_at=None,
+            evidence_status="MISSING",
+            record_id="sql:runtime_schema_catalog",
+            kind="schema_observation",
+            observation_id="runtime_schema_catalog",
+            observation_scope="RUNTIME",
+            subject="live PostgreSQL catalog / runtime drift (not queried)",
+            schema_name="alphadev",
+            fingerprint=None,
+            expected_fingerprint=None,
+            drift_status="NOT_RUN",
+            drift_details=[],
+            verification_status="NOT_RUN",
+            notes=["No live PostgreSQL connection or catalog readback was performed; runtime drift is NOT_RUN/UNKNOWN, never zero."],
+            current_pass_eligible=False,
+            flags=["LIVE_DB_NOT_QUERIED"],
+            evidence_refs=["docs/architecture/AD-01-DATA-BOUNDARIES.md", "docs/operations/READINESS_GATES.md"],
+            source_path="database/alphadev/ownership.json",
+            provenance={"source_id": local_source_id, "content_digest": ownership_digest},
+        )
+    )
+    sql_static_ok = bool(db_static and db_static.get("status") == "PASS")
+    for migration in ownership.get("migrations", []):
+        mig_path = migration["path"] if isinstance(migration, dict) and isinstance(migration.get("path"), str) else None
+        if not mig_path:
+            continue
+        migration_checks.append(
+            _local_record_base(
+                local_source_id=local_source_id,
+                head_sha=head_sha,
+                head_ts=head_ts,
+                freshness=current_fresh,
+                record_id=f"migration:{mig_path}",
+                kind="migration_check",
+                migration_id=mig_path,
+                migration_path=mig_path,
+                from_version=None,
+                to_version=None,
+                reversible=None,
+                forward_tested=None,
+                rollback_tested=None,
+                destructive=None,
+                verification_status="PASS" if db_static else "UNKNOWN",
+                notes=[
+                    ("static data-boundaries validation PASS at HEAD; " if db_static else "static validation NOT_RUN; ")
+                    + "forward/rollback execution not run (UNKNOWN); SQL file present in repository.",
+                ],
+                current_pass_eligible=False,
+                flags=["STATIC_ONLY", "ROLLBACK_NOT_RUN"],
+                evidence_refs=[mig_path],
+                source_path=mig_path,
+                provenance={"source_id": local_source_id, "content_digest": migration.get("sha256")},
+            )
+        )
+
+    # --- governance gates -------------------------------------------------------
+    gates: list[dict[str, Any]] = []
+
+    def add_gate(
+        gate: str,
+        status: str,
+        evidence_refs: list[str],
+        *,
+        freshness: dict[str, Any] | None = None,
+        current_pass: bool | None = None,
+        flags: list[str] | None = None,
+        source_shas: list[str] | None = None,
+        observed_at: str | None = None,
+    ) -> None:
+        status_value = _coerce_status(status, "UNKNOWN")
+        fresh = freshness or current_fresh
+        if current_pass is None:
+            current_pass = bool(status_value == "PASS" and fresh.get("status") == "CURRENT" and observed_at is None)
+        gates.append(
+            {
+                "project_id": "AlphaDev",
+                "gate": gate,
+                "status": status_value,
+                "current_candidate_pass": bool(current_pass),
+                "counts": {status_value: 1},
+                "current_counts": {status_value: 1 if current_pass else 0},
+                "total_records": 1,
+                "current_records": 1 if current_pass else 0,
+                "current_pass_eligible_records": 1 if current_pass else 0,
+                "non_current_records": 0 if current_pass else 1,
+                "flags": flags or [],
+                "source_ids": [local_source_id],
+                "source_shas": source_shas or [head_sha],
+                "candidate_sha": head_sha,
+                "evidence_refs": evidence_refs,
+                "observed_at": observed_at or head_ts,
+                "freshness": fresh,
+            }
+        )
+
+    add_gate(
+        "module_architecture_ratchet",
+        str(ma.get("status") or "NOT_RUN") if ma else "NOT_RUN",
+        ["architecture/module-boundaries.json", "architecture/dependency-baseline.json"],
+        flags=["BASELINE_DEBT_VISIBLE"] if ma else ["VALIDATOR_NOT_RUN"],
+    )
+    add_gate(
+        "architecture_governance",
+        str(ag.get("status") or "NOT_RUN") if ag else "NOT_RUN",
+        [profile_rel or "architecture/module-boundaries.json", "docs/architecture/AD-01-MODULAR.md"],
+        flags=[f"REAL_VIOLATIONS_{len(ag.get('violations') or [])}"] if ag and ag.get("violations") else [],
+    )
+    add_gate(
+        "solid_static_ratchet",
+        str(sg.get("status") or "NOT_RUN") if sg else "NOT_RUN",
+        ["architecture/solid-policy.json", "docs/architecture/AD-02-SOLID.md"],
+        flags=["BASELINE_DEBT_5_VISIBLE", "QUALITATIVE_REVIEW_REQUIRED"] if sg else ["VALIDATOR_NOT_RUN"],
+    )
+    add_gate(
+        "data_boundaries_static",
+        str(db_static.get("status") or "NOT_RUN") if db_static else "NOT_RUN",
+        ["database/alphadev/ownership.json", "contracts/data-ownership.schema.json"],
+    )
+    if isinstance(replay_data, dict) and replay_data.get("schema") == DATA_BOUNDARIES_SCHEMA:
+        replay_sha = replay_data.get("source_sha") if isinstance(replay_data.get("source_sha"), str) and _SHA40_RE.match(replay_data.get("source_sha", "")) else "UNKNOWN"
+        replay_match = (replay_sha == head_sha) if candidate_sha else None
+        replay_obs = _normalize_ts(replay_data.get("observed_at_utc"))
+        replay_fresh = _local_freshness(replay_obs, reference_as_of, max_age, candidate_match=replay_match)
+        replay_status = str(replay_data.get("status") or "UNKNOWN")
+        mapped = "STALE" if replay_match is False else ("PASS" if replay_status == "PASS" and replay_match else "UNKNOWN")
+        add_gate(
+            "data_boundaries_replay",
+            mapped,
+            [str(artifacts.get("data_receipt_path"))],
+            freshness=replay_fresh,
+            current_pass=False,
+            flags=["HISTORICAL_SHA", "NOT_RERUN"] if replay_match is False else [],
+            source_shas=[replay_sha],
+            observed_at=replay_obs,
+        )
+    else:
+        add_gate("data_boundaries_replay", "NOT_RUN", ["docs/architecture/AD-01-DATA-BOUNDARIES.md"], flags=["RECEIPT_NOT_FOUND"], current_pass=False)
+    add_gate("live_database_catalog", "NOT_RUN", ["docs/architecture/AD-01-DATA-BOUNDARIES.md"], flags=["LIVE_DB_NOT_QUERIED"], current_pass=False)
+
+    coverage_receipt_data: list[tuple[str, dict[str, Any]]] = []
+    for path_str in artifacts["coverage_paths"]:
+        data = artifact_data(path_str)
+        if isinstance(data, dict):
+            coverage_receipt_data.append((path_str, data))
+        else:
+            coverage_receipt_data.append((path_str, {}))
+    # module coverage gate from real receipts (all receipts are evidence-bound; wrong SHA -> STALE)
+    if coverage_receipt_data:
+        statuses = []
+        fresh_list = []
+        refs = []
+        for path_str, data in coverage_receipt_data:
+            rsha = data.get("source_sha") if isinstance(data.get("source_sha"), str) and _SHA40_RE.match(data.get("source_sha", "")) else "UNKNOWN"
+            match = (rsha == head_sha) if candidate_sha else None
+            robs = _normalize_ts(data.get("observed_at_utc"))
+            fresh = _local_freshness(robs, reference_as_of, max_age, candidate_match=match)
+            if match is False:
+                statuses.append("STALE")
+            else:
+                gate_status = data.get("gate_status") if isinstance(data.get("gate_status"), str) else "UNKNOWN"
+                statuses.append(_coerce_status(gate_status, "UNKNOWN"))
+            fresh_list.append(fresh)
+            refs.append(path_str)
+        worst = "STALE" if "STALE" in statuses else ("FAIL" if "FAIL" in statuses else (statuses[0] if statuses else "UNKNOWN"))
+        agg_fresh = fresh_list[0] if fresh_list else current_fresh
+        add_gate("coverage_module_scoped", worst, refs, freshness=agg_fresh, current_pass=False, flags=["RECEIPT_WRONG_SHA"] if worst == "STALE" else ["GATE_FAIL"])
+    else:
+        add_gate("coverage_module_scoped", "NOT_RUN", ["docs/operations/QUALITY_METRICS.md"], flags=["NO_COVERAGE_RECEIPT"], current_pass=False)
+    add_gate(
+        "coverage_full_project",
+        "NOT_RUN",
+        [str(_artifact_path_from_index(evidence_index, "EV-AD06-COVERAGE-V4", ("alphadev-full-coverage.status.receipt.json",)) or "docs/operations/QUALITY_METRICS.md")],
+        flags=["FULL_COVERAGE_NOT_RUN"],
+        current_pass=False,
+    )
+    add_gate("quality_receipts", "NOT_RUN" if not artifacts["quality_paths"] else "PARTIAL", list(artifacts["quality_paths"]) or ["contracts/engineering-quality.schema.json"], flags=["NO_QUALITY_RECEIPT"], current_pass=False)
+
+    # qualification artifact
+    qualification_raw = artifact_data(artifacts.get("qualification_path"))
+    qualification: dict[str, Any] | None = None
+    if isinstance(qualification_raw, dict) and qualification_raw.get("schema") == QUALIFICATION_SCHEMA:
+        q_sha = qualification_raw.get("source_sha") if isinstance(qualification_raw.get("source_sha"), str) and _SHA40_RE.match(qualification_raw.get("source_sha", "")) else "UNKNOWN"
+        q_match = (q_sha == head_sha) if candidate_sha else None
+        q_obs = _normalize_ts(qualification_raw.get("observed_at"))
+        q_fresh = _local_freshness(q_obs, reference_as_of, max_age, candidate_match=q_match)
+        q_path = str(artifacts.get("qualification_path"))
+        q_summary = qualification_raw.get("summary") if isinstance(qualification_raw.get("summary"), dict) else {}
+        q_verdict = str(qualification_raw.get("verdict") or "UNKNOWN")
+        q_status = str(qualification_raw.get("status") or "UNKNOWN")
+        qualification = {
+            "path": q_path,
+            "verdict": q_verdict,
+            "verdict_detail": qualification_raw.get("verdict_detail"),
+            "status": q_status,
+            "summary": q_summary,
+            "observed_at": q_obs,
+            "source_sha": q_sha,
+            "candidate_sha": head_sha,
+            "candidate_match": q_match,
+            "freshness": q_fresh,
+            "provenance": _provenance(
+                source_ids=[local_source_id],
+                source_paths=[q_path],
+                evidence_refs=[q_path],
+                source_shas=[q_sha],
+                candidate_shas=[head_sha],
+                observed_at=q_obs,
+                freshness=q_fresh,
+                content_digests=[d for d in (_file_sha256(Path(q_path)),) if d],
+                candidate_match=q_match,
+            ),
+            "blockers": [b for b in (qualification_raw.get("blockers") or []) if isinstance(b, dict)],
+            "receipt": qualification_raw,
+        }
+        add_gate(
+            "independent_governance_qualification",
+            "FAIL" if q_verdict not in ("QUALIFIED", "PASS") else "PASS",
+            [q_path],
+            freshness=q_fresh,
+            current_pass=bool(q_verdict in ("QUALIFIED", "PASS") and q_match is True and q_fresh.get("status") == "CURRENT"),
+            flags=["NOT_QUALIFIED", "HISTORICAL_SHA"] if q_match is False else ([q_verdict] if q_verdict not in ("QUALIFIED", "PASS") else []),
+            source_shas=[q_sha],
+            observed_at=q_obs,
+        )
+    else:
+        add_gate("independent_governance_qualification", "NOT_RUN", ["docs/operations/READINESS_GATES.md"], flags=["QUALIFICATION_RECEIPT_NOT_FOUND"], current_pass=False)
+
+    runtime_blocked = False
+    itsplan_blocked = False
+    if qualification:
+        for blocker in qualification["blockers"]:
+            blob = " ".join(str(blocker.get(k) or "") for k in ("id", "title", "detail", "required_action")).lower()
+            if "runtime" in blob or "ex-02" in blob or "railway" in blob:
+                runtime_blocked = True
+            if "itsplan" in blob or "x-plan" in blob or "ex-01" in blob or "401" in blob:
+                itsplan_blocked = True
+    readiness_text = ""
+    readiness_path = repo_root / "docs" / "operations" / "READINESS_GATES.md"
+    if readiness_path.is_file():
+        try:
+            readiness_text = readiness_path.read_text(encoding="utf-8", errors="replace").lower()
+        except OSError:
+            readiness_text = ""
+    if "ex-02" in readiness_text and "blocked" in readiness_text:
+        runtime_blocked = True
+    if "ex-01" in readiness_text and ("401" in readiness_text or "itsplan" in readiness_text):
+        itsplan_blocked = True
+    add_gate(
+        "runtime_live_services",
+        "BLOCKED" if runtime_blocked else "UNKNOWN",
+        ["docs/operations/READINESS_GATES.md", "docs/operations/RUNTIME_REGISTRY.md"],
+        flags=["EX-02_RUNTIME_BLOCKED", "NO_LIVE_PROBE"] if runtime_blocked else ["RUNTIME_STATUS_UNKNOWN"],
+        current_pass=False,
+    )
+    add_gate(
+        "live_itsplan_xplan_api",
+        "BLOCKED" if itsplan_blocked else "NOT_RUN",
+        ["docs/operations/READINESS_GATES.md", "docs/operations/ACTIVE_PROJECTS.md"],
+        flags=["EX-01_AUTH_BLOCKED", "SNAPSHOT_ONLY"] if itsplan_blocked else ["LIVE_API_NOT_QUERIED"],
+        current_pass=False,
+    )
+
+    # --- task snapshot ----------------------------------------------------------
+    xplan_data = artifact_data(artifacts.get("xplan_path"))
+    task_snapshot: dict[str, Any] | None = None
+    if isinstance(xplan_data, list) and xplan_data:
+        tasks: list[dict[str, Any]] = []
+        counts: dict[str, int] = {}
+        stamps: list[str] = []
+        for item in xplan_data:
+            if not isinstance(item, dict):
+                continue
+            identifier = item.get("identifier") or item.get("id")
+            if not isinstance(identifier, (str, int)):
+                continue
+            column = item.get("column") if isinstance(item.get("column"), dict) else {}
+            state_name = column.get("name") if isinstance(column.get("name"), str) else "UNKNOWN"
+            counts[state_name] = counts.get(state_name, 0) + 1
+            updated_raw = item.get("updatedAt")
+            updated = _normalize_ts(updated_raw) if isinstance(updated_raw, str) else None
+            if updated:
+                stamps.append(updated)
+            tasks.append(
+                {
+                    "identifier": str(identifier),
+                    "title": _sanitize(item.get("title") or "", 160),
+                    "state": state_name,
+                    "updated_at": updated,
+                }
+            )
+        tasks.sort(key=lambda t: (str(t.get("updated_at") or ""), str(t.get("identifier") or "")), reverse=True)
+        xplan_obs = max(stamps) if stamps else None
+        xplan_path = str(artifacts.get("xplan_path"))
+        xplan_fresh = _local_freshness(xplan_obs, reference_as_of, max_age)
+        xplan_digest = _file_sha256(Path(xplan_path)) if xplan_path else None
+        task_snapshot = {
+            "source_path": xplan_path,
+            "digest": xplan_digest,
+            "observed_at": xplan_obs,
+            "freshness": xplan_fresh,
+            "total": len(tasks),
+            "counts": dict(sorted(counts.items())),
+            "latest_updated_at": xplan_obs,
+            "tasks": tasks[:MAX_ROWS],
+            "accepted_tasks": None,
+            "acceptance_status": "UNKNOWN",
+            "notes": [
+                "X-Plan board snapshot states are workflow columns, not verified acceptance.",
+                "Live X-Plan/ITSPlan API not queried; EX-01 auth blocked (401) per READINESS_GATES.",
+            ],
+        }
+    # --- evidence index rows ----------------------------------------------------
+    evidence_rows, evidence_summary = _collect_evidence_rows(
+        repo_root,
+        evidence_index,
+        head_sha,
+        head_ts,
+        reference_as_of,
+        max_age,
+        local_source_id,
+        artifacts.get("evidence_index_path"),
+        artifacts.get("evidence_index_digest"),
+    )
+
+    # --- local provenance helpers for extras ------------------------------------
+    def local_prov(
+        paths: list[str],
+        evidence_refs: list[str],
+        digests: list[str | None],
+        *,
+        observed_at: str | None = None,
+        freshness: dict[str, Any] | None = None,
+        source_shas: list[str] | None = None,
+        candidate_shas: list[str] | None = None,
+        candidate_match: bool | None = True,
+    ) -> dict[str, Any]:
+        return _provenance(
+            source_ids=[local_source_id],
+            source_paths=paths,
+            evidence_refs=evidence_refs,
+            source_shas=source_shas or [head_sha],
+            candidate_shas=candidate_shas or [head_sha],
+            observed_at=observed_at if observed_at is not None else head_ts,
+            freshness=freshness or current_fresh,
+            content_digests=[d for d in digests if isinstance(d, str)],
+            candidate_match=candidate_match,
+        )
+
+    # overview measurements
+    overview_measurements: list[dict[str, Any]] = []
+    runtime_detail = "EX-02 runtime blocked: Railway trial expired/crash-loop, Temporal queues 0 pollers, Harness /api/agents refused; no live probe performed."
+    if qualification:
+        for blocker in qualification["blockers"]:
+            if str(blocker.get("id")) == "RUNTIME-01" or "runtime" in str(blocker.get("title") or "").lower():
+                runtime_detail = _sanitize(blocker.get("detail") or blocker.get("title") or runtime_detail, 400)
+                break
+    runtime_paths_all = ["docs/operations/READINESS_GATES.md", "docs/operations/RUNTIME_REGISTRY.md"]
+    runtime_paths = [p for p in runtime_paths_all if (repo_root / p).is_file()]
+    runtime_refs = runtime_paths + ([qualification["path"]] if qualification else [])
+    runtime_digests = [file_digests.get(p) for p in runtime_paths]
+    runtime_prov = local_prov(runtime_paths or runtime_paths_all, runtime_refs, runtime_digests)
+    runtime_dd_refs: list[dict[str, Any]] = []
+    for rel in runtime_paths:
+        runtime_dd_refs.append({"kind": "source_file", "ref": rel, "path": rel, "label": "Readiness gates / exceptions" if rel.endswith("READINESS_GATES.md") else "Runtime registry", "status": "PRESENT"})
+    runtime_dd_refs.append({"kind": "rule", "ref": "EX-02", "rule": "runtime blocker", "label": "EX-02", "status": "BLOCKED"})
+    if qualification:
+        runtime_dd_refs.append({"kind": "evidence", "ref": qualification["path"], "evidence_ref": qualification["path"], "status": "PRESENT"})
+    runtime_dd = _drilldown(
+        f"Live runtime status: {'BLOCKED' if runtime_blocked else 'UNKNOWN'} from local evidence; live services not probed.",
+        runtime_dd_refs,
+    )
+    overview_measurements.append(
+        _measurement(
+            "runtime_status",
+            "Live runtime status",
+            "BLOCKED" if runtime_blocked else "UNKNOWN",
+            None,
+            "BLOCKED" if runtime_blocked else "UNKNOWN",
+            runtime_prov,
+            runtime_dd,
+            [runtime_detail, "Status comes from local evidence only; Railway/Temporal/Factory/Harness² APIs were not queried (no network/secrets)."],
+            display="BLOCKED (EX-02 evidence)" if runtime_blocked else "UNKNOWN",
+        )
+    )
+    overview_measurements.append(
+        _measurement(
+            "live_runtime_probe",
+            "Live runtime probe",
+            None,
+            None,
+            "NOT_RUN",
+            runtime_prov,
+            _drilldown("Live Railway/Temporal/Factory/Harness probes were not executed; no network or credentials used.", runtime_dd["references"]),
+            ["Missing live probe is NOT_RUN/UNKNOWN; not PASS and not zero."],
+            display="NOT_RUN",
+        )
+    )
+    if qualification:
+        s = qualification["summary"]
+        q_prov = qualification["provenance"]
+        q_refs = [
+            {"kind": "evidence", "ref": qualification["path"], "evidence_ref": qualification["path"], "status": "PRESENT"},
+            {"kind": "sha", "ref": qualification["source_sha"], "sha": qualification["source_sha"], "source_sha": qualification["source_sha"], "label": "qualification source SHA", "status": "HISTORICAL"},
+        ]
+        q_dd = _drilldown(
+            f"Independent governance qualification receipt: verdict={qualification['verdict']} detail={qualification['verdict_detail']} "
+            f"checks={s.get('checks_passed', 'UNKNOWN')}/{s.get('checks_total', 'UNKNOWN')} pass, {s.get('checks_failed', 'UNKNOWN')} fail, {s.get('checks_not_run', 'UNKNOWN')} not_run, "
+            f"{s.get('checks_partial', 'UNKNOWN')} partial, {s.get('checks_unknown', 'UNKNOWN')} unknown, {s.get('checks_blocked', 'UNKNOWN')} blocked; blockers={s.get('blockers_total', 'UNKNOWN')}; receipt bound to SHA {qualification['source_sha']} (not current HEAD {head_sha}).",
+            q_refs,
+        )
+        overview_measurements.append(
+            _measurement(
+                "governance_qualification",
+                "Independent governance qualification",
+                qualification["verdict"],
+                None,
+                "FAIL",
+                q_prov,
+                q_dd,
+                [f"receipt status={qualification['status']}; detail={qualification['verdict_detail']}; evidence SHA {qualification['source_sha']} != current HEAD {head_sha}; verdict is historical/not current-candidate qualification."],
+                display=f"{qualification['verdict']} ({qualification['verdict_detail']})" if qualification.get("verdict_detail") else qualification["verdict"],
+            )
+        )
+        overview_measurements.append(
+            _measurement(
+                "governance_qualification_checks",
+                "Qualification checks passed",
+                s.get("checks_passed") if isinstance(s.get("checks_passed"), int) else None,
+                "checks",
+                "VALUE" if isinstance(s.get("checks_passed"), int) else "UNKNOWN",
+                q_prov,
+                q_dd,
+                [f"total={s.get('checks_total', 'UNKNOWN')}; failed={s.get('checks_failed', 'UNKNOWN')}; partial={s.get('checks_partial', 'UNKNOWN')}; not_run={s.get('checks_not_run', 'UNKNOWN')}; unknown={s.get('checks_unknown', 'UNKNOWN')}; blocked={s.get('checks_blocked', 'UNKNOWN')}; negative_controls_rejected={s.get('negative_controls_rejected', 'UNKNOWN')}/{s.get('negative_controls_total', 'UNKNOWN')}"],
+                display=f"{s.get('checks_passed')}/{s.get('checks_total')} PASS",
+            )
+        )
+    else:
+        overview_measurements.append(
+            _measurement(
+                "governance_qualification",
+                "Independent governance qualification",
+                None,
+                None,
+                "NOT_RUN",
+                runtime_prov,
+                _drilldown("No governance qualification receipt artifact found/provided; final qualification status is NOT_RUN/UNKNOWN.", runtime_dd["references"]),
+                ["Missing qualification receipt is NOT_RUN/UNKNOWN, never PASS."],
+                display="NOT_RUN",
+            )
+        )
+    if task_snapshot:
+        counts_text = ", ".join(f"{k} {v}" for k, v in task_snapshot["counts"].items())
+        x_prov = local_prov(
+            [task_snapshot["source_path"]],
+            [task_snapshot["source_path"]],
+            [task_snapshot["digest"]],
+            observed_at=task_snapshot["observed_at"],
+            freshness=task_snapshot["freshness"],
+        )
+        x_refs = [
+            {"kind": "evidence", "ref": task_snapshot["source_path"], "evidence_ref": task_snapshot["source_path"], "status": "PRESENT"},
+            {"kind": "record", "ref": "xplan:board_snapshot", "label": "verified local X-Plan board snapshot", "status": "PRESENT"},
+        ]
+        overview_measurements.append(
+            _measurement(
+                "xplan_board_tasks",
+                "X-Plan board tasks (snapshot)",
+                task_snapshot["total"],
+                "tasks",
+                "VALUE",
+                x_prov,
+                _drilldown(f"X-Plan local board snapshot: {task_snapshot['total']} tasks ({counts_text}); latest update {task_snapshot['latest_updated_at'] or 'UNKNOWN'}; board states are not verified acceptance.", x_refs),
+                ["Task states are workflow columns from a verified local snapshot; Done is not accepted outcome.", "Live X-Plan/ITSPlan API not queried (EX-01 blocked/401); no task writes."],
+                display=f"{task_snapshot['total']} ({counts_text})",
+            )
+        )
+    if evidence_index:
+        e_prov = local_prov(
+            [artifacts.get("evidence_index_path") or "docs/operations/EVIDENCE_INDEX.json"],
+            ["docs/operations/EVIDENCE_INDEX.json"],
+            [artifacts.get("evidence_index_digest")],
+        )
+        overview_measurements.append(
+            _measurement(
+                "evidence_index_entries",
+                "Evidence index entries",
+                evidence_summary.get("count") if isinstance(evidence_summary.get("count"), int) else None,
+                "entries",
+                "VALUE" if isinstance(evidence_summary.get("count"), int) else "UNKNOWN",
+                e_prov,
+                _drilldown(
+                    f"Local EVIDENCE_INDEX.json: {evidence_summary.get('count')} entries; projects={', '.join(evidence_summary.get('projects') or []) or 'UNKNOWN'}; evidence paths are local/registered, not live API state.",
+                    [{"kind": "source_file", "ref": "docs/operations/EVIDENCE_INDEX.json", "path": "docs/operations/EVIDENCE_INDEX.json", "label": "Evidence index", "status": "PRESENT"}],
+                ),
+                ["Index references are local evidence, not live remote verification; missing external files are marked MISSING."],
+            )
+        )
+
+    acceptance_records: list[dict[str, Any]] = []
+    acceptance_measurements: list[dict[str, Any]] = []
+    if qualification:
+        q_prov = qualification["provenance"]
+        acceptance_records.append(
+            {
+                "id": f"qualification:{qualification['source_sha']}",
+                "kind": "acceptance_evidence",
+                "task_id": "AD-08-QA",
+                "project_id": "AlphaDev",
+                "evidence_kind": "governance_qualification_receipt",
+                "status": qualification["verdict"],
+                "accepted": False if qualification["verdict"] not in ("ACCEPT", "QUALIFIED") else None,
+                "recorded_at": qualification["observed_at"],
+                "source_sha": qualification["source_sha"],
+                "candidate_sha": head_sha,
+                "candidate_match": qualification["candidate_match"],
+                "verdict": qualification["verdict"],
+                "verdict_detail": qualification["verdict_detail"],
+                "summary": qualification["summary"],
+                "evidence_refs": [qualification["path"]],
+                "provenance": q_prov,
+                "drilldown": _drilldown(
+                    f"Independent governance qualification receipt: {qualification['verdict']} / {qualification['verdict_detail']} (bound to SHA {qualification['source_sha']}; current HEAD {head_sha})",
+                    [
+                        {"kind": "evidence", "ref": qualification["path"], "evidence_ref": qualification["path"], "status": "PRESENT"},
+                        {"kind": "sha", "ref": qualification["source_sha"], "sha": qualification["source_sha"], "source_sha": qualification["source_sha"], "label": "evaluated source SHA", "status": "HISTORICAL"},
+                        {"kind": "task", "ref": "AD-08-QA", "label": "independent governance qualification", "status": qualification["verdict"]},
+                    ],
+                ),
+            }
+        )
+
+    blocker_items: list[dict[str, Any]] = []
+    if qualification:
+        q_prov = qualification["provenance"]
+        for blocker in sorted(qualification["blockers"], key=lambda b: str(b.get("id") or "")):
+            bid = str(blocker.get("id") or "UNKNOWN")
+            status = _coerce_status(blocker.get("status"), "UNKNOWN")
+            evidence_refs = [e for e in (blocker.get("evidence_refs") or []) if isinstance(e, str)]
+            if qualification["path"] not in evidence_refs:
+                evidence_refs.append(qualification["path"])
+            refs = [
+                {"kind": "evidence", "ref": qualification["path"], "evidence_ref": qualification["path"], "status": "PRESENT"},
+                {"kind": "record", "ref": f"qualification_blocker:{bid}", "label": blocker.get("category"), "status": status},
+            ]
+            for ev in evidence_refs[:8]:
+                if ev != qualification["path"]:
+                    refs.append({"kind": "evidence", "ref": ev, "evidence_ref": ev, "status": "REFERENCED"})
+            blocker_items.append(
+                {
+                    "id": f"qualification:{bid}",
+                    "kind": "qualification_blocker",
+                    "title": str(blocker.get("title") or bid),
+                    "status": status,
+                    "severity": "ERROR" if status in ("FAIL", "BLOCKED") else "WARNING",
+                    "project_id": "AlphaDev",
+                    "blocker_id": bid,
+                    "category": blocker.get("category"),
+                    "owner": blocker.get("owner") or "UNKNOWN",
+                    "required_action": blocker.get("required_action"),
+                    "detail": blocker.get("detail"),
+                    "evidence_refs": evidence_refs[:10],
+                    "observed_at": qualification["observed_at"],
+                    "freshness": qualification["freshness"],
+                    "provenance": q_prov,
+                    "drilldown": _drilldown(
+                        f"Qualification blocker {bid}: {blocker.get('title')} (status={status}; owner={blocker.get('owner') or 'UNKNOWN'})",
+                        refs,
+                    ),
+                }
+            )
+
+    # repository/module ownership rows (validator output preferred; policy file fallback)
+    repository_rows: list[dict[str, Any]] = []
+    repo_facts: dict[str, Any] = {}
+    policy_contexts = []
+    target_repos = []
+    responsibility_matrix = []
+    if module_policy:
+        policy_contexts = module_policy.get("bounded_contexts") if isinstance(module_policy.get("bounded_contexts"), list) else []
+        target_repos = module_policy.get("target_repositories") if isinstance(module_policy.get("target_repositories"), list) else []
+        responsibility_matrix = module_policy.get("responsibility_matrix") if isinstance(module_policy.get("responsibility_matrix"), list) else []
+    if ma:
+        ma_summary = ma.get("summary") if isinstance(ma.get("summary"), dict) else {}
+        contexts = ma.get("bounded_contexts") if isinstance(ma.get("bounded_contexts"), list) else []
+        inventory_groups = ma.get("repository_inventory") if isinstance(ma.get("repository_inventory"), list) else []
+        repo_facts = {
+            "modules": ma_summary.get("module_count"),
+            "internal_edges": ma_summary.get("module_edge_count"),
+            "external_dependencies": ma_summary.get("external_dependency_count"),
+            "files": ma_summary.get("file_count"),
+            "total_lines": ma_summary.get("total_lines"),
+            "contexts": len(contexts) if contexts else None,
+            "baseline_violations": ma_summary.get("baseline_violation_count"),
+            "new_violations": ma_summary.get("new_violation_count"),
+        }
+        repo_row_prov = local_prov(
+            ["architecture/module-boundaries.json", "architecture/dependency-baseline.json"],
+            ["architecture/module-boundaries.json", "architecture/dependency-baseline.json", "docs/architecture/AD-01-MODULAR.md"],
+            [file_digests.get("architecture/module-boundaries.json"), file_digests.get("architecture/dependency-baseline.json")],
+        )
+        repository_rows.append(
+            {
+                "id": f"repository:{repo_id}@{head_sha[:12] if candidate_sha else 'UNKNOWN'}",
+                "kind": "repository_inventory",
+                "project_id": "AlphaDev",
+                "repository": repo_id,
+                "name": f"{repo_id} @ {head_sha[:12] if candidate_sha else 'UNKNOWN'}",
+                "repositories": [repo_id],
+                "branch": git.get("branch"),
+                "commit_sha": head_sha,
+                "dirty": dirty,
+                "dirty_count": dirty_count,
+                "modules": ma_summary.get("module_count"),
+                "bounded_contexts": len(contexts) if contexts else None,
+                "internal_edges": ma_summary.get("module_edge_count"),
+                "external_dependencies": ma_summary.get("external_dependency_count"),
+                "files": ma_summary.get("file_count"),
+                "total_lines": ma_summary.get("total_lines"),
+                "target_repositories_proposed": len(target_repos) if target_repos else None,
+                "physical_split_performed": False,
+                "inventory_groups": [
+                    {"id": g.get("id"), "files": g.get("files"), "python_files": g.get("python_files"), "bytes": g.get("bytes")}
+                    for g in inventory_groups[:20]
+                    if isinstance(g, dict)
+                ],
+                "evidence_refs": ["architecture/module-boundaries.json", "architecture/dependency-baseline.json", "docs/architecture/AD-01-MODULAR.md"],
+                "provenance": repo_row_prov,
+                "drilldown": _drilldown(
+                    f"Repository {repo_id} at exact HEAD {head_sha} (branch={git.get('branch') or 'UNKNOWN'}, dirty={dirty}); {ma_summary.get('module_count')} modules, {len(contexts)} bounded contexts, {ma_summary.get('module_edge_count')} internal edges, {len(target_repos)} proposed target repositories (not created); {len(ma.get('violations') or [])} baselined violation(s) remain visible.",
+                    [
+                        {"kind": "source_file", "ref": "architecture/module-boundaries.json", "path": "architecture/module-boundaries.json", "label": "Module boundary policy", "status": "PRESENT"},
+                        {"kind": "source_file", "ref": "architecture/dependency-baseline.json", "path": "architecture/dependency-baseline.json", "label": "Dependency baseline", "status": "PRESENT"},
+                        {"kind": "commit", "ref": head_sha, "sha": head_sha, "label": git.get("head_subject") or "HEAD commit", "status": "OBSERVED"},
+                        {"kind": "record", "ref": f"repository:{repo_id}", "label": "local repository inventory", "status": "PRESENT"},
+                    ],
+                ),
+            }
+        )
+        for ctx in sorted((c for c in contexts if isinstance(c, dict)), key=lambda c: str(c.get("id") or "")):
+            cid = str(ctx.get("id") or "UNKNOWN")
+            ctx_prov = local_prov(
+                ["architecture/module-boundaries.json"],
+                ["architecture/module-boundaries.json", "docs/architecture/AD-01-MODULAR.md"],
+                [file_digests.get("architecture/module-boundaries.json")],
+            )
+            repository_rows.append(
+                {
+                    "id": f"context:{cid}",
+                    "kind": "bounded_context",
+                    "project_id": "AlphaDev",
+                    "context_id": cid,
+                    "name": ctx.get("name") or cid,
+                    "layer": ctx.get("layer"),
+                    "target_repo": ctx.get("target_repo") or "UNKNOWN",
+                    "ownership": ctx.get("target_repo") or "UNKNOWN",
+                    "status": ctx.get("status") or "UNKNOWN",
+                    "presence": ctx.get("presence"),
+                    "modules": ctx.get("module_count"),
+                    "module_count": ctx.get("module_count"),
+                    "module_names": ctx.get("module_names") if isinstance(ctx.get("module_names"), list) else [],
+                    "lines": ctx.get("lines"),
+                    "files": ctx.get("file_count"),
+                    "entrypoints": ctx.get("entrypoint_count"),
+                    "repositories": [ctx.get("target_repo") or "UNKNOWN"],
+                    "evidence_refs": ["architecture/module-boundaries.json"],
+                    "provenance": ctx_prov,
+                    "drilldown": _drilldown(
+                        f"Bounded context {cid} ({ctx.get('name')}): layer={ctx.get('layer')}, target_repo={ctx.get('target_repo') or 'UNKNOWN'} (proposed_not_created unless recorded), modules={ctx.get('module_count')}, lines={ctx.get('lines')}",
+                        [
+                            {"kind": "source_file", "ref": "architecture/module-boundaries.json", "path": "architecture/module-boundaries.json", "label": "Bounded context ownership", "status": "PRESENT"},
+                            {"kind": "record", "ref": f"bounded_context:{cid}", "label": str(ctx.get("name") or cid), "status": str(ctx.get("status") or "UNKNOWN")},
+                        ],
+                    ),
+                }
+            )
+    elif policy_contexts:
+        for ctx in sorted((c for c in policy_contexts if isinstance(c, dict)), key=lambda c: str(c.get("id") or "")):
+            cid = str(ctx.get("id") or "UNKNOWN")
+            ctx_prov = local_prov(["architecture/module-boundaries.json"], ["architecture/module-boundaries.json"], [file_digests.get("architecture/module-boundaries.json")])
+            repository_rows.append(
+                {
+                    "id": f"context:{cid}",
+                    "kind": "bounded_context",
+                    "project_id": "AlphaDev",
+                    "context_id": cid,
+                    "name": ctx.get("name") or cid,
+                    "layer": ctx.get("layer"),
+                    "target_repo": ctx.get("target_repo") or "UNKNOWN",
+                    "ownership": ctx.get("target_repo") or "UNKNOWN",
+                    "status": "PROPOSED_NOT_CREATED" if isinstance(ctx.get("target_repo"), str) else "UNKNOWN",
+                    "modules": None,
+                    "module_names": [],
+                    "repositories": [ctx.get("target_repo") or "UNKNOWN"],
+                    "evidence_refs": ["architecture/module-boundaries.json"],
+                    "provenance": ctx_prov,
+                    "drilldown": _drilldown(
+                        f"Bounded context {cid} from policy file (validators not run); target_repo={ctx.get('target_repo') or 'UNKNOWN'}",
+                        [{"kind": "source_file", "ref": "architecture/module-boundaries.json", "path": "architecture/module-boundaries.json", "label": "Bounded context ownership", "status": "PRESENT"}],
+                    ),
+                }
+            )
+    if policy_contexts or target_repos:
+        repo_facts["contexts"] = len(policy_contexts) if policy_contexts else repo_facts.get("contexts")
+        repo_facts["target_repositories"] = len(target_repos) if target_repos else None
+        repo_facts["responsibility_components"] = len(responsibility_matrix) if responsibility_matrix else None
+
+    repo_measurements: list[dict[str, Any]] = []
+    repo_prov = local_prov(
+        ["architecture/module-boundaries.json", "architecture/dependency-baseline.json"],
+        ["architecture/module-boundaries.json", "architecture/dependency-baseline.json"],
+        [file_digests.get("architecture/module-boundaries.json"), file_digests.get("architecture/dependency-baseline.json")],
+    )
+    repo_dd_refs = [
+        {"kind": "source_file", "ref": "architecture/module-boundaries.json", "path": "architecture/module-boundaries.json", "label": "Module boundaries", "status": "PRESENT"},
+        {"kind": "source_file", "ref": "architecture/dependency-baseline.json", "path": "architecture/dependency-baseline.json", "label": "Dependency baseline", "status": "PRESENT"},
+    ]
+    for mid, label, unit, value in (
+        ("repository_modules", "Modules tracked", "modules", repo_facts.get("modules")),
+        ("repository_bounded_contexts", "Bounded contexts", "contexts", repo_facts.get("contexts")),
+        ("repository_target_repos", "Target repos (proposed)", "repos", repo_facts.get("target_repositories")),
+        ("repository_internal_edges", "Internal dependency edges", "edges", repo_facts.get("internal_edges")),
+        ("repository_baseline_violations", "Baselined module violations", "violations", repo_facts.get("baseline_violations")),
+        ("repository_new_violations", "New module violations", "violations", repo_facts.get("new_violations")),
+    ):
+        status = "VALUE" if isinstance(value, int) and not isinstance(value, bool) else "UNKNOWN"
+        repo_measurements.append(
+            _measurement(
+                mid,
+                label,
+                value if status == "VALUE" else None,
+                unit,
+                status,
+                repo_prov,
+                _drilldown(f"{label}: {value if status == 'VALUE' else 'UNKNOWN'} (local repository ownership; target repos proposed-only)", repo_dd_refs),
+                ["Repository/module inventory at exact Git HEAD; target repositories are proposed_not_created and not split.", "No architecture compliance percentage or SOLID score is computed."],
+                display=f"{value}" if status == "VALUE" else "UNKNOWN",
+            )
+        )
+
+    # role rows and agent measurements
+    role_rows = _collect_role_rows(repo_root, head_sha, reference_as_of, max_age, head_ts, local_source_id)
+    agent_measurements: list[dict[str, Any]] = []
+    if role_rows:
+        role_prov = role_rows[0]["provenance"]
+        role_dd_refs = [{"kind": "source_file", "ref": "AGENTS.md", "path": "AGENTS.md", "label": "Ownership directions", "status": "PRESENT"}]
+        agent_measurements.append(
+            _measurement(
+                "declared_ownership_roles",
+                "Declared ownership roles",
+                len(role_rows),
+                "roles",
+                "VALUE",
+                role_prov,
+                _drilldown(f"{len(role_rows)} ownership directions declared in AGENTS.md (AD-01..AD-08); agent/team bindings and task links remain UNKNOWN.", role_dd_refs),
+                ["Roles are declared ownership directions, not persistent agent identities or performance scores."],
+            )
+        )
+        agent_measurements.append(
+            _measurement(
+                "declared_teams",
+                "Declared teams",
+                None,
+                "teams",
+                "UNKNOWN",
+                role_prov,
+                _drilldown("No persistent team registry in repository evidence; team IDs remain UNKNOWN.", role_dd_refs),
+                ["UNKNOWN is not zero."],
+                display="UNKNOWN",
+            )
+        )
+    # local notes
+    notes.append(
+        f"Local read-only collector snapshot: repository {repo_id} at HEAD {head_sha} (branch={git.get('branch') or 'UNKNOWN'}, dirty={dirty}); "
+        f"git available={git_available}; reference as_of={reference_as_of or 'UNKNOWN'}; no network or repository writes performed."
+    )
+    if dirty:
+        notes.append(f"Worktree had {dirty_count} uncommitted/untracked entries at collection time; local validator evidence is at working-tree content, not a clean exact-SHA checkout.")
+    if artifacts["analytics_path"]:
+        notes.append("Analytics snapshot is a real local point-in-time artifact (OpenCode/Codex/X-Plan/benchmark evidence); it does not declare a single exact candidate SHA and is not binding current-HEAD acceptance.")
+    if artifacts["coverage_paths"]:
+        notes.append("Coverage receipts are real local evidence bound to their recorded SHA; when the receipt SHA differs from current HEAD the receipt is STALE/wrong-SHA and not current PASS credit (original status/percentages preserved).")
+    if qualification:
+        notes.append(f"Governance qualification receipt verdict={qualification['verdict']} ({qualification['verdict_detail']}); receipt bound to SHA {qualification['source_sha']} (current HEAD {head_sha}); no live API/DB/runtime probe performed.")
+    if canon_validation:
+        s = canon_validation.get("summary") if isinstance(canon_validation.get("summary"), dict) else {}
+        notes.append(f"Canon/contract registry discovery: {canon_discover.get('summary', {}).get('record_count') if canon_discover else 'UNKNOWN'} records; validation {s.get('records_checked', 'UNKNOWN')} checked, PASS={max(0, int(s.get('records_checked') or 0) - int(s.get('violations_total') or 0)) if isinstance(s.get('records_checked'), int) and isinstance(s.get('violations_total'), int) else 'UNKNOWN'}, blocked/errors={s.get('violations_total', 'UNKNOWN')} (YAML policy checks BLOCKED when PyYAML unavailable — not a pass).")
+    elif canon_discover:
+        notes.append("Canon/contract registry discovery only (validation NOT_RUN); records are content-hashed and owned/consumers metadata remains UNKNOWN/UNRESOLVED.")
+    notes.append("No live X-Plan/ITSPlan, GitLab, GitHub, Railway, Temporal, Agent Factory, Harness², production database or provider billing APIs were queried; live states remain UNKNOWN/BLOCKED and records marked stale/wrong-SHA are not current proof.")
+    notes.append("SQL runtime schema/catalog drift is NOT_RUN/UNKNOWN (no live PostgreSQL probe); static data-boundary validation and historical replay receipt are shown separately.")
+    notes.append("Contract revisions are content-addressed observations at HEAD (content_sha256) with declared version UNKNOWN where absent; breaking-change/API diff is NOT_RUN. No OpenAPI files were discovered in this repository.")
+
+    all_records = [*canon_refs, *contract_refs, *contract_revisions, *architecture_checks, *schema_observations, *migration_checks]
+    stale_records = sum(1 for r in all_records if (r.get("freshness") or {}).get("status") == "STALE")
+    wrong_candidate = sum(1 for r in all_records if r.get("candidate_match") is False)
+    current_pass_eligible = sum(1 for r in all_records if r.get("current_pass_eligible") is True)
+    integrity_issues: list[dict[str, Any]] = []
+    if not git_available:
+        integrity_issues.append(
+            {
+                "code": "GIT_UNAVAILABLE",
+                "severity": "ERROR",
+                "message": "Repository is not a readable Git worktree; exact HEAD/source SHA is UNKNOWN.",
+                "source_id": local_source_id,
+                "source_path": str(repo_root),
+                "record_id": "git:HEAD",
+                "evidence_ref": None,
+            }
+        )
+    elif dirty:
+        integrity_issues.append(
+            {
+                "code": "DIRTY_WORKTREE",
+                "severity": "WARNING",
+                "message": f"Worktree has {dirty_count} uncommitted/untracked entries; snapshot is not a clean exact-HEAD checkout.",
+                "source_id": local_source_id,
+                "source_path": str(repo_root),
+                "record_id": "git:HEAD",
+                "evidence_ref": "README.md",
+            }
+        )
+    data_integrity = {
+        "status": "ISSUES" if integrity_issues else "OK",
+        "issues": integrity_issues,
+        "checks": {
+            "artifact_count": 1 + len(artifacts["coverage_paths"]) + len(artifacts["quality_paths"]) + (1 if artifacts["analytics_path"] else 0) + (1 if qualification else 0) + (1 if task_snapshot else 0),
+            "duplicate_artifacts_skipped": 0,
+            "invalid_artifacts": 0,
+            "record_count": len(all_records) + len(evidence_rows),
+            "duplicate_records_deduped": 0,
+            "stale_records": stale_records,
+            "historical_records": 0,
+            "wrong_candidate_records": wrong_candidate,
+            "unknown_candidate_records": sum(1 for r in all_records if r.get("candidate_match") is None),
+            "unknown_source_sha_records": sum(1 for r in all_records if r.get("source_sha") in (None, "UNKNOWN")),
+            "missing_evidence_records": sum(1 for r in all_records if r.get("evidence_status") == "MISSING"),
+            "unresolved_lineage_records": 0,
+            "coverage_missing_counts_records": 0,
+            "current_pass_eligible_records": current_pass_eligible,
+            "runtime_drift_observations": sum(1 for o in schema_observations if o.get("observation_scope") == "RUNTIME" and o.get("drift_status") == "DRIFT"),
+            "expected_schema_observations": sum(1 for o in schema_observations if o.get("observation_scope") == "EXPECTED"),
+            "reproduced_schema_observations": sum(1 for o in schema_observations if o.get("observation_scope") == "REPRODUCED"),
+        },
+    }
+
+    # --- telemetry summary ------------------------------------------------------
+    # Real project-visible coverage summary row (full-project coverage NOT_RUN) from evidence status receipt.
+    full_cov_receipt = _artifact_path_from_index(evidence_index, "EV-AD06-COVERAGE-V4", ("alphadev-full-coverage.status.receipt.json",)) if evidence_index else None
+    full_cov_row = {
+        "project_id": "AlphaDev",
+        "metric": "lines",
+        "status": "NOT_RUN",
+        "covered": None,
+        "total": None,
+        "percent": None,
+        "report_count": 1,
+        "current_record_count": 0,
+        "non_current_record_count": 0,
+        "counted_report_count": 0,
+        "missing_counts_report_count": 0,
+        "record_status_counts": {"NOT_RUN": 1, "VALUE": 0, "PARTIAL": 0, "UNKNOWN": 0, "FAIL": 0, "PASS": 0, "STALE": 0, "BLOCKED": 0, "NOT_APPLICABLE": 0},
+        "verification_status": "NOT_RUN",
+        "source_ids": [local_source_id],
+        "source_shas": [head_sha],
+        "evidence_refs": [str(full_cov_receipt)] if full_cov_receipt else ["docs/operations/QUALITY_METRICS.md"],
+        "observed_at": head_ts,
+        "freshness": current_fresh,
+        "notes": [
+            "Full-project AlphaDev coverage NOT_RUN; no full-project native coverage report exists at this HEAD.",
+            "Module-scoped real receipt is separate and bound to historical SHA 9a7872d (gate FAIL 70.1% line / 60.57% branch).",
+        ],
+    }
+    alpha_gate_summaries = [
+        {"gate": g["gate"], "status": g["status"], "current_candidate_pass": g["current_candidate_pass"]}
+        for g in gates
+    ]
+    alpha_project = {
+        "project_id": "AlphaDev",
+        "source_ids": [local_source_id],
+        "source_status": [
+            {
+                "source_id": local_source_id,
+                "status": "OK" if git_available else "UNKNOWN",
+                "artifact_count": len(repo_source_rows),
+                "record_count": len(all_records),
+                "project_ids": ["AlphaDev"],
+                "observed_at": head_ts,
+                "freshness": current_fresh,
+                "source_shas": [head_sha],
+                "evidence_refs": ["architecture/module-boundaries.json", "docs/operations/EVIDENCE_INDEX.json", "docs/operations/READINESS_GATES.md"],
+                "detail": f"Local read-only collector snapshot at HEAD {head_sha}.",
+            }
+        ],
+        "governance_gates": alpha_gate_summaries,
+        "coverage": [],
+        "contracts": {
+            "status": "VALUE",
+            "contract_refs": len(contract_refs),
+            "revisions": len(contract_revisions),
+            "consumers": 0,
+            "resolved_to_git": len(contract_refs),
+            "unresolved_lineage": 0,
+            "lineage_status_counts": {"RESOLVED_TO_GIT": len(contract_refs), "UNRESOLVED": 0, "UNKNOWN": 0},
+            "source_ids": [local_source_id],
+            "source_shas": [head_sha],
+            "evidence_refs": ["contracts/console-view-model.schema.json"],
+            "observed_at": head_ts,
+            "freshness": current_fresh,
+            "verification_status": "PASS" if contract_refs else "UNKNOWN",
+        },
+        "canons": {
+            "status": "VALUE",
+            "canon_refs": len(canon_refs),
+            "source_ids": [local_source_id],
+            "source_shas": [head_sha],
+            "evidence_refs": ["AGENTS.md", ".alpha-wiki/config.yaml"],
+            "observed_at": head_ts,
+            "freshness": current_fresh,
+            "verification_status": "PARTIAL" if canon_blocked_count else ("PASS" if canon_refs else "UNKNOWN"),
+        },
+        "task_outcomes": {
+            "accepted_tasks": None,
+            "status": "UNKNOWN",
+            "evidence_refs": ["docs/operations/ENGINEERING_BACKLOG.md"],
+            "notes": "No verified engineering-quality acceptance receipt exists; accepted_tasks remains UNKNOWN (not 0).",
+        },
+        "entity_counts": {
+            "canon_refs": len(canon_refs),
+            "contract_refs": len(contract_refs),
+            "contract_revisions": len(contract_revisions),
+            "contract_consumers": 0,
+            "architecture_checks": len(architecture_checks),
+            "schema_observations": len(schema_observations),
+            "migration_checks": len(migration_checks),
+            "coverage_reports": 0,
+            "governance_results": 0,
+            "evidence_refs": len(evidence_rows),
+        },
+        "evidence_refs": ["docs/operations/EVIDENCE_INDEX.json", "docs/operations/READINESS_GATES.md", "architecture/module-boundaries.json", "database/alphadev/ownership.json"],
+        "evidence_ref_count": 4,
+        "last_observed": head_ts,
+    }
+    x2b_project = {
+        "project_id": "X2B",
+        "source_ids": ["xplan-local-snapshot"],
+        "source_status": [
+            {
+                "source_id": "xplan-local-snapshot",
+                "status": "OK" if task_snapshot else "MISSING",
+                "artifact_count": 1 if task_snapshot else 0,
+                "record_count": task_snapshot["total"] if task_snapshot else 0,
+                "project_ids": ["X2B"],
+                "observed_at": task_snapshot["observed_at"] if task_snapshot else None,
+                "freshness": task_snapshot["freshness"] if task_snapshot else _empty_freshness(status="UNKNOWN", reason="x-plan snapshot artifact not found"),
+                "source_shas": ["UNKNOWN"],
+                "evidence_refs": [task_snapshot["source_path"]] if task_snapshot else ["docs/operations/READINESS_GATES.md"],
+                "detail": "Verified local X-Plan board snapshot; live X-Plan/ITSPlan API not queried (EX-01 blocked/401)." if task_snapshot else "X-Plan snapshot not found; task states UNKNOWN.",
+            }
+        ],
+        "governance_gates": [],
+        "coverage": [],
+        "contracts": {"status": "UNKNOWN", "contract_refs": None, "revisions": None, "consumers": None, "resolved_to_git": None, "unresolved_lineage": None, "lineage_status_counts": {"RESOLVED_TO_GIT": None, "UNRESOLVED": None, "UNKNOWN": None}, "source_ids": [], "source_shas": ["UNKNOWN"], "evidence_refs": [], "observed_at": None, "freshness": _empty_freshness(status="UNKNOWN", reason="no contract evidence for X2B in local repo snapshot"), "verification_status": "UNKNOWN"},
+        "canons": {"status": "UNKNOWN", "canon_refs": None, "source_ids": [], "source_shas": ["UNKNOWN"], "evidence_refs": [], "observed_at": None, "freshness": _empty_freshness(status="UNKNOWN", reason="no canon evidence for X2B in local repo snapshot"), "verification_status": "UNKNOWN"},
+        "task_outcomes": {"accepted_tasks": None, "status": "UNKNOWN", "evidence_refs": [task_snapshot["source_path"]] if task_snapshot else ["docs/operations/READINESS_GATES.md"], "notes": "X-Plan board Done is not verified acceptance; accepted_tasks UNKNOWN."},
+        "entity_counts": {"tasks": task_snapshot["total"] if task_snapshot else 0},
+        "evidence_refs": [task_snapshot["source_path"], "docs/operations/EVIDENCE_INDEX.json"] if task_snapshot else ["docs/operations/EVIDENCE_INDEX.json"],
+        "evidence_ref_count": 2 if task_snapshot else 1,
+        "last_observed": task_snapshot["observed_at"] if task_snapshot else None,
+    }
+    entity_counts = {
+        "canon_refs": len(canon_refs),
+        "contract_refs": len(contract_refs),
+        "contract_revisions": len(contract_revisions),
+        "contract_consumers": 0,
+        "architecture_checks": len(architecture_checks),
+        "schema_observations": len(schema_observations),
+        "migration_checks": len(migration_checks),
+        "coverage_reports": 0,
+        "governance_results": 0,
+        "evidence_refs": len(evidence_rows),
+    }
+    telemetry = {
+        "schema": TELEMETRY_SCHEMA,
+        "as_of": reference_as_of,
+        "filters": {
+            "project_ids": ["AlphaDev", "X2B"],
+            "candidate_sha": candidate_sha,
+            "max_age_seconds": max_age,
+            "period": {"from_utc": None, "to_utc": None},
+            "model": None,
+            "role": None,
+            "task_class": None,
+            "status": "VALUE",
+            "provenance": local_prov(
+                ["architecture/module-boundaries.json"],
+                ["architecture/module-boundaries.json"],
+                [file_digests.get("architecture/module-boundaries.json")],
+            ),
+            "drilldown": _drilldown(
+                "Local collector filters: project_ids=AlphaDev,X2B; candidate_sha=repository HEAD; max_age_seconds configured at collection.",
+                [{"kind": "source_file", "ref": "docs/operations/EVIDENCE_INDEX.json", "path": "docs/operations/EVIDENCE_INDEX.json", "label": "Local evidence index", "status": "PRESENT"}],
+            ),
+        },
+        "sources": repo_source_rows,
+        "entities": {
+            "canon_refs": canon_refs,
+            "contract_refs": contract_refs,
+            "contract_revisions": contract_revisions,
+            "contract_consumers": [],
+            "architecture_checks": architecture_checks,
+            "schema_observations": schema_observations,
+            "migration_checks": migration_checks,
+            "coverage_reports": [],
+            "governance_results": [],
+            "evidence_refs": [],
+        },
+        "lineage": [
+            {
+                "subject_type": "contract",
+                "subject_id": path,
+                "target_type": "git_source",
+                "target": f"{path}@{head_sha}",
+                "status": "RESOLVED",
+                "source_sha": head_sha,
+                "git_path": path,
+                "project_id": "AlphaDev",
+                "source_id": local_source_id,
+                "evidence_ref": f"{path}@{head_sha}",
+            }
+            for path in sorted({r.get("contract_id") for r in contract_refs if isinstance(r.get("contract_id"), str)})
+        ],
+        "summary": {
+            "as_of": reference_as_of,
+            "last_observed": head_ts,
+            "projects": [alpha_project, x2b_project],
+            "sources": [
+                {
+                    "source_id": local_source_id,
+                    "status": "OK" if git_available else "UNKNOWN",
+                    "artifact_count": len(artifacts["coverage_paths"]) + (1 if artifacts["analytics_path"] else 0) + (1 if qualification else 0) + (1 if task_snapshot else 0),
+                    "record_count": len(all_records),
+                    "project_ids": ["AlphaDev", "X2B"],
+                    "observed_at": head_ts,
+                    "freshness": current_fresh,
+                    "source_shas": [head_sha],
+                    "evidence_refs": ["architecture/module-boundaries.json", "docs/operations/EVIDENCE_INDEX.json", "docs/operations/READINESS_GATES.md"],
+                    "detail": f"Local read-only collector at HEAD {head_sha}; repo files + validators + discovered local evidence artifacts.",
+                }
+            ],
+            "governance_gates": gates,
+            "coverage": [full_cov_row],
+            "contracts": alpha_project["contracts"],
+            "canons": alpha_project["canons"],
+            "entity_counts": entity_counts,
+            "evidence_refs": ["docs/operations/EVIDENCE_INDEX.json", "docs/operations/READINESS_GATES.md"],
+            "evidence_ref_count": 2,
+        },
+        "data_integrity": data_integrity,
+    }
+
+    # --- project extras & snapshot provenance -----------------------------------
+    project_extras: dict[str, Any] = {
+        "AlphaDev": {
+            "runtime_status": "BLOCKED" if runtime_blocked else "UNKNOWN",
+            "runtime_detail": runtime_detail,
+            "qualification_verdict": qualification["verdict"] if qualification else "NOT_RUN",
+            "qualification_detail": qualification["verdict_detail"] if qualification else "No qualification receipt found/provided.",
+            "evidence_index_count": evidence_summary.get("count"),
+            "module_count": repo_facts.get("modules"),
+            "bounded_context_count": repo_facts.get("contexts"),
+            "repository_dirty": dirty,
+        }
+    }
+    if task_snapshot:
+        project_extras["X2B"] = {"task_snapshot": task_snapshot}
+
+    # --- assemble input sources -------------------------------------------------
+    telemetry_label = f"local-collect:{repo_id}@{head_sha if candidate_sha else 'UNKNOWN'}"
+    telemetry_src = _input_source_from_data(
+        "governance_telemetry",
+        telemetry_label,
+        telemetry,
+        observed_at=head_ts,
+        source_id=local_source_id,
+        detail=f"Local read-only collector snapshot of {repo_id} at HEAD {head_sha} (branch={git.get('branch') or 'UNKNOWN'}, dirty={dirty}); repo files + read-only validators + local evidence artifacts.",
+    )
+    telemetry_src.source_shas = [head_sha if candidate_sha else "UNKNOWN"]
+    telemetry_src.candidate_shas = [head_sha if candidate_sha else "UNKNOWN"]
+    telemetry_src.evidence_refs = [
+        "architecture/module-boundaries.json",
+        "architecture/solid-policy.json",
+        "database/alphadev/ownership.json",
+        "docs/operations/EVIDENCE_INDEX.json",
+        "docs/operations/READINESS_GATES.md",
+    ]
+    telemetry_src.project_ids = ["AlphaDev", "X2B"]
+    if analytics_path := artifacts.get("analytics_path"):
+        analytics_src = _load_input("analytics_snapshot", analytics_path)
+    else:
+        analytics_src = _load_input("analytics_snapshot", None)
+    coverage_srcs = [_load_input("coverage_receipt", p) for p in artifacts["coverage_paths"]] or [_load_input("coverage_receipt", None)]
+    quality_srcs = [_load_input("quality_receipt", p) for p in artifacts["quality_paths"]] or [_load_input("quality_receipt", None)]
+    local = {
+        "notes": notes,
+        "project_extras": project_extras,
+        "repository_rows": repository_rows,
+        "repo_measurements": repo_measurements,
+        "evidence_rows": evidence_rows,
+        "role_rows": role_rows,
+        "agent_measurements": agent_measurements,
+        "overview_measurements": overview_measurements,
+        "acceptance_records": acceptance_records,
+        "acceptance_measurements": acceptance_measurements,
+        "blocker_items": blocker_items,
+        "repository_stale": current_fresh.get("status") == "STALE",
+    }
+    default_label = f"REAL LOCAL REPOSITORY SNAPSHOT {repo_id}@{head_sha[:12] if candidate_sha else 'UNKNOWN'} ({'dirty worktree' if dirty else 'clean'}) — read-only local evidence; live APIs NOT queried"
+    if len(default_label) > 200:
+        default_label = default_label[:199] + "…"
+    dataset_label = _text_or_none(args.dataset_label, 200) if getattr(args, "dataset_label", None) is not None else default_label
+    return _assemble_view_model(
+        telemetry_src=telemetry_src,
+        analytics_src=analytics_src,
+        coverage_srcs=coverage_srcs,
+        quality_srcs=quality_srcs,
+        as_of=reference_as_of,
+        max_age_seconds=max_age,
+        dataset_label=dataset_label,
+        candidate_sha=candidate_sha,
+        local=local,
+    )
+
+
 def _build_parser() -> argparse.ArgumentParser:
     parser = argparse.ArgumentParser(
         prog="alphadev_console.py",
@@ -5632,6 +8274,24 @@ def _build_parser() -> argparse.ArgumentParser:
     serve.add_argument("--host", default=DEFAULT_HOST, metavar="HOST", help="loopback host (default 127.0.0.1; allowed: 127.0.0.1, localhost, ::1)")
     serve.add_argument("--port", type=int, default=8080, metavar="PORT", help="TCP port (0 selects an ephemeral port; default 8080)")
     serve.add_argument("--console-dir", default=str(DEFAULT_CONSOLE_DIR), metavar="DIR", help="static console asset directory (default: repo console/)")
+    serve.add_argument("--repo-root", default=None, metavar="PATH", help="optional local repository root for allowlisted read-only source-file drill-down (/api/source)")
+
+    collect = sub.add_parser("collect-local", help="read-only collect real local repository + evidence data into a deterministic console view model JSON")
+    collect.add_argument("--repo-root", default=".", metavar="PATH", help="local Git repository/worktree root (default: .)")
+    collect.add_argument("--artifacts-dir", action="append", default=None, metavar="DIR", help="optional local artifacts directory to scan read-only (repeatable, bounded root+one level JSON)")
+    collect.add_argument("--evidence-index", default=None, metavar="PATH", help="evidence index JSON (default: <repo-root>/docs/operations/EVIDENCE_INDEX.json when present)")
+    collect.add_argument("--analytics", default=None, metavar="PATH", help="explicit analytics snapshot JSON override (default: discovered from evidence index/artifacts)")
+    collect.add_argument("--coverage-receipt", action="append", default=None, metavar="PATH", help="explicit coverage receipt JSON (repeatable; replaces default discovery)")
+    collect.add_argument("--quality-receipt", action="append", default=None, metavar="PATH", help="explicit engineering quality receipt JSON (repeatable)")
+    collect.add_argument("--qualification-receipt", default=None, metavar="PATH", help="explicit governance qualification receipt JSON override")
+    collect.add_argument("--xplan-snapshot", default=None, metavar="PATH", help="explicit X-Plan board snapshot JSON override")
+    collect.add_argument("--data-boundaries-receipt", default=None, metavar="PATH", help="explicit data boundaries replay receipt JSON override")
+    collect.add_argument("--as-of", default=None, metavar="ISO", help="reference UTC timestamp for freshness (default: deterministic latest of HEAD commit time and discovered artifact timestamps)")
+    collect.add_argument("--max-age-seconds", type=int, default=None, metavar="N", help="freshness max age seconds (default 86400)")
+    collect.add_argument("--dataset-label", default=None, metavar="TEXT", help="explicit label for the rendered dataset")
+    collect.add_argument("--no-evidence-index", action="store_true", help="do not read docs/operations/EVIDENCE_INDEX.json or discover artifacts from it")
+    collect.add_argument("--no-validators", action="store_true", help="do not run local read-only architecture/SOLID/canon/SQL validator subprocesses")
+    collect.add_argument("--output", default=None, metavar="PATH", help="write deterministic JSON atomically to PATH (must be outside repo root; default: stdout)")
     return parser
 
 
@@ -5695,13 +8355,55 @@ def main(argv: list[str] | None = None) -> int:
                 return 2
         invalid = [s for s in view_model["sources"] if s["status"] == "INVALID"]
         return 1 if invalid else 0
+    if args.command == "collect-local":
+        if args.max_age_seconds is not None and args.max_age_seconds < 0:
+            sys.stderr.write("error: --max-age-seconds must be >= 0\n")
+            return 2
+        if args.as_of is not None and _normalize_ts(args.as_of) is None:
+            sys.stderr.write("error: --as-of must be a UTC timestamp (YYYY-MM-DDTHH:MM:SSZ)\n")
+            return 2
+        repo_root = Path(args.repo_root).expanduser()
+        output_path: Path | None = None
+        if args.output:
+            output_path = Path(args.output).expanduser()
+            try:
+                resolved_output = output_path.resolve()
+                resolved_repo = repo_root.resolve()
+                if resolved_output == resolved_repo or resolved_repo in resolved_output.parents:
+                    sys.stderr.write("error: --output must be outside --repo-root (read-only repository collection)\n")
+                    return 2
+            except OSError:
+                pass
+        try:
+            view_model = _collect_local_view_model(args)
+        except ValueError as exc:
+            sys.stderr.write(f"error: {_sanitize(exc, 300)}\n")
+            return 2
+        except Exception as exc:  # pragma: no cover - defensive CLI boundary
+            sys.stderr.write(f"error: {_sanitize(exc, 300)}\n")
+            return 2
+        payload = _json_bytes(view_model)
+        if output_path is not None:
+            try:
+                _atomic_write(output_path, payload)
+            except OSError as exc:
+                sys.stderr.write(f"error: unable to write output: {_sanitize(exc, 300)}\n")
+                return 2
+        else:
+            try:
+                sys.stdout.buffer.write(payload)
+                sys.stdout.buffer.flush()
+            except BrokenPipeError:
+                return 2
+        invalid = [s for s in view_model["sources"] if s["status"] == "INVALID"]
+        return 1 if invalid else 0
     if args.command == "serve":
         if args.port < 0 or args.port > 65535:
             sys.stderr.write("error: --port must be between 0 and 65535\n")
             return 2
         try:
             view_model = _load_view_model_path(args.view_model)
-            server = make_server(args.host, args.port, view_model, args.console_dir)
+            server = make_server(args.host, args.port, view_model, args.console_dir, repo_root=args.repo_root)
         except (ValueError, FileNotFoundError, OSError) as exc:
             sys.stderr.write(f"error: {_sanitize(exc, 300)}\n")
             return 2

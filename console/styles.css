@@ -1009,6 +1009,21 @@ table.data-table {
   border: 0;
 }
 
+.source-link {
+  text-decoration: underline;
+  text-underline-offset: 2px;
+  overflow-wrap: anywhere;
+}
+
+.data-table code,
+.metric-value,
+.notes-list li,
+.drawer-section {
+  overflow-wrap: anywhere;
+}
+
+.role-note { margin-top: 0.35rem; }
+
 @media (max-width: 900px) {
   .layout {
     grid-template-columns: minmax(0, 1fr);
@@ -1035,4 +1050,9 @@ table.data-table {
   .metrics-grid { grid-template-columns: minmax(0, 1fr); }
   .kv-grid { grid-template-columns: minmax(0, 1fr); }
   .brand-subtitle { display: none; }
+  .main { padding: 0.55rem 0.55rem 2rem; }
+  .data-table th,
+  .data-table td { padding: 0.32rem 0.38rem; }
+  .drawer { width: 100vw; border-radius: 0; }
+  .topbar-meta { gap: 0.25rem; }
 }

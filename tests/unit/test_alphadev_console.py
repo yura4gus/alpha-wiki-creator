@@ -268,6 +268,252 @@ def _run_cli(*args: str, cwd: Path = REPO_ROOT, timeout: float = 60) -> subproce
     )
 
 
+def _git(repo: Path, *args: str) -> subprocess.CompletedProcess[str]:
+    env = dict(os.environ)
+    env.update(
+        {
+            "GIT_AUTHOR_NAME": "Local Test",
+            "GIT_AUTHOR_EMAIL": "local-test@example.invalid",
+            "GIT_COMMITTER_NAME": "Local Test",
+            "GIT_COMMITTER_EMAIL": "local-test@example.invalid",
+            "GIT_AUTHOR_DATE": "2026-12-24T01:02:03Z",
+            "GIT_COMMITTER_DATE": "2026-12-24T01:02:03Z",
+            "GIT_OPTIONAL_LOCKS": "0",
+            "PYTHONDONTWRITEBYTECODE": "1",
+        }
+    )
+    return subprocess.run(["git", "-C", str(repo), *args], capture_output=True, text=True, env=env, timeout=30)
+
+
+def _make_local_repo(tmp: Path, *, name: str = "local-repo", external_evidence: Path | None = None) -> tuple[Path, str]:
+    repo = tmp / name
+    repo.mkdir(parents=True, exist_ok=True)
+    _write_json(
+        repo / "architecture" / "module-boundaries.json",
+        {
+            "schema": "alphadev.module-architecture-policy/v1",
+            "policy_id": "local-test-policy",
+            "version": 1,
+            "scope_roots": ["tools", "scripts"],
+            "bounded_contexts": [
+                {"id": "core", "name": "Core", "layer": 0, "target_repo": "target-core", "status": "partial_in_monorepo", "presence": "partial"},
+                {"id": "tooling", "name": "Tooling", "layer": 1, "target_repo": "target-tools", "status": "proposed_not_created", "presence": "future"},
+            ],
+            "target_repositories": [
+                {"repo": "target-core", "status": "proposed_not_created", "exists_today": False},
+                {"repo": "target-tools", "status": "proposed_not_created", "exists_today": False},
+            ],
+            "responsibility_matrix": [{"component": "Core", "bounded_context": "core", "target_repo": "target-core"}],
+            "rules": {"status_semantics": "ratchet only"},
+        },
+    )
+    _write_json(repo / "architecture" / "solid-policy.json", {"schema": "alphadev.solid-engineering-policy/v1", "policy_id": "local-solid", "solid_compliance_percentage": None})
+    _write_json(repo / "architecture" / "dependency-baseline.json", {"schema": "alphadev.module-architecture-baseline/v1", "baseline_violations": []})
+    _write_json(
+        repo / "database" / "alphadev" / "ownership.json",
+        {
+            "schema": "alphadev.data-ownership/v1",
+            "modules": [
+                {
+                    "name": "core",
+                    "schema": "core",
+                    "role": "alphadev_core",
+                    "migrations": ["core/migrations/0001_init.sql"],
+                    "tables": [{"name": "projects", "columns": ["project_id"]}],
+                    "views": [{"name": "v_projects"}],
+                }
+            ],
+            "roles": {"module_roles": {"core": "alphadev_core"}},
+        },
+    )
+    (repo / "database" / "alphadev" / "core" / "migrations").mkdir(parents=True, exist_ok=True)
+    (repo / "database" / "alphadev" / "core" / "migrations" / "0001_init.sql").write_text(
+        "-- local fixture migration\nCREATE TABLE core.projects (project_id text primary key);\n", encoding="utf-8"
+    )
+    (repo / "AGENTS.md").write_text(
+        "# Local Agent Contract\n\nOwnership directions: AD-01 Architecture, AD-02 Standards, AD-03 DevOps/CI, AD-04 Agent Engineering, AD-05 Knowledge, AD-06 Quality & Performance, AD-07 Product & Data (X-Plan Native + AlphaDev Analytics), AD-08 Independent QA.\n",
+        encoding="utf-8",
+    )
+    (repo / "docs" / "operations").mkdir(parents=True, exist_ok=True)
+    (repo / "docs" / "operations" / "READINESS_GATES.md").write_text(
+        "# Readiness Gates\n\nRuntime is BLOCKED under EX-02; ITSPlan API is BLOCKED_AUTH under EX-01 (HTTP 401).\n",
+        encoding="utf-8",
+    )
+    entries = [
+        {"id": "EV-LOCAL-FILE", "kind": "report", "project": "AlphaDev", "status": "CURRENT_LOCAL", "evidence_path": "docs/operations/READINESS_GATES.md"},
+        {"id": "EV-LOCAL-MISSING", "kind": "report", "project": "AlphaDev", "status": "MISSING_LOCAL", "evidence_path": "docs/operations/missing.md"},
+    ]
+    if external_evidence is not None:
+        entries.append(
+            {
+                "id": "EV-LOCAL-EXTERNAL",
+                "kind": "receipt",
+                "project": "AlphaDev",
+                "status": "PRESENT_LOCAL",
+                "evidence_path": str(external_evidence),
+                "source_sha": "a" * 40,
+            }
+        )
+    _write_json(
+        repo / "docs" / "operations" / "EVIDENCE_INDEX.json",
+        {"schema": "alpha-wiki.operations.evidence-index/v1", "generated_at": "2026-12-24", "entries": entries},
+    )
+    self_result = _git(repo, "init", "-q")
+    assert self_result.returncode == 0, self_result.stderr
+    _git(repo, "config", "user.email", "local-test@example.invalid")
+    _git(repo, "config", "user.name", "Local Test")
+    add_result = _git(repo, "add", ".")
+    assert add_result.returncode == 0, add_result.stderr
+    commit_result = _git(repo, "commit", "-q", "-m", "fixture: local repo")
+    assert commit_result.returncode == 0, commit_result.stderr
+    head = _git(repo, "rev-parse", "HEAD").stdout.strip()
+    assert re.fullmatch(r"[0-9a-f]{40}", head), head
+    return repo, head
+
+
+def _coverage_receipt(
+    path: Path,
+    *,
+    receipt_id: str,
+    source_sha: str,
+    observed_at: str = "2026-12-24T01:00:00Z",
+    line: tuple[int | None, int | None] = (1533, 2187),
+    branch: tuple[int | None, int | None] = (762, 1258),
+    changed: tuple[int | None, int | None] = (None, None),
+    status: str = "FAIL",
+    gate_status: str = "FAIL",
+    project_id: str = "AlphaDev",
+    repository_id: str = "local-repo",
+) -> Path:
+    base = json.loads(COVERAGE_A.read_text(encoding="utf-8"))
+    base["receipt_id"] = receipt_id
+    base["project_id"] = project_id
+    base["repository_id"] = repository_id
+    base["source_sha"] = source_sha
+    base["observed_at_utc"] = observed_at
+    base["status"] = status
+    base["gate_status"] = gate_status
+    base["evidence_ref"] = str(path)
+    base["artifact_ref"] = str(path)
+    base["freshness"] = {"status": "CURRENT", "observed_at_utc": observed_at, "max_age_seconds": 86400}
+    base["summary"] = {"covered": line[0], "total": line[1], "percent": round(line[0] / line[1] * 100, 2) if line[0] is not None and line[1] else None, "status": "VALUE" if line[0] is not None else "NOT_RUN", "unit": "lines"}
+    base["breakouts"] = {
+        "line": base["summary"],
+        "branch": {"covered": branch[0], "total": branch[1], "percent": round(branch[0] / branch[1] * 100, 2) if branch[0] is not None and branch[1] else None, "status": "VALUE" if branch[0] is not None else "NOT_RUN"},
+        "function": {"covered": None, "total": None, "percent": None, "status": "UNKNOWN"},
+    }
+    base["changed_lines"] = {
+        "changed_files": 1 if changed[0] is not None else None,
+        "covered": changed[0],
+        "total": changed[1],
+        "percent": round(changed[0] / changed[1] * 100, 2) if changed[0] is not None and changed[1] else None,
+        "status": "VALUE" if changed[0] is not None else "NOT_RUN",
+        "source": "unified-diff" if changed[0] is not None else "none",
+        "reason": None if changed[0] is not None else "no diff supplied",
+    }
+    _write_json(path, base)
+    return path
+
+
+def _qualification_receipt(path: Path, *, source_sha: str, observed_at: str = "2026-12-24T01:01:00Z", verdict: str = "NOT_QUALIFIED") -> Path:
+    _write_json(
+        path,
+        {
+            "schema": "alphadev.governance-qualification/1",
+            "record_type": "governance_qualification_receipt",
+            "task_id": "AD-08-QA",
+            "observed_at": observed_at,
+            "source_sha": source_sha,
+            "baseline_sha": source_sha,
+            "status": "COMPLETED_WITH_FINDINGS",
+            "verdict": verdict,
+            "verdict_detail": "LOCAL_GOVERNANCE_COMPONENTS_PASS / FULL_ENGINEERING_QUALIFICATION_INSUFFICIENT_EVIDENCE",
+            "summary": {
+                "checks_total": 48,
+                "checks_passed": 35,
+                "checks_failed": 2,
+                "checks_partial": 1,
+                "checks_not_run": 8,
+                "checks_unknown": 1,
+                "checks_blocked": 1,
+                "negative_controls_rejected": 43,
+                "negative_controls_total": 43,
+                "blockers_total": 1,
+                "required_checks_not_pass": 13,
+                "risks_total": 1,
+            },
+            "blockers": [
+                {
+                    "id": "RUNTIME-01",
+                    "category": "runtime",
+                    "status": "BLOCKED",
+                    "title": "Live runtime blocked (EX-02)",
+                    "detail": "Railway/Temporal/Harness runtime blocked EX-02; no live probe performed.",
+                    "owner": "Owner/DevOps",
+                    "required_action": "Restore runtime and pollers; verify /api/agents.",
+                    "evidence_refs": ["docs/operations/READINESS_GATES.md"],
+                }
+            ],
+            "risks": [{"id": "RISK-01", "severity": "high", "title": "Fixture evidence is local-only", "detail": "Local fixture."}],
+        },
+    )
+    return path
+
+
+def _xplan_snapshot(path: Path) -> Path:
+    _write_json(
+        path,
+        [
+            {"id": 1, "identifier": "X2B-1", "title": "Task one", "column": {"name": "Done", "stateType": "completed"}, "updatedAt": "2026-12-23T10:00:00.000Z"},
+            {"id": 2, "identifier": "X2B-2", "title": "Task two", "column": {"name": "In Progress", "stateType": "started"}, "updatedAt": "2026-12-23T11:00:00.000Z"},
+            {"id": 3, "identifier": "X2B-3", "title": "Task three", "column": {"name": "Todo", "stateType": "unstarted"}, "updatedAt": "2026-12-23T09:00:00.000Z"},
+        ],
+    )
+    return path
+
+
+def _data_boundaries_receipt(path: Path, *, source_sha: str, observed_at: str = "2026-12-24T00:30:00Z") -> Path:
+    _write_json(
+        path,
+        {
+            "schema": "alphadev.data-boundaries.receipt/v1",
+            "task_id": "AD-01-DATA-BOUNDARIES",
+            "mode": "replay",
+            "status": "PASS",
+            "source_sha": source_sha,
+            "baseline_sha": source_sha,
+            "observed_at_utc": observed_at,
+            "summary": {"checks_total": 21, "checks_passed": 21, "checks_failed": 0, "checks_not_run": 0, "violations": 0},
+            "disposable_replay": {"status": "PASS", "cleanup_removed": True, "network_listener": False},
+            "checks": [{"id": "fixture.check", "status": "PASS"}],
+        },
+    )
+    return path
+
+
+def _collect_cli(repo: Path, *extra: str, timeout: float = 120.0) -> subprocess.CompletedProcess[str]:
+    return _run_cli("collect-local", "--repo-root", str(repo), *extra, timeout=timeout)
+
+
+def _all_refs(model: dict) -> list[tuple[str, dict]]:
+    found: list[tuple[str, dict]] = []
+
+    def walk(node: object, path: str = "$") -> None:
+        if isinstance(node, dict):
+            if "references" in node and isinstance(node["references"], list):
+                for index, ref in enumerate(node["references"]):
+                    if isinstance(ref, dict):
+                        found.append((f"{path}.references[{index}]", ref))
+            for key, value in node.items():
+                walk(value, f"{path}.{key}")
+        elif isinstance(node, list):
+            for index, item in enumerate(node):
+                walk(item, f"{path}[{index}]")
+
+    walk(model)
+    return found
+
+
 class AlphadevConsoleTests(unittest.TestCase):
     maxDiff = None
 
@@ -1276,6 +1522,14 @@ class AlphadevConsoleTests(unittest.TestCase):
             "renderModels",
             "Evidence",
             "aria-label",
+            "sourceHref",
+            "role_assignment",
+            "task_snapshot",
+            "candidate_match",
+            "X-Console-Source-Links",
+            "api/source",
+            "verification_status",
+            "required_action",
         ):
             self.assertIn(needle, app_js, needle)
         self.assertIn("THEME_KEY", app_js)
@@ -1314,12 +1568,14 @@ class AlphadevConsoleTests(unittest.TestCase):
             for pattern in secret_patterns:
                 self.assertIsNone(pattern.search(content), f"{name} matched {pattern.pattern}")
 
-        # Python script makes no outbound network calls (only serves read-only local HTTP).
+        # Python script makes no outbound network calls (only serves read-only local HTTP / read-only local validators).
         script_text = Path(ac.__file__).read_text(encoding="utf-8")
-        for forbidden in ("urllib.request", "http.client", "requests.", "socket.create_connection", "subprocess.run", "subprocess.Popen"):
+        for forbidden in ("urllib.request", "http.client", "requests.", "socket.create_connection", "curl ", "wget "):
             self.assertNotIn(forbidden, script_text, forbidden)
         self.assertIn("ThreadingHTTPServer", script_text)
         self.assertIn('LOOPBACK_HOSTS = {"127.0.0.1": "127.0.0.1", "localhost": "127.0.0.1", "::1": "::1"}', script_text)
+        self.assertIn("_collect_local_view_model", script_text)
+        self.assertIn("_collect_source_allowlist", script_text)
 
         # JS syntax check via node --check when node is available.
         node = shutil.which("node")
@@ -1327,6 +1583,421 @@ class AlphadevConsoleTests(unittest.TestCase):
             self.skipTest("node not available for node --check; static JS checks passed")
         result = subprocess.run([node, "--check", str(CONSOLE_DIR / "app.js")], capture_output=True, text=True, timeout=30)
         self.assertEqual(result.returncode, 0, result.stderr)
+
+    # ------------------------------------------------------------------
+    # V6-A10 local collector / live local wiring
+    # ------------------------------------------------------------------
+
+    def test_collect_local_fixture_deterministic_schema_and_source_links(self) -> None:
+        schema = _load_schema()
+        ext = self.tmp / "external-evidence.json"
+        _write_json(ext, {"schema": "local.external/1", "note": "fixture external evidence"})
+        repo, head = _make_local_repo(self.tmp, external_evidence=ext)
+        out1 = self.tmp / "out1.json"
+        out2 = self.tmp / "out2.json"
+        first = _collect_cli(repo, "--no-validators", "--output", str(out1))
+        self.assertEqual(first.returncode, 0, first.stderr)
+        second = _collect_cli(repo, "--no-validators", "--output", str(out2))
+        self.assertEqual(second.returncode, 0, second.stderr)
+        self.assertEqual(out1.read_bytes(), out2.read_bytes(), "collect-local must be deterministic for unchanged inputs")
+        model = json.loads(out1.read_text(encoding="utf-8"))
+        self.assertEqual(_validate(model, schema, schema), [])
+        self.assertEqual(ac.validate_view_model(model), [])
+        _assert_measurement_envelopes(self, model)
+        _assert_no_forbidden_keys(self, model)
+
+        self.assertIn("REAL LOCAL REPOSITORY SNAPSHOT", model["dataset_label"])
+        self.assertEqual(model["filters"]["candidate_sha"], head)
+        self.assertEqual(model["as_of"], "2026-12-24T01:02:03Z")
+        sources = {s["kind"]: s for s in model["sources"]}
+        self.assertEqual(sources["governance_telemetry"]["status"], "OK")
+        self.assertEqual(sources["governance_telemetry"]["freshness"]["status"], "CURRENT")
+        self.assertEqual(sources["analytics_snapshot"]["status"], "MISSING")
+        self.assertEqual(sources["coverage_receipt"]["status"], "NOT_RUN")
+        self.assertEqual(sources["quality_receipt"]["status"], "NOT_RUN")
+        self.assertTrue(all(s["candidate_shas"] for s in model["sources"]))
+
+        metrics = {m["id"]: m for m in model["overview"]["metrics"]}
+        self.assertEqual((metrics["runtime_status"]["status"], metrics["runtime_status"]["value"]), ("BLOCKED", "BLOCKED"))
+        self.assertEqual((metrics["live_runtime_probe"]["status"], metrics["live_runtime_probe"]["value"]), ("NOT_RUN", None))
+        self.assertEqual(metrics["accepted_tasks"]["status"], "UNKNOWN")
+        self.assertIsNone(metrics["accepted_tasks"]["value"])
+
+        repo_rows = model["code"]["repositories_commits"]["repositories"]
+        self.assertEqual([row["kind"] for row in repo_rows].count("bounded_context"), 2)
+        self.assertEqual(model["code"]["repositories_commits"]["total_repositories"], 2)
+        repo_metrics = {m["id"]: m for m in model["code"]["repositories_commits"]["measurements"]}
+        self.assertEqual((repo_metrics["repository_bounded_contexts"]["status"], repo_metrics["repository_bounded_contexts"]["value"]), ("VALUE", 2))
+        self.assertEqual((repo_metrics["repository_modules"]["status"], repo_metrics["repository_modules"]["value"]), ("UNKNOWN", None))
+
+        sql_metrics = {m["id"]: m for m in model["code"]["sql"]["measurements"]}
+        self.assertEqual((sql_metrics["runtime_schema_drift"]["status"], sql_metrics["runtime_schema_drift"]["value"]), ("NOT_RUN", None))
+        self.assertEqual((sql_metrics["migrations_rollback_tested"]["status"], sql_metrics["migrations_rollback_tested"]["value"]), ("UNKNOWN", None))
+        self.assertEqual(sql_metrics["migration_checks"]["value"], 1)
+        runtime_item = [i for i in model["code"]["sql"]["items"] if i.get("observation_id") == "runtime_schema_catalog"][0]
+        self.assertEqual((runtime_item["drift_status"], runtime_item["verification_status"], runtime_item["freshness"]["status"]), ("NOT_RUN", "NOT_RUN", "UNKNOWN"))
+
+        self.assertEqual(model["code"]["coverage"]["state"], "NOT_RUN")
+        cov_metrics = {m["id"]: m for m in model["code"]["coverage"]["metrics"]}
+        self.assertEqual(cov_metrics["coverage_lines"]["status"], "NOT_RUN")
+        self.assertIsNone(cov_metrics["coverage_lines"]["value"])
+
+        # Declared roles from AGENTS.md; agent/team/task bindings stay UNKNOWN.
+        role_rows = [r for r in model["agents"]["rows"] if r.get("kind") == "role_assignment"]
+        self.assertEqual(len(role_rows), 8)
+        self.assertEqual(role_rows[0]["team_id"], "UNKNOWN")
+        self.assertEqual(role_rows[0]["agent_id"], "UNKNOWN")
+        self.assertEqual(role_rows[0]["task_links"], "UNKNOWN")
+        self.assertIsNone(model["agents"]["total_count"])
+        self.assertEqual(model["agents"]["state"], "PARTIAL")
+        agent_metrics = {m["id"]: m for m in model["agents"]["measurements"]}
+        self.assertEqual(agent_metrics["declared_ownership_roles"]["value"], 8)
+        self.assertEqual(agent_metrics["declared_teams"]["status"], "UNKNOWN")
+
+        # Evidence index rows preserve PRESENT/MISSING and external paths as provenance refs.
+        evidence = {row["evidence_id"]: row for row in model["code"]["ci_mr_evidence"]["evidence"] if row.get("evidence_id")}
+        self.assertEqual(evidence["EV-LOCAL-FILE"]["status"], "PRESENT")
+        self.assertEqual(evidence["EV-LOCAL-MISSING"]["status"], "MISSING")
+        self.assertEqual(evidence["EV-LOCAL-EXTERNAL"]["status"], "PRESENT")
+        external_refs = [ref for _, ref in _all_refs(model) if ref.get("ref") == str(ext)]
+        self.assertTrue(external_refs)
+        self.assertTrue(all(ref["kind"] == "evidence" for ref in external_refs))
+
+        # Source links: every relative source/contract/canon reference resolves in the repo.
+        checked = 0
+        for path, ref in _all_refs(model):
+            if ref.get("kind") in ("source_file", "contract", "canon") and isinstance(ref.get("path"), str):
+                ref_path = ref["path"]
+                if ref_path.startswith("/") or ref_path == "(not provided)" or ":" in ref_path:
+                    # External evidence artifacts / source labels are provenance refs, not relative source links.
+                    if ref_path.startswith("/"):
+                        self.assertTrue(Path(ref_path).exists(), f"{path}: external provenance ref missing {ref_path}")
+                    continue
+                self.assertTrue((repo / ref_path).exists(), f"{path}: broken relative source link {ref_path}")
+                checked += 1
+            if ref.get("kind") == "source_file" and isinstance(ref.get("ref"), str):
+                ref_path = ref["ref"]
+                if ref_path == "(not provided)" or ":" in ref_path:
+                    continue
+                if ref_path.startswith("/"):
+                    self.assertTrue(Path(ref_path).exists(), f"{path}: external provenance ref missing {ref_path}")
+                    continue
+                self.assertTrue((repo / ref_path).exists(), f"{path}: broken source_file ref {ref_path}")
+                checked += 1
+        self.assertGreater(checked, 0)
+
+        # Notes label limitations explicitly.
+        notes = "\n".join(model["notes"])
+        self.assertIn("Local architecture/SOLID/canon/SQL validators not executed", notes)
+        self.assertIn("No live X-Plan/ITSPlan", notes)
+
+    def test_collect_local_receipts_weighted_coverage_stale_qualification_and_tasks(self) -> None:
+        schema = _load_schema()
+        repo, head = _make_local_repo(self.tmp)
+        artifacts = self.tmp / "artifacts"
+        artifacts.mkdir(parents=True, exist_ok=True)
+        cov_a = _coverage_receipt(artifacts / "coverage-a.json", receipt_id="cr-a", source_sha=head, line=(10, 20), branch=(2, 4), changed=(5, 10))
+        cov_b = _coverage_receipt(artifacts / "coverage-b.json", receipt_id="cr-b", source_sha=head, observed_at="2026-12-24T01:00:10Z", line=(30, 40), branch=(3, 6), changed=(15, 20), repository_id="local-repo")
+        qual = _qualification_receipt(artifacts / "qualification.json", source_sha="e" * 40)
+        xplan = _xplan_snapshot(artifacts / "xplan-board.json")
+        replay = _data_boundaries_receipt(artifacts / "replay.json", source_sha="d" * 40)
+        out = self.tmp / "collect-artifacts.json"
+        result = _collect_cli(
+            repo,
+            "--no-validators",
+            "--coverage-receipt", str(cov_a),
+            "--coverage-receipt", str(cov_b),
+            "--qualification-receipt", str(qual),
+            "--xplan-snapshot", str(xplan),
+            "--data-boundaries-receipt", str(replay),
+            "--output", str(out),
+        )
+        self.assertEqual(result.returncode, 0, result.stderr)
+        model = json.loads(out.read_text(encoding="utf-8"))
+        self.assertEqual(_validate(model, schema, schema), [])
+        _assert_no_forbidden_keys(self, model)
+        _assert_measurement_envelopes(self, model)
+
+        # Weighted counts across receipts (never averaged percentages: 66.67 != 62.5).
+        cov = model["code"]["coverage"]
+        rows = {row["metric"]: row for row in cov["rows"]}
+        self.assertEqual((rows["lines"]["covered"], rows["lines"]["total"], rows["lines"]["percent"]), (40, 60, 66.67))
+        self.assertEqual((rows["branches"]["covered"], rows["branches"]["total"], rows["branches"]["percent"]), (5, 10, 50.0))
+        self.assertEqual((rows["changed_lines"]["covered"], rows["changed_lines"]["total"], rows["changed_lines"]["percent"]), (20, 30, 66.67))
+        self.assertEqual(rows["lines"]["status"], "VALUE")
+        self.assertEqual({r["gate_status"] for r in cov["receipts"]}, {"FAIL"})
+        self.assertNotEqual(cov["state"], "OK")
+        cov_metrics = {m["id"]: m for m in cov["metrics"]}
+        self.assertEqual(cov_metrics["coverage_lines"]["value"], 66.67)
+        self.assertEqual(cov_metrics["coverage_changed_lines"]["value"], 66.67)
+
+        # Qualification receipt bound to an older SHA is stale/wrong-SHA; blockers and task snapshot are surfaced.
+        overview_metrics = {m["id"]: m for m in model["overview"]["metrics"]}
+        q_metric = overview_metrics["governance_qualification"]
+        self.assertEqual(q_metric["value"], "NOT_QUALIFIED")
+        self.assertEqual(q_metric["status"], "STALE")
+        self.assertIn("STALE", q_metric["display"])
+        self.assertEqual(overview_metrics["governance_qualification_checks"]["value"], 35)
+        self.assertEqual(overview_metrics["xplan_board_tasks"]["value"], 3)
+        self.assertIn("Done 1", overview_metrics["xplan_board_tasks"]["display"])
+        blockers = model["overview"]["blockers"]["items"]
+        q_blockers = [item for item in blockers if item.get("kind") == "qualification_blocker"]
+        self.assertEqual(len(q_blockers), 1)
+        self.assertEqual(q_blockers[0]["owner"], "Owner/DevOps")
+        self.assertEqual(q_blockers[0]["required_action"], "Restore runtime and pollers; verify /api/agents.")
+        self.assertEqual(q_blockers[0]["status"], "BLOCKED")
+        x2b = [row for row in model["overview"]["projects"]["items"] if row["id"] == "X2B"][0]
+        self.assertEqual(x2b["task_snapshot"]["total"], 3)
+        self.assertEqual(x2b["task_snapshot"]["counts"], {"Done": 1, "In Progress": 1, "Todo": 1})
+        self.assertEqual(x2b["task_snapshot"]["acceptance_status"], "UNKNOWN")
+        acceptance = [r for r in model["overview"]["acceptance"]["records"] if r.get("evidence_kind") == "governance_qualification_receipt"]
+        self.assertEqual(len(acceptance), 1)
+        self.assertFalse(acceptance[0]["candidate_match"])
+        self.assertEqual(acceptance[0]["status"], "NOT_QUALIFIED")
+
+        # Replay receipt is historical/wrong-SHA (STALE) while static validation is NOT_RUN because validators were skipped.
+        sql_items = {item.get("observation_id"): item for item in model["code"]["sql"]["items"] if item.get("kind") == "schema_observation"}
+        replay_item = sql_items["data_boundaries_replay_receipt"]
+        self.assertEqual((replay_item["drift_status"], replay_item["verification_status"], replay_item["freshness"]["status"], replay_item["candidate_match"]), ("NO_DRIFT", "PASS", "STALE", False))
+        gates = {g["gate"]: g for g in model["overview"]["governance"]["gates"]["items"]}
+        self.assertEqual((gates["data_boundaries_replay"]["status"], gates["data_boundaries_replay"]["current_candidate_pass"]), ("STALE", False))
+        self.assertEqual((gates["runtime_live_services"]["status"], gates["runtime_live_services"]["current_candidate_pass"]), ("BLOCKED", False))
+        self.assertEqual((gates["independent_governance_qualification"]["status"], gates["independent_governance_qualification"]["freshness"]["status"]), ("FAIL", "STALE"))
+
+        # Wrong-SHA coverage receipt: STALE, candidate_match=false, original FAIL status/percentages preserved.
+        wrong_cov = _coverage_receipt(artifacts / "coverage-old-sha.json", receipt_id="cr-old", source_sha="9" * 40)
+        old_out = self.tmp / "collect-old-sha.json"
+        old_res = _collect_cli(repo, "--no-validators", "--coverage-receipt", str(wrong_cov), "--output", str(old_out))
+        self.assertEqual(old_res.returncode, 0, old_res.stderr)
+        old_model = json.loads(old_out.read_text(encoding="utf-8"))
+        self.assertEqual(_validate(old_model, schema, schema), [])
+        old_sources = {s["kind"]: s for s in old_model["sources"]}
+        self.assertEqual(old_sources["coverage_receipt"]["status"], "STALE")
+        self.assertEqual(old_sources["coverage_receipt"]["freshness"]["status"], "STALE")
+        self.assertIn("candidate_sha", old_sources["coverage_receipt"]["freshness"]["reason"] or "")
+        old_cov = old_model["code"]["coverage"]
+        self.assertEqual(old_cov["state"], "STALE")
+        old_receipt = old_cov["receipts"][0]
+        self.assertEqual((old_receipt["gate_status"], old_receipt["candidate_match"], old_receipt["freshness"]["status"]), ("FAIL", False, "STALE"))
+        self.assertEqual(old_receipt["provenance"]["candidate_match"], False)
+        old_rows = {r["metric"]: r for r in old_cov["rows"]}
+        self.assertEqual((old_rows["lines"]["percent"], old_rows["branches"]["percent"], old_rows["changed_lines"]["status"]), (70.1, 60.57, "NOT_RUN"))
+        self.assertEqual(old_rows["lines"]["freshness"]["status"], "STALE")
+        old_metrics = {m["id"]: m for m in old_cov["metrics"]}
+        self.assertEqual(old_metrics["coverage_lines"]["status"], "STALE")
+        self.assertEqual(old_metrics["coverage_lines"]["value"], 70.1)
+        self.assertIn("STALE", old_metrics["coverage_lines"]["display"])
+        self.assertTrue(any("Original status" in note for note in old_metrics["coverage_lines"]["notes"]))
+
+        # Stale by age (future reference timestamp) demotes measurements and source freshness.
+        future_out = self.tmp / "collect-future.json"
+        future_res = _collect_cli(repo, "--no-validators", "--as-of", "2026-12-27T00:00:00Z", "--xplan-snapshot", str(xplan), "--output", str(future_out))
+        self.assertEqual(future_res.returncode, 0, future_res.stderr)
+        future_model = json.loads(future_out.read_text(encoding="utf-8"))
+        future_sources = {s["kind"]: s for s in future_model["sources"]}
+        self.assertEqual(future_sources["governance_telemetry"]["status"], "STALE")
+        self.assertEqual(future_model["overview"]["metrics"][0]["provenance"]["freshness"]["status"], "STALE")
+        self.assertEqual(future_model["overview"]["projects"]["state"], "STALE")
+
+        # Missing explicit coverage receipt remains MISSING/UNKNOWN, never zero.
+        missing_out = self.tmp / "collect-missing.json"
+        missing_res = _collect_cli(repo, "--no-validators", "--coverage-receipt", str(self.tmp / "does-not-exist.json"), "--output", str(missing_out))
+        self.assertEqual(missing_res.returncode, 0, missing_res.stderr)
+        missing_model = json.loads(missing_out.read_text(encoding="utf-8"))
+        self.assertEqual(_validate(missing_model, schema, schema), [])
+        missing_sources = {s["kind"]: s for s in missing_model["sources"]}
+        self.assertEqual(missing_sources["coverage_receipt"]["status"], "MISSING")
+        self.assertIn(missing_model["code"]["coverage"]["state"], ("UNKNOWN", "NOT_RUN"))
+        missing_metrics = {m["id"]: m for m in missing_model["code"]["coverage"]["metrics"]}
+        self.assertIsNone(missing_metrics["coverage_lines"]["value"])
+
+        # Invalid/malformed supplied receipt is INVALID, exits 1, and is never silently accepted.
+        bad = self.tmp / "bad-coverage.json"
+        bad.write_text("{not json", encoding="utf-8")
+        invalid_res = _collect_cli(repo, "--no-validators", "--coverage-receipt", str(bad))
+        self.assertEqual(invalid_res.returncode, 1, invalid_res.stderr)
+        invalid_model = json.loads(invalid_res.stdout)
+        self.assertEqual(_validate(invalid_model, schema, schema), [])
+        self.assertTrue(any(s["kind"] == "coverage_receipt" and s["status"] == "INVALID" for s in invalid_model["sources"]))
+        self.assertEqual(invalid_model["code"]["coverage"]["state"], "INVALID")
+
+    def test_collect_local_repository_guardrails_and_bad_usage(self) -> None:
+        repo, head = _make_local_repo(self.tmp)
+        inside = _collect_cli(repo, "--no-validators", "--output", str(repo / "should-not-write.json"))
+        self.assertEqual(inside.returncode, 2)
+        self.assertIn("outside --repo-root", inside.stderr)
+        self.assertFalse((repo / "should-not-write.json").exists())
+        bad_as_of = _collect_cli(repo, "--no-validators", "--as-of", "not-a-timestamp")
+        self.assertEqual(bad_as_of.returncode, 2)
+        negative = _collect_cli(repo, "--no-validators", "--max-age-seconds", "-1")
+        self.assertEqual(negative.returncode, 2)
+        missing_root = _collect_cli(self.tmp / "no-such-repo", "--no-validators")
+        self.assertEqual(missing_root.returncode, 2)
+        self.assertIn("not a directory", missing_root.stderr)
+        self.assertEqual(_git(repo, "status", "--porcelain").stdout.strip(), "", "collection must not write to the repository")
+        self.assertEqual(_git(repo, "rev-parse", "HEAD").stdout.strip(), head)
+
+    def test_collect_local_real_repository_validators_and_source_links(self) -> None:
+        schema = _load_schema()
+        out = self.tmp / "real-repo.json"
+        result = _collect_cli(REPO_ROOT, "--no-evidence-index", "--output", str(out), timeout=180.0)
+        self.assertEqual(result.returncode, 0, result.stderr)
+        model = json.loads(out.read_text(encoding="utf-8"))
+        self.assertEqual(_validate(model, schema, schema), [])
+        self.assertEqual(ac.validate_view_model(model), [])
+        _assert_measurement_envelopes(self, model)
+        _assert_no_forbidden_keys(self, model)
+        head = subprocess.run(["git", "-C", str(REPO_ROOT), "rev-parse", "HEAD"], capture_output=True, text=True, timeout=15).stdout.strip()
+        self.assertEqual(model["filters"]["candidate_sha"], head)
+        self.assertIn(head, model["dataset_label"] + json.dumps(model["sources"][0]))
+        sources = {s["kind"]: s for s in model["sources"]}
+        self.assertEqual(sources["governance_telemetry"]["status"], "OK")
+        self.assertEqual(sources["analytics_snapshot"]["status"], "MISSING")
+        source_links = {
+            (ref.get("kind"), ref.get("path") or ref.get("ref"))
+            for _, ref in _all_refs(model)
+            if ref.get("kind") == "source_file" and isinstance(ref.get("path"), str)
+        }
+        self.assertIn(("source_file", "architecture/module-boundaries.json"), source_links)
+        self.assertIn(("source_file", "AGENTS.md"), source_links)
+
+        repo_rows = [row for row in model["code"]["repositories_commits"]["repositories"] if row.get("kind") == "repository_inventory"]
+        self.assertEqual(len(repo_rows), 1)
+        repo_row = repo_rows[0]
+        self.assertEqual(repo_row["commit_sha"], head)
+        self.assertGreaterEqual(repo_row["modules"], 90)
+        self.assertEqual(repo_row["bounded_contexts"], 11)
+        self.assertEqual(repo_row["target_repositories_proposed"], 11)
+        self.assertFalse(repo_row["physical_split_performed"])
+        self.assertEqual(len([r for r in model["code"]["repositories_commits"]["repositories"] if r.get("kind") == "bounded_context"]), 11)
+
+        arch = model["code"]["architecture_solid"]
+        checks = {item["check_id"]: item for item in arch["items"]}
+        self.assertEqual(checks["module_architecture_ratchet"]["verification_status"], "PASS")
+        self.assertEqual(checks["module_architecture_ratchet"]["violations_count"], 6)
+        self.assertEqual(checks["architecture_governance"]["verification_status"], "FAIL")
+        self.assertGreaterEqual(checks["architecture_governance"]["violations_count"], 5)
+        self.assertIn(checks["solid_governance_static_ratchet"]["verification_status"], ("PASS", "PARTIAL"))
+        self.assertGreaterEqual(checks["solid_governance_static_ratchet"]["findings_count"], 5)
+        self.assertGreaterEqual(sum(1 for f in arch["findings"] if str(f.get("rule") or "").startswith("SOLID_")), 5)
+        arch_metrics = {m["id"]: m for m in arch["measurements"]}
+        self.assertEqual(arch_metrics["solid_review"]["status"], "NOT_RUN")
+        self.assertIsNone(arch_metrics["solid_review"]["value"])
+        finding_rules = {(f["rule"], f.get("baseline_status")) for f in arch["findings"]}
+        self.assertIn(("MODULE_CYCLE", "baselined"), finding_rules)
+        self.assertIn(("SOLID_DIP_LAYER_DEPENDENCY", "baselined"), finding_rules)
+        repo_metrics = {m["id"]: m for m in model["code"]["repositories_commits"]["measurements"]}
+        self.assertEqual((repo_metrics["repository_modules"]["value"], repo_metrics["repository_baseline_violations"]["value"], repo_metrics["repository_new_violations"]["value"]), (97, 6, 0))
+
+        canon_items = model["overview"]["governance"]["canons"]["items"]
+        contract_items = model["code"]["contracts"]["items"]
+        self.assertGreaterEqual(len(canon_items), 40)
+        self.assertTrue(any(item.get("contract_id") == "contracts/console-view-model.schema.json" for item in contract_items))
+        self.assertTrue(any(item.get("kind") == "contract_revision" for item in contract_items))
+        self.assertTrue(any(item.get("kind") == "contract_ref" and item.get("lineage_status") == "RESOLVED_TO_GIT" for item in contract_items))
+
+        sql_metrics = {m["id"]: m for m in model["code"]["sql"]["measurements"]}
+        self.assertEqual((sql_metrics["schema_observations"]["value"], sql_metrics["runtime_schema_drift"]["status"], sql_metrics["runtime_schema_drift"]["value"]), (2, "NOT_RUN", None))
+        self.assertEqual((sql_metrics["migration_checks"]["value"], sql_metrics["migrations_rollback_tested"]["status"], sql_metrics["migrations_rollback_tested"]["value"]), (8, "UNKNOWN", None))
+        static_obs = [i for i in model["code"]["sql"]["items"] if i.get("observation_id") == "data_boundaries_static"][0]
+        self.assertEqual((static_obs["drift_status"], static_obs["verification_status"], static_obs["freshness"]["status"]), ("NO_DRIFT", "PASS", "CURRENT"))
+        runtime_obs = [i for i in model["code"]["sql"]["items"] if i.get("observation_id") == "runtime_schema_catalog"][0]
+        self.assertEqual((runtime_obs["drift_status"], runtime_obs["verification_status"], runtime_obs["freshness"]["status"]), ("NOT_RUN", "NOT_RUN", "UNKNOWN"))
+
+        role_rows = [r for r in model["agents"]["rows"] if r.get("kind") == "role_assignment"]
+        self.assertEqual(len(role_rows), 8)
+        overview_metrics = {m["id"]: m for m in model["overview"]["metrics"]}
+        self.assertEqual((overview_metrics["runtime_status"]["status"], overview_metrics["runtime_status"]["value"]), ("BLOCKED", "BLOCKED"))
+        self.assertEqual((overview_metrics["live_runtime_probe"]["status"], overview_metrics["live_runtime_probe"]["value"]), ("NOT_RUN", None))
+        self.assertEqual(model["code"]["coverage"]["state"], "NOT_RUN")
+
+        # Every repo-relative source/contract/canon link in the real view model must resolve.
+        checked = 0
+        for path, ref in _all_refs(model):
+            if ref.get("kind") in ("source_file", "contract", "canon"):
+                ref_path = ref.get("path") or ref.get("ref")
+                if isinstance(ref_path, str) and not ref_path.startswith(("/", "http://", "https://")) and "://" not in ref_path and ":" not in ref_path and ref_path != "(not provided)":
+                    if ref_path.endswith("@") or "@" in ref_path:
+                        continue
+                    self.assertTrue((REPO_ROOT / ref_path).exists(), f"{path}: broken source link {ref_path}")
+                    checked += 1
+                if isinstance(ref.get("path"), str):
+                    self.assertFalse(ref["path"].startswith("/"), f"{path}: absolute path on source link")
+        self.assertGreater(checked, 10)
+
+    def test_serve_repo_root_allowlisted_source_endpoint_and_no_repo_fallback(self) -> None:
+        repo, head = _make_local_repo(self.tmp)
+        out = self.tmp / "serve-model.json"
+        result = _collect_cli(repo, "--no-validators", "--output", str(out))
+        self.assertEqual(result.returncode, 0, result.stderr)
+        model = json.loads(out.read_text(encoding="utf-8"))
+        unlisted = repo / "UNLISTED.txt"
+        unlisted.write_text("not referenced by the view model\n", encoding="utf-8")
+        server = ac.make_server("127.0.0.1", 0, model, CONSOLE_DIR, quiet=True, repo_root=repo)
+        thread = threading.Thread(target=server.serve_forever, kwargs={"poll_interval": 0.05}, daemon=True)
+        thread.start()
+        port = server.server_address[1]
+
+        def request(path: str) -> tuple[int, dict[str, str], bytes]:
+            conn = http.client.HTTPConnection("127.0.0.1", port, timeout=10)
+            try:
+                conn.request("GET", path)
+                resp = conn.getresponse()
+                body = resp.read()
+                headers = {k.lower(): v for k, v in resp.getheaders()}
+                return resp.status, headers, body
+            finally:
+                conn.close()
+
+        try:
+            status, headers, _body = request("/api/view-model")
+            self.assertEqual(status, 200)
+            self.assertEqual(headers.get("x-console-source-links"), "enabled")
+            status, headers, body = request("/api/source?path=AGENTS.md")
+            self.assertEqual(status, 200)
+            self.assertIn("text/plain", headers.get("content-type", ""))
+            self.assertIn(b"Ownership directions", body)
+            status, _headers, body = request("/api/source?path=architecture/module-boundaries.json")
+            self.assertEqual(status, 200)
+            self.assertIn(b"alphadev.module-architecture-policy/v1", body)
+            for bad in (
+                "/api/source?path=../outside.txt",
+                "/api/source?path=%2e%2e%2foutside.txt",
+                "/api/source?path=docs/operations/missing.md",
+                "/api/source?path=UNLISTED.txt",
+                "/api/source?path=/etc/passwd",
+                "/api/source",
+            ):
+                status, _headers, _body = request(bad)
+                self.assertEqual(status, 404, bad)
+        finally:
+            server.shutdown()
+            server.server_close()
+            thread.join(timeout=5)
+
+        server2 = ac.make_server("127.0.0.1", 0, model, CONSOLE_DIR, quiet=True)
+        thread2 = threading.Thread(target=server2.serve_forever, kwargs={"poll_interval": 0.05}, daemon=True)
+        thread2.start()
+        port2 = server2.server_address[1]
+        try:
+            conn = http.client.HTTPConnection("127.0.0.1", port2, timeout=10)
+            try:
+                conn.request("GET", "/api/view-model")
+                resp = conn.getresponse()
+                resp.read()
+                headers = {k.lower(): v for k, v in resp.getheaders()}
+                self.assertEqual(resp.status, 200)
+                self.assertNotIn("x-console-source-links", headers)
+                conn.request("GET", "/api/source?path=AGENTS.md")
+                resp2 = conn.getresponse()
+                resp2.read()
+                self.assertEqual(resp2.status, 404)
+            finally:
+                conn.close()
+        finally:
+            server2.shutdown()
+            server2.server_close()
+            thread2.join(timeout=5)
 
     def test_schema_rejects_forbidden_scoring_fields_and_invalid_structure(self) -> None:
         schema = _load_schema()
