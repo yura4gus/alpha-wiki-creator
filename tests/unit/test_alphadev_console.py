@@ -1880,17 +1880,14 @@ class AlphadevConsoleTests(unittest.TestCase):
             checks["module_architecture_ratchet"]["violations_count"],
             len(baseline_doc["baseline_violations"]),
         )
-        self.assertEqual(checks["architecture_governance"]["verification_status"], "FAIL")
-        self.assertGreaterEqual(checks["architecture_governance"]["violations_count"], 5)
-        self.assertIn(checks["solid_governance_static_ratchet"]["verification_status"], ("PASS", "PARTIAL"))
-        self.assertGreaterEqual(checks["solid_governance_static_ratchet"]["findings_count"], 5)
-        self.assertGreaterEqual(sum(1 for f in arch["findings"] if str(f.get("rule") or "").startswith("SOLID_")), 5)
+        self.assertEqual(checks["architecture_governance"]["verification_status"], "PASS")
+        self.assertEqual(checks["architecture_governance"]["violations_count"], 0)
+        self.assertEqual(checks["solid_governance_static_ratchet"]["verification_status"], "PASS")
+        self.assertEqual(checks["solid_governance_static_ratchet"]["findings_count"], 0)
+        self.assertEqual(arch["findings"], [])
         arch_metrics = {m["id"]: m for m in arch["measurements"]}
         self.assertEqual(arch_metrics["solid_review"]["status"], "NOT_RUN")
         self.assertIsNone(arch_metrics["solid_review"]["value"])
-        finding_rules = {(f["rule"], f.get("baseline_status")) for f in arch["findings"]}
-        self.assertIn(("MODULE_CYCLE", "baselined"), finding_rules)
-        self.assertIn(("SOLID_DIP_LAYER_DEPENDENCY", "baselined"), finding_rules)
         repo_metrics = {m["id"]: m for m in model["code"]["repositories_commits"]["measurements"]}
         self.assertEqual(
             (
