@@ -1,0 +1,57 @@
+{
+  "schema": "alpha-wiki.adaptive-routing-evidence/v1",
+  "source_sha": "ec9dbd38a82cf0b0921bc93daef8bcb3e0c410c4",
+  "modes": {
+    "FAST": {
+      "status": "PASS",
+      "graph_calls": 0,
+      "tools_used": [
+        "native-search",
+        "known-files"
+      ],
+      "provider_calls_after_fast": 0,
+      "reference_provenances": [
+        "native-search"
+      ]
+    },
+    "SMART": {
+      "status": "PASS",
+      "graph_calls": 0,
+      "tools_used": [
+        "alpha-wiki",
+        "openflowkit",
+        "scip"
+      ],
+      "provider_calls_after_smart": 0,
+      "reference_provenances": [
+        "alpha-wiki",
+        "openflowkit",
+        "scip"
+      ]
+    },
+    "DEEP_provider_unavailable": {
+      "status": "PASS",
+      "graph_calls": 0,
+      "provider_status": "UNAVAILABLE",
+      "exception_class": "EX-05 OPTIONAL_PROVIDER_UNAVAILABLE",
+      "disposition": "FALLBACK",
+      "fallbacks": [
+        "spannercg:unavailable:not-configured"
+      ],
+      "reference_count": 7
+    },
+    "DEEP_provider_available": {
+      "status": "PASS",
+      "graph_calls": 1,
+      "provider_status": "USED",
+      "reference_provenances": [
+        "adr",
+        "alpha-wiki",
+        "openflowkit",
+        "requirements",
+        "scip",
+        "spannercg"
+      ]
+    }
+  }
+}
