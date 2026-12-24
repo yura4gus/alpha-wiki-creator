@@ -97,7 +97,7 @@
         "tools/governance_qualification.py"
       ],
       "consumers_status": "EXPLICIT",
-      "content_sha256": "e3a7edc3162ead066c1c3b119aaa1aeb184deb6f37cb7e5f7cec7ec4eeedc428",
+      "content_sha256": "6607f6bac397b659ae40c2c465b82135ccd55d9ef2e46e2fadcaa93c9b3c557d",
       "evidence_refs": [
         "architecture/module-boundaries.json#bounded_contexts.engineering_governance.owned_paths",
         "tools/module_architecture.py",
@@ -119,7 +119,7 @@
         "tools/governance_qualification.py"
       ],
       "consumers_status": "EXPLICIT",
-      "content_sha256": "8f8e34bc8c8c8e00ccc168955279cef05f0701106de0462d1ad863b3013cdca2",
+      "content_sha256": "68ba2cd6bb2d80cb4f6a3734bcfaaaf3edccbf64d2ab74362333cc8003a25eaa",
       "evidence_refs": [
         "architecture/module-boundaries.json#bounded_contexts.engineering_governance.owned_paths",
         "tools/module_architecture.py",
@@ -859,6 +859,20 @@
       "source_path": "contracts/solid-engineering-policy.schema.json"
     },
     {
+      "source_path": "contracts/xplan-sync.schema.json",
+      "content_sha256": "73beb208e77faeb4b58c0b9003feef9875f4cafecc768d732e8521594433e841",
+      "owner": "shared_contracts",
+      "owner_status": "EXPLICIT",
+      "consumers": [
+        "tools/xplan_reconcile.py"
+      ],
+      "consumers_status": "EXPLICIT",
+      "evidence_refs": [
+        "architecture/module-boundaries.json#bounded_contexts.shared_contracts.owned_paths"
+      ],
+      "rationale": "Added during V6 integration; ownership follows module boundary and actual consumer references."
+    },
+    {
       "consumers": [
         "tools/data_boundaries.py",
         "tools/governance_qualification.py"
@@ -875,6 +889,25 @@
       "owner_status": "EXPLICIT",
       "rationale": "Module-owned PostgreSQL schema/migration; runtime role and DDL ownership are declared in database/alphadev/ownership.json.",
       "source_path": "database/alphadev/analytics/migrations/0001_init.sql"
+    },
+    {
+      "source_path": "database/alphadev/analytics/migrations/0002_governance_read_model.sql",
+      "content_sha256": "9557bebb3f2b02ee5fc232ae46efa61c6776ce51be32d6dd4d13cb823f4dc09d",
+      "owner": "alphadev_analytics",
+      "owner_status": "EXPLICIT",
+      "consumers": [
+        "tools/governance_store.py",
+        "tools/data_boundaries.py",
+        "tools/governance_qualification.py"
+      ],
+      "consumers_status": "EXPLICIT",
+      "evidence_refs": [
+        "database/alphadev/ownership.json#modules.analytics.role",
+        "database/alphadev/ownership.json#modules.analytics.tables",
+        "database/alphadev/README.md",
+        "tools/governance_store.py"
+      ],
+      "rationale": "Added during V6 integration; ownership follows module boundary and actual consumer references."
     },
     {
       "consumers": [
@@ -1129,7 +1162,7 @@
         "factory/tests/test_harness_units.py"
       ],
       "consumers_status": "EXPLICIT",
-      "content_sha256": "e4408c71637433d7d036565a3d45ba9ac3bdd83939bb00c4e03eb8ce8ef0b3ad",
+      "content_sha256": "08d5427a7b2533b27a73b9ef66ae921c0e2e5327d4ae241f594d749dfcc966b4",
       "evidence_refs": [
         "architecture/module-boundaries.json#bounded_contexts.agent_factory.owned_paths",
         "factory/src/agent_factory/harness/coordinator.py",

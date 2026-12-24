@@ -1949,14 +1949,18 @@ class OwnershipOverlayTests(unittest.TestCase):
             ownership_overlay="auto",
         )
         _assert_valid_registry(self, registry)
-        self.assertEqual(registry["summary"]["record_count"], len(entries))
+        records = registry["records"]
+        self.assertGreaterEqual(len(records), len(entries))
+        self.assertEqual(registry["summary"]["record_count"], len(records))
+        for path in entries:
+            self.assertIn(path, {r["source_path"] for r in records})
         self.assertEqual(
             registry["summary"]["owner_unknown"],
-            sum(1 for e in entries.values() if e["owner_status"] == "UNKNOWN"),
+            sum(1 for r in records if r.get("owner_status") == "UNKNOWN"),
         )
         self.assertEqual(
             registry["summary"]["consumers_unresolved"],
-            sum(1 for e in entries.values() if e["consumers_status"] != "EXPLICIT"),
+            sum(1 for r in records if r.get("consumers_status") != "EXPLICIT"),
         )
         self.assertGreater(registry["summary"]["owner_unknown"], 0)
         self.assertGreater(registry["summary"]["consumers_unresolved"], 0)

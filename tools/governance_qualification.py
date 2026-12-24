@@ -1366,7 +1366,17 @@ class GovernanceQualificationHarness:
         self.project_profile["real_repo_validation_status"] = str((v_receipt or {}).get("status", f"EXIT_{v_proc.returncode}"))
         self.project_profile["real_repo_finding_codes"] = codes
         self.project_profile["real_repo_render_context_status"] = str(rc_receipt.get("status", f"EXIT_{rc_proc.returncode}"))
-        real_ok = (
+        adopted_ok = (
+            self.project_profile["alphadev_yaml_present"]
+            and self.project_profile["manifest_present"]
+            and v_proc.returncode == 0
+            and (v_receipt or {}).get("status") == "PASS"
+            and not codes
+            and rc_proc.returncode == 0
+            and bool(rc_receipt.get("profile_ref"))
+            and bool(rc_receipt.get("manifest_ref"))
+        )
+        missing_ok = (
             not self.project_profile["alphadev_yaml_present"]
             and not self.project_profile["manifest_present"]
             and v_proc.returncode == 1
@@ -1375,19 +1385,36 @@ class GovernanceQualificationHarness:
             and rc_proc.returncode == 2
             and rc_receipt.get("status") == "FAIL"
         )
-        self.add_check(
-            "project_profile.real_repo",
-            "AlphaDev repository project profile resolution reports missing manifest/profile honestly",
-            "project_profile",
-            "state",
-            "NOT_RUN" if real_ok else "UNKNOWN",
-            detail=(
-                f"alphadev.yaml present={self.project_profile['alphadev_yaml_present']}, "
-                f".alphadev/manifest.json present={self.project_profile['manifest_present']}; "
+        if adopted_ok:
+            check_status = "PASS"
+            check_detail = (
+                "AlphaDev engineering profile adopted: alphadev.yaml and .alphadev/manifest.json present; "
+                f"validate exit=0 status=PASS; render-context exit=0 profile_ref={rc_receipt.get('profile_ref')}"
+            )
+        elif missing_ok:
+            check_status = "NOT_RUN"
+            check_detail = (
+                f"alphadev.yaml present=False, .alphadev/manifest.json present=False; "
                 f"validate exit={v_proc.returncode} status={(v_receipt or {}).get('status')} "
                 f"findings={codes}; render-context exit={rc_proc.returncode}; adoption NOT applied "
                 "(PROFILE_INVALID/MANIFEST_MISSING, not PASS)"
-            ),
+            )
+        else:
+            check_status = "UNKNOWN"
+            check_detail = (
+                f"alphadev.yaml present={self.project_profile['alphadev_yaml_present']}, "
+                f".alphadev/manifest.json present={self.project_profile['manifest_present']}; "
+                f"validate exit={v_proc.returncode} status={(v_receipt or {}).get('status')} findings={codes}; "
+                f"render-context exit={rc_proc.returncode}"
+            )
+        self.project_profile["real_repo_adopted"] = adopted_ok
+        self.add_check(
+            "project_profile.real_repo",
+            "AlphaDev repository project profile resolution reports real adoption/validation state honestly",
+            "project_profile",
+            "state",
+            check_status,
+            detail=check_detail,
             command=v_cmd,
             exit_code=v_proc.returncode,
             evidence_refs=["contracts/engineering-profile.schema.json", "tests/fixtures/project_standard/README.md"],
@@ -1396,8 +1423,8 @@ class GovernanceQualificationHarness:
                 "manifest_present": self.project_profile["manifest_present"],
                 "validate_status": (v_receipt or {}).get("status"),
                 "findings": (v_receipt or {}).get("findings", []),
-                "render_context_error": rc_receipt,
-                "adoption_applied": False,
+                "render_context": rc_receipt,
+                "adoption_applied": adopted_ok,
                 "render_context_command": rc_cmd,
             },
         )
@@ -4852,6 +4879,8 @@ class GovernanceQualificationHarness:
                 )
             except (OSError, ValueError):
                 mapped = False
+        if (self.root / "alphadev.yaml").is_file() and (self.root / ".alphadev" / "manifest.json").is_file():
+            blockers = [b for b in blockers if b.get("id") != "STD-01"]
         if not mapped:
             blockers.append(
                 {
@@ -5123,7 +5152,11 @@ class GovernanceQualificationHarness:
                 for c in self.checks
                 if c.get("id") in ("canon.discovery_real_repo", "canon.secret_large_skips", "contracts.openapi_additive_compatible", "contracts.event_compatible")
             ) else "FAIL_LOCAL",
-            "project_standard": "PASS_LOCAL/MISSING_REAL_ADOPTION" if self.project_profile.get("fixture_public_web_seo_verified") else "FAIL_LOCAL",
+            "project_standard": (
+                "PASS_LOCAL/REAL_ADOPTED"
+                if self.project_profile.get("real_repo_adopted")
+                else "PASS_LOCAL/MISSING_REAL_ADOPTION"
+            ) if self.project_profile.get("fixture_public_web_seo_verified") else "FAIL_LOCAL",
             "database_governance": "PASS_LOCAL" if all(
                 c.get("status") == "PASS"
                 for c in self.checks

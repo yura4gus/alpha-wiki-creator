@@ -168,12 +168,12 @@ class QualificationRunTests(unittest.TestCase):
             summary["required_checks_not_pass"],
             sum(1 for c in r["checks"] if c["required_for_qualification"] and c["status"] != "PASS"),
         )
-        self.assertGreaterEqual(summary["blockers_total"], 12)
+        self.assertGreaterEqual(summary["blockers_total"], 11)
         self.assertGreaterEqual(summary["risks_total"], 6)
         ids = {b["id"] for b in r["blockers"]}
         for expected in (
             "RUNTIME-01", "LIVE-PROJECTS-01", "COVERAGE-01", "ARCH-DEBT-01",
-            "ARCH-DEBT-02", "DB-LIVE-01", "SOLID-01", "CONTEXT-01", "STD-01",
+            "ARCH-DEBT-02", "DB-LIVE-01", "SOLID-01", "CONTEXT-01",
             "UI-01", "RELEASE-01", "ACCEPTANCE-01",
         ):
             self.assertIn(expected, ids)
@@ -233,7 +233,7 @@ class QualificationRunTests(unittest.TestCase):
             "contracts.openapi_additive_compatible": "PASS",
             "contracts.event_compatible": "PASS",
             "contracts.live_projects_unknown": "UNKNOWN",
-            "project_profile.real_repo": "NOT_RUN",
+            "project_profile.real_repo": "PASS",
             "project_profile.public_web_fixture": "PASS",
             "project_profile.existing_adoption_dry_run": "PASS",
             "database.governance_fixtures": "PASS",
@@ -279,11 +279,13 @@ class QualificationRunTests(unittest.TestCase):
         self.assertGreater(canon["details"]["owner_unknown"], 0)
         self.assertGreater(canon["details"]["consumers_unresolved"], 0)
         self.assertEqual(canon["details"]["hash_mismatches"], [])
-        # Project profile real repo missing adoption, fixture SEO verified.
+        # Project profile real repo adopted (V6-A06), fixture SEO verified.
         prof = checks["project_profile.real_repo"]
-        self.assertEqual({"PROFILE_INVALID", "MANIFEST_MISSING"}, {f["code"] for f in prof["details"]["findings"]})
-        self.assertFalse(self.receipt["project_profile"]["alphadev_yaml_present"])
-        self.assertFalse(self.receipt["project_profile"]["manifest_present"])
+        self.assertEqual(prof["status"], "PASS")
+        self.assertEqual(prof["details"]["findings"], [])
+        self.assertTrue(self.receipt["project_profile"]["alphadev_yaml_present"])
+        self.assertTrue(self.receipt["project_profile"]["manifest_present"])
+        self.assertTrue(self.receipt["project_profile"]["real_repo_adopted"])
         self.assertTrue(self.receipt["project_profile"]["fixture_public_web_seo_verified"])
         # Database replay facts.
         replay = checks["database.data_boundaries_replay"]
