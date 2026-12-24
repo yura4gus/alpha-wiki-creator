@@ -172,7 +172,7 @@ class QualificationReceiptTests(unittest.TestCase):
         self.assertEqual(by_id["solid.adapter_contracts"]["status"], "NOT_RUN")
         self.assertEqual(by_id["context_continuity.compaction_staleness"]["status"], "NOT_RUN")
         self.assertEqual(by_id["coverage.real_project"]["status"], "NOT_RUN")
-        self.assertEqual(by_id["release_bom.real_platform_candidate"]["status"], "NOT_RUN")
+        self.assertEqual(by_id["release_bom.real_platform_candidate"]["status"], "PARTIAL")
         self.assertEqual(by_id["runtime.live_environment"]["status"], "BLOCKED")
         self.assertEqual(by_id["independent_acceptance.qualification_gates"]["status"], "NOT_RUN")
 

@@ -273,7 +273,7 @@ class QualificationRunTests(unittest.TestCase):
             "console.ui_evidence_boundaries": "NOT_RUN",
             "release_bom.draft_fixture": "PASS",
             "release_bom.rc_fixture": "PASS",
-            "release_bom.real_platform_candidate": "NOT_RUN",
+            "release_bom.real_platform_candidate": "PARTIAL",
             "evidence.valid_manifest_control": "PASS",
             "runtime.live_environment": "BLOCKED",
             "independent_acceptance.qualification_gates": "NOT_RUN",
