@@ -75,7 +75,7 @@
         "factory/src/agent_factory/activities.py"
       ],
       "consumers_status": "EXPLICIT",
-      "content_sha256": "5b079aeb033a0bd69752cb7a1e20e03518533eb3c205a0de85b81766303426ea",
+      "content_sha256": "454f56b3cea00b3dda7de25631fa492697bf08006d4873932914a4a5c214c429",
       "evidence_refs": [
         "architecture/module-boundaries.json#bounded_contexts.platform_composition.owned_paths",
         "tools/doctor.py",
