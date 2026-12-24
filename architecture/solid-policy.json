@@ -655,8 +655,6 @@
             "src/domain/**"
           ],
           "application": [
-            "application/**",
-            "src/application/**",
             "tools/__init__.py",
             "tools/_agentops.py",
             "tools/_env.py",
@@ -706,6 +704,7 @@
             "tools/service_topology.py",
             "tools/solid_governance.py",
             "tools/status.py",
+            "tools/tool_decisions.py",
             "tools/wiki_engine.py",
             "tools/wiki_search.py",
             "tools/worktree_snapshot.py",
@@ -1405,7 +1404,7 @@
   "adoption_baseline": {
     "schema": "alphadev.solid-adoption-baseline/v1",
     "profile": "library",
-    "policy_digest_sha256": "4c4e99f3ecc05f461112dda5f34444dc962741d6365f040ea94ea1b1b5cc9a02",
+    "policy_digest_sha256": "41ed31d7ee4b341ae47fb6d6fcf8a8e0c00ef2308b8108b265cd38d47f3db82a",
     "baseline_violations": [],
     "repository_id": "yura4gus/alpha-wiki-creator",
     "generated_at": "2026-12-24T00:00:00Z",

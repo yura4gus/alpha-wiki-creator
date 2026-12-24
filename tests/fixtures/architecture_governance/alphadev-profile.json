@@ -55,6 +55,7 @@
       "tools/service_topology.py",
       "tools/solid_governance.py",
       "tools/status.py",
+      "tools/tool_decisions.py",
       "tools/wiki_engine.py",
       "tools/wiki_search.py",
       "tools/worktree_snapshot.py",
