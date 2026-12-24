@@ -227,7 +227,8 @@
         "scripts.bootstrap_cli",
         "scripts.interview",
         "tools.release_bom",
-        "tools.project_standard"
+        "tools.project_standard",
+        "tools.repo_extraction"
       ],
       "owned_paths": [
         "pyproject.toml",

@@ -143,28 +143,28 @@
       "target_context": "alpha_wiki_knowledge"
     }
   ],
-  "generated_at": "2026-12-24T14:40:00Z",
+  "generated_at": "2026-12-24T15:00:00Z",
   "generated_by": "tools.module_architecture",
-  "generated_commit_sha": "1776f6811de9556fb5b75fb727ca7ddbd33dd589",
+  "generated_commit_sha": "248c9b45f5819415fbe0fd2b65b0b1f544c2d8bf",
   "inventory_snapshot": {
     "context_cycle_count": 1,
-    "entrypoint_count": 60,
+    "entrypoint_count": 61,
     "external_dependency_count": 8,
     "external_import_occurrences": 86,
-    "file_count": 99,
+    "file_count": 100,
     "internal_import_occurrences": 404,
     "lines_by_context": {
-      "agent_factory": 9031,
+      "agent_factory": 9234,
       "alpha_wiki_knowledge": 5066,
       "analytics": 15255,
       "console": 5725,
       "context_continuity": 2272,
-      "engineering_governance": 27184,
+      "engineering_governance": 28004,
       "integrations": 694,
-      "platform_composition": 7692,
-      "quality_intelligence": 13879
+      "platform_composition": 9098,
+      "quality_intelligence": 13912
     },
-    "module_count": 99,
+    "module_count": 100,
     "module_cycle_count": 1,
     "module_edge_count": 171,
     "modules_by_context": {
@@ -175,20 +175,20 @@
       "context_continuity": 2,
       "engineering_governance": 16,
       "integrations": 3,
-      "platform_composition": 9,
+      "platform_composition": 10,
       "quality_intelligence": 6
     },
     "package_count": 5,
     "path_groups": [
       {
-        "bytes": 2602732,
-        "files": 49,
+        "bytes": 2699896,
+        "files": 50,
         "id": "tools",
         "paths": [
           "tools"
         ],
         "present": true,
-        "python_files": 49
+        "python_files": 50
       },
       {
         "bytes": 795292,
@@ -201,7 +201,7 @@
         "python_files": 12
       },
       {
-        "bytes": 380913,
+        "bytes": 390510,
         "files": 38,
         "id": "factory_source",
         "paths": [
@@ -221,7 +221,7 @@
         "python_files": 26
       },
       {
-        "bytes": 41306,
+        "bytes": 44903,
         "files": 11,
         "id": "factory_packaging",
         "paths": [
@@ -235,18 +235,18 @@
         "python_files": 0
       },
       {
-        "bytes": 1325409,
-        "files": 389,
+        "bytes": 1436186,
+        "files": 394,
         "id": "root_tests",
         "paths": [
           "tests"
         ],
         "present": true,
-        "python_files": 201
+        "python_files": 204
       },
       {
-        "bytes": 366646,
-        "files": 18,
+        "bytes": 381594,
+        "files": 22,
         "id": "contracts",
         "paths": [
           "contracts"
@@ -287,8 +287,8 @@
         "python_files": 0
       },
       {
-        "bytes": 1177775,
-        "files": 73,
+        "bytes": 1226529,
+        "files": 76,
         "id": "docs",
         "paths": [
           "docs"
@@ -307,8 +307,8 @@
         "python_files": 0
       },
       {
-        "bytes": 126610,
-        "files": 3,
+        "bytes": 130245,
+        "files": 5,
         "id": "architecture",
         "paths": [
           "architecture"
@@ -335,8 +335,8 @@
       "scripts",
       "factory/src"
     ],
-    "stdlib_dependency_count": 46,
-    "total_lines": 86798,
+    "stdlib_dependency_count": 48,
+    "total_lines": 89260,
     "unresolved_internal_import_count": 0,
     "violation_count": 6
   },
@@ -346,7 +346,7 @@
     "Refresh this baseline only when deliberately accepting/reducing debt or changing the enforcement policy digest.",
     "check PASS means no new violation keys beyond this baseline; it is not an architecture compliance score."
   ],
-  "policy_digest_sha256": "ce432b0cda180b010d0c7e9f80d7babc4a82bd32db2ef3593453de2b9ef7195d",
+  "policy_digest_sha256": "c38d09e53f6d120c48465dd7d9d73311ad4347b66c005677f4907a24ae35d1af",
   "policy_path": "architecture/module-boundaries.json",
   "policy_schema": "alphadev.module-architecture-policy/v1",
   "schema": "alphadev.module-architecture-baseline/v1",
