@@ -1404,14 +1404,14 @@
   "adoption_baseline": {
     "schema": "alphadev.solid-adoption-baseline/v1",
     "profile": "library",
-    "policy_digest_sha256": "60dd6b4d4628a2e6f34572f97f6edd0eaad5f27c4932d88d012de7e437808b83",
+    "policy_digest_sha256": "4c4e99f3ecc05f461112dda5f34444dc962741d6365f040ea94ea1b1b5cc9a02",
     "baseline_violations": [],
     "repository_id": "yura4gus/alpha-wiki-creator",
     "generated_at": "2026-12-24T00:00:00Z",
     "notes": [
       "Baseline entries are measured legacy debt only; they remain visible with baseline_status='baselined'.",
       "Refresh only under review; new errors or policy digest drift fail closed.",
-      "V6-A02 eliminated all legacy architecture findings; the embedded baseline is empty and new violations fail closed."
+      "V6-A02 eliminated legacy architecture findings; V6 integrations mapped; baseline empty and new violations fail closed."
     ]
   }
 }
