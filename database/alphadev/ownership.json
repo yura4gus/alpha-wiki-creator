@@ -459,7 +459,7 @@
       "schema": "analytics",
       "role": "alphadev_analytics",
       "migration_dir": "analytics/migrations",
-      "migrations": ["analytics/migrations/0001_init.sql"],
+      "migrations": ["analytics/migrations/0001_init.sql", "analytics/migrations/0002_governance_read_model.sql"],
       "tables": [
         {
           "name": "projection_state",
