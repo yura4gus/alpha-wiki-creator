@@ -334,7 +334,8 @@
         "tools.data_boundaries",
         "tools.canon_registry",
         "tools.ci_governance",
-        "tools.solid_governance"
+        "tools.solid_governance",
+        "tools.xplan_reconcile"
       ],
       "owned_paths": [
         "architecture/**",

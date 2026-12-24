@@ -143,37 +143,37 @@
       "target_context": "alpha_wiki_knowledge"
     }
   ],
-  "generated_at": "2026-12-24T02:00:00Z",
+  "generated_at": "2026-12-24T14:30:00Z",
   "generated_by": "tools.module_architecture",
-  "generated_commit_sha": "55c07ae09360a97929f3080bb6f8dd67bcf597fc",
+  "generated_commit_sha": "cf92ef599f6cb7f600983aa5b3eceda19b1b3e39",
   "inventory_snapshot": {
     "context_cycle_count": 1,
-    "entrypoint_count": 58,
+    "entrypoint_count": 59,
     "external_dependency_count": 7,
     "external_import_occurrences": 85,
-    "file_count": 97,
-    "internal_import_occurrences": 402,
+    "file_count": 98,
+    "internal_import_occurrences": 403,
     "lines_by_context": {
       "agent_factory": 9031,
       "alpha_wiki_knowledge": 5066,
       "analytics": 13917,
       "console": 5725,
       "context_continuity": 2272,
-      "engineering_governance": 25585,
+      "engineering_governance": 27184,
       "integrations": 694,
       "platform_composition": 7692,
       "quality_intelligence": 13879
     },
-    "module_count": 97,
+    "module_count": 98,
     "module_cycle_count": 1,
-    "module_edge_count": 169,
+    "module_edge_count": 170,
     "modules_by_context": {
       "agent_factory": 38,
       "alpha_wiki_knowledge": 20,
       "analytics": 3,
       "console": 1,
       "context_continuity": 2,
-      "engineering_governance": 15,
+      "engineering_governance": 16,
       "integrations": 3,
       "platform_composition": 9,
       "quality_intelligence": 6
@@ -181,14 +181,14 @@
     "package_count": 5,
     "path_groups": [
       {
-        "bytes": 2482816,
-        "files": 47,
+        "bytes": 2549350,
+        "files": 48,
         "id": "tools",
         "paths": [
           "tools"
         ],
         "present": true,
-        "python_files": 47
+        "python_files": 48
       },
       {
         "bytes": 795292,
@@ -235,18 +235,18 @@
         "python_files": 0
       },
       {
-        "bytes": 1275482,
-        "files": 384,
+        "bytes": 1303231,
+        "files": 388,
         "id": "root_tests",
         "paths": [
           "tests"
         ],
         "present": true,
-        "python_files": 199
+        "python_files": 200
       },
       {
-        "bytes": 347162,
-        "files": 17,
+        "bytes": 366646,
+        "files": 18,
         "id": "contracts",
         "paths": [
           "contracts"
@@ -277,7 +277,7 @@
         "python_files": 2
       },
       {
-        "bytes": 193866,
+        "bytes": 194119,
         "files": 81,
         "id": "wiki",
         "paths": [
@@ -287,8 +287,8 @@
         "python_files": 0
       },
       {
-        "bytes": 1122260,
-        "files": 70,
+        "bytes": 1143271,
+        "files": 71,
         "id": "docs",
         "paths": [
           "docs"
@@ -307,7 +307,7 @@
         "python_files": 0
       },
       {
-        "bytes": 126542,
+        "bytes": 126576,
         "files": 3,
         "id": "architecture",
         "paths": [
@@ -335,8 +335,8 @@
       "scripts",
       "factory/src"
     ],
-    "stdlib_dependency_count": 43,
-    "total_lines": 83861,
+    "stdlib_dependency_count": 44,
+    "total_lines": 85460,
     "unresolved_internal_import_count": 0,
     "violation_count": 6
   },
@@ -346,7 +346,7 @@
     "Refresh this baseline only when deliberately accepting/reducing debt or changing the enforcement policy digest.",
     "check PASS means no new violation keys beyond this baseline; it is not an architecture compliance score."
   ],
-  "policy_digest_sha256": "7928a40dd8c71044e49db3cc8730a882850a19b281d23f99ceaa4777b16d4ef0",
+  "policy_digest_sha256": "4d49437c26a47f0d7e3c2ad6fa85f9f4f631045e85d05b199b5744b0b75ad5ee",
   "policy_path": "architecture/module-boundaries.json",
   "policy_schema": "alphadev.module-architecture-policy/v1",
   "schema": "alphadev.module-architecture-baseline/v1",
