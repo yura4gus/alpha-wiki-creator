@@ -4402,18 +4402,19 @@ class GovernanceQualificationHarness:
             },
             {
                 "id": "RELEASE-01",
-                "title": "No real assembled platform release candidate/BOM/integration receipt",
+                "title": "Real local platform candidate assembled but not admitted (validator matrix drift + 7 co-located components)",
                 "category": "release_bom",
                 "status": "NOT_RUN",
                 "detail": (
-                    "Release BOM validator passes synthetic draft/RC fixtures and rejects invalid/wrong-SHA/"
-                    "unpinned/stale-receipt cases, but no real assembled platform candidate, pinned component "
-                    "SHAs/artifact digests, integration receipt or acceptance exists outside tests/fixtures; "
-                    "platform qualification NOT_RUN."
+                    "A real 11-component local candidate exists at source 53e20de "
+                    "(release/release-bom.candidate.json, integration-receipt.json): 4 extracted candidates + "
+                    "7 co-located slices, artifacts 11/11 digest-verified and reproducible. Admission is NOT GRANTED: "
+                    "BOM validator rejects sole INCOMPATIBLE_DATABASE_REVISION (AlphaDev revision 2 vs proposed "
+                    "[44,45]) and 7 components remain co-located; runtime/live DB/acceptance are NOT_RUN."
                 ),
-                "required_action": "AD-03/AD-08: assemble exact-SHA real BOM + artifacts + integration receipt after component qualification and independent acceptance.",
+                "required_action": "Owner/AD-03/AD-08: reconcile database compatibility matrix, extract remaining components, rerun real BOM validation/integration and independent acceptance.",
                 "owner": "AD-03 DevOps",
-                "evidence_refs": ["docs/architecture/AD-03-MULTIREPO.md", "tests/fixtures/release_bom/release_candidate_bom.json"],
+                "evidence_refs": ["release/release-bom.candidate.json", "release/integration-receipt.json", "docs/architecture/V6-A11-RELEASE-BOM.md"],
             },
             {
                 "id": "ACCEPTANCE-01",
@@ -4826,7 +4827,7 @@ class GovernanceQualificationHarness:
             ),
             "Real full AlphaDev/X2B/4Prime coverage absent; module-scoped coverage evidence fails 80/75 thresholds (70.1% line / 60.57% branch)",
             "No live X-Plan/ITSPlan/Harness²/GitLab/Railway/Stage/PostgreSQL/catalog verification; runtime EX-02 blocked; ITSPlan API 401 EX-01",
-            "No real assembled platform release candidate/BOM/integration receipt; RC fixture is synthetic",
+            "Real local 11-component BOM candidate exists (4 extracted + 7 co-located; artifacts 11/11 PASS) but admission NOT GRANTED: validator DB matrix mismatch and remaining live gates",
             "QUAL-05..13 independent acceptance not complete; CONTROLLED_OPERATIONAL_READY NOT ACHIEVED",
             "UI screenshots/samples are not qualification evidence; mobile QA NOT_RUN and live APIs UNKNOWN",
             "Local governance component controls PASS only for fixtures/static/current-validators; final full qualification remains INSUFFICIENT_EVIDENCE/NOT_QUALIFIED",

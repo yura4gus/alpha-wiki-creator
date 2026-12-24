@@ -2508,19 +2508,20 @@ class QualificationHarness:
             },
             {
                 "id": "RELEASE-01",
-                "title": "No real assembled platform release candidate/BOM artifact set",
+                "title": "Local platform candidate assembled; validator matrix drift and co-located components block admission",
                 "category": "release_bom",
                 "status": "NOT_RUN",
                 "detail": (
-                    "Release BOM validator passes synthetic draft/RC fixtures only; no real assembled "
-                    "platform candidate, artifact digests, integration receipt or independent acceptance "
-                    "exists outside tests/fixtures; platform qualification NOT_RUN."
+                    "Real 11-component local candidate release/release-bom.candidate.json exists at source 53e20de "
+                    "(4 extracted + 7 co-located source slices), artifacts 11/11 verified/reproducible; BOM validator "
+                    "rejects sole INCOMPATIBLE_DATABASE_REVISION (revision 2 vs [44,45]); admission NOT GRANTED."
                 ),
-                "required_action": "AD-03/AD-08: assemble exact-SHA real BOM/artifacts after component qualification; validate with artifact-root and independent acceptance before release.",
+                "required_action": "AD-03/AD-08: reconcile DB compatibility matrix, extract remaining components, validate real candidate and independent acceptance before release.",
                 "owner": "AD-03 DevOps",
                 "evidence_refs": [
-                    "docs/architecture/AD-03-MULTIREPO.md",
-                    "tests/fixtures/release_bom/release_candidate_bom.json",
+                    "docs/architecture/V6-A11-RELEASE-BOM.md",
+                    "release/release-bom.candidate.json",
+                    "release/integration-receipt.json",
                 ],
             },
             {

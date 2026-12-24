@@ -6534,6 +6534,27 @@ def _read_json_bounded(path: Path, max_bytes: int = MAX_LOCAL_ARTIFACT_BYTES) ->
     return data, digest, None
 
 
+def _entry_artifact_path(entry: dict[str, Any], prefer_names: tuple[str, ...] = ()) -> Path | None:
+    raw_path = entry.get("evidence_path")
+    if not isinstance(raw_path, str) or not raw_path:
+        return None
+    base = Path(raw_path)
+    if base.is_file():
+        return base if base.exists() else None
+    if base.is_dir():
+        key_files = entry.get("key_files") if isinstance(entry.get("key_files"), list) else []
+        candidates: list[Path] = []
+        for name in prefer_names:
+            candidates.append(base / name)
+        for name in key_files:
+            if isinstance(name, str) and name:
+                candidates.append(base / name)
+        for candidate in candidates:
+            if candidate.is_file():
+                return candidate
+    return None
+
+
 def _artifact_path_from_index(index_data: dict[str, Any], entry_id: str, prefer_names: tuple[str, ...] = ()) -> Path | None:
     entries = index_data.get("entries") if isinstance(index_data, dict) else None
     if not isinstance(entries, list):
@@ -6541,24 +6562,24 @@ def _artifact_path_from_index(index_data: dict[str, Any], entry_id: str, prefer_
     for entry in entries:
         if not isinstance(entry, dict) or entry.get("id") != entry_id:
             continue
-        raw_path = entry.get("evidence_path")
-        if not isinstance(raw_path, str) or not raw_path:
-            return None
-        base = Path(raw_path)
-        if base.is_file():
-            return base if base.exists() else None
-        if base.is_dir():
-            key_files = entry.get("key_files") if isinstance(entry.get("key_files"), list) else []
-            candidates: list[Path] = []
-            for name in prefer_names:
-                candidates.append(base / name)
-            for name in key_files:
-                if isinstance(name, str) and name:
-                    candidates.append(base / name)
-            for candidate in candidates:
-                if candidate.is_file():
-                    return candidate
+        return _entry_artifact_path(entry, prefer_names)
+    return None
+
+
+def _latest_qualification_from_index(index_data: dict[str, Any]) -> Path | None:
+    entries = index_data.get("entries") if isinstance(index_data, dict) else None
+    if not isinstance(entries, list):
         return None
+    prefer = ("governance-qualification.json", "qualification-receipt-integrated.json", "qualification-receipt.json")
+    for entry in reversed(entries):
+        if not isinstance(entry, dict):
+            continue
+        candidate = _entry_artifact_path(entry, prefer)
+        if candidate is None:
+            continue
+        data, _digest, err = _read_json_bounded(candidate)
+        if err is None and isinstance(data, dict) and data.get("schema") == QUALIFICATION_SCHEMA:
+            return candidate
     return None
 
 
@@ -6609,7 +6630,9 @@ def _discover_local_artifacts(repo_root: Path, args: argparse.Namespace, notes: 
         p = _artifact_path_from_index(evidence_index, "EV-A07-3-NATIVE-TELEMETRY", ("snapshot-unfiltered.json",))
         if p and p.is_file():
             analytics_path = str(p)
-        p = _artifact_path_from_index(evidence_index, "EV-AD08-QA-V4", ("qualification-receipt-integrated.json", "qualification-receipt.json"))
+        p = _latest_qualification_from_index(evidence_index)
+        if p is None:
+            p = _artifact_path_from_index(evidence_index, "EV-AD08-QA-V4", ("qualification-receipt-integrated.json", "qualification-receipt.json"))
         if p and p.is_file():
             qualification_path = str(p)
         p = _artifact_path_from_index(evidence_index, "EV-XPLAN-BOARD-SNAPSHOT-20261223")
@@ -7407,7 +7430,7 @@ def _collect_local_view_model(args: argparse.Namespace) -> dict[str, Any]:
                 profile=f"{ag.get('profile') or 'UNKNOWN'} @ {profile_rel}" if profile_rel else f"{ag.get('profile') or 'UNKNOWN'} (built-in preset)",
                 notes=[
                     f"status={ag_status}; violations={len(violations)}; profile={profile_rel or 'built-in backend-hexagonal preset'}",
-                    "Profile tests/fixtures/architecture_governance/alphadev-profile.json is the AlphaDev baseline profile recorded by the independent qualification harness; no approved root alphadev.yaml profile exists (profile adoption pending).",
+                    "Profile tests/fixtures/architecture_governance/alphadev-profile.json is the validated AlphaDev architecture fixture; root alphadev.yaml + architecture/profile.json adoption is active and manifest-verified (see project_standard validate).",
                     "Built-in presets without an approved root alphadev.yaml profile do not map this monorepo layout reliably; they are not used as the AlphaDev debt list.",
                 ],
                 verification_status=ag_status,
