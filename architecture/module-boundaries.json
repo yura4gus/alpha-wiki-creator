@@ -229,7 +229,8 @@
         "tools.release_bom",
         "tools.project_standard",
         "tools.repo_extraction",
-        "tools.platform_assemble"
+        "tools.platform_assemble",
+        "tools.release_policy"
       ],
       "owned_paths": [
         "pyproject.toml",
@@ -299,7 +300,9 @@
         "Proposed shared identity, exact-SHA, evidence, and lineage primitives only if duplication is proven",
         "Project → Task → Agent Run → Session → Model → Commit → MR/CI → Acceptance/Evidence identity helpers"
       ],
-      "owned_module_patterns": [],
+      "owned_module_patterns": [
+        "tools.qualification_common"
+      ],
       "owned_paths": [],
       "allowed_dependencies": [
         "shared_contracts",
