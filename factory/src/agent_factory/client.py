@@ -12,7 +12,7 @@ from temporalio.client import Client, WorkflowHandle
 from temporalio.common import WorkflowIDConflictPolicy, WorkflowIDReusePolicy
 
 from .connection import connect
-from .models import Decision, TaskSpec
+from .models import Decision, TaskSpec, validate_delegation_specs
 from .workflows import TaskWorkflow
 
 
@@ -46,6 +46,7 @@ def validate_batch(specs: list[TaskSpec]) -> None:
                     pa_, pb_ = pa.rstrip("/") + "/", pb.rstrip("/") + "/"
                     if pa_.startswith(pb_) or pb_.startswith(pa_):
                         raise ValueError(f"ownership overlap: {a.task_id}:{pa} vs {b.task_id}:{pb}")
+    validate_delegation_specs(specs)
 
 
 async def start_task(client: Client, spec: TaskSpec) -> WorkflowHandle:

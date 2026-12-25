@@ -1,32 +1,32 @@
 {
   "baseline_violations": [],
-  "generated_at": "2026-12-24T21:44:03Z",
+  "generated_at": "2026-12-25T10:30:00Z",
   "generated_by": "tools.module_architecture",
-  "generated_commit_sha": "6bc79593dbbf5d532341361d01e54f37ff629397",
+  "generated_commit_sha": "269eff612013b77bd0f9203f202c3456b35c566a",
   "inventory_snapshot": {
     "context_cycle_count": 0,
-    "entrypoint_count": 67,
+    "entrypoint_count": 68,
     "external_dependency_count": 14,
     "external_import_occurrences": 98,
-    "file_count": 112,
-    "internal_import_occurrences": 569,
+    "file_count": 115,
+    "internal_import_occurrences": 587,
     "lines_by_context": {
-      "agent_factory": 9418,
+      "agent_factory": 10867,
       "alpha_wiki_knowledge": 4530,
       "analytics": 18675,
-      "console": 8914,
+      "console": 9085,
       "context_continuity": 2272,
       "core_services": 602,
       "engineering_governance": 29702,
       "integrations": 2692,
-      "platform_composition": 10379,
+      "platform_composition": 10781,
       "quality_intelligence": 13215
     },
-    "module_count": 112,
+    "module_count": 115,
     "module_cycle_count": 0,
-    "module_edge_count": 190,
+    "module_edge_count": 193,
     "modules_by_context": {
-      "agent_factory": 39,
+      "agent_factory": 41,
       "alpha_wiki_knowledge": 20,
       "analytics": 5,
       "console": 1,
@@ -34,7 +34,7 @@
       "core_services": 1,
       "engineering_governance": 21,
       "integrations": 5,
-      "platform_composition": 12,
+      "platform_composition": 13,
       "quality_intelligence": 6
     },
     "package_count": 5,
@@ -50,24 +50,24 @@
         "python_files": 59
       },
       {
-        "bytes": 1075569,
-        "files": 16,
+        "bytes": 1101717,
+        "files": 17,
         "id": "scripts",
         "paths": [
           "scripts"
         ],
         "present": true,
-        "python_files": 14
+        "python_files": 15
       },
       {
-        "bytes": 398633,
-        "files": 39,
+        "bytes": 462913,
+        "files": 41,
         "id": "factory_source",
         "paths": [
           "factory/src"
         ],
         "present": true,
-        "python_files": 39
+        "python_files": 41
       },
       {
         "bytes": 312319,
@@ -94,17 +94,17 @@
         "python_files": 0
       },
       {
-        "bytes": 1886329,
-        "files": 516,
+        "bytes": 1897737,
+        "files": 517,
         "id": "root_tests",
         "paths": [
           "tests"
         ],
         "present": true,
-        "python_files": 248
+        "python_files": 249
       },
       {
-        "bytes": 427294,
+        "bytes": 434204,
         "files": 25,
         "id": "contracts",
         "paths": [
@@ -136,8 +136,8 @@
         "python_files": 2
       },
       {
-        "bytes": 191919,
-        "files": 76,
+        "bytes": 194664,
+        "files": 81,
         "id": "wiki",
         "paths": [
           "wiki"
@@ -146,8 +146,8 @@
         "python_files": 0
       },
       {
-        "bytes": 1503261,
-        "files": 84,
+        "bytes": 2162279,
+        "files": 117,
         "id": "docs",
         "paths": [
           "docs"
@@ -166,7 +166,7 @@
         "python_files": 0
       },
       {
-        "bytes": 129897,
+        "bytes": 130080,
         "files": 5,
         "id": "architecture",
         "paths": [
@@ -176,7 +176,7 @@
         "python_files": 0
       },
       {
-        "bytes": 25722,
+        "bytes": 28545,
         "files": 4,
         "id": "platform_config",
         "paths": [
@@ -195,7 +195,7 @@
       "factory/src"
     ],
     "stdlib_dependency_count": 47,
-    "total_lines": 100399,
+    "total_lines": 102421,
     "unresolved_internal_import_count": 0,
     "violation_count": 0
   },
@@ -205,7 +205,7 @@
     "Refresh this baseline only when deliberately accepting/reducing debt or changing the enforcement policy digest.",
     "check PASS means no new violation keys beyond this baseline; it is not an architecture compliance score."
   ],
-  "policy_digest_sha256": "fc108e301e6ce67dc9d90793baaad553637fb916bf77a8367b31fef948feb1ec",
+  "policy_digest_sha256": "ae21d4e373670f3c4649cc67de6aa8c3931c27fdea5c96c7ab5437067f5ee51d",
   "policy_path": "architecture/module-boundaries.json",
   "policy_schema": "alphadev.module-architecture-policy/v1",
   "schema": "alphadev.module-architecture-baseline/v1",

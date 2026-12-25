@@ -1354,6 +1354,121 @@
     return extras;
   }
 
+  function formatResourceBytes(value) {
+    if (typeof value !== "number" || !isFinite(value) || value < 0) { return "UNKNOWN"; }
+    if (value >= 1073741824) { return (value / 1073741824).toFixed(1) + " GiB"; }
+    if (value >= 1048576) { return (value / 1048576).toFixed(0) + " MiB"; }
+    return String(value) + " B";
+  }
+
+  function renderExecutionNodesBlock(exec, opts) {
+    var options = opts || {};
+    var nodes = Array.isArray(exec.nodes) ? exec.nodes : [];
+    var activeRuns = Array.isArray(exec.active_runs) ? exec.active_runs : [];
+    var recentRuns = Array.isArray(exec.recent_runs) ? exec.recent_runs : [];
+    var qual = exec.qualification || {};
+    var nodeTable = dataTable([
+      { label: "Node", render: function (row) {
+          return el("span", { class: "cell-stack" }, [
+            el("span", { text: row.node_label || row.node_id || "UNKNOWN" }),
+            el("span", { class: "small muted", text: (row.node_id || "UNKNOWN") + " · " + (row.placement || "UNKNOWN") })
+          ]);
+        } },
+      { label: "Availability", render: function (row) { return statusCell(row.availability || "UNKNOWN"); } },
+      { label: "SSH", render: function (row) {
+          if (row.ssh_reachable === true) { return badge("PASS"); }
+          if (row.ssh_reachable === false) { return badge("UNREACHABLE"); }
+          return badge("N/A");
+        } },
+      { label: "Worker", render: function (row) {
+          if (row.worker_ready === true) { return badge("READY"); }
+          if (row.worker_ready === false) { return badge("NOT_RUN"); }
+          return badge("UNKNOWN");
+        } },
+      { label: "Capacity / resources", render: function (row) {
+          var res = row.resources || {};
+          var capacity = res.capacity_status || "UNKNOWN";
+          if (capacity === "NOT_MEASURED") { return el("span", { class: "small muted", text: "NOT_MEASURED" }); }
+          var parts = [];
+          parts.push(res.cpu_cores === null || res.cpu_cores === undefined ? "CPU UNKNOWN" : res.cpu_cores + " cores");
+          parts.push(res.memory_bytes === null || res.memory_bytes === undefined ? "RAM UNKNOWN" : formatResourceBytes(res.memory_bytes) + " RAM");
+          parts.push(res.storage_available_bytes === null || res.storage_available_bytes === undefined ? "storage UNKNOWN" : formatResourceBytes(res.storage_available_bytes) + " free");
+          if (res.memory_available_bytes !== null && res.memory_available_bytes !== undefined) { parts.push(formatResourceBytes(res.memory_available_bytes) + " avail"); }
+          if (res.load1 !== null && res.load1 !== undefined) { parts.push("load1 " + res.load1); }
+          return el("span", { class: "small", text: parts.join(" · ") });
+        } },
+      { label: "Heartbeat", className: "nowrap", render: function (row) {
+          return el("span", { class: "cell-stack" }, [
+            el("span", { class: "small", text: row.last_heartbeat_at || "UNKNOWN" }),
+            el("span", { class: "small muted", text: "auth: codex " + ((row.auth && row.auth.codex) || "UNKNOWN") + " · opencode " + ((row.auth && row.auth.opencode) || "UNKNOWN") })
+          ]);
+        } },
+      { label: "Active runs", className: "numeric", render: function (row) { return String(row.active_run_count === null || row.active_run_count === undefined ? "UNKNOWN" : row.active_run_count); } }
+    ], nodes, { caption: "Execution nodes", emptyLabel: "No execution-node rows supplied.", state: exec.state || "UNKNOWN" });
+
+    function runTable(rows, caption, emptyLabel) {
+      return dataTable([
+        { label: "Run / Task", render: function (row) {
+            return el("span", { class: "cell-stack" }, [
+              el("code", { text: row.run_id || "UNKNOWN" }),
+              el("span", { class: "small muted", text: row.task_id || "UNKNOWN" })
+            ]);
+          } },
+        { label: "Node / Agent / Role", render: function (row) {
+            return el("span", { class: "small", text: (row.node_id || "UNKNOWN") + " · agent=" + (row.agent_id || "UNKNOWN") + " · role=" + (row.role_id || "UNKNOWN") });
+          } },
+        { label: "Session / Parent", render: function (row) {
+            return el("span", { class: "small", text: (row.session_id || "UNKNOWN") + " · parent=" + (row.parent_task_id || "UNKNOWN") });
+          } },
+        { label: "Source SHA", className: "nowrap", render: function (row) { return el("code", { text: String(row.source_sha || "UNKNOWN").slice(0, 12) }); } },
+        { label: "Status", render: function (row) { return statusCell(row.status || "UNKNOWN"); } },
+        { label: "Branch / Worktree", render: function (row) {
+            return el("span", { class: "cell-stack" }, [
+              el("span", { class: "small", text: row.branch || "UNKNOWN" }),
+              el("span", { class: "small muted", text: row.worktree || "UNKNOWN" })
+            ]);
+          } },
+        { label: "Elapsed", className: "numeric", render: function (row) {
+            return typeof row.elapsed_seconds === "number" ? row.elapsed_seconds.toFixed(1) + " s" : "UNKNOWN";
+          } },
+        { label: "Heartbeat / Finished", className: "nowrap", render: function (row) {
+            return el("span", { class: "small", text: (row.heartbeat_at || "UNKNOWN") + (row.finished_at ? " · finished " + row.finished_at : "") });
+          } },
+        { label: "Commit / Log", render: function (row) {
+            return el("span", { class: "cell-stack" }, [
+              el("code", { class: "small", text: String(row.commit_sha || "—") }),
+              el("span", { class: "small muted", text: row.log_path || "log UNKNOWN" })
+            ]);
+          } }
+      ], rows, { caption: caption, emptyLabel: emptyLabel, state: exec.state || "UNKNOWN" });
+    }
+
+    var qualRows = Object.keys(qual).map(function (key) { return { key: key, value: qual[key] }; });
+    return section(options.title || "Execution nodes", {
+      state: exec.state,
+      count: nodes.length + " node(s) · " + activeRuns.length + " active run(s) · " + recentRuns.length + " recent run(s)",
+      subtitle: "Observed through the authorized execution-node adapter. SSH reachability, worker readiness and machine availability are separate fields; active runs come from recorded run state, not tmux inference.",
+      notes: exec.notes
+    }, [
+      nodeTable,
+      el("div", { class: "subsection" }, [
+        el("div", { class: "subsection-title" }, [el("span", { text: "Active runs" }), el("span", { class: "section-count", text: activeRuns.length + " row(s)" })]),
+        runTable(activeRuns, "Active execution-node runs", "No active runs reported by the node snapshot.")
+      ]),
+      el("div", { class: "subsection" }, [
+        el("div", { class: "subsection-title" }, [el("span", { text: "Recent runs" }), el("span", { class: "section-count", text: recentRuns.length + " row(s)" })]),
+        runTable(recentRuns, "Recent execution-node runs", "No recent run rows in the supplied snapshot.")
+      ]),
+      qualRows.length ? el("div", { class: "subsection" }, [
+        el("div", { class: "subsection-title" }, [el("span", { text: "Node qualification flags" })]),
+        dataTable([
+          { label: "Flag", render: function (row) { return el("code", { text: row.key }); } },
+          { label: "Value", render: function (row) { return statusCell(typeof row.value === "boolean" ? (row.value ? "PASS" : "BLOCKED") : String(row.value)); } }
+        ], qualRows, { caption: "Node qualification flags", emptyLabel: "No qualification flags.", state: exec.state || "UNKNOWN" })
+      ]) : null
+    ]);
+  }
+
   function renderOverview(vm) {
     var ov = vm.overview || {};
     var governance = ov.governance || {};
@@ -1553,6 +1668,9 @@
       notes: blockers.notes
     }, blockerTable));
 
+    if (vm.execution_nodes) {
+      frag.appendChild(renderExecutionNodesBlock(vm.execution_nodes, { title: "Execution nodes (Overview)" }));
+    }
     frag.appendChild(renderCoverageBlock(ov.coverage_summary, { title: "Coverage summary" }));
     if (Array.isArray(ov.notes) && ov.notes.length > 0) {
       frag.appendChild(el("div", { class: "card" }, notesList(ov.notes)));
@@ -1986,6 +2104,9 @@
         { label: "Status", render: function (row) { return statusCell(row.status || "DECLARED"); } },
         { label: "", render: function (row) { return inspectButton(row, "Role " + (row.role_id || row.id), renderRoleDetail); } }
       ], roleRows, { caption: "Declared ownership roles", emptyLabel: "No role rows supplied.", state: "PARTIAL" })));
+    }
+    if (vm.execution_nodes) {
+      frag.appendChild(renderExecutionNodesBlock(vm.execution_nodes, { title: "Execution nodes" }));
     }
     return frag;
   }

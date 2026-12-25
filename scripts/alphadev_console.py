@@ -5782,6 +5782,130 @@ def _build_services(ctx: _Ctx) -> dict[str, Any]:
     }
 
 
+def _execution_run_row(run: dict[str, Any], node_id: str) -> dict[str, Any]:
+    elapsed = run.get("elapsed_seconds")
+    return {
+        "run_id": str(run.get("run_id") or "UNKNOWN")[:80],
+        "task_id": str(run.get("task_id") or "UNKNOWN")[:80],
+        "node_id": str(run.get("node_id") or node_id or "UNKNOWN")[:64],
+        "agent_id": str(run.get("agent_id") or "UNKNOWN")[:80],
+        "role_id": str(run.get("role_id") or "UNKNOWN")[:80],
+        "parent_task_id": str(run.get("parent_task_id") or "UNKNOWN")[:80],
+        "session_id": str(run.get("session_id") or "UNKNOWN")[:200],
+        "source_sha": str(run.get("source_sha") or "UNKNOWN")[:80],
+        "status": str(run.get("status") or "UNKNOWN")[:40],
+        "branch": str(run.get("branch") or "UNKNOWN")[:160],
+        "worktree": str(run.get("worktree") or "UNKNOWN")[:500],
+        "heartbeat_at": _normalize_ts(run.get("heartbeat_at")),
+        "elapsed_seconds": elapsed if isinstance(elapsed, (int, float)) and not isinstance(elapsed, bool) else None,
+        "commit_sha": str(run.get("commit_sha") or "UNKNOWN")[:80],
+        "log_path": str(run.get("log_path") or "UNKNOWN")[:500],
+        "runner": str(run.get("runner") or "UNKNOWN")[:40],
+        "exit_code": run.get("exit_code") if isinstance(run.get("exit_code"), int) and not isinstance(run.get("exit_code"), bool) else None,
+        "error": str(run.get("error") or "")[:400],
+        "queued_at": _normalize_ts(run.get("queued_at")),
+        "started_at": _normalize_ts(run.get("started_at")),
+        "finished_at": _normalize_ts(run.get("finished_at")),
+        "delegation_depth": run.get("delegation_depth") if isinstance(run.get("delegation_depth"), int) and not isinstance(run.get("delegation_depth"), bool) else None,
+    }
+
+
+def _build_execution_nodes(ctx: _Ctx) -> dict[str, Any] | None:
+    doc = getattr(ctx, "execution_nodes_doc", None)
+    if doc is None:
+        return None
+    observed = _normalize_ts(doc.get("observed_at")) if isinstance(doc, dict) else None
+    freshness = _compute_freshness(observed, ctx.as_of, ctx.max_age_seconds)
+    source_sha = doc.get("source_sha") if isinstance(doc, dict) else None
+    source_sha = source_sha if isinstance(source_sha, str) and _SHA40_RE.match(source_sha) else "UNKNOWN"
+    path = getattr(ctx, "execution_nodes_path", None)
+    digest = getattr(ctx, "execution_nodes_digest", None)
+    digest = digest if isinstance(digest, str) and _SHA256_RE.match(digest) else None
+    valid = isinstance(doc, dict) and doc.get("schema") == "alphadev.execution-nodes/1"
+    notes: list[str] = []
+    nodes_out: list[dict[str, Any]] = []
+    runs_out: list[dict[str, Any]] = []
+    if valid:
+        for raw in doc.get("nodes") or []:
+            if not isinstance(raw, dict):
+                continue
+            resources = raw.get("resources") if isinstance(raw.get("resources"), dict) else {}
+            auth = raw.get("auth") if isinstance(raw.get("auth"), dict) else {}
+            node = {
+                "node_id": str(raw.get("node_id") or "UNKNOWN")[:64],
+                "node_label": str(raw.get("node_label") or raw.get("node_id") or "UNKNOWN")[:120],
+                "placement": str(raw.get("placement") or "UNKNOWN")[:40],
+                "availability": str(raw.get("availability") or "UNKNOWN")[:40],
+                "ssh_reachable": raw.get("ssh_reachable") if isinstance(raw.get("ssh_reachable"), bool) else None,
+                "worker_ready": raw.get("worker_ready") if isinstance(raw.get("worker_ready"), bool) else None,
+                "direct_executor_ready": bool(raw.get("direct_executor_ready")),
+                "resources": {
+                    "architecture": str(resources.get("architecture") or "UNKNOWN")[:40],
+                    "cpu_cores": resources.get("cpu_cores") if isinstance(resources.get("cpu_cores"), int) and not isinstance(resources.get("cpu_cores"), bool) else None,
+                    "memory_bytes": resources.get("memory_bytes") if isinstance(resources.get("memory_bytes"), int) and not isinstance(resources.get("memory_bytes"), bool) else None,
+                    "memory_available_bytes": resources.get("memory_available_bytes") if isinstance(resources.get("memory_available_bytes"), int) and not isinstance(resources.get("memory_available_bytes"), bool) else None,
+                    "storage_available_bytes": resources.get("storage_available_bytes") if isinstance(resources.get("storage_available_bytes"), int) and not isinstance(resources.get("storage_available_bytes"), bool) else None,
+                    "load1": resources.get("load1") if isinstance(resources.get("load1"), (int, float)) and not isinstance(resources.get("load1"), bool) else None,
+                    "capacity_status": str(resources.get("capacity_status") or "UNKNOWN")[:40],
+                },
+                "last_heartbeat_at": _normalize_ts(raw.get("last_heartbeat_at")),
+                "auth": {
+                    "codex": str((auth.get("codex") or {}).get("status") or "UNKNOWN")[:40] if isinstance(auth.get("codex"), dict) else "UNKNOWN",
+                    "opencode": str((auth.get("opencode") or {}).get("status") or "UNKNOWN")[:40] if isinstance(auth.get("opencode"), dict) else "UNKNOWN",
+                },
+                "active_run_count": len([r for r in (raw.get("active_runs") or []) if isinstance(r, dict)]),
+                "recent_run_count": len([r for r in (raw.get("recent_runs") or []) if isinstance(r, dict)]),
+                "notes": [str(n)[:400] for n in (raw.get("notes") or []) if isinstance(n, str)][:8],
+            }
+            nodes_out.append(node)
+            for run in list(raw.get("active_runs") or []):
+                if not isinstance(run, dict):
+                    continue
+                item = _execution_run_row(run, node["node_id"])
+                runs_out.append(item)
+        recent_runs = []
+        for raw in doc.get("nodes") or []:
+            if not isinstance(raw, dict):
+                continue
+            for run in list(raw.get("recent_runs") or []):
+                if isinstance(run, dict):
+                    recent_runs.append(_execution_run_row(run, str(raw.get("node_id") or "UNKNOWN")))
+        recent_runs.sort(key=lambda r: str(r.get("finished_at") or r.get("heartbeat_at") or ""), reverse=True)
+        recent_runs = recent_runs[:40]
+    else:
+        recent_runs = []
+    state = "INVALID" if not valid else ("UNKNOWN" if observed is None else "PARTIAL" if not nodes_out else ("OK" if freshness.get("status") == "CURRENT" else freshness.get("status", "UNKNOWN")))
+    if freshness.get("status") == "STALE" and state == "OK":
+        state = "STALE"
+    qualification = doc.get("qualification") if isinstance(doc, dict) and isinstance(doc.get("qualification"), dict) else {}
+    notes.append("Execution nodes are observed through the authorized node adapter; SSH reachability, worker readiness and machine availability are separate fields.")
+    notes.append("Active runs come from node run-state records, not inferred from tmux sessions alone; UNKNOWN is not zero.")
+    notes.append("Local capacity is not inferred from host hardware; capacity_status records NOT_MEASURED where applicable.")
+    prov = _provenance(
+        source_ids=[f"local-collect:execution-nodes:{path}"] if path else ["local-collect:execution-nodes"],
+        source_paths=[path] if isinstance(path, str) and path else [],
+        evidence_refs=[path] if isinstance(path, str) and path else [],
+        source_shas=[source_sha, ctx.candidate_sha or "UNKNOWN"],
+        candidate_shas=[ctx.candidate_sha or "UNKNOWN"],
+        observed_at=observed,
+        freshness=freshness,
+        content_digests=[digest] if digest else [],
+        candidate_match=True if source_sha == ctx.candidate_sha and source_sha != "UNKNOWN" else None,
+    )
+    refs = [{"kind": "source_file", "ref": path or "execution-nodes.json", "label": "Execution nodes snapshot", "status": "PRESENT" if valid else "INVALID"}]
+    return {
+        "state": state,
+        "observed_at": observed,
+        "nodes": nodes_out,
+        "active_runs": runs_out[:200],
+        "recent_runs": recent_runs,
+        "qualification": {k: (v if isinstance(v, (bool, str, int, float)) or v is None else str(v)) for k, v in qualification.items()},
+        "provenance": prov,
+        "drilldown": _drilldown(f"Execution-node snapshot: {len(nodes_out)} node(s), {len(runs_out)} active run(s)", refs),
+        "notes": notes,
+    }
+
+
 def _assemble_view_model(
     *,
     telemetry_src: InputSource,
@@ -5793,6 +5917,9 @@ def _assemble_view_model(
     dataset_label: str | None,
     candidate_sha: str | None = None,
     local: dict[str, Any] | None = None,
+    execution_nodes_doc: dict[str, Any] | None = None,
+    execution_nodes_path: str | None = None,
+    execution_nodes_digest: str | None = None,
 ) -> dict[str, Any]:
     explicit_as_of = _normalize_ts(as_of)
     observed_candidates: list[str] = []
@@ -5825,6 +5952,9 @@ def _assemble_view_model(
         candidate_sha=_resolve_candidate_sha(telemetry_src, candidate_sha),
         local=local,
     )
+    ctx.execution_nodes_doc = execution_nodes_doc if isinstance(execution_nodes_doc, dict) else None
+    ctx.execution_nodes_path = execution_nodes_path if isinstance(execution_nodes_path, str) else None
+    ctx.execution_nodes_digest = execution_nodes_digest if isinstance(execution_nodes_digest, str) else None
     for src in ctx.all_sources:
         _finalize_source_freshness(ctx, src)
     # Blocks.
@@ -5838,6 +5968,7 @@ def _assemble_view_model(
     agents = _build_agents(ctx)
     models = _build_models(ctx, quality)
     services = _build_services(ctx)
+    execution_nodes = _build_execution_nodes(ctx)
     filters = _build_filters(ctx)
     # Navigation states.
     navigation = [
@@ -5885,6 +6016,8 @@ def _assemble_view_model(
         "services": services,
         "notes": _build_notes(ctx, quality["state"]),
     }
+    if execution_nodes is not None:
+        view_model["execution_nodes"] = execution_nodes
     _demote_stale_measurements(view_model)
     return view_model
 
@@ -5900,6 +6033,7 @@ def build_view_model(
     dataset_label: str | None = None,
     candidate_sha: str | None = None,
     local: dict[str, Any] | None = None,
+    execution_nodes_path: str | Path | None = None,
 ) -> dict[str, Any]:
     telemetry_src = _load_input("governance_telemetry", telemetry_path)
     analytics_src = _load_input("analytics_snapshot", analytics_path)
@@ -5909,6 +6043,17 @@ def build_view_model(
     quality_srcs = [_load_input("quality_receipt", p) for p in _collect_paths(quality_receipt_paths)]
     if not quality_srcs:
         quality_srcs = [_load_input("quality_receipt", None)]
+    exec_doc = None
+    exec_digest = None
+    exec_path_str = None
+    if execution_nodes_path:
+        exec_path = Path(execution_nodes_path).expanduser()
+        exec_path_str = str(exec_path)
+        if exec_path.is_file():
+            data, digest, err = _read_json_bounded(exec_path)
+            if err is None and isinstance(data, dict):
+                exec_doc = data
+                exec_digest = digest
     return _assemble_view_model(
         telemetry_src=telemetry_src,
         analytics_src=analytics_src,
@@ -5919,6 +6064,9 @@ def build_view_model(
         dataset_label=dataset_label,
         candidate_sha=candidate_sha,
         local=local,
+        execution_nodes_doc=exec_doc,
+        execution_nodes_path=exec_path_str,
+        execution_nodes_digest=exec_digest,
     )
 
 
@@ -7068,6 +7216,24 @@ def _collect_local_view_model(args: argparse.Namespace) -> dict[str, Any]:
     if not repo_root.is_dir():
         raise ValueError(f"--repo-root is not a directory: {repo_root}")
     repo_root = repo_root.resolve()
+    notes: list[str] = []
+    exec_nodes_doc = None
+    exec_nodes_path = None
+    exec_nodes_digest = None
+    explicit_exec = getattr(args, "execution_nodes", None)
+    candidate_exec = Path(explicit_exec).expanduser() if explicit_exec else (
+        repo_root / "docs/operations/evidence/imac-execution-node-de-20261225/execution-nodes.json"
+    )
+    if candidate_exec.is_file():
+        data, digest, err = _read_json_bounded(candidate_exec)
+        if err is None and isinstance(data, dict):
+            exec_nodes_doc = data
+            exec_nodes_path = str(candidate_exec)
+            exec_nodes_digest = digest
+        else:
+            notes.append(f"Execution-nodes artifact {candidate_exec.name}: {err or 'invalid JSON'}")
+    elif explicit_exec:
+        notes.append(f"Execution-nodes path not found: {candidate_exec}")
     max_age = args.max_age_seconds if args.max_age_seconds is not None else DEFAULT_MAX_AGE_SECONDS
     if max_age < 0:
         raise ValueError("--max-age-seconds must be >= 0")
@@ -7075,7 +7241,6 @@ def _collect_local_view_model(args: argparse.Namespace) -> dict[str, Any]:
     if getattr(args, "as_of", None) and explicit_as_of is None:
         raise ValueError("--as-of must be a UTC timestamp (YYYY-MM-DDTHH:MM:SSZ)")
 
-    notes: list[str] = []
     git = _collect_git_snapshot(repo_root)
     artifacts = _discover_local_artifacts(repo_root, args, notes)
     evidence_index = artifacts["evidence_index"]
@@ -8735,6 +8900,9 @@ def _collect_local_view_model(args: argparse.Namespace) -> dict[str, Any]:
         dataset_label=dataset_label,
         candidate_sha=candidate_sha,
         local=local,
+        execution_nodes_doc=exec_nodes_doc,
+        execution_nodes_path=exec_nodes_path,
+        execution_nodes_digest=exec_nodes_digest,
     )
 
 
@@ -8754,6 +8922,7 @@ def _build_parser() -> argparse.ArgumentParser:
     render.add_argument("--as-of", default=None, metavar="ISO", help="reference UTC timestamp for freshness (default: telemetry as_of or latest observed_at)")
     render.add_argument("--max-age-seconds", type=int, default=None, metavar="N", help="freshness max age seconds (default: telemetry filters or 86400)")
     render.add_argument("--dataset-label", default=None, metavar="TEXT", help="explicit label for the rendered dataset (e.g. SYNTHETIC FIXTURE)")
+    render.add_argument("--execution-nodes", default=None, metavar="PATH", help="optional execution-node monitoring snapshot JSON (alphadev.execution-nodes/1)")
     render.add_argument("--output", default=None, metavar="PATH", help="write deterministic JSON atomically to PATH (default: stdout)")
 
     serve = sub.add_parser("serve", help="serve console/ static assets and /api/view-model on loopback only")
@@ -8776,6 +8945,7 @@ def _build_parser() -> argparse.ArgumentParser:
     collect.add_argument("--as-of", default=None, metavar="ISO", help="reference UTC timestamp for freshness (default: deterministic latest of HEAD commit time and discovered artifact timestamps)")
     collect.add_argument("--max-age-seconds", type=int, default=None, metavar="N", help="freshness max age seconds (default 86400)")
     collect.add_argument("--dataset-label", default=None, metavar="TEXT", help="explicit label for the rendered dataset")
+    collect.add_argument("--execution-nodes", default=None, metavar="PATH", help="explicit execution-node monitoring snapshot JSON override")
     collect.add_argument("--no-evidence-index", action="store_true", help="do not read docs/operations/EVIDENCE_INDEX.json or discover artifacts from it")
     collect.add_argument("--no-validators", action="store_true", help="do not run local read-only architecture/SOLID/canon/SQL validator subprocesses")
     collect.add_argument("--output", default=None, metavar="PATH", help="write deterministic JSON atomically to PATH (must be outside repo root; default: stdout)")
@@ -8823,6 +8993,7 @@ def main(argv: list[str] | None = None) -> int:
                 as_of=args.as_of,
                 max_age_seconds=args.max_age_seconds,
                 dataset_label=args.dataset_label,
+                execution_nodes_path=getattr(args, "execution_nodes", None),
             )
         except Exception as exc:  # pragma: no cover - defensive CLI boundary
             sys.stderr.write(f"error: {_sanitize(exc, 300)}\n")

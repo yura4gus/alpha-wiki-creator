@@ -45,6 +45,7 @@
     "agents": { "$ref": "#/$defs/agents_block" },
     "models": { "$ref": "#/$defs/models_block" },
     "services": { "$ref": "#/$defs/services_block" },
+    "execution_nodes": { "$ref": "#/$defs/execution_nodes_block" },
     "notes": {
       "type": "array",
       "items": { "type": "string" }
@@ -610,6 +611,307 @@
         "provenance": { "$ref": "#/$defs/provenance" },
         "drilldown": { "$ref": "#/$defs/drilldown" },
         "notes": { "type": "array", "items": { "type": "string" } }
+      }
+    },
+    "execution_node_resources": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "architecture",
+        "cpu_cores",
+        "memory_bytes",
+        "memory_available_bytes",
+        "storage_available_bytes",
+        "load1",
+        "capacity_status"
+      ],
+      "properties": {
+        "architecture": {
+          "type": "string",
+          "maxLength": 60
+        },
+        "cpu_cores": {
+          "$ref": "#/$defs/int_or_null"
+        },
+        "memory_bytes": {
+          "$ref": "#/$defs/int_or_null"
+        },
+        "memory_available_bytes": {
+          "$ref": "#/$defs/int_or_null"
+        },
+        "storage_available_bytes": {
+          "$ref": "#/$defs/int_or_null"
+        },
+        "load1": {
+          "type": [
+            "number",
+            "null"
+          ]
+        },
+        "capacity_status": {
+          "type": "string",
+          "maxLength": 60
+        }
+      }
+    },
+    "execution_node_row": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "node_id",
+        "node_label",
+        "placement",
+        "availability",
+        "ssh_reachable",
+        "worker_ready",
+        "direct_executor_ready",
+        "resources",
+        "last_heartbeat_at",
+        "auth",
+        "active_run_count",
+        "recent_run_count",
+        "notes"
+      ],
+      "properties": {
+        "node_id": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 64
+        },
+        "node_label": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 120
+        },
+        "placement": {
+          "type": "string",
+          "maxLength": 40
+        },
+        "availability": {
+          "type": "string",
+          "maxLength": 40
+        },
+        "ssh_reachable": {
+          "$ref": "#/$defs/bool_or_null"
+        },
+        "worker_ready": {
+          "$ref": "#/$defs/bool_or_null"
+        },
+        "direct_executor_ready": {
+          "type": "boolean"
+        },
+        "resources": {
+          "$ref": "#/$defs/execution_node_resources"
+        },
+        "last_heartbeat_at": {
+          "$ref": "#/$defs/timestamp_or_null"
+        },
+        "auth": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "codex",
+            "opencode"
+          ],
+          "properties": {
+            "codex": {
+              "type": "string",
+              "maxLength": 60
+            },
+            "opencode": {
+              "type": "string",
+              "maxLength": 60
+            }
+          }
+        },
+        "active_run_count": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "recent_run_count": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "notes": {
+          "type": "array",
+          "items": {
+            "type": "string"
+          }
+        }
+      }
+    },
+    "execution_run_row": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "run_id",
+        "task_id",
+        "node_id",
+        "agent_id",
+        "role_id",
+        "parent_task_id",
+        "session_id",
+        "source_sha",
+        "status",
+        "branch",
+        "worktree",
+        "heartbeat_at",
+        "elapsed_seconds",
+        "commit_sha",
+        "log_path",
+        "runner",
+        "exit_code",
+        "error",
+        "queued_at",
+        "started_at",
+        "finished_at",
+        "delegation_depth"
+      ],
+      "properties": {
+        "run_id": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 80
+        },
+        "task_id": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 80
+        },
+        "node_id": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 64
+        },
+        "agent_id": {
+          "type": "string",
+          "maxLength": 80
+        },
+        "role_id": {
+          "type": "string",
+          "maxLength": 80
+        },
+        "parent_task_id": {
+          "type": "string",
+          "maxLength": 80
+        },
+        "session_id": {
+          "type": "string",
+          "maxLength": 200
+        },
+        "source_sha": {
+          "type": "string",
+          "maxLength": 80
+        },
+        "status": {
+          "type": "string",
+          "maxLength": 40
+        },
+        "branch": {
+          "type": "string",
+          "maxLength": 160
+        },
+        "worktree": {
+          "type": "string",
+          "maxLength": 500
+        },
+        "heartbeat_at": {
+          "$ref": "#/$defs/timestamp_or_null"
+        },
+        "elapsed_seconds": {
+          "type": [
+            "number",
+            "null"
+          ]
+        },
+        "commit_sha": {
+          "type": "string",
+          "maxLength": 80
+        },
+        "log_path": {
+          "type": "string",
+          "maxLength": 500
+        },
+        "runner": {
+          "type": "string",
+          "maxLength": 40
+        },
+        "exit_code": {
+          "$ref": "#/$defs/int_or_null"
+        },
+        "error": {
+          "type": "string",
+          "maxLength": 400
+        },
+        "queued_at": {
+          "$ref": "#/$defs/timestamp_or_null"
+        },
+        "started_at": {
+          "$ref": "#/$defs/timestamp_or_null"
+        },
+        "finished_at": {
+          "$ref": "#/$defs/timestamp_or_null"
+        },
+        "delegation_depth": {
+          "$ref": "#/$defs/int_or_null"
+        }
+      }
+    },
+    "execution_nodes_block": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "state",
+        "observed_at",
+        "nodes",
+        "active_runs",
+        "recent_runs",
+        "qualification",
+        "provenance",
+        "drilldown",
+        "notes"
+      ],
+      "properties": {
+        "state": {
+          "$ref": "#/$defs/screen_state"
+        },
+        "observed_at": {
+          "$ref": "#/$defs/timestamp_or_null"
+        },
+        "nodes": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/execution_node_row"
+          }
+        },
+        "active_runs": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/execution_run_row"
+          }
+        },
+        "recent_runs": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/execution_run_row"
+          }
+        },
+        "qualification": {
+          "type": "object",
+          "additionalProperties": true
+        },
+        "provenance": {
+          "$ref": "#/$defs/provenance"
+        },
+        "drilldown": {
+          "$ref": "#/$defs/drilldown"
+        },
+        "notes": {
+          "type": "array",
+          "items": {
+            "type": "string"
+          }
+        }
       }
     },
     "models_block": {

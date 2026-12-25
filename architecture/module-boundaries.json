@@ -3,7 +3,7 @@
   "policy_id": "alphadev-modular-v5",
   "version": 1,
   "status": "PROPOSED_TARGET_WITH_ZERO_DEBT_BASELINE",
-  "created_for": "AD-01-MODULAR V5 — Bounded Contexts & Repository Decomposition",
+  "created_for": "AD-01-MODULAR V5 \u2014 Bounded Contexts & Repository Decomposition",
   "base_commit": "dbbcb71822effe3149379c2e00f9b9238343a04a",
   "decision_reference": "docs/architecture/AD-01-MODULAR.md#adr-ad-01-modular-001",
   "physical_repository_split_performed": false,
@@ -230,7 +230,8 @@
         "tools.project_standard",
         "tools.repo_extraction",
         "tools.platform_assemble",
-        "tools.release_policy"
+        "tools.release_policy",
+        "scripts.alphadev_imac"
       ],
       "owned_paths": [
         "pyproject.toml",
@@ -241,7 +242,8 @@
         "scripts/bootstrap_cli.py",
         "scripts/interview.py",
         "tools/release_smoke.py",
-        "tools/_env.py"
+        "tools/_env.py",
+        "scripts/alphadev_imac.py"
       ],
       "allowed_dependencies": [
         "platform_composition",
@@ -260,7 +262,8 @@
         "scripts.bootstrap.bootstrap",
         "scripts.bootstrap_cli CLI",
         "scripts.interview.InterviewConfig",
-        "tools.release_smoke CLI"
+        "tools.release_smoke CLI",
+        "scripts.alphadev_imac CLI"
       ],
       "notes": "Composition layer may compose other contexts. tools._env is currently unreferenced by any scanned module. No unified AlphaDev platform service/CLI exists yet."
     },
@@ -298,7 +301,7 @@
       "status": "not_present_deferred",
       "responsibilities": [
         "Proposed shared identity, exact-SHA, evidence, and lineage primitives only if duplication is proven",
-        "Project → Task → Agent Run → Session → Model → Commit → MR/CI → Acceptance/Evidence identity helpers"
+        "Project \u2192 Task \u2192 Agent Run \u2192 Session \u2192 Model \u2192 Commit \u2192 MR/CI \u2192 Acceptance/Evidence identity helpers"
       ],
       "owned_module_patterns": [
         "tools.qualification_common"
@@ -376,7 +379,7 @@
         "tools.module_architecture {inventory,check,baseline} CLI and importable API",
         "AgentOps markdown entities/backlog/handoff/orchestrate CLIs"
       ],
-      "notes": "V6-A02 removed all governance → Alpha-Wiki imports and the document_maintenance ↔ document_worker cycle via shared document primitives/validation in this context; baseline is zero-debt. AgentOps is kept here provisionally; context_continuity is the alternate owner after AD-04/05 clarification."
+      "notes": "V6-A02 removed all governance \u2192 Alpha-Wiki imports and the document_maintenance \u2194 document_worker cycle via shared document primitives/validation in this context; baseline is zero-debt. AgentOps is kept here provisionally; context_continuity is the alternate owner after AD-04/05 clarification."
     },
     {
       "id": "agent_factory",
@@ -540,7 +543,7 @@
       "status": "local_release_audits_and_offline_harness_adapter",
       "responsibilities": [
         "Release readiness checks/audits for Alpha-Wiki and optional AgentOps state",
-        "Harness² offline evidence replay adapter and future independent verification/quality receipts",
+        "Harness\u00b2 offline evidence replay adapter and future independent verification/quality receipts",
         "Future longitudinal benchmark, quality gate evidence and model-performance quality attribution"
       ],
       "owned_module_patterns": [
@@ -572,7 +575,7 @@
         "scripts.harness2_alpha_wiki CLI (requires optional harness2 package)",
         "contracts/engineering-quality.schema.json (consumed; zero receipts exist)"
       ],
-      "notes": "Partial: deterministic local checks and an offline replay script exist; Harness² is an optional external dependency, live auth/runtime was BLOCKED per prior audit, and no quality receipts exist under docs/operations/quality."
+      "notes": "Partial: deterministic local checks and an offline replay script exist; Harness\u00b2 is an optional external dependency, live auth/runtime was BLOCKED per prior audit, and no quality receipts exist under docs/operations/quality."
     },
     {
       "id": "analytics",
@@ -649,7 +652,7 @@
       "status": "standalone_pilots_and_installers_with_colocated_factory_adapters",
       "responsibilities": [
         "External tool pilots/installers: OpenFlowKit architecture pilot, Codex/OpenCode runtime installers",
-        "Future extracted adapters for X-Plan, Git/GitHub, OpenFlowKit, Harness², OpenCode/Codex, Temporal, Railway, PostgreSQL",
+        "Future extracted adapters for X-Plan, Git/GitHub, OpenFlowKit, Harness\u00b2, OpenCode/Codex, Temporal, Railway, PostgreSQL",
         "Read-only boundaries; no external writes or credentials in repository code"
       ],
       "owned_module_patterns": [
@@ -861,7 +864,7 @@
       "bounded_context": "external_services_not_owned_by_monorepo",
       "target_repo": "reuse existing services via integrations/contracts",
       "runtime_status": "documented_not_reverified_here",
-      "notes": "X-Plan, Temporal Cloud, Railway, Harness², OpenFlowKit, PostgreSQL, GitLab/GitHub, OpenFlowKit/SCIP/SpannerCG remain external; prior audit records EX-02 runtime blockers and ITSPlan auth blocker. No live probe or write performed in this task."
+      "notes": "X-Plan, Temporal Cloud, Railway, Harness\u00b2, OpenFlowKit, PostgreSQL, GitLab/GitHub, OpenFlowKit/SCIP/SpannerCG remain external; prior audit records EX-02 runtime blockers and ITSPlan auth blocker. No live probe or write performed in this task."
     }
   ],
   "target_repositories": [
@@ -1022,11 +1025,11 @@
         "scripts/harness2_alpha_wiki.py",
         "contracts/engineering-quality.schema.json (consumed from contracts)"
       ],
-      "responsibility": "Release readiness checks/audits, Harness² offline verification adapter, quality receipt schema consumer, future independent verification and benchmark/quality gates.",
+      "responsibility": "Release readiness checks/audits, Harness\u00b2 offline verification adapter, quality receipt schema consumer, future independent verification and benchmark/quality gates.",
       "public_contracts": [
         "engineering-quality.schema.json consumer",
         "release_check and release_audit CLI outputs",
-        "Harness² replay script CLI (optional harness2 dependency)"
+        "Harness\u00b2 replay script CLI (optional harness2 dependency)"
       ],
       "depends_on_repos": [
         "alphadev-contracts",
@@ -1036,10 +1039,10 @@
         "alpha-wiki-creator",
         "alphadev-integrations"
       ],
-      "keep_co_located_or_extract_later_rationale": "Release checks currently read wiki/AgentOps layout directly; extract after governance/wiki contracts stabilize and quality receipts exist. Keep Harness² adapter small and contract-bound; do not create a separate verification service before quality data is real.",
+      "keep_co_located_or_extract_later_rationale": "Release checks currently read wiki/AgentOps layout directly; extract after governance/wiki contracts stabilize and quality receipts exist. Keep Harness\u00b2 adapter small and contract-bound; do not create a separate verification service before quality data is real.",
       "risks": [
         "Zero quality receipts exist today -> quality verdicts NOT_RUN",
-        "Harness² package is optional/external; live auth blocked per prior audit (EX-02/BLOCKED_AUTH)",
+        "Harness\u00b2 package is optional/external; live auth blocked per prior audit (EX-02/BLOCKED_AUTH)",
         "Release checks coupled to Alpha-Wiki repo layout and AgentOps markdown state",
         "Risk of claiming quality PASS from local checks or CI alone"
       ]
@@ -1104,7 +1107,7 @@
       "risks": [
         "Co-located integration candidates inside agent_factory depend on factory models",
         "Explicit planner port/CLI adapter contract replaces former dynamic file-path coupling",
-        "External tool drift/version pinning and uncommitted OpenFlowKit×SCIP work in other worktrees per prior audit",
+        "External tool drift/version pinning and uncommitted OpenFlowKit\u00d7SCIP work in other worktrees per prior audit",
         "No network/secrets/writes permitted in this task"
       ]
     },
@@ -1320,7 +1323,7 @@
         "alphadev-context"
       ],
       "actions": [
-        "Define quality receipt producer/consumer integration; keep Harness² external and optional",
+        "Define quality receipt producer/consumer integration; keep Harness\u00b2 external and optional",
         "Stabilize analytics snapshot contract and four-screen read model without new DB/broker/service",
         "Define integration ports before extracting co-located factory adapters",
         "Define task-bound context assembly contract (AD-04/05) before extracting context"
@@ -1543,7 +1546,7 @@
     {
       "id": "RISK-07",
       "risk": "Quality/runtime evidence remains UNKNOWN or blocked",
-      "impact": "Architecture report could be mistaken for runtime qualification; prior audit records EX-02 pollers 0, Harness² BLOCKED_AUTH, zero quality receipts.",
+      "impact": "Architecture report could be mistaken for runtime qualification; prior audit records EX-02 pollers 0, Harness\u00b2 BLOCKED_AUTH, zero quality receipts.",
       "mitigation": "Keep claims scoped; report local inventory/ratchet only; do not convert UNKNOWN/NOT_RUN into PASS or fabricate SOLID percentages.",
       "related_contexts": [
         "quality_intelligence",

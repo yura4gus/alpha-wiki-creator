@@ -83,7 +83,14 @@ def _tail(path: Path, size: int = 2000) -> str:
 
 @activity.defn
 async def pin_snapshot(spec: TaskSpec) -> str:
-    return await asyncio.to_thread(gitops.resolve_base, spec.repo, spec.base_ref)
+    base = await asyncio.to_thread(gitops.resolve_base, spec.repo, spec.base_ref)
+    if spec.source_sha is not None and base != spec.source_sha:
+        raise ApplicationError(
+            f"stale source SHA: base {spec.base_ref!r} resolves to {base}, expected {spec.source_sha}",
+            type="StaleSourceSha",
+            non_retryable=True,
+        )
+    return base
 
 
 @activity.defn

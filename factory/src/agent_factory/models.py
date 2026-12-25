@@ -2,8 +2,96 @@
 
 from __future__ import annotations
 
+import re
 from dataclasses import dataclass, field
 from typing import Optional
+
+_SHA40_RE = re.compile(r"^[0-9a-f]{40}$")
+_SAFE_ID_RE = re.compile(r"^[A-Za-z0-9][A-Za-z0-9._-]{0,63}$")
+_SAFE_NODE_RE = re.compile(r"^[A-Za-z0-9][A-Za-z0-9._-]{0,31}$")
+_SAFE_DEST_RE = re.compile(r"^[A-Za-z0-9][A-Za-z0-9._/-]{0,127}$")
+_MAX_DELEGATION_DEPTH = 3
+
+
+class DelegationContractError(ValueError):
+    """A distributed delegation field violates the bounded contract."""
+
+
+def validate_delegation_specs(specs: list["TaskSpec"]) -> None:
+    """Validate optional distributed/delegation fields without changing legacy specs.
+
+    Rules (only enforced when distributed fields are populated):
+    - exact source SHA (40-hex), target execution node, parent TaskID/RunID,
+      AgentID, RoleID, non-empty acceptance criteria, result destination and
+      owned path scope are required on delegated tasks;
+    - delegation depth is bounded to 3 and cannot exceed max_delegation_depth;
+    - delegation cycles, duplicate TaskIDs and overlapping ownership on the
+      same repo are rejected by the caller's existing batch validation.
+    """
+    by_task: dict[str, TaskSpec] = {}
+    for spec in specs:
+        distributed = bool(
+            spec.source_sha is not None
+            or spec.execution_node not in (None, "", "local")
+            or spec.parent_task_id
+            or spec.parent_run_id
+            or spec.delegation_depth
+        )
+        if spec.source_sha is not None:
+            if not isinstance(spec.source_sha, str) or not _SHA40_RE.fullmatch(spec.source_sha):
+                raise DelegationContractError(f"{spec.task_id}: source_sha must be 40-hex")
+        if not isinstance(spec.execution_node, str) or not _SAFE_NODE_RE.fullmatch(spec.execution_node):
+            raise DelegationContractError(f"{spec.task_id}: invalid execution_node")
+        if type(spec.delegation_depth) is not int or type(spec.max_delegation_depth) is not int:
+            raise DelegationContractError(f"{spec.task_id}: delegation depth must be integers")
+        if spec.delegation_depth < 0 or not 0 <= spec.max_delegation_depth <= _MAX_DELEGATION_DEPTH:
+            raise DelegationContractError(f"{spec.task_id}: delegation depth out of bounds")
+        if spec.delegation_depth > spec.max_delegation_depth:
+            raise DelegationContractError(f"{spec.task_id}: delegation_depth exceeds max_delegation_depth")
+        delegated = spec.delegation_depth > 0 or bool(spec.parent_task_id or spec.parent_run_id)
+        if delegated:
+            if spec.delegation_depth < 1:
+                raise DelegationContractError(f"{spec.task_id}: delegated task needs delegation_depth >= 1")
+            for name, value in (
+                ("parent_task_id", spec.parent_task_id),
+                ("parent_run_id", spec.parent_run_id),
+                ("agent_id", spec.agent_id),
+                ("role_id", spec.role_id),
+            ):
+                if not isinstance(value, str) or not _SAFE_ID_RE.fullmatch(value):
+                    raise DelegationContractError(f"{spec.task_id}: delegated task requires valid {name}")
+            if not spec.acceptance_criteria:
+                raise DelegationContractError(f"{spec.task_id}: delegated task requires acceptance_criteria")
+            if not isinstance(spec.result_destination, str) or not _SAFE_DEST_RE.fullmatch(
+                spec.result_destination
+            ) or ".." in spec.result_destination:
+                raise DelegationContractError(f"{spec.task_id}: delegated task requires safe result_destination")
+            if spec.source_sha is None:
+                raise DelegationContractError(f"{spec.task_id}: delegated task requires exact source_sha")
+            if spec.execution_node == "local":
+                raise DelegationContractError(f"{spec.task_id}: delegated task requires explicit execution_node")
+            if not spec.owned_paths:
+                raise DelegationContractError(f"{spec.task_id}: delegated task requires owned_paths scope")
+            if spec.parent_task_id == spec.task_id:
+                raise DelegationContractError(f"{spec.task_id}: task cannot be its own parent")
+        elif spec.parent_task_id is not None or spec.parent_run_id is not None:
+            raise DelegationContractError(f"{spec.task_id}: parent references require delegation_depth >= 1")
+        if distributed and spec.agent_id is not None and not _SAFE_ID_RE.fullmatch(spec.agent_id):
+            raise DelegationContractError(f"{spec.task_id}: invalid agent_id")
+        if distributed and spec.role_id is not None and not _SAFE_ID_RE.fullmatch(spec.role_id):
+            raise DelegationContractError(f"{spec.task_id}: invalid role_id")
+        by_task[spec.task_id] = spec
+    for spec in specs:
+        seen = {spec.task_id}
+        parent = spec.parent_task_id
+        while parent:
+            if parent in seen:
+                raise DelegationContractError(f"{spec.task_id}: delegation cycle detected")
+            seen.add(parent)
+            parent_spec = by_task.get(parent)
+            parent = parent_spec.parent_task_id if parent_spec else None
+            if parent_spec and parent_spec.max_delegation_depth > spec.max_delegation_depth:
+                raise DelegationContractError(f"{spec.task_id}: parent max_delegation_depth exceeds child limit")
 
 
 @dataclass
@@ -53,6 +141,15 @@ class TaskSpec:
     checkpoint_ref: Optional[str] = None
     handoff_ref: Optional[str] = None
     candidate_sha: Optional[str] = None
+    # Distributed execution / bounded delegation contract (optional; local tasks
+    # keep the historical defaults).
+    source_sha: Optional[str] = None  # exact 40-hex Git commit pinned on the target node
+    execution_node: str = "local"  # local | authorized execution-node id (e.g. imac)
+    parent_task_id: Optional[str] = None
+    parent_run_id: Optional[str] = None
+    delegation_depth: int = 0
+    max_delegation_depth: int = 2
+    result_destination: Optional[str] = None
 
 
 @dataclass
