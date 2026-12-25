@@ -1,6 +1,6 @@
 {
   "schema": "alpha-wiki.operations.evidence-index/v1",
-  "generated_at": "2026-12-24",
+  "generated_at": "2026-12-25",
   "note": "Local evidence references; temp paths under the operator temp root are ephemeral and were cleaned by a host restart during V7 (missing = UNKNOWN/NOT_RUN, never PASS). Durable V7 receipts live under docs/operations/evidence/v7/. Re-run verification before relying on older entries. Never store credentials in this file.",
   "temp_root": "/private/var/folders/y8/615f29r920b7rjkmk6lz6lfh0000gn/T/opencode",
   "repositories": [
@@ -529,7 +529,7 @@
         "data-sources.json",
         "alphadev-analytics.schema.json"
       ],
-      "notes": "18 sources; OpenCode DB 2,294 sessions (415 roots, 1,879 children; 36 legacy session rows duplicate session_v2 and must be dropped; parent usage owns not child sums); Codex 4,247 threads/711 rollouts; input 2,193,438,226/output 187,862,045/reasoning 192,066,117/cache-read 119,367,508,119/cache-write 3,445,495; cost 309 nonzero $168.328961, 1,985 zero-unknown; no quality receipts; no Factory/Harness²/billing/PG read model; GitLab !429 failed 3240302500, !449 success 3238237214, 4Prime !25 success 3238884646; X-Plan 64 tasks; X2B-69 benchmark under DevOps class n=1; schema alphadev-analytics.snapshot/v1 valid."
+      "notes": "18 sources; OpenCode DB 2,294 sessions (415 roots, 1,879 children; 36 legacy session rows duplicate session_v2 and must be dropped; parent usage owns not child sums); Codex 4,247 threads/711 rollouts; input 2,193,438,226/output 187,862,045/reasoning 192,066,117/cache-read 119,367,508,119/cache-write 3,445,495; cost 309 nonzero $168.328961, 1,985 zero-unknown; no quality receipts; no Factory/Harness\u00b2/billing/PG read model; GitLab !429 failed 3240302500, !449 success 3238237214, 4Prime !25 success 3238884646; X-Plan 64 tasks; X2B-69 benchmark under DevOps class n=1; schema alphadev-analytics.snapshot/v1 valid."
     },
     {
       "id": "EV-AD04-AGENT-ENGINEERING-AUDIT",
@@ -1156,7 +1156,7 @@
       "key_files": [
         "V7-A03-SOLID-REMEDIATION.md"
       ],
-      "notes": "tools/qualification_common.py + release_policy.py extracted; governance/architecture qualification, governance_store, platform_assemble, release_bom, xplan_reconcile wired; TransitionPlanner result validation; dynamic click-stub loader removed; WikiRefreshProvider facade; 15,999→15,363 lines in owned files; 92 targeted tests PASS; SOLID library PASS 0 findings, no score; residual large-module/port/global-provider gaps documented; report docs/architecture/V7-A03-SOLID-REMEDIATION.md."
+      "notes": "tools/qualification_common.py + release_policy.py extracted; governance/architecture qualification, governance_store, platform_assemble, release_bom, xplan_reconcile wired; TransitionPlanner result validation; dynamic click-stub loader removed; WikiRefreshProvider facade; 15,999\u219215,363 lines in owned files; 92 targeted tests PASS; SOLID library PASS 0 findings, no score; residual large-module/port/global-provider gaps documented; report docs/architecture/V7-A03-SOLID-REMEDIATION.md."
     },
     {
       "id": "EV-V7-A04-COVERAGE-CI",
@@ -1220,6 +1220,31 @@
         "openflowkit-smoke.log"
       ],
       "notes": "Decision NATIVE_SCIP_QUALIFIED (no exception; SpannerCG optional). Code commit ec9dbd3; native SCIP lookup + adaptive OpenFlowKit routing; FAST/SMART graph calls 0; critical anchors 11/11 recall/precision 1.0; SCIP definitions 8/symbol 8/references 7/implementations 2/imports 2/navigation 7; every reference provenance scip + source SHA/artifact SHA; OPENFLOWKIT baseline unchanged and drift contract passes; DEEP optional SpannerCG unavailable EX-05 fallback PASS; module check 112 modules/190 edges/0 violations/0 cycles; real merged SCIP artifact Import role EX-06 remains; full call graph not claimed; durable evidence committed."
+    },
+    {
+      "id": "EV-V7-A11-IMAC-EXECUTION-NODE",
+      "kind": "remote-execution-node-integration",
+      "task_id": "V7-A11",
+      "project": "AlphaDev",
+      "status": "DONE_LOCAL_NODE_E2E",
+      "source_sha": "c1e174251afd0ea8f3d17158bfff90d6bd7c68c3",
+      "evidence_path": "docs/operations/evidence/imac-execution-node-20261225/",
+      "key_files": [
+        "README.md",
+        "opencode-launch.json",
+        "opencode-launch.jsonl",
+        "task-specs.json",
+        "receipts/",
+        "logs/",
+        "git-verification.json",
+        "delegation.json",
+        "parallel-isolation.json",
+        "ssh-disconnect.json",
+        "temporal-monitoring.json",
+        "cancellation.json",
+        "manifest.json"
+      ],
+      "notes": "Authorized remote iMac integrated as additional execution node via existing Agent Factory/Temporal/OpenCode; worker source c1e1742 on dedicated queue imac-code (1 workflow + 1 activity poller); local OpenCode persistent ssh imac allow rules (4) + global AGENTS.md discovery verified, headless launch without --auto PASS; fixture tasks imac-exec-calc-20261225b (2 agent steps incl delegated bounded subtask) and imac-exec-stats-20261225b both COMPLETED/PR_OPEN, tests pass, independent reviewer APPROVE, receipts valid; 28.132s workflow overlap / 17 activity overlaps; SSH disconnect completions +28.133s/+38.643s; cancellation CANCELED; host /usr/bin Xcode license workaround wrappers documented; overall V7 NOT_QUALIFIED/INSUFFICIENT_EVIDENCE unchanged; no external push/deploy/writes."
     }
   ]
 }

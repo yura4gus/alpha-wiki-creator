@@ -1,0 +1,34 @@
+{
+  "schema": "alphadev.imac-log-manifest/1",
+  "tasks": {
+    "imac-exec-calc-20261225b": {
+      "step-0.log": {
+        "raw_bytes": 6936,
+        "raw_sha256": "a766ed93700b9ef07f6d65dcbe88032becb00d52a86112ebcc66c60c7da5fcad",
+        "stored_path": "logs/imac-exec-calc-20261225b/step-0.log"
+      },
+      "step-1.log": {
+        "raw_bytes": 10043,
+        "raw_sha256": "fe64c31f58a99aa240a4b9c5f8dd1bbb18c256606cccee1196b6d99016ec9b6c",
+        "stored_path": "logs/imac-exec-calc-20261225b/step-1.log"
+      },
+      "tests.log": {
+        "raw_bytes": 97,
+        "raw_sha256": "2a50b4749107e50e3993c9a59df48e8d8cebd81e26a286e83bb83d7fe81b2d90",
+        "stored_path": "logs/imac-exec-calc-20261225b/tests.log"
+      }
+    },
+    "imac-exec-stats-20261225b": {
+      "step-0.log": {
+        "raw_bytes": 5050,
+        "raw_sha256": "2815d6906194fc70edde6985e4d7f3656026b264f6262678d171b29023116e3b",
+        "stored_path": "logs/imac-exec-stats-20261225b/step-0.log"
+      },
+      "tests.log": {
+        "raw_bytes": 96,
+        "raw_sha256": "445221b98f22d14309aaea4fee1a9f41c9659ced4c922d71fbc0dcbbde571045",
+        "stored_path": "logs/imac-exec-stats-20261225b/tests.log"
+      }
+    }
+  }
+}

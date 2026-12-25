@@ -1,0 +1,43 @@
+{
+  "max_concurrent_activities": 4,
+  "observed_at_utc": "2026-12-25T09:41:29Z",
+  "preexisting_session_left_untouched": "alphadev-worker",
+  "private_modes": {
+    "opencode_private_store": "0600",
+    "start_worker": "0o700",
+    "worker_env": "0o600"
+  },
+  "process_command": "$HOME/.local/share/alphadev-imac/venvs/c1e174251afd/bin/python -m agent_factory.worker",
+  "process_present": true,
+  "queue": "imac-code",
+  "schema": "alphadev.imac-worker-status/1",
+  "source_sha": "c1e174251afd0ea8f3d17158bfff90d6bd7c68c3",
+  "temporal_task_queue": {
+    "activity": {
+      "poller_count": 1,
+      "pollers": [
+        {
+          "has_last_access_time": true,
+          "identity_sha256_12": "788d08c89270",
+          "last_access_time_utc": "2026-12-25T09:40:47.110413Z"
+        }
+      ]
+    },
+    "workflow": {
+      "poller_count": 1,
+      "pollers": [
+        {
+          "has_last_access_time": true,
+          "identity_sha256_12": "788d08c89270",
+          "last_access_time_utc": "2026-12-25T09:40:53.751342Z"
+        }
+      ]
+    }
+  },
+  "tmux_session": "alphadev-imac-worker",
+  "worker_log_start": "         ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^",
+  "worktrees_removed_after_cleanup": {
+    "imac-exec-calc-20261225b": false,
+    "imac-exec-stats-20261225b": false
+  }
+}

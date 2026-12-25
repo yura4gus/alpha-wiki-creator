@@ -1,0 +1,59 @@
+{
+  "distinct_sessions": true,
+  "evidence_note": "Delegation uses the existing Agent Factory multi-step TaskSpec contract: each step is a separate OpenCode agent invocation with its own session, log, checkpoint commit and Factory-Step trailer, inside one parent task and owned path boundary.",
+  "final_tests": {
+    "exit_code": 0,
+    "passed": true
+  },
+  "independent_review": {
+    "diff_sha256": "f8765bf430b4b06608287621b9f044aa8ced3b61850f1e747cfab3e322a85d55",
+    "findings": "The diff is limited to the owned path app/calc.py. It fixes add to return a + b and implements mul as a * b, matching the documented behavior. Tests pass, and no prohibited files were modified.",
+    "head_sha": "938bfd18156b0716be9ac99fbf8287f034d87f1f",
+    "prompt_sha256": "99ac7c8c7c2e4413a4a0a9c722839dfedf269b0dd391e6ffb2f54bcbcc4a5d88",
+    "reviewer": "opencode:opencode-go/deepseek-v4.1-flash",
+    "verdict": "APPROVE"
+  },
+  "ownership": [
+    "app/calc.py"
+  ],
+  "parent_task_id": "imac-exec-calc-20261225b",
+  "result_status": "PR_OPEN",
+  "schema": "alphadev.imac-delegation-evidence/1",
+  "steps": [
+    {
+      "changed": true,
+      "checkpoint_sha": "370c8d2f405253d501cf350a3f1dcd1f92ff43d5",
+      "log": "logs/imac-exec-calc-20261225b/step-0.log",
+      "raw_log_sha256": "a766ed93700b9ef07f6d65dcbe88032becb00d52a86112ebcc66c60c7da5fcad",
+      "role": "primary implementation agent invocation",
+      "session_telemetry": {
+        "cost": 0.0,
+        "sessions": [
+          "ses_d536ff8c1ffeMq5g8hzjRmNOjF"
+        ],
+        "steps": 4,
+        "total_tokens": 27427
+      },
+      "step": "step-0"
+    },
+    {
+      "changed": true,
+      "checkpoint_sha": "938bfd18156b0716be9ac99fbf8287f034d87f1f",
+      "log": "logs/imac-exec-calc-20261225b/step-1.log",
+      "parent_checkpoint_sha": "370c8d2f405253d501cf350a3f1dcd1f92ff43d5",
+      "prompt_bounded_to": "implement mul(a, b) in app/calc.py; tests already assert it; no git commands; no tests/ changes",
+      "raw_log_sha256": "fe64c31f58a99aa240a4b9c5f8dd1bbb18c256606cccee1196b6d99016ec9b6c",
+      "role": "bounded delegated subtask executed in a separate agent session on the parent worktree",
+      "session_telemetry": {
+        "cost": 0.0,
+        "sessions": [
+          "ses_d536fcfd8ffevBEKnKlpD0p0UB"
+        ],
+        "steps": 4,
+        "total_tokens": 28348
+      },
+      "step": "step-1"
+    }
+  ],
+  "workflow_id": "task-imac-exec-calc-20261225b"
+}

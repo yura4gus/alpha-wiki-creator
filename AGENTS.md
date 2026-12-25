@@ -152,6 +152,14 @@ V7 extends V6 with service integration and evidence-bound efficiency; canonical 
   PASS.
 - **Acceptance:** V7 checklist items require executable/live receipts; local fixtures/screenshots/
   component tests alone do not grant release admission or `CONTROLLED_OPERATIONAL_READY`.
+- **Remote execution node (V7-A11, 2026-12-25):** the authorized remote iMac is integrated as an
+  additional execution node through the existing Agent Factory/Temporal/OpenCode interfaces on
+  dedicated queue `imac-code` (persistent tmux, isolated worktrees); acceptance scenarios 1–7
+  and cancellation passed with durable evidence in
+  `docs/operations/evidence/imac-execution-node-20261225/`. Private credentials/config stay
+  mode-0600 outside the repo; global agent discovery is in the home config files. This does not
+  change the V7/release verdict or authorize external pushes/deploys/writes; no parallel
+  orchestration stack is created.
 
 ## Mutability
 

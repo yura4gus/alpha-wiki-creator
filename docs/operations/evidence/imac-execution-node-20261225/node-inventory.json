@@ -1,0 +1,68 @@
+{
+  "git": {
+    "reason": "/usr/bin/git fails with host Xcode license prompt; wrapper executes the real Xcode git binary directly",
+    "version": "git version 2.54.0 (Apple Git-157)",
+    "wrapper": "$HOME/.local/bin/git -> direct Xcode developer git binary"
+  },
+  "observed_at_utc": "2026-12-25T09:40:30Z",
+  "opencode": {
+    "auth_integrations": [
+      "Anthropic",
+      "OpenAI",
+      "OpenCode",
+      "opencode_console"
+    ],
+    "auth_method": "official local `opencode auth export` piped over SSH stdin to remote `opencode auth import`",
+    "binary_source": "existing bundled CLI in the OpenCode application data directory",
+    "model_provider_available": {
+      "anthropic": true,
+      "console-deepinfra": true,
+      "openai": true,
+      "opencode": true,
+      "opencode-go": true
+    },
+    "private_store": "$HOME/.local/share/opencode/opencode.db mode 0600",
+    "symlink": "$HOME/.local/bin/opencode",
+    "verified_call": "remote minimal call returned exact marker with exit 0",
+    "verified_model": "opencode-go/deepseek-v4.1-flash",
+    "version": "2.6.7"
+  },
+  "paths": {
+    "fixture_origin": "$HOME/.local/share/alphadev-imac/fixtures/engineering-fixture-20261225/origin.git",
+    "git_wrapper": "$HOME/.local/bin/git",
+    "opencode_symlink": "$HOME/.local/bin/opencode",
+    "python3_symlink": "$HOME/.local/bin/python3",
+    "release_root": "$HOME/.local/share/alphadev-imac/releases/c1e174251afd0ea8f3d17158bfff90d6bd7c68c3",
+    "state_dir": "$HOME/.agent-factory/state",
+    "venv_root": "$HOME/.local/share/alphadev-imac/venvs/c1e174251afd",
+    "work_root": "$HOME/.agent-factory/work",
+    "worker_env": "$HOME/.config/alphadev-imac/worker.env",
+    "worker_log": "$HOME/.agent-factory/logs/worker.log",
+    "worker_start_script": "$HOME/.config/alphadev-imac/start-worker.sh"
+  },
+  "platform": {
+    "sw_vers": "ProductName:\t\tmacOS\nProductVersion:\t\t26.6.2\nBuildVersion:\t\t25G83",
+    "uname": "Darwin arm64"
+  },
+  "privacy": "Host identity, address, capacity and credential values are omitted; raw inventory is kept in a mode-0600 private operator record outside the repository.",
+  "python": {
+    "agent_factory": "0.1.0 (source release at source_sha)",
+    "system_symlink_python": "Python 3.12.12",
+    "temporalio": "1.36.1",
+    "venv_python": "3.12.13 (uv-managed)"
+  },
+  "schema": "alphadev.imac-node-inventory/1",
+  "source_sha": "c1e174251afd0ea8f3d17158bfff90d6bd7c68c3",
+  "tools": {
+    "git": "git version 2.54.0 (Apple Git-157)",
+    "node": "v25.5.0",
+    "opencode": "opencode v2.6.7",
+    "python3": "Python 3.12.12",
+    "tmux": "tmux 3.7b"
+  },
+  "workarounds": [
+    "/usr/bin/git and /usr/bin/python3 fail with the host Xcode license agreement prompt; user-level wrapper/symlink point to the real Xcode git binary (2.54.0) and Homebrew Python 3.12.12.",
+    "Host-level Xcode license acceptance requires admin/sudo and was not performed; no system files were modified.",
+    "Homebrew git install was not used because Homebrew itself reports the same host Xcode license error."
+  ]
+}

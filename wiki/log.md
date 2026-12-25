@@ -121,3 +121,5 @@
 ## [2026-12-24] document-update | Record V6 self-governance campaign: zero architecture debt, local extraction candidates, runtime/X-Plan/SQL/coverage/console results, release BOM candidate, independent qualification verdict and post-integration fixes | documents=`AGENTS.md`, `docs/roadmap-execution.md` | change=2d783be617e367f43e95
 
 ## [2026-12-25] document-update | Record V7 service connectivity, tool decisions, SOLID remediation, fresh coverage/CI verification, independent quarantine/efficiency verdict, durable evidence and remaining blockers | documents=`AGENTS.md`, `docs/roadmap-execution.md` | change=f0ca0cff7ec9e8b8dae3
+
+## [2026-12-25] document-update | Record V7-A11 authorized remote execution node (iMac) integration using existing Agent Factory/Temporal/OpenCode, live acceptance scenarios 1-7 plus cancellation evidence, and unchanged V7/release verdict | documents=`AGENTS.md`, `docs/roadmap-execution.md` | change=a32d0afac7bd1eb84775

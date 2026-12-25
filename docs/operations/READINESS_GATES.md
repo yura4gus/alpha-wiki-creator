@@ -217,6 +217,19 @@ evidence is `UNKNOWN/NOT_RUN` and was not reconstructed as PASS. Full details:
 - **Release admission:** `LOCAL_CANDIDATE_ASSEMBLED / RELEASE_ADMISSION_NOT_GRANTED`;
   **`CONTROLLED_OPERATIONAL_READY` NOT ACHIEVED**; no proven efficiency improvement.
 
+### V7-A11 remote execution node integration (2026-12-25)
+
+The authorized remote iMac is registered as an additional execution node using existing Agent
+Factory/Temporal/OpenCode interfaces on dedicated queue `imac-code` (worker source SHA `c1e1742`):
+persistent tmux worker, isolated worktrees, local OpenCode persistent `ssh imac` permissions and
+global `AGENTS.md` discovery verified. Live node acceptance scenarios 1–7 plus cancellation
+**PASS** (two fixture tasks `COMPLETED/PR_OPEN` with independent `APPROVE` reviews, concurrent
+28.132 s workflow overlap, queue 1 workflow + 1 activity pollers, SSH disconnect completion,
+`CANCELED` receipt). Durable evidence:
+`docs/operations/evidence/imac-execution-node-20261225/`. This is node-level acceptance only;
+the V7 16-item checklist remains **0/16 fully accepted**, existing Railway/runtime/DB/X-Plan/CI
+blockers remain, and `CONTROLLED_OPERATIONAL_READY`/release admission are unchanged.
+
 ### Service integration matrix and E2E map
 
 | Area / E2E | V7 status | Evidence / blocker |

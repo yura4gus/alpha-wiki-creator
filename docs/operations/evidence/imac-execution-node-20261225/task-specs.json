@@ -1,0 +1,92 @@
+{
+  "fixture_base_sha": "934b8078b39ce0dfcb983e59e25522231232c511",
+  "schema": "alphadev.imac-task-specs/1",
+  "source_sha": "c1e174251afd0ea8f3d17158bfff90d6bd7c68c3",
+  "task_queue": "imac-code",
+  "tasks": {
+    "imac-exec-calc-20261225b": {
+      "agent_steps": [
+        [
+          "$HOME/.local/bin/opencode",
+          "run",
+          "--auto",
+          "-m",
+          "opencode-go/deepseek-v4.1-flash",
+          "--format",
+          "json",
+          "In this repository, app/calc.py has a bug: add(a, b) returns a - b. Fix add so it returns the sum. Only modify files under app/calc.py. Do not run any git commands. Do not modify anything under tests/. Do not implement mul in this step; a later delegated step does that. Reply with one short line when done."
+        ],
+        [
+          "$HOME/.local/bin/opencode",
+          "run",
+          "--auto",
+          "-m",
+          "opencode-go/deepseek-v4.1-flash",
+          "--format",
+          "json",
+          "This is a bounded delegated subtask from the same parent task. In this worktree, app/calc.py now has a correct add(a, b). Add a new function mul(a, b) that returns the product of a and b. tests/test_calc.py already tests mul and must not be changed. Only modify files under app/calc.py. Do not run any git commands. Do not modify anything under tests/. Reply with one short line when done."
+        ]
+      ],
+      "base_ref": "main",
+      "heartbeat_timeout_seconds": 15,
+      "max_attempts": 2,
+      "max_step_seconds": 300,
+      "owned_paths": [
+        "app/calc.py"
+      ],
+      "pr_backend": "local",
+      "pr_title": "factory: remote calculation fix and delegated multiplication subtask",
+      "repo": "$HOME/.local/share/alphadev-imac/fixtures/engineering-fixture-20261225/origin.git",
+      "require_approval": false,
+      "review_model": "opencode-go/deepseek-v4.1-flash",
+      "reviewer": "opencode",
+      "task_id": "imac-exec-calc-20261225b",
+      "task_queue": "imac-code",
+      "test_command": [
+        "$HOME/.local/bin/python3",
+        "-m",
+        "unittest",
+        "tests.test_calc",
+        "-q"
+      ],
+      "test_timeout_seconds": 120
+    },
+    "imac-exec-stats-20261225b": {
+      "agent_steps": [
+        [
+          "$HOME/.local/bin/opencode",
+          "run",
+          "--auto",
+          "-m",
+          "opencode-go/deepseek-v4.1-flash",
+          "--format",
+          "json",
+          "In this repository, app/stats.py has a bug: mean(values) divides by len(values) + 1. Fix mean so it returns sum(values) / len(values). Only modify files under app/stats.py. Do not run any git commands. Do not modify anything under tests/. Reply with one short line when done."
+        ]
+      ],
+      "base_ref": "main",
+      "heartbeat_timeout_seconds": 15,
+      "max_attempts": 2,
+      "max_step_seconds": 300,
+      "owned_paths": [
+        "app/stats.py"
+      ],
+      "pr_backend": "local",
+      "pr_title": "factory: remote statistics mean fix",
+      "repo": "$HOME/.local/share/alphadev-imac/fixtures/engineering-fixture-20261225/origin.git",
+      "require_approval": false,
+      "review_model": "opencode-go/deepseek-v4.1-flash",
+      "reviewer": "opencode",
+      "task_id": "imac-exec-stats-20261225b",
+      "task_queue": "imac-code",
+      "test_command": [
+        "$HOME/.local/bin/python3",
+        "-m",
+        "unittest",
+        "tests.test_stats",
+        "-q"
+      ],
+      "test_timeout_seconds": 120
+    }
+  }
+}

@@ -2,11 +2,11 @@
 
 
 ## Recent log
-## [2026-12-23] document-update | Adopt final AlphaDev V1 Unified Engineering Platform master specification: X-Plan Operations, AlphaDev Analytics P1, existing stack reuse, engineering flow, AD-01..08/M0-M5, Quality First, lifecycle/reporting; record active AD-01/08 and AD-04 audits and update canonical operations docs | documents=`AGENTS.md`, `docs/roadmap-execution.md` | change=350c8f48e31022ebbf5a
-## [2026-12-23] document-update | Adopt AlphaDev V1 correction: X-Plan as Engineering Control Center, AlphaDev Analytics P1 four-screen analytics, unified engineering standard P0, AD-01..08/A07.1..7 backlog, QUAL-12 scope revised, standalone Control Center P2 deferred; record in-progress audits | documents=`AGENTS.md`, `docs/README.md`, `docs/roadmap-execution.md` | change=fab25d21ddd808d3276f
-## [2026-12-23] document-update | Adopt Quality First methodology: weights 95% quality/context/outcome + 5% speed/resources, Q01-Q15 metrics, critical rejection, longitudinal six-session protocol, quality schema, X2B-69 reassessment separating quality lead B from resource lead A, QUAL-01..13 backlog | documents=`AGENTS.md`, `docs/README.md`, `docs/roadmap-execution.md` | change=337afcc9edc5a1dbbb27
-## [2026-12-23] document-update | Record first real engineering benchmark result for X2B-69: native baseline fastest/lowest tokens, B ranked best review but slower, C oracle 8/9 docs wording, SpannerCG D blocked; decision RETAIN_NATIVE_BASELINE for task class; BENCH-07 deferred | documents=`docs/roadmap-execution.md` | change=aea656bd7919eca974c7
-## [2026-12-23] document-update | Add real engineering benchmark protocol (BENCH-00..07) and Engineering Control Center operator dashboard plan (CC-01..16); link from AGENTS/docs index and record roadmap 34.9 | documents=`AGENTS.md`, `docs/README.md`, `docs/roadmap-execution.md` | change=6fd471af53790766f6bc
+## [2026-12-25] document-update | Record V7-A11 authorized remote execution node (iMac) integration using existing Agent Factory/Temporal/OpenCode, live acceptance scenarios 1-7 plus cancellation evidence, and unchanged V7/release verdict | documents=`AGENTS.md`, `docs/roadmap-execution.md` | change=a32d0afac7bd1eb84775
+## [2026-12-25] document-update | Record V7 service connectivity, tool decisions, SOLID remediation, fresh coverage/CI verification, independent quarantine/efficiency verdict, durable evidence and remaining blockers | documents=`AGENTS.md`, `docs/roadmap-execution.md` | change=f0ca0cff7ec9e8b8dae3
+## [2026-12-24] document-update | Record V6 self-governance campaign: zero architecture debt, local extraction candidates, runtime/X-Plan/SQL/coverage/console results, release BOM candidate, independent qualification verdict and post-integration fixes | documents=`AGENTS.md`, `docs/roadmap-execution.md` | change=2d783be617e367f43e95
+## [2026-12-24] document-update | Record final independent governance qualification verdict (NOT_QUALIFIED/INSUFFICIENT_EVIDENCE), integrated harness mapping and 299-test regression | documents=`docs/roadmap-execution.md` | change=515b6aed4286150f8e40
+## [2026-12-24] document-update | Record integrated wave-2 SOLID/standard/CI/context/console/independent architecture qualification results and local regression evidence | documents=`docs/roadmap-execution.md` | change=9f5f52cb5ba636abaec6
 
 
 ## Active pages (28)

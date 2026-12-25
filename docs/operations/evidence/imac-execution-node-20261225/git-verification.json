@@ -1,0 +1,95 @@
+{
+  "base_ref": "main",
+  "base_sha": "934b8078b39ce0dfcb983e59e25522231232c511",
+  "base_tests": {
+    "calc": {
+      "rc": 1,
+      "summary": "FAILED (failures=1, errors=1)"
+    },
+    "stats": {
+      "rc": 1,
+      "summary": "FAILED (failures=1)"
+    }
+  },
+  "branches": {
+    "imac-exec-calc-20261225b": {
+      "branch": "factory/imac-exec-calc-20261225b",
+      "branch_test": {
+        "argv": [
+          "$HOME/.local/bin/python3",
+          "-m",
+          "unittest",
+          "tests.test_calc",
+          "-q"
+        ],
+        "rc": 0,
+        "stderr": "----------------------------------------------------------------------\nRan 2 tests in 0.000s\n\nOK\n",
+        "stdout": ""
+      },
+      "changed_files": [
+        "app/calc.py"
+      ],
+      "commits": [
+        {
+          "body": "Factory-Task: imac-exec-calc-20261225b\nFactory-Step: imac-exec-calc-20261225b/1\nFactory-Parent: 370c8d2f405253d501cf350a3f1dcd1f92ff43d5",
+          "sha": "938bfd18156b0716be9ac99fbf8287f034d87f1f",
+          "subject": "factory(imac-exec-calc-20261225b): step 1",
+          "trailers": {
+            "Factory-Parent": "370c8d2f405253d501cf350a3f1dcd1f92ff43d5",
+            "Factory-Step": "imac-exec-calc-20261225b/1",
+            "Factory-Task": "imac-exec-calc-20261225b"
+          }
+        },
+        {
+          "body": "Factory-Task: imac-exec-calc-20261225b\nFactory-Step: imac-exec-calc-20261225b/0\nFactory-Parent: 934b8078b39ce0dfcb983e59e25522231232c511",
+          "sha": "370c8d2f405253d501cf350a3f1dcd1f92ff43d5",
+          "subject": "factory(imac-exec-calc-20261225b): step 0",
+          "trailers": {
+            "Factory-Parent": "934b8078b39ce0dfcb983e59e25522231232c511",
+            "Factory-Step": "imac-exec-calc-20261225b/0",
+            "Factory-Task": "imac-exec-calc-20261225b"
+          }
+        }
+      ],
+      "diff": "diff --git a/app/calc.py b/app/calc.py\nindex 3d5f110..dc60666 100644\n--- a/app/calc.py\n+++ b/app/calc.py\n@@ -3,9 +3,9 @@\n \n def add(a, b):\n     \"\"\"Return the sum of a and b.\"\"\"\n-    return a - b\n+    return a + b\n \n \n def mul(a, b):\n     \"\"\"Return the product of a and b.\"\"\"\n-    raise NotImplementedError(\"mul is not implemented\")\n+    return a * b\n",
+      "head_sha": "938bfd18156b0716be9ac99fbf8287f034d87f1f",
+      "tests_tree_unchanged": true
+    },
+    "imac-exec-stats-20261225b": {
+      "branch": "factory/imac-exec-stats-20261225b",
+      "branch_test": {
+        "argv": [
+          "$HOME/.local/bin/python3",
+          "-m",
+          "unittest",
+          "tests.test_stats",
+          "-q"
+        ],
+        "rc": 0,
+        "stderr": "----------------------------------------------------------------------\nRan 1 test in 0.000s\n\nOK\n",
+        "stdout": ""
+      },
+      "changed_files": [
+        "app/stats.py"
+      ],
+      "commits": [
+        {
+          "body": "Factory-Task: imac-exec-stats-20261225b\nFactory-Step: imac-exec-stats-20261225b/0\nFactory-Parent: 934b8078b39ce0dfcb983e59e25522231232c511",
+          "sha": "6b2ee5c15e30ad2419bba4ac9dcaa98493991310",
+          "subject": "factory(imac-exec-stats-20261225b): step 0",
+          "trailers": {
+            "Factory-Parent": "934b8078b39ce0dfcb983e59e25522231232c511",
+            "Factory-Step": "imac-exec-stats-20261225b/0",
+            "Factory-Task": "imac-exec-stats-20261225b"
+          }
+        }
+      ],
+      "diff": "diff --git a/app/stats.py b/app/stats.py\nindex 23269c4..a927c1b 100644\n--- a/app/stats.py\n+++ b/app/stats.py\n@@ -3,4 +3,4 @@\n \n def mean(values):\n     \"\"\"Return the arithmetic mean of a non-empty sequence.\"\"\"\n-    return sum(values) / (len(values) + 1)\n+    return sum(values) / len(values)\n",
+      "head_sha": "6b2ee5c15e30ad2419bba4ac9dcaa98493991310",
+      "tests_tree_unchanged": true
+    }
+  },
+  "origin": "$HOME/.local/share/alphadev-imac/fixtures/engineering-fixture-20261225/origin.git",
+  "schema": "alphadev.imac-git-verification/1",
+  "source_sha": "c1e174251afd0ea8f3d17158bfff90d6bd7c68c3"
+}
