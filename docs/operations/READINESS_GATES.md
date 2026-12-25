@@ -217,18 +217,25 @@ evidence is `UNKNOWN/NOT_RUN` and was not reconstructed as PASS. Full details:
 - **Release admission:** `LOCAL_CANDIDATE_ASSEMBLED / RELEASE_ADMISSION_NOT_GRANTED`;
   **`CONTROLLED_OPERATIONAL_READY` NOT ACHIEVED**; no proven efficiency improvement.
 
-### V7-A11 remote execution node integration (2026-12-25)
+### V7-A11 distributed execution (iMac) DE-01–DE-08 (2026-12-25)
 
-The authorized remote iMac is registered as an additional execution node using existing Agent
-Factory/Temporal/OpenCode interfaces on dedicated queue `imac-code` (worker source SHA `c1e1742`):
-persistent tmux worker, isolated worktrees, local OpenCode persistent `ssh imac` permissions and
-global `AGENTS.md` discovery verified. Live node acceptance scenarios 1–7 plus cancellation
-**PASS** (two fixture tasks `COMPLETED/PR_OPEN` with independent `APPROVE` reviews, concurrent
-28.132 s workflow overlap, queue 1 workflow + 1 activity pollers, SSH disconnect completion,
-`CANCELED` receipt). Durable evidence:
-`docs/operations/evidence/imac-execution-node-20261225/`. This is node-level acceptance only;
-the V7 16-item checklist remains **0/16 fully accepted**, existing Railway/runtime/DB/X-Plan/CI
-blockers remain, and `CONTROLLED_OPERATIONAL_READY`/release admission are unchanged.
+Execution-node port/SSH adapter (`execution_node.py`, `execution_node_ssh.py`, CLI wrapper
+`scripts/alphadev_imac.py`) and bounded delegation contract are integrated. Verified: scoped
+OpenCode persistent permissions with hash-verified original backup; global AGENTS discovery;
+exact Git bundle sync `269eff6→3885218` with 7/7 context file hashes matching and governance
+binding `acb-fb996d60aa645432`; deterministic remote execution in isolated worktrees/detached
+tmux (`imac-direct-smoke-c-20261225c` PASSED, cancellation/duplicate/stale checks PASS);
+Console Overview/Agents execution-node tables render local+remote nodes and recorded runs
+(0 schema errors, browser QA PASS). **Not qualified:** remote model/Temporal execution is
+`BLOCKED_AUTH` because the security rule forbids copying tokens/keys; copied credentials were
+removed, OpenCode is unauthenticated, native Codex ChatGPT quota is exhausted, and Temporal
+pollers are 0. DE-07 benchmark `NOT_RUN/INSUFFICIENT_EVIDENCE`; DE-08
+`DISTRIBUTED_QUALIFICATION_NOT_GRANTED`. Evidence:
+`docs/operations/evidence/imac-execution-node-de-20261225/`; report:
+`docs/architecture/V7-A11-DISTRIBUTED-EXECUTION-QUALIFICATION.md`. Earlier
+`docs/operations/evidence/imac-execution-node-20261225/` is superseded/not accepted. V7 16-item
+checklist remains **0/16 fully accepted**; `CONTROLLED_OPERATIONAL_READY`/release admission
+unchanged.
 
 ### Service integration matrix and E2E map
 

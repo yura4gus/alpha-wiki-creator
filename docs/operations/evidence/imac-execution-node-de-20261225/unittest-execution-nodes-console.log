@@ -1,0 +1,7 @@
+test_disconnected_and_absent_blocks_are_explicit (tests.unit.test_execution_nodes_console.ExecutionNodesConsoleTests.test_disconnected_and_absent_blocks_are_explicit) ... ok
+test_execution_nodes_block_and_schema_validation (tests.unit.test_execution_nodes_console.ExecutionNodesConsoleTests.test_execution_nodes_block_and_schema_validation) ... ok
+
+----------------------------------------------------------------------
+Ran 2 tests in 0.035s
+
+OK

@@ -1,9 +1,9 @@
 {
   "durable_artifacts": [
     {
-      "bytes": 9650,
+      "bytes": 10256,
       "path": "README.md",
-      "sha256": "5e521b84d5268d6eeebe73c890f92bc7431d5b29336abffd43a6825a7ad0fbc8"
+      "sha256": "f512dc97565519d0730bea6eff51745c248aeba347844c84b443a04ecfb78b51"
     },
     {
       "bytes": 3088,
@@ -143,5 +143,6 @@
     "railway_or_production_writes": "NOT_RUN (not authorized)",
     "xplan_writes": "NOT_RUN (not authorized)"
   },
-  "source_sha": "c1e174251afd0ea8f3d17158bfff90d6bd7c68c3"
+  "source_sha": "c1e174251afd0ea8f3d17158bfff90d6bd7c68c3",
+  "superseded_note": "SUPERSEDED/NOT_ACCEPTED under V7-A11 DE security boundary: copied credentials were removed; retained only as historical provenance."
 }

@@ -1,0 +1,12 @@
+test_build_context_legacy_and_enriched_modes (tests.unit.test_governance_context.GovernanceContextTests.test_build_context_legacy_and_enriched_modes) ... ok
+test_historical_wiki_context_is_stale_and_non_authoritative (tests.unit.test_governance_context.GovernanceContextTests.test_historical_wiki_context_is_stale_and_non_authoritative) ... ok
+test_missing_refs_are_explicit_unknown_not_run (tests.unit.test_governance_context.GovernanceContextTests.test_missing_refs_are_explicit_unknown_not_run) ... ok
+test_resolves_canon_contracts_sql_architecture_coverage_and_prompt_bundle (tests.unit.test_governance_context.GovernanceContextTests.test_resolves_canon_contracts_sql_architecture_coverage_and_prompt_bundle) ... ok
+test_sanitizes_secrets_and_limits_content (tests.unit.test_governance_context.GovernanceContextTests.test_sanitizes_secrets_and_limits_content) ... ok
+test_schema_and_binding_are_aligned (tests.unit.test_governance_context.GovernanceContextTests.test_schema_and_binding_are_aligned) ... ok
+test_xplan_preserves_optional_acceptance_criteria (tests.unit.test_governance_context.GovernanceContextTests.test_xplan_preserves_optional_acceptance_criteria) ... ok
+
+----------------------------------------------------------------------
+Ran 7 tests in 14.553s
+
+OK

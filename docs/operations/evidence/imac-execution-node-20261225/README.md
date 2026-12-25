@@ -1,6 +1,14 @@
 # Authorized Remote Execution Node Integration (iMac) — V7-A11 (2026-12-25)
 
-**Scope status:** local node integration and live acceptance scenarios 1–7 **PASS** on the
+> **SUPERSEDED / NOT ACCEPTED UNDER CURRENT SECURITY BOUNDARY (2026-12-25).** This early probe
+> copied owner OpenCode/Temporal credentials to the node, violating the V7-A11 rule "Do not copy
+> authentication tokens or private keys between machines". All copied credentials and the worker
+> env were removed from the node. Results below are historical provenance only and must not be
+> counted as current qualification. Current compliant work and evidence:
+> `docs/operations/evidence/imac-execution-node-de-20261225/` and
+> `docs/architecture/V7-A11-DISTRIBUTED-EXECUTION-QUALIFICATION.md`.
+
+**Scope status (historical):** local node integration and live acceptance scenarios 1–7 **PASS** on the
 authorized remote node. **Global V7/release status unchanged:** `NOT_QUALIFIED /
 INSUFFICIENT_EVIDENCE`, `CONTROLLED_OPERATIONAL_READY` false, release admission **NOT GRANTED**.
 The pre-existing Railway runtime crash and 0 pollers on the existing cloud coding queues are

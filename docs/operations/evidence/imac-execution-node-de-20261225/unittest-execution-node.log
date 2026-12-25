@@ -1,0 +1,14 @@
+test_adapter_inspect_and_ops_with_fake_transport (tests.unit.test_execution_node.ExecutionNodePortTests.test_adapter_inspect_and_ops_with_fake_transport) ... ok
+test_adapter_rejects_unknown_node_and_remote_errors (tests.unit.test_execution_node.ExecutionNodePortTests.test_adapter_rejects_unknown_node_and_remote_errors) ... ok
+test_adapter_sync_source_builds_bundle_from_temp_ref (tests.unit.test_execution_node.ExecutionNodePortTests.test_adapter_sync_source_builds_bundle_from_temp_ref) ... ok
+test_batch_rejects_duplicates_cycles_and_ownership_overlap (tests.unit.test_execution_node.ExecutionNodePortTests.test_batch_rejects_duplicates_cycles_and_ownership_overlap) ... ok
+test_delegation_bounds_and_requirements (tests.unit.test_execution_node.ExecutionNodePortTests.test_delegation_bounds_and_requirements) ... ok
+test_stale_sha_and_unsafe_scope_rejected (tests.unit.test_execution_node.ExecutionNodePortTests.test_stale_sha_and_unsafe_scope_rejected) ... ok
+test_valid_assignment_normalized_and_bounded_fields (tests.unit.test_execution_node.ExecutionNodePortTests.test_valid_assignment_normalized_and_bounded_fields) ... ok
+test_delegated_spec_requires_explicit_fields (tests.unit.test_execution_node.TaskSpecDelegationTests.test_delegated_spec_requires_explicit_fields) ... ok
+test_legacy_spec_still_valid (tests.unit.test_execution_node.TaskSpecDelegationTests.test_legacy_spec_still_valid) ... ok
+
+----------------------------------------------------------------------
+Ran 9 tests in 0.278s
+
+OK

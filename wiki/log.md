@@ -123,3 +123,5 @@
 ## [2026-12-25] document-update | Record V7 service connectivity, tool decisions, SOLID remediation, fresh coverage/CI verification, independent quarantine/efficiency verdict, durable evidence and remaining blockers | documents=`AGENTS.md`, `docs/roadmap-execution.md` | change=f0ca0cff7ec9e8b8dae3
 
 ## [2026-12-25] document-update | Record V7-A11 authorized remote execution node (iMac) integration using existing Agent Factory/Temporal/OpenCode, live acceptance scenarios 1-7 plus cancellation evidence, and unchanged V7/release verdict | documents=`AGENTS.md`, `docs/roadmap-execution.md` | change=a32d0afac7bd1eb84775
+
+## [2026-12-25] document-update | Record V7-A11 DE-01–DE-08 distributed execution implementation/qualification: scoped permissions backup, execution-node adapter, Git/context sync, bounded delegation contract, Console node monitoring; remote auth/Temporal blocked and NOT_GRANTED | documents=`AGENTS.md`, `docs/roadmap-execution.md` | change=5e7094d3224cdf023fa3

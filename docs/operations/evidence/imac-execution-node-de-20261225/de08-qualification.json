@@ -1,0 +1,124 @@
+{
+  "exact_identities": {
+    "cancel_task_id": "imac-direct-cancel-b-20261225c",
+    "code_sha": "3885218752300b204392df0502a4f6394c97bb9b",
+    "codex_auth": "Logged in using ChatGPT (native device auth; quota exhausted)",
+    "context_binding_digest": "881ea0307315c488",
+    "context_binding_id": "acb-fb996d60aa645432",
+    "monitor_task_id": "imac-direct-monitor-a-20261225c",
+    "opencode_allowed_session": "ses_d535228aaffed4aB1fUWCjgLJ5",
+    "opencode_denied_session": "ses_d5352076dffeHd6AEBPMgBdyxS",
+    "smoke_task_id": "imac-direct-smoke-c-20261225c",
+    "source_sha_synced": "3885218752300b204392df0502a4f6394c97bb9b",
+    "temporal_pollers": {
+      "imac-code": {
+        "activity": 0,
+        "workflow": 0
+      }
+    }
+  },
+  "qualified_at_utc": "2026-12-25T11:42:48Z",
+  "scenarios": [
+    {
+      "evidence": "OpenCode headless session allowed alphadev-imac doctor without --auto (ses_d535228aaffed4aB1fUWCjgLJ5); direct ssh denied in ses_d5352076dffeHd6AEBPMgBdyxS. Actual remote model agent launch blocked by remote auth/quota.",
+      "id": 1,
+      "scenario": "OpenCode launches authorized remote agent without manual SSH confirmation",
+      "status": "PARTIAL"
+    },
+    {
+      "evidence": "No compliant remote model credential; historical task calc/stats evidence superseded (copied credentials removed).",
+      "id": 2,
+      "scenario": "Remote agent completes real engineering task",
+      "status": "BLOCKED_AUTH"
+    },
+    {
+      "evidence": "Bounded delegation contract/unit tests PASS; live parent-child model delegation NOT_RUN.",
+      "id": 3,
+      "scenario": "Remote agent delegates bounded subtask",
+      "status": "BLOCKED_AUTH"
+    },
+    {
+      "evidence": "Per-run isolated worktrees implemented; deterministic single tasks tested; no concurrent model tasks after remediation.",
+      "id": 4,
+      "scenario": "Multiple agents concurrent isolated worktrees",
+      "status": "NOT_RUN"
+    },
+    {
+      "evidence": "Detached tmux runs advanced/finished across separate one-shot SSH wrapper calls (sleep run RUNNING -> PASSED; monitor run RUNNING then CANCELED).",
+      "id": 5,
+      "scenario": "SSH disconnect does not terminate remote execution",
+      "status": "PASS"
+    },
+    {
+      "evidence": "Logs/exit status/state retrieved for deterministic runs and evidence hashes collected; no model-authored commit collected in compliant run.",
+      "id": 6,
+      "scenario": "Logs, exit status, commits, evidence retrieved",
+      "status": "PARTIAL"
+    },
+    {
+      "evidence": "Console shows MacBook Pro + iMac and real recorded runs in Overview/Agents via collect-local; worker_ready=false and no live agent run.",
+      "id": 7,
+      "scenario": "Node/agent/task status visible in existing monitoring",
+      "status": "PARTIAL"
+    },
+    {
+      "evidence": "Second dispatch of imac-direct-cancel-b-20261225c returned DUPLICATE_RUN rc=1.",
+      "id": 8,
+      "scenario": "Duplicate launch rejected/reconciled",
+      "status": "PASS"
+    },
+    {
+      "evidence": "imac-direct-cancel-b-20261225c CANCELED with process_killed=true and exit -15; state finalized.",
+      "id": 9,
+      "scenario": "Cancellation reaches intended remote process",
+      "status": "PASS"
+    },
+    {
+      "evidence": "source_sha d*40 rejected with STALE_SOURCE_SHA rc=1; contract requires 40-hex pin and pin_snapshot fails stale SHA.",
+      "id": 10,
+      "scenario": "Stale source SHA rejected",
+      "status": "PASS"
+    },
+    {
+      "evidence": "OpenCode direct ssh denied by permission rule; wrapper exposes no arbitrary command; path traversal/runner/ownership validation tests pass.",
+      "id": 11,
+      "scenario": "Unauthorized execution scope rejected",
+      "status": "PASS"
+    },
+    {
+      "evidence": "Default/timeout/sleep bounds, max delegation depth <=3, cycle/duplicate/ownership overlap rejection tests pass; live saturation benchmark NOT_RUN.",
+      "id": 12,
+      "scenario": "Resource limits and delegation depth enforced",
+      "status": "PASS_CONTRACT"
+    }
+  ],
+  "schema": "alphadev.distributed-qualification/1",
+  "source_sha": "3885218752300b204392df0502a4f6394c97bb9b",
+  "status_scope": {
+    "DISTRIBUTED_DELEGATION_PASS": "Bounded delegation TaskSpec contract and tests pass (depth/ownership/fields), but live parent-child model delegation could not run.",
+    "DISTRIBUTED_QUALIFICATION_PASS": "Not granted because mandatory scenarios 1-4, live 6-7, DE-05 live model delegation and DE-07 benchmark are blocked/unexecuted.",
+    "FACTORY_INTEGRATION_PASS": "Node port/adapter code + tests integrated in repo; remote Temporal worker removed due copied-key remediation; this is not successful live Temporal integration.",
+    "MONITORING_PASS": "Console execution-node block renders local+remote nodes and real recorded runs from snapshot with 0 schema errors and browser QA; live continuous worker monitoring remains partial/UNKNOWN because worker not running and snapshot manual.",
+    "REMOTE_DETERMINISTIC_EXECUTION_PASS": "Direct NodePort adapter ran bounded unittest/sleep tasks in isolated git worktrees in detached tmux; cancellation/duplicate/stale tests passed. Not a model-agent task.",
+    "REMOTE_EXECUTION_PASS": "Blocked because remote agent model execution failed auth/quota: OpenCode unauthenticated; remote Codex native ChatGPT quota exhausted. Prior historical run using copied credentials is superseded/not accepted.",
+    "SSH_ACCESS_PASS": "Bounded SSH alias status/doctor through scoped wrapper; no raw ssh permission in OpenCode.",
+    "TEMPORAL_INTEGRATION_PASS": "Blocked: zero remote Temporal pollers after credential remediation; existing Railway runtime remains crashed; no new Temporal credentials provisioned or copied."
+  },
+  "statuses": {
+    "DISTRIBUTED_DELEGATION_PASS": "BLOCKED_AUTH",
+    "DISTRIBUTED_QUALIFICATION_PASS": "NOT_GRANTED",
+    "FACTORY_INTEGRATION_PASS": "PARTIAL",
+    "MONITORING_PASS": "PARTIAL",
+    "REMOTE_DETERMINISTIC_EXECUTION_PASS": "PASS",
+    "REMOTE_EXECUTION_PASS": "BLOCKED_AUTH",
+    "SSH_ACCESS_PASS": "PASS",
+    "TEMPORAL_INTEGRATION_PASS": "BLOCKED"
+  },
+  "superseded_evidence": "docs/operations/evidence/imac-execution-node-20261225/ (copied-credential probe; NOT_ACCEPTED under current safety rule).",
+  "user_message_constraint_compliance": {
+    "no_copy_auth_tokens_or_private_keys": "All copied OpenCode/Temporal credentials removed from remote node; native Codex device login only (mode 0600) and no key/token values in repo/evidence/logs.",
+    "no_unrestricted_global_shell_permissions": "OpenCode permissions deny ssh/scp/sftp/rsync/mosh and allow only alphadev-imac wrapper; backup of original config preserved and hash-verified.",
+    "secrets_not_exposed": "Scans for secret patterns/paths passed; private raw artifacts remain mode-0600 outside repo."
+  },
+  "verdict": "BLOCKED_AUTH / DISTRIBUTED_QUALIFICATION_NOT_GRANTED"
+}

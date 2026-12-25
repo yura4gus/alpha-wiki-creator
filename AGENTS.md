@@ -152,14 +152,17 @@ V7 extends V6 with service integration and evidence-bound efficiency; canonical 
   PASS.
 - **Acceptance:** V7 checklist items require executable/live receipts; local fixtures/screenshots/
   component tests alone do not grant release admission or `CONTROLLED_OPERATIONAL_READY`.
-- **Remote execution node (V7-A11, 2026-12-25):** the authorized remote iMac is integrated as an
-  additional execution node through the existing Agent Factory/Temporal/OpenCode interfaces on
-  dedicated queue `imac-code` (persistent tmux, isolated worktrees); acceptance scenarios 1–7
-  and cancellation passed with durable evidence in
-  `docs/operations/evidence/imac-execution-node-20261225/`. Private credentials/config stay
-  mode-0600 outside the repo; global agent discovery is in the home config files. This does not
-  change the V7/release verdict or authorize external pushes/deploys/writes; no parallel
-  orchestration stack is created.
+- **Remote execution node (V7-A11 DE-01–DE-08, 2026-12-25):** authorized remote iMac integrated
+  behind the execution-node port/SSH adapter (`factory/src/agent_factory/execution_node.py`,
+  `execution_node_ssh.py`, `scripts/alphadev_imac.py` wrapper); scoped OpenCode persistent
+  permissions with hash-verified config backup, global AGENTS discovery, verified Git bundle
+  source/context continuity (`3885218…`), bounded delegation contract and execution-node tables in
+  existing Console Overview/Agents verified. Remote model and Temporal qualification remains
+  `BLOCKED_AUTH`: no credential copying; copied credentials were removed; native Codex login quota
+  exhausted; OpenCode unauthenticated; remote Temporal pollers 0. Evidence:
+  `docs/operations/evidence/imac-execution-node-de-20261225/`; report:
+  `docs/architecture/V7-A11-DISTRIBUTED-EXECUTION-QUALIFICATION.md`; earlier credential-copy evidence
+  directory is superseded/not accepted. V7/release verdict unchanged.
 
 ## Mutability
 

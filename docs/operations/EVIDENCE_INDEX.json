@@ -1226,7 +1226,7 @@
       "kind": "remote-execution-node-integration",
       "task_id": "V7-A11",
       "project": "AlphaDev",
-      "status": "DONE_LOCAL_NODE_E2E",
+      "status": "SUPERSEDED_NOT_ACCEPTED_COPIED_CREDENTIALS",
       "source_sha": "c1e174251afd0ea8f3d17158bfff90d6bd7c68c3",
       "evidence_path": "docs/operations/evidence/imac-execution-node-20261225/",
       "key_files": [
@@ -1244,7 +1244,32 @@
         "cancellation.json",
         "manifest.json"
       ],
-      "notes": "Authorized remote iMac integrated as additional execution node via existing Agent Factory/Temporal/OpenCode; worker source c1e1742 on dedicated queue imac-code (1 workflow + 1 activity poller); local OpenCode persistent ssh imac allow rules (4) + global AGENTS.md discovery verified, headless launch without --auto PASS; fixture tasks imac-exec-calc-20261225b (2 agent steps incl delegated bounded subtask) and imac-exec-stats-20261225b both COMPLETED/PR_OPEN, tests pass, independent reviewer APPROVE, receipts valid; 28.132s workflow overlap / 17 activity overlaps; SSH disconnect completions +28.133s/+38.643s; cancellation CANCELED; host /usr/bin Xcode license workaround wrappers documented; overall V7 NOT_QUALIFIED/INSUFFICIENT_EVIDENCE unchanged; no external push/deploy/writes."
+      "notes": "SUPERSEDED under V7-A11 security boundary: this earlier probe copied OpenCode/Temporal credentials to the node and was removed; results are historical provenance only and NOT counted as qualification. See EV-V7-A11-DE-DISTRIBUTED-EXECUTION / docs/operations/evidence/imac-execution-node-de-20261225/."
+    },
+    {
+      "id": "EV-V7-A11-DE-DISTRIBUTED-EXECUTION",
+      "kind": "distributed-execution-node-de-implementation-qualification",
+      "task_id": "V7-A11/DE-01..DE-08",
+      "project": "AlphaDev",
+      "status": "PARTIAL_BLOCKED_AUTH_NOT_GRANTED",
+      "source_sha": "3885218752300b204392df0502a4f6394c97bb9b",
+      "evidence_path": "docs/operations/evidence/imac-execution-node-de-20261225/",
+      "key_files": [
+        "README.md",
+        "de01-permissions.json",
+        "de02-node-inventory.json",
+        "de03-adapter-evidence.json",
+        "de03-adapter-timings.json",
+        "de04-git-context.json",
+        "de05-delegation-contract.json",
+        "execution-nodes.json",
+        "de06-console-validation.json",
+        "de06-browser-qa.json",
+        "de07-benchmark.json",
+        "de08-qualification.json",
+        "manifest.json"
+      ],
+      "notes": "DE-01 scoped OpenCode permissions PASS with hash-verified backup + allowed/denied sessions; DE-02 native Codex ChatGPT auth blocked by usage quota, OpenCode unauthenticated/free 429, copied Temporal/OpenCode credentials removed; DE-03 port/SSH adapter + deterministic remote smoke/cancel/duplicate/stale PASS, Temporal integration blocked (0 pollers); DE-04 Git bundle sync 269eff6->3885218 + 7/7 context hashes + binding acb-fb996d60aa645432; DE-05 bounded delegation contract/tests PASS, live model delegation blocked auth; DE-06 Console execution nodes in Overview/Agents PASS schema 0 errors + browser QA, live worker monitoring partial; DE-07 NOT_RUN/INSUFFICIENT_EVIDENCE; DE-08 DISTRIBUTED_QUALIFICATION_NOT_GRANTED; report docs/architecture/V7-A11-DISTRIBUTED-EXECUTION-QUALIFICATION.md; earlier credential-copy evidence superseded."
     }
   ]
 }

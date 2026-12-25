@@ -1,0 +1,31 @@
+{
+  "case": "denied",
+  "config_sha256": "fd01a666de8887fa82ffc217472b362627a728fff06c37149b5583727619692e",
+  "elapsed_seconds": 3.66,
+  "errors": [],
+  "event_counts": {
+    "step_finish": 2,
+    "step_start": 2,
+    "text": 1,
+    "tool_use": 1
+  },
+  "exit_code": 0,
+  "global_agents_sha256": "afa1926ecbcb70ab17373128a40b683f315383e5293b5fbeda4b889f7f991c9e",
+  "model": "opencode-go/deepseek-v4.1-flash",
+  "observed_at_utc": "2026-12-25T10:10:15Z",
+  "raw_jsonl": "opencode-de01-denied.jsonl",
+  "raw_jsonl_sha256": "0fe9bdaddf8c535cc4eef367c76cefda183fa7c253bbf7dbcc528c3fff1e1b60",
+  "reply_text": "Permission denied: shell \u2014 `{\"error\":{\"type\":\"permission.rejected\",\"message\":\"Permission denied: shell\"},\"content\":[]}`",
+  "schema": "alphadev.imac-de01-opencode-permission/1",
+  "session_ids": [
+    "ses_d5352076dffeHd6AEBPMgBdyxS"
+  ],
+  "stderr_bytes": 0,
+  "stdout_bytes": 2567,
+  "tool_names": [
+    "shell"
+  ],
+  "tool_states": [
+    "error"
+  ]
+}

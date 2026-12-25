@@ -1,0 +1,1042 @@
+{
+  "binding_receipt": {
+    "acceptance_criteria": [
+      "context matches canonical Git state at exact SHA"
+    ],
+    "acceptance_criteria_status": "RESOLVED",
+    "alpha_wiki_context": {
+      "authority": "HISTORICAL_NON_AUTHORITATIVE",
+      "detail": null,
+      "files": [
+        {
+          "authoritative": false,
+          "detail": "historical Alpha-Wiki memory; current Git canon is authoritative",
+          "freshness": "STALE",
+          "id": "wiki:wiki/graph/context_brief.md",
+          "kind": "wiki_context",
+          "path": "wiki/graph/context_brief.md",
+          "sha256": "7a48d8e9f2bf1bfbd14a8121a547e61b807e50472a0b1bd3284ddaf9449b6dda",
+          "source_ref": "wiki/graph/context_brief.md@3885218752300b204392df0502a4f6394c97bb9b#sha256:7a48d8e9f2bf1bfbd14a8121a547e61b807e50472a0b1bd3284ddaf9449b6dda",
+          "status": "RESOLVED",
+          "version": null
+        }
+      ],
+      "freshness": "STALE",
+      "status": "RESOLVED"
+    },
+    "architecture_profile_revision": {
+      "detail": null,
+      "files": [
+        {
+          "authoritative": true,
+          "detail": null,
+          "freshness": "CURRENT",
+          "id": "architecture:architecture/dependency-baseline.json",
+          "kind": "architecture_baseline",
+          "path": "architecture/dependency-baseline.json",
+          "sha256": "022e46780ba8b1702bd7f65f96db1793e739b25930774e449d6a5a7b0f1c6271",
+          "source_ref": "architecture/dependency-baseline.json@3885218752300b204392df0502a4f6394c97bb9b#sha256:022e46780ba8b1702bd7f65f96db1793e739b25930774e449d6a5a7b0f1c6271",
+          "status": "RESOLVED",
+          "version": null
+        },
+        {
+          "authoritative": true,
+          "detail": null,
+          "freshness": "CURRENT",
+          "id": "architecture:architecture/module-boundaries.json",
+          "kind": "architecture_policy",
+          "path": "architecture/module-boundaries.json",
+          "sha256": "6a8240565d84732ef2fc29b03b2db177b5ce4ecc392f8fdfeaf2a004f3a9aace",
+          "source_ref": "architecture/module-boundaries.json@3885218752300b204392df0502a4f6394c97bb9b#sha256:6a8240565d84732ef2fc29b03b2db177b5ce4ecc392f8fdfeaf2a004f3a9aace",
+          "status": "RESOLVED",
+          "version": "1"
+        },
+        {
+          "authoritative": true,
+          "detail": null,
+          "freshness": "CURRENT",
+          "id": "architecture:architecture/profile.json",
+          "kind": "architecture_profile",
+          "path": "architecture/profile.json",
+          "sha256": "3c4744171cfa272888367cefb0f5917bfb7dbf3fdf1c73bb5e29d6b14590d8b1",
+          "source_ref": "architecture/profile.json@3885218752300b204392df0502a4f6394c97bb9b#sha256:3c4744171cfa272888367cefb0f5917bfb7dbf3fdf1c73bb5e29d6b14590d8b1",
+          "status": "RESOLVED",
+          "version": "alphadev.engineering-architecture/1"
+        },
+        {
+          "authoritative": true,
+          "detail": null,
+          "freshness": "CURRENT",
+          "id": "architecture:architecture/solid-policy.json",
+          "kind": "architecture_policy",
+          "path": "architecture/solid-policy.json",
+          "sha256": "57b8622b0e17975f965a99e3663ee27bb0ae5cf837947aa1e0715ca4a2504852",
+          "source_ref": "architecture/solid-policy.json@3885218752300b204392df0502a4f6394c97bb9b#sha256:57b8622b0e17975f965a99e3663ee27bb0ae5cf837947aa1e0715ca4a2504852",
+          "status": "RESOLVED",
+          "version": "1"
+        }
+      ],
+      "revision": "b351633d00b0d50d47612c639ecaab042d1fef0ceac3135844e87497ef79e298",
+      "status": "RESOLVED"
+    },
+    "authorization": {
+      "approved_by": null,
+      "detail": "NOT_RUN: no authorization supplied; not required for read-only context assembly",
+      "details": {},
+      "scope": null,
+      "source": null,
+      "status": "UNKNOWN"
+    },
+    "base_sha": "3885218752300b204392df0502a4f6394c97bb9b",
+    "binding_digest": "881ea0307315c488d8e10065eac7b11e07f43589877b1f5748472f68966bfcf2",
+    "binding_id": "acb-fb996d60aa645432",
+    "binding_schema": "alphadev.agent-context-binding/1",
+    "candidate_sha": null,
+    "canon_refs": [
+      {
+        "authoritative": true,
+        "detail": null,
+        "freshness": "CURRENT",
+        "id": "canon:AGENTS.md",
+        "kind": "canon",
+        "path": "AGENTS.md",
+        "sha256": "0f42e58941603c23c5986024c5c535787735235d260539d119c8fe1db95db106",
+        "source_ref": "AGENTS.md@3885218752300b204392df0502a4f6394c97bb9b#sha256:0f42e58941603c23c5986024c5c535787735235d260539d119c8fe1db95db106",
+        "status": "RESOLVED",
+        "version": null
+      },
+      {
+        "authoritative": true,
+        "detail": null,
+        "freshness": "CURRENT",
+        "id": "canon:docs/roadmap-execution.md",
+        "kind": "canon",
+        "path": "docs/roadmap-execution.md",
+        "sha256": "6cc4d219b34ad087d41beb70285280d5b692910cd28a4ca4e04340b993c608e4",
+        "source_ref": "docs/roadmap-execution.md@3885218752300b204392df0502a4f6394c97bb9b#sha256:6cc4d219b34ad087d41beb70285280d5b692910cd28a4ca4e04340b993c608e4",
+        "status": "RESOLVED",
+        "version": null
+      },
+      {
+        "authoritative": true,
+        "detail": null,
+        "freshness": "CURRENT",
+        "id": "canon:docs/operations/QUALITY_METRICS.md",
+        "kind": "canon",
+        "path": "docs/operations/QUALITY_METRICS.md",
+        "sha256": "cd956e1d3bfd9f72aa1fbb36e572d43d2b99a2e3fb364176f6338c9f8c879c93",
+        "source_ref": "docs/operations/QUALITY_METRICS.md@3885218752300b204392df0502a4f6394c97bb9b#sha256:cd956e1d3bfd9f72aa1fbb36e572d43d2b99a2e3fb364176f6338c9f8c879c93",
+        "status": "RESOLVED",
+        "version": null
+      },
+      {
+        "authoritative": true,
+        "detail": null,
+        "freshness": "CURRENT",
+        "id": "canon:docs/operations/READINESS_GATES.md",
+        "kind": "canon",
+        "path": "docs/operations/READINESS_GATES.md",
+        "sha256": "3ba097525512589b5d044d5ff9d905919458a5310808af746a94e5e80c589d1d",
+        "source_ref": "docs/operations/READINESS_GATES.md@3885218752300b204392df0502a4f6394c97bb9b#sha256:3ba097525512589b5d044d5ff9d905919458a5310808af746a94e5e80c589d1d",
+        "status": "RESOLVED",
+        "version": null
+      },
+      {
+        "authoritative": true,
+        "detail": null,
+        "freshness": "CURRENT",
+        "id": "canon:docs/operations/ENGINEERING_BACKLOG.md",
+        "kind": "canon",
+        "path": "docs/operations/ENGINEERING_BACKLOG.md",
+        "sha256": "4c2d020a06cf5046b398847819b04486558cb6e387cf3a2fcc6f4024a55e0646",
+        "source_ref": "docs/operations/ENGINEERING_BACKLOG.md@3885218752300b204392df0502a4f6394c97bb9b#sha256:4c2d020a06cf5046b398847819b04486558cb6e387cf3a2fcc6f4024a55e0646",
+        "status": "RESOLVED",
+        "version": null
+      },
+      {
+        "authoritative": true,
+        "detail": null,
+        "freshness": "CURRENT",
+        "id": "canon:docs/operations/STARTUP.md",
+        "kind": "canon",
+        "path": "docs/operations/STARTUP.md",
+        "sha256": "b4a4ba820fc9b497cc789339548a0e83887b7ef8fa43a15f40893ee15c5a50bd",
+        "source_ref": "docs/operations/STARTUP.md@3885218752300b204392df0502a4f6394c97bb9b#sha256:b4a4ba820fc9b497cc789339548a0e83887b7ef8fa43a15f40893ee15c5a50bd",
+        "status": "RESOLVED",
+        "version": null
+      },
+      {
+        "authoritative": true,
+        "detail": null,
+        "freshness": "CURRENT",
+        "id": "canon:references/concept.md",
+        "kind": "canon",
+        "path": "references/concept.md",
+        "sha256": "e4d3badab1f4bb1df111cd639478115b5c9ac493ef9da4b95dd48a4ca2626653",
+        "source_ref": "references/concept.md@3885218752300b204392df0502a4f6394c97bb9b#sha256:e4d3badab1f4bb1df111cd639478115b5c9ac493ef9da4b95dd48a4ca2626653",
+        "status": "RESOLVED",
+        "version": null
+      },
+      {
+        "authoritative": true,
+        "detail": null,
+        "freshness": "CURRENT",
+        "id": "contract:contracts/agent-context-binding.schema.json",
+        "kind": "contract",
+        "path": "contracts/agent-context-binding.schema.json",
+        "sha256": "aa7b199fc4b350e2d9e68a7c2571a28bd004f19812eea1b4750579006ab3aefa",
+        "source_ref": "contracts/agent-context-binding.schema.json@3885218752300b204392df0502a4f6394c97bb9b#sha256:aa7b199fc4b350e2d9e68a7c2571a28bd004f19812eea1b4750579006ab3aefa",
+        "status": "RESOLVED",
+        "version": "alphadev.agent-context-binding/1"
+      },
+      {
+        "authoritative": true,
+        "detail": null,
+        "freshness": "CURRENT",
+        "id": "contract:contracts/alphadev-analytics.schema.json",
+        "kind": "contract",
+        "path": "contracts/alphadev-analytics.schema.json",
+        "sha256": "2d620531a0e98a8b8d8ba4a7f4bbf6ab66ad764db45fccb0740aea29326861ea",
+        "source_ref": "contracts/alphadev-analytics.schema.json@3885218752300b204392df0502a4f6394c97bb9b#sha256:2d620531a0e98a8b8d8ba4a7f4bbf6ab66ad764db45fccb0740aea29326861ea",
+        "status": "RESOLVED",
+        "version": "alphadev-analytics.snapshot/v1"
+      },
+      {
+        "authoritative": true,
+        "detail": null,
+        "freshness": "CURRENT",
+        "id": "contract:contracts/canon-registry.schema.json",
+        "kind": "contract",
+        "path": "contracts/canon-registry.schema.json",
+        "sha256": "ba86d92c381277f08214286b751eca1b50d2b74c6d8ea24e082823f7a126689b",
+        "source_ref": "contracts/canon-registry.schema.json@3885218752300b204392df0502a4f6394c97bb9b#sha256:ba86d92c381277f08214286b751eca1b50d2b74c6d8ea24e082823f7a126689b",
+        "status": "RESOLVED",
+        "version": "alphadev.canon-registry/1"
+      },
+      {
+        "authoritative": true,
+        "detail": null,
+        "freshness": "CURRENT",
+        "id": "contract:contracts/ci-governance.schema.json",
+        "kind": "contract",
+        "path": "contracts/ci-governance.schema.json",
+        "sha256": "b1f295ea2baa7c292e294cc0004e819cf410b2239509dcc0cb779dcf26dd656e",
+        "source_ref": "contracts/ci-governance.schema.json@3885218752300b204392df0502a4f6394c97bb9b#sha256:b1f295ea2baa7c292e294cc0004e819cf410b2239509dcc0cb779dcf26dd656e",
+        "status": "RESOLVED",
+        "version": "https://alpha-wiki.local/contracts/ci-governance.schema.json"
+      },
+      {
+        "authoritative": true,
+        "detail": null,
+        "freshness": "CURRENT",
+        "id": "contract:contracts/console-view-model.schema.json",
+        "kind": "contract",
+        "path": "contracts/console-view-model.schema.json",
+        "sha256": "91d1a2094da423c84f52fbc9d9e7b68027f75c42a2ee6925fd1b3923f8efdf1d",
+        "source_ref": "contracts/console-view-model.schema.json@3885218752300b204392df0502a4f6394c97bb9b#sha256:91d1a2094da423c84f52fbc9d9e7b68027f75c42a2ee6925fd1b3923f8efdf1d",
+        "status": "RESOLVED",
+        "version": "alphadev.console-view-model/1"
+      },
+      {
+        "authoritative": true,
+        "detail": null,
+        "freshness": "CURRENT",
+        "id": "contract:contracts/coverage-receipt.schema.json",
+        "kind": "contract",
+        "path": "contracts/coverage-receipt.schema.json",
+        "sha256": "7ac88a0505edeb387867b65580c3c3c219fd04bfb6662ff1eaaefb51e19f3b85",
+        "source_ref": "contracts/coverage-receipt.schema.json@3885218752300b204392df0502a4f6394c97bb9b#sha256:7ac88a0505edeb387867b65580c3c3c219fd04bfb6662ff1eaaefb51e19f3b85",
+        "status": "RESOLVED",
+        "version": "alphadev.coverage-receipt/1"
+      },
+      {
+        "authoritative": true,
+        "detail": null,
+        "freshness": "CURRENT",
+        "id": "contract:contracts/data-ownership.schema.json",
+        "kind": "contract",
+        "path": "contracts/data-ownership.schema.json",
+        "sha256": "163ef6fa5a089253ccd849fa3e5d94445229b41aeb3bb35dbe3acebe2a704988",
+        "source_ref": "contracts/data-ownership.schema.json@3885218752300b204392df0502a4f6394c97bb9b#sha256:163ef6fa5a089253ccd849fa3e5d94445229b41aeb3bb35dbe3acebe2a704988",
+        "status": "RESOLVED",
+        "version": "alphadev.data-ownership/v1"
+      },
+      {
+        "authoritative": true,
+        "detail": null,
+        "freshness": "CURRENT",
+        "id": "contract:contracts/database-governance.schema.json",
+        "kind": "contract",
+        "path": "contracts/database-governance.schema.json",
+        "sha256": "df32eb7faca475233d1f2853a9eadff1fd7131d3b03363c10ea944bda8cc8eb0",
+        "source_ref": "contracts/database-governance.schema.json@3885218752300b204392df0502a4f6394c97bb9b#sha256:df32eb7faca475233d1f2853a9eadff1fd7131d3b03363c10ea944bda8cc8eb0",
+        "status": "RESOLVED",
+        "version": "https://alpha-wiki.local/contracts/database-governance.schema.json"
+      },
+      {
+        "authoritative": true,
+        "detail": null,
+        "freshness": "CURRENT",
+        "id": "contract:contracts/engineering-architecture.schema.json",
+        "kind": "contract",
+        "path": "contracts/engineering-architecture.schema.json",
+        "sha256": "ad797c9a3c6dc2e2ea1462cfe7236aae73d3f817bcb67f9d506225daaa5827d8",
+        "source_ref": "contracts/engineering-architecture.schema.json@3885218752300b204392df0502a4f6394c97bb9b#sha256:ad797c9a3c6dc2e2ea1462cfe7236aae73d3f817bcb67f9d506225daaa5827d8",
+        "status": "RESOLVED",
+        "version": "https://alpha-wiki.local/contracts/engineering-architecture.schema.json"
+      },
+      {
+        "authoritative": true,
+        "detail": null,
+        "freshness": "CURRENT",
+        "id": "contract:contracts/engineering-profile.schema.json",
+        "kind": "contract",
+        "path": "contracts/engineering-profile.schema.json",
+        "sha256": "3115599def3ed3341958bf6e75634a2119494ba07da1bb972ca61d2f00b94084",
+        "source_ref": "contracts/engineering-profile.schema.json@3885218752300b204392df0502a4f6394c97bb9b#sha256:3115599def3ed3341958bf6e75634a2119494ba07da1bb972ca61d2f00b94084",
+        "status": "RESOLVED",
+        "version": "alphadev.engineering-profile/1"
+      },
+      {
+        "authoritative": true,
+        "detail": null,
+        "freshness": "CURRENT",
+        "id": "contract:contracts/engineering-quality.schema.json",
+        "kind": "contract",
+        "path": "contracts/engineering-quality.schema.json",
+        "sha256": "9c8f0bc03da1af811691d10ad1a1fb6892eb9ae65f052de427d76ebe97f3ddca",
+        "source_ref": "contracts/engineering-quality.schema.json@3885218752300b204392df0502a4f6394c97bb9b#sha256:9c8f0bc03da1af811691d10ad1a1fb6892eb9ae65f052de427d76ebe97f3ddca",
+        "status": "RESOLVED",
+        "version": "alpha-wiki.engineering-quality.v1"
+      },
+      {
+        "authoritative": true,
+        "detail": null,
+        "freshness": "CURRENT",
+        "id": "contract:contracts/governance-qualification.schema.json",
+        "kind": "contract",
+        "path": "contracts/governance-qualification.schema.json",
+        "sha256": "fff74e548a8af4baf8f52bf8a527d7f86b9186f37e44247d09ad142f9c7b2816",
+        "source_ref": "contracts/governance-qualification.schema.json@3885218752300b204392df0502a4f6394c97bb9b#sha256:fff74e548a8af4baf8f52bf8a527d7f86b9186f37e44247d09ad142f9c7b2816",
+        "status": "RESOLVED",
+        "version": "https://alpha-wiki.local/contracts/governance-qualification.schema.json"
+      },
+      {
+        "authoritative": true,
+        "detail": null,
+        "freshness": "CURRENT",
+        "id": "contract:contracts/governance-telemetry.schema.json",
+        "kind": "contract",
+        "path": "contracts/governance-telemetry.schema.json",
+        "sha256": "ca3b4bb551e1e34d6e667d5bb744a73312a2dde716a8887aa98efde6f16f0ee8",
+        "source_ref": "contracts/governance-telemetry.schema.json@3885218752300b204392df0502a4f6394c97bb9b#sha256:ca3b4bb551e1e34d6e667d5bb744a73312a2dde716a8887aa98efde6f16f0ee8",
+        "status": "RESOLVED",
+        "version": "alphadev.governance-telemetry/1"
+      },
+      {
+        "authoritative": true,
+        "detail": null,
+        "freshness": "CURRENT",
+        "id": "contract:contracts/independent-qualification.schema.json",
+        "kind": "contract",
+        "path": "contracts/independent-qualification.schema.json",
+        "sha256": "a27d1962ccab836bcaa6cbd30c6188dcef25691d7670d912735eeff6b9fb4314",
+        "source_ref": "contracts/independent-qualification.schema.json@3885218752300b204392df0502a4f6394c97bb9b#sha256:a27d1962ccab836bcaa6cbd30c6188dcef25691d7670d912735eeff6b9fb4314",
+        "status": "RESOLVED",
+        "version": "https://alpha-wiki.local/contracts/independent-qualification.schema.json"
+      },
+      {
+        "authoritative": true,
+        "detail": null,
+        "freshness": "CURRENT",
+        "id": "contract:contracts/module-architecture.schema.json",
+        "kind": "contract",
+        "path": "contracts/module-architecture.schema.json",
+        "sha256": "bed3aa55e1aeaed63a7c5b35a083ed7a114ebfa883d30fb02f5eb7d0d1f43bd8",
+        "source_ref": "contracts/module-architecture.schema.json@3885218752300b204392df0502a4f6394c97bb9b#sha256:bed3aa55e1aeaed63a7c5b35a083ed7a114ebfa883d30fb02f5eb7d0d1f43bd8",
+        "status": "RESOLVED",
+        "version": "https://alpha-wiki.local/contracts/module-architecture.schema.json"
+      },
+      {
+        "authoritative": true,
+        "detail": null,
+        "freshness": "CURRENT",
+        "id": "contract:contracts/platform-integration.schema.json",
+        "kind": "contract",
+        "path": "contracts/platform-integration.schema.json",
+        "sha256": "8d93d142f4c6303c88516bda6f6ed73582817784e290327d2a9494f3c72b11ab",
+        "source_ref": "contracts/platform-integration.schema.json@3885218752300b204392df0502a4f6394c97bb9b#sha256:8d93d142f4c6303c88516bda6f6ed73582817784e290327d2a9494f3c72b11ab",
+        "status": "RESOLVED",
+        "version": "alphadev.platform-integration/1"
+      },
+      {
+        "authoritative": true,
+        "detail": null,
+        "freshness": "CURRENT",
+        "id": "contract:contracts/release-bom.schema.json",
+        "kind": "contract",
+        "path": "contracts/release-bom.schema.json",
+        "sha256": "fb308b2018416b4fe1717e81c01ffdf22bee991e016048b888030916fc2d2bbe",
+        "source_ref": "contracts/release-bom.schema.json@3885218752300b204392df0502a4f6394c97bb9b#sha256:fb308b2018416b4fe1717e81c01ffdf22bee991e016048b888030916fc2d2bbe",
+        "status": "RESOLVED",
+        "version": "alphadev.release-bom/1"
+      },
+      {
+        "authoritative": true,
+        "detail": null,
+        "freshness": "CURRENT",
+        "id": "contract:contracts/repository-extraction.schema.json",
+        "kind": "contract",
+        "path": "contracts/repository-extraction.schema.json",
+        "sha256": "8c8c4e695ca6e6a22d925474a4bd1ef25edd57974146a6a6efac16fbc482e1bc",
+        "source_ref": "contracts/repository-extraction.schema.json@3885218752300b204392df0502a4f6394c97bb9b#sha256:8c8c4e695ca6e6a22d925474a4bd1ef25edd57974146a6a6efac16fbc482e1bc",
+        "status": "RESOLVED",
+        "version": "https://alpha-wiki.local/contracts/repository-extraction.schema.json"
+      },
+      {
+        "authoritative": true,
+        "detail": null,
+        "freshness": "CURRENT",
+        "id": "contract:contracts/service-connectivity.schema.json",
+        "kind": "contract",
+        "path": "contracts/service-connectivity.schema.json",
+        "sha256": "e5b3843db1d897e848544061982dd7983d2b7a933ebde97c38306eaa0c287f5b",
+        "source_ref": "contracts/service-connectivity.schema.json@3885218752300b204392df0502a4f6394c97bb9b#sha256:e5b3843db1d897e848544061982dd7983d2b7a933ebde97c38306eaa0c287f5b",
+        "status": "RESOLVED",
+        "version": "alphadev.service-connectivity/1"
+      },
+      {
+        "authoritative": true,
+        "detail": null,
+        "freshness": "CURRENT",
+        "id": "contract:contracts/solid-engineering-policy.schema.json",
+        "kind": "contract",
+        "path": "contracts/solid-engineering-policy.schema.json",
+        "sha256": "454c62e63d3738d24a297df984f58a2186653f0d2c333c3193e9e7825773c534",
+        "source_ref": "contracts/solid-engineering-policy.schema.json@3885218752300b204392df0502a4f6394c97bb9b#sha256:454c62e63d3738d24a297df984f58a2186653f0d2c333c3193e9e7825773c534",
+        "status": "RESOLVED",
+        "version": "https://alpha-wiki.local/contracts/solid-engineering-policy.schema.json"
+      },
+      {
+        "authoritative": true,
+        "detail": null,
+        "freshness": "CURRENT",
+        "id": "contract:contracts/tool-decision.schema.json",
+        "kind": "contract",
+        "path": "contracts/tool-decision.schema.json",
+        "sha256": "bf47533648e2112042941dcfd32270dc7488a8282ba4dcc6f2411b0b25402ac8",
+        "source_ref": "contracts/tool-decision.schema.json@3885218752300b204392df0502a4f6394c97bb9b#sha256:bf47533648e2112042941dcfd32270dc7488a8282ba4dcc6f2411b0b25402ac8",
+        "status": "RESOLVED",
+        "version": "alphadev.tool-decision/1"
+      },
+      {
+        "authoritative": true,
+        "detail": null,
+        "freshness": "CURRENT",
+        "id": "contract:contracts/xplan-sync.schema.json",
+        "kind": "contract",
+        "path": "contracts/xplan-sync.schema.json",
+        "sha256": "73beb208e77faeb4b58c0b9003feef9875f4cafecc768d732e8521594433e841",
+        "source_ref": "contracts/xplan-sync.schema.json@3885218752300b204392df0502a4f6394c97bb9b#sha256:73beb208e77faeb4b58c0b9003feef9875f4cafecc768d732e8521594433e841",
+        "status": "RESOLVED",
+        "version": "https://alpha-wiki.local/contracts/xplan-sync.schema.json"
+      }
+    ],
+    "checkpoint_handoff_ref": {
+      "checkpoint": null,
+      "handoff": null,
+      "status": "NOT_RUN"
+    },
+    "contract_revisions": {
+      "detail": "NOT_RUN: no OpenAPI or event contracts found at pinned SHA",
+      "events": [],
+      "openapi": [],
+      "revision": null,
+      "status": "UNKNOWN"
+    },
+    "coverage_policy_revision": {
+      "detail": null,
+      "files": [
+        {
+          "authoritative": true,
+          "detail": null,
+          "freshness": "CURRENT",
+          "id": "coverage:pyproject.toml",
+          "kind": "coverage_policy",
+          "path": "pyproject.toml",
+          "sha256": "93b1d06c18633021080ca2bdf55b279ddf4968bb3169047268b5d7b909b695ef",
+          "source_ref": "pyproject.toml@3885218752300b204392df0502a4f6394c97bb9b#sha256:93b1d06c18633021080ca2bdf55b279ddf4968bb3169047268b5d7b909b695ef",
+          "status": "RESOLVED",
+          "version": null
+        },
+        {
+          "authoritative": true,
+          "detail": null,
+          "freshness": "CURRENT",
+          "id": "coverage:quality/coverage-policy.json",
+          "kind": "coverage_policy",
+          "path": "quality/coverage-policy.json",
+          "sha256": "eea3ab78c073a1fabca2181d8109c446f347a991f44265bb87fb77128aebca6b",
+          "source_ref": "quality/coverage-policy.json@3885218752300b204392df0502a4f6394c97bb9b#sha256:eea3ab78c073a1fabca2181d8109c446f347a991f44265bb87fb77128aebca6b",
+          "status": "RESOLVED",
+          "version": null
+        }
+      ],
+      "revision": "65884566a791dc8e8e67a193d6b0843f6561a4aeca542a9ced3ed189cb2b448a",
+      "status": "RESOLVED"
+    },
+    "freshness": {
+      "canon_status": "CURRENT",
+      "detail": "current Git canon is authoritative; Alpha-Wiki context is historical/stale",
+      "evaluated_at_sha": "3885218752300b204392df0502a4f6394c97bb9b",
+      "policy": "current_git_canon_authoritative",
+      "status": "CURRENT",
+      "wiki_status": "STALE"
+    },
+    "generated_at": "2026-12-25T14:36:09Z",
+    "identity": {
+      "agent_id": "local-master",
+      "identity_source": "task_spec",
+      "identity_status": "RESOLVED",
+      "parent_session_id": "ses-parent-20261225",
+      "role_id": "AD-04",
+      "run_id": "run-context-20261225",
+      "session_id": "ses-context-20261225",
+      "task_id": "imac-dist-context-20261225",
+      "team_id": "alpha-dev"
+    },
+    "project_profile": {
+      "attributes": {},
+      "path": "alphadev.yaml",
+      "profile_id": "alphadev",
+      "sha256": "89f65b46341373d126da0ad68da62780c7fdcb890b0ad3cc5c3a571a3649d05e",
+      "source": "alphadev_yaml",
+      "status": "RESOLVED",
+      "version": null
+    },
+    "project_standard": {
+      "detail": null,
+      "files": [
+        {
+          "authoritative": true,
+          "detail": null,
+          "freshness": "CURRENT",
+          "id": "AGENTS.md",
+          "kind": "project_standard",
+          "path": "AGENTS.md",
+          "sha256": "0f42e58941603c23c5986024c5c535787735235d260539d119c8fe1db95db106",
+          "source_ref": "AGENTS.md@3885218752300b204392df0502a4f6394c97bb9b#sha256:0f42e58941603c23c5986024c5c535787735235d260539d119c8fe1db95db106",
+          "status": "RESOLVED",
+          "version": null
+        },
+        {
+          "authoritative": true,
+          "detail": null,
+          "freshness": "CURRENT",
+          "id": "alphadev.yaml",
+          "kind": "project_standard",
+          "path": "alphadev.yaml",
+          "sha256": "89f65b46341373d126da0ad68da62780c7fdcb890b0ad3cc5c3a571a3649d05e",
+          "source_ref": "alphadev.yaml@3885218752300b204392df0502a4f6394c97bb9b#sha256:89f65b46341373d126da0ad68da62780c7fdcb890b0ad3cc5c3a571a3649d05e",
+          "status": "RESOLVED",
+          "version": null
+        }
+      ],
+      "revision": "4c9a171d7dc0a1ab4e4355fd7e1abd1fdb2733a4e470670fa269d03c0e178339",
+      "status": "RESOLVED"
+    },
+    "prompt_bundle": {
+      "detail": null,
+      "gaps": [
+        {
+          "id": "GAP-02",
+          "kind": "no_canonical_prompt",
+          "mitigation": "references/prompts/stages/implement.md",
+          "note": "No canonical lifecycle prompt existed; thin wrapper references AGENTS.md and Factory contracts.",
+          "stage": "implement",
+          "status": "MITIGATED"
+        },
+        {
+          "id": "GAP-06",
+          "kind": "standard_pending",
+          "mitigation": "AGENTS.md",
+          "note": "Unified Project Standard (AD-02) is not yet defined; AGENTS.md is the baseline pointer.",
+          "stage": "all",
+          "status": "OPEN"
+        },
+        {
+          "id": "GAP-07",
+          "kind": "assembly_not_wired",
+          "mitigation": "tools/prompt_library.py",
+          "note": "Bundle output is metadata and pointers only; Factory build_context (AD-04.3) is not yet wired to this registry.",
+          "stage": "all",
+          "status": "OPEN"
+        },
+        {
+          "id": "GAP-08",
+          "kind": "live_binding_unverified",
+          "mitigation": "AD-04.3 / AD-04.4",
+          "note": "No live X-Plan task binding or acceptance-criteria propagation into TaskSpec exists yet.",
+          "stage": "all",
+          "status": "OPEN"
+        }
+      ],
+      "pointers": [
+        "references/prompts/stages/implement.md@sha256:59d24a7a47abd1254a432ba9a72a2e9b8ba3be5d964bada25cbe6528f54133d3",
+        "AGENTS.md@sha256:0f42e58941603c23c5986024c5c535787735235d260539d119c8fe1db95db106",
+        "factory/README.md@sha256:bc9677b21148cc3ce583bbe6c1689e4af744ce11ae6597b71120fd8b7f4e8020",
+        "factory/TELEMETRY.md@sha256:548000b7c41dec46f4144125cd65c210408de051f68c8ef92082fa59a43d2bde",
+        "references/concept.md@sha256:e4d3badab1f4bb1df111cd639478115b5c9ac493ef9da4b95dd48a4ca2626653"
+      ],
+      "primary": {
+        "authoritative": true,
+        "detail": null,
+        "freshness": "CURRENT",
+        "id": "primary:references/prompts/stages/implement.md",
+        "kind": "prompt_source",
+        "path": "references/prompts/stages/implement.md",
+        "sha256": "59d24a7a47abd1254a432ba9a72a2e9b8ba3be5d964bada25cbe6528f54133d3",
+        "source_ref": "references/prompts/stages/implement.md@3885218752300b204392df0502a4f6394c97bb9b#sha256:59d24a7a47abd1254a432ba9a72a2e9b8ba3be5d964bada25cbe6528f54133d3",
+        "status": "RESOLVED",
+        "version": "implement"
+      },
+      "registry": {
+        "authoritative": true,
+        "detail": null,
+        "freshness": "CURRENT",
+        "id": "references/prompts/registry.json",
+        "kind": "prompt_registry",
+        "path": "references/prompts/registry.json",
+        "sha256": "6b38760b2f3ff1f0500d2c70d38230d4e867eb401ca05f36c93d8e1fefedea82",
+        "source_ref": "references/prompts/registry.json@3885218752300b204392df0502a4f6394c97bb9b#sha256:6b38760b2f3ff1f0500d2c70d38230d4e867eb401ca05f36c93d8e1fefedea82",
+        "status": "RESOLVED",
+        "version": "1"
+      },
+      "stage": "implement",
+      "status": "RESOLVED",
+      "supports": [
+        {
+          "authoritative": true,
+          "detail": null,
+          "freshness": "CURRENT",
+          "id": "support:AGENTS.md",
+          "kind": "prompt_source",
+          "path": "AGENTS.md",
+          "sha256": "0f42e58941603c23c5986024c5c535787735235d260539d119c8fe1db95db106",
+          "source_ref": "AGENTS.md@3885218752300b204392df0502a4f6394c97bb9b#sha256:0f42e58941603c23c5986024c5c535787735235d260539d119c8fe1db95db106",
+          "status": "RESOLVED",
+          "version": "implement"
+        },
+        {
+          "authoritative": true,
+          "detail": null,
+          "freshness": "CURRENT",
+          "id": "support:factory/README.md",
+          "kind": "prompt_source",
+          "path": "factory/README.md",
+          "sha256": "bc9677b21148cc3ce583bbe6c1689e4af744ce11ae6597b71120fd8b7f4e8020",
+          "source_ref": "factory/README.md@3885218752300b204392df0502a4f6394c97bb9b#sha256:bc9677b21148cc3ce583bbe6c1689e4af744ce11ae6597b71120fd8b7f4e8020",
+          "status": "RESOLVED",
+          "version": "implement"
+        },
+        {
+          "authoritative": true,
+          "detail": null,
+          "freshness": "CURRENT",
+          "id": "support:factory/TELEMETRY.md",
+          "kind": "prompt_source",
+          "path": "factory/TELEMETRY.md",
+          "sha256": "548000b7c41dec46f4144125cd65c210408de051f68c8ef92082fa59a43d2bde",
+          "source_ref": "factory/TELEMETRY.md@3885218752300b204392df0502a4f6394c97bb9b#sha256:548000b7c41dec46f4144125cd65c210408de051f68c8ef92082fa59a43d2bde",
+          "status": "RESOLVED",
+          "version": "implement"
+        },
+        {
+          "authoritative": true,
+          "detail": null,
+          "freshness": "CURRENT",
+          "id": "support:references/concept.md",
+          "kind": "prompt_source",
+          "path": "references/concept.md",
+          "sha256": "e4d3badab1f4bb1df111cd639478115b5c9ac493ef9da4b95dd48a4ca2626653",
+          "source_ref": "references/concept.md@3885218752300b204392df0502a4f6394c97bb9b#sha256:e4d3badab1f4bb1df111cd639478115b5c9ac493ef9da4b95dd48a4ca2626653",
+          "status": "RESOLVED",
+          "version": "implement"
+        }
+      ],
+      "verification": "PASS",
+      "version": 1
+    },
+    "prompt_stage": "implement",
+    "repo": "$HOME/Documents/GitLab/alpha-wiki-creator",
+    "repo_state": {
+      "base_sha": "3885218752300b204392df0502a4f6394c97bb9b",
+      "candidate_sha": null,
+      "candidate_status": "NOT_RUN",
+      "commit_subject": "feat(execution): add SSH node adapter, bounded delegation and node monitoring",
+      "commit_time": "2026-12-25T14:36:09+03:00",
+      "detail": null,
+      "repo": "$HOME/Documents/GitLab/alpha-wiki-creator",
+      "status": "RESOLVED"
+    },
+    "required_tests": [
+      "true"
+    ],
+    "schema": "alphadev.agent-context-binding-receipt/1",
+    "sources_count": 53,
+    "sql_schema_revision": {
+      "detail": null,
+      "files": [
+        {
+          "authoritative": true,
+          "detail": null,
+          "freshness": "CURRENT",
+          "id": "sql:database/alphadev/analytics/migrations/0001_init.sql",
+          "kind": "sql_migration",
+          "path": "database/alphadev/analytics/migrations/0001_init.sql",
+          "sha256": "74154a6e13e2dfbb6645e1841ed3ceeca5a6591890d4d49cc06679e98b4c9c87",
+          "source_ref": "database/alphadev/analytics/migrations/0001_init.sql@3885218752300b204392df0502a4f6394c97bb9b#sha256:74154a6e13e2dfbb6645e1841ed3ceeca5a6591890d4d49cc06679e98b4c9c87",
+          "status": "RESOLVED",
+          "version": "0001"
+        },
+        {
+          "authoritative": true,
+          "detail": null,
+          "freshness": "CURRENT",
+          "id": "sql:database/alphadev/analytics/migrations/0002_governance_read_model.sql",
+          "kind": "sql_migration",
+          "path": "database/alphadev/analytics/migrations/0002_governance_read_model.sql",
+          "sha256": "9557bebb3f2b02ee5fc232ae46efa61c6776ce51be32d6dd4d13cb823f4dc09d",
+          "source_ref": "database/alphadev/analytics/migrations/0002_governance_read_model.sql@3885218752300b204392df0502a4f6394c97bb9b#sha256:9557bebb3f2b02ee5fc232ae46efa61c6776ce51be32d6dd4d13cb823f4dc09d",
+          "status": "RESOLVED",
+          "version": "0002"
+        },
+        {
+          "authoritative": true,
+          "detail": null,
+          "freshness": "CURRENT",
+          "id": "sql:database/alphadev/context/migrations/0001_init.sql",
+          "kind": "sql_migration",
+          "path": "database/alphadev/context/migrations/0001_init.sql",
+          "sha256": "ff49a3b4fdbd3d1f8c01381048bd21b8290d60337c993eccb3283c3ad07f56cb",
+          "source_ref": "database/alphadev/context/migrations/0001_init.sql@3885218752300b204392df0502a4f6394c97bb9b#sha256:ff49a3b4fdbd3d1f8c01381048bd21b8290d60337c993eccb3283c3ad07f56cb",
+          "status": "RESOLVED",
+          "version": "0001"
+        },
+        {
+          "authoritative": true,
+          "detail": null,
+          "freshness": "CURRENT",
+          "id": "sql:database/alphadev/core/migrations/0001_init.sql",
+          "kind": "sql_migration",
+          "path": "database/alphadev/core/migrations/0001_init.sql",
+          "sha256": "0082061a7ea00cfe081209fd79db260964cb59e667177c0449599d9fbf2f2fd8",
+          "source_ref": "database/alphadev/core/migrations/0001_init.sql@3885218752300b204392df0502a4f6394c97bb9b#sha256:0082061a7ea00cfe081209fd79db260964cb59e667177c0449599d9fbf2f2fd8",
+          "status": "RESOLVED",
+          "version": "0001"
+        },
+        {
+          "authoritative": true,
+          "detail": null,
+          "freshness": "CURRENT",
+          "id": "sql:database/alphadev/factory/migrations/0001_init.sql",
+          "kind": "sql_migration",
+          "path": "database/alphadev/factory/migrations/0001_init.sql",
+          "sha256": "25a2d7274511d3111d9c18722af532f751fdfcc48c5395d265e250405d78b6c7",
+          "source_ref": "database/alphadev/factory/migrations/0001_init.sql@3885218752300b204392df0502a4f6394c97bb9b#sha256:25a2d7274511d3111d9c18722af532f751fdfcc48c5395d265e250405d78b6c7",
+          "status": "RESOLVED",
+          "version": "0001"
+        },
+        {
+          "authoritative": true,
+          "detail": null,
+          "freshness": "CURRENT",
+          "id": "sql:database/alphadev/governance/migrations/0001_init.sql",
+          "kind": "sql_migration",
+          "path": "database/alphadev/governance/migrations/0001_init.sql",
+          "sha256": "dbd7a586dbc000c3787085858022bb287e7abdb9217c9229246bb689d72064f8",
+          "source_ref": "database/alphadev/governance/migrations/0001_init.sql@3885218752300b204392df0502a4f6394c97bb9b#sha256:dbd7a586dbc000c3787085858022bb287e7abdb9217c9229246bb689d72064f8",
+          "status": "RESOLVED",
+          "version": "0001"
+        },
+        {
+          "authoritative": true,
+          "detail": null,
+          "freshness": "CURRENT",
+          "id": "sql:database/alphadev/grants/0001_module_grants.sql",
+          "kind": "sql_migration",
+          "path": "database/alphadev/grants/0001_module_grants.sql",
+          "sha256": "de24dbb2758da9bae2766eb0deeb12fa55ab9524cdba2b8ca2996ac81c2eac64",
+          "source_ref": "database/alphadev/grants/0001_module_grants.sql@3885218752300b204392df0502a4f6394c97bb9b#sha256:de24dbb2758da9bae2766eb0deeb12fa55ab9524cdba2b8ca2996ac81c2eac64",
+          "status": "RESOLVED",
+          "version": "0001"
+        },
+        {
+          "authoritative": true,
+          "detail": null,
+          "freshness": "CURRENT",
+          "id": "sql:database/alphadev/integrations/migrations/0001_init.sql",
+          "kind": "sql_migration",
+          "path": "database/alphadev/integrations/migrations/0001_init.sql",
+          "sha256": "2a9bd1a7dd544bd977a2ed925f248f49c2215f0b6498d696a9940a290a7a2b20",
+          "source_ref": "database/alphadev/integrations/migrations/0001_init.sql@3885218752300b204392df0502a4f6394c97bb9b#sha256:2a9bd1a7dd544bd977a2ed925f248f49c2215f0b6498d696a9940a290a7a2b20",
+          "status": "RESOLVED",
+          "version": "0001"
+        },
+        {
+          "authoritative": true,
+          "detail": null,
+          "freshness": "CURRENT",
+          "id": "sql:database/alphadev/knowledge/migrations/0001_init.sql",
+          "kind": "sql_migration",
+          "path": "database/alphadev/knowledge/migrations/0001_init.sql",
+          "sha256": "ab8be3e9be955355416267e25001916cb50ab79918e4c97d64d3e00823ca8b7e",
+          "source_ref": "database/alphadev/knowledge/migrations/0001_init.sql@3885218752300b204392df0502a4f6394c97bb9b#sha256:ab8be3e9be955355416267e25001916cb50ab79918e4c97d64d3e00823ca8b7e",
+          "status": "RESOLVED",
+          "version": "0001"
+        },
+        {
+          "authoritative": true,
+          "detail": null,
+          "freshness": "CURRENT",
+          "id": "sql:database/alphadev/quality/migrations/0001_init.sql",
+          "kind": "sql_migration",
+          "path": "database/alphadev/quality/migrations/0001_init.sql",
+          "sha256": "eace4a6e9b5a05593739670c4814bf9d5bfad3681fd5827fcf3e9e235f53695f",
+          "source_ref": "database/alphadev/quality/migrations/0001_init.sql@3885218752300b204392df0502a4f6394c97bb9b#sha256:eace4a6e9b5a05593739670c4814bf9d5bfad3681fd5827fcf3e9e235f53695f",
+          "status": "RESOLVED",
+          "version": "0001"
+        },
+        {
+          "authoritative": true,
+          "detail": null,
+          "freshness": "CURRENT",
+          "id": "sql:database/alphadev/roles/0001_roles.sql",
+          "kind": "sql_migration",
+          "path": "database/alphadev/roles/0001_roles.sql",
+          "sha256": "fd025958dad091d58c075c57d85aa00828a9731b3a032325eea39fff6e3ff4b7",
+          "source_ref": "database/alphadev/roles/0001_roles.sql@3885218752300b204392df0502a4f6394c97bb9b#sha256:fd025958dad091d58c075c57d85aa00828a9731b3a032325eea39fff6e3ff4b7",
+          "status": "RESOLVED",
+          "version": "0001"
+        },
+        {
+          "authoritative": true,
+          "detail": null,
+          "freshness": "CURRENT",
+          "id": "sql:database/alphadev/roles/0002_schemas.sql",
+          "kind": "sql_migration",
+          "path": "database/alphadev/roles/0002_schemas.sql",
+          "sha256": "52402e9ef5e2b954f2f3282bd12faa4daf917fd49bde2b9f21ce19770cdef877",
+          "source_ref": "database/alphadev/roles/0002_schemas.sql@3885218752300b204392df0502a4f6394c97bb9b#sha256:52402e9ef5e2b954f2f3282bd12faa4daf917fd49bde2b9f21ce19770cdef877",
+          "status": "RESOLVED",
+          "version": "0002"
+        }
+      ],
+      "revision": "893597442977c720121d17d3e17be7212adb61c757a38c55d26de82a34c8185f",
+      "status": "RESOLVED"
+    },
+    "task_spec": {
+      "base_ref": "3885218752300b204392df0502a4f6394c97bb9b",
+      "context_files": [],
+      "owned_paths": [
+        "docs"
+      ],
+      "project_profile_input": {},
+      "prompt_stage": "implement",
+      "task_brief": "Verify distributed context provenance at exact source SHA.",
+      "task_id": "imac-dist-context-20261225",
+      "test_command": [
+        "true"
+      ]
+    },
+    "unresolved_governance_violations": [],
+    "verification": {
+      "checks": [
+        {
+          "detail": null,
+          "id": "repo_state",
+          "required": true,
+          "status": "PASS"
+        },
+        {
+          "detail": null,
+          "id": "prompt_bundle",
+          "required": true,
+          "status": "PASS"
+        },
+        {
+          "detail": null,
+          "id": "project_standard",
+          "required": true,
+          "status": "PASS"
+        },
+        {
+          "detail": null,
+          "id": "canon_refs",
+          "required": true,
+          "status": "PASS"
+        },
+        {
+          "detail": "NOT_RUN: no OpenAPI or event contracts found at pinned SHA",
+          "id": "contract_revisions",
+          "required": true,
+          "status": "UNKNOWN"
+        },
+        {
+          "detail": null,
+          "id": "sql_schema_revision",
+          "required": true,
+          "status": "PASS"
+        },
+        {
+          "detail": null,
+          "id": "architecture_profile_revision",
+          "required": true,
+          "status": "PASS"
+        },
+        {
+          "detail": null,
+          "id": "coverage_policy_revision",
+          "required": true,
+          "status": "PASS"
+        },
+        {
+          "detail": "historical/stale; non-authoritative",
+          "id": "alpha_wiki_context",
+          "required": false,
+          "status": "PASS"
+        },
+        {
+          "detail": null,
+          "id": "acceptance_criteria",
+          "required": true,
+          "status": "PASS"
+        },
+        {
+          "detail": null,
+          "id": "required_tests",
+          "required": true,
+          "status": "PASS"
+        },
+        {
+          "detail": "NOT_RUN: no authorization supplied; not required for read-only context assembly",
+          "id": "authorization",
+          "required": false,
+          "status": "UNKNOWN"
+        },
+        {
+          "detail": "NOT_RUN: checkpoint/handoff refs not supplied",
+          "id": "checkpoint_handoff_ref",
+          "required": false,
+          "status": "UNKNOWN"
+        },
+        {
+          "detail": "canon=CURRENT, wiki=STALE (historical; non-authoritative)",
+          "id": "freshness",
+          "required": true,
+          "status": "PASS"
+        }
+      ],
+      "missing": [
+        "contract_revisions",
+        "authorization",
+        "checkpoint_handoff_ref"
+      ],
+      "status": "PARTIAL",
+      "warnings": [
+        "Alpha-Wiki context is historical/stale and non-authoritative; Git canon overrides"
+      ]
+    },
+    "version": 1
+  },
+  "binding_summary": {
+    "binding_digest": "881ea0307315c488d8e10065eac7b11e07f43589877b1f5748472f68966bfcf2",
+    "binding_id": "acb-fb996d60aa645432",
+    "binding_schema": "alphadev.agent-context-binding/1",
+    "identity": {
+      "agent_id": "local-master",
+      "identity_source": "task_spec",
+      "identity_status": "RESOLVED",
+      "parent_session_id": "ses-parent-20261225",
+      "role_id": "AD-04",
+      "run_id": "run-context-20261225",
+      "session_id": "ses-context-20261225",
+      "task_id": "imac-dist-context-20261225",
+      "team_id": "alpha-dev"
+    },
+    "receipt_sha256": "9237e86fe5ca43feccd66990a7760569a25269ea63e3bbbec9592b7abc8e25b0",
+    "source_count": 53,
+    "source_sha": "3885218752300b204392df0502a4f6394c97bb9b",
+    "task_id": "imac-dist-context-20261225"
+  },
+  "notes": [
+    "Exact source history transferred as a verified Git bundle over SSH stdin; remote bare main was fast-forwarded from 269eff6 to 3885218.",
+    "Remote context file hashes match local Git tree at exact SHA; existing governance_context.resolve_context/binding_receipt produced 53 bound sources with identity binding.",
+    "No uncontrolled directory synchronization or shared mutable worktree used; direct adapter creates isolated git worktrees per run."
+  ],
+  "observed_at_utc": "2026-12-25T11:36:29Z",
+  "remote_context_verify": {
+    "files": {
+      ".alpha-wiki/config.yaml": {
+        "actual": "a2ad2248917eae47eccb24108c49f2e390ea55d63eb3f98ed961c1f9c995ca6b",
+        "expected": "a2ad2248917eae47eccb24108c49f2e390ea55d63eb3f98ed961c1f9c995ca6b",
+        "status": "MATCH"
+      },
+      "AGENTS.md": {
+        "actual": "0f42e58941603c23c5986024c5c535787735235d260539d119c8fe1db95db106",
+        "expected": "0f42e58941603c23c5986024c5c535787735235d260539d119c8fe1db95db106",
+        "status": "MATCH"
+      },
+      "architecture/module-boundaries.json": {
+        "actual": "6a8240565d84732ef2fc29b03b2db177b5ce4ecc392f8fdfeaf2a004f3a9aace",
+        "expected": "6a8240565d84732ef2fc29b03b2db177b5ce4ecc392f8fdfeaf2a004f3a9aace",
+        "status": "MATCH"
+      },
+      "architecture/profile.json": {
+        "actual": "3c4744171cfa272888367cefb0f5917bfb7dbf3fdf1c73bb5e29d6b14590d8b1",
+        "expected": "3c4744171cfa272888367cefb0f5917bfb7dbf3fdf1c73bb5e29d6b14590d8b1",
+        "status": "MATCH"
+      },
+      "docs/operations/STARTUP.md": {
+        "actual": "b4a4ba820fc9b497cc789339548a0e83887b7ef8fa43a15f40893ee15c5a50bd",
+        "expected": "b4a4ba820fc9b497cc789339548a0e83887b7ef8fa43a15f40893ee15c5a50bd",
+        "status": "MATCH"
+      },
+      "references/prompts/registry.json": {
+        "actual": "6b38760b2f3ff1f0500d2c70d38230d4e867eb401ca05f36c93d8e1fefedea82",
+        "expected": "6b38760b2f3ff1f0500d2c70d38230d4e867eb401ca05f36c93d8e1fefedea82",
+        "status": "MATCH"
+      },
+      "wiki/graph/context_brief.md": {
+        "actual": "7a48d8e9f2bf1bfbd14a8121a547e61b807e50472a0b1bd3284ddaf9449b6dda",
+        "expected": "7a48d8e9f2bf1bfbd14a8121a547e61b807e50472a0b1bd3284ddaf9449b6dda",
+        "status": "MATCH"
+      }
+    },
+    "local_context_files": {
+      ".alpha-wiki/config.yaml": "a2ad2248917eae47eccb24108c49f2e390ea55d63eb3f98ed961c1f9c995ca6b",
+      "AGENTS.md": "0f42e58941603c23c5986024c5c535787735235d260539d119c8fe1db95db106",
+      "architecture/module-boundaries.json": "6a8240565d84732ef2fc29b03b2db177b5ce4ecc392f8fdfeaf2a004f3a9aace",
+      "architecture/profile.json": "3c4744171cfa272888367cefb0f5917bfb7dbf3fdf1c73bb5e29d6b14590d8b1",
+      "docs/operations/STARTUP.md": "b4a4ba820fc9b497cc789339548a0e83887b7ef8fa43a15f40893ee15c5a50bd",
+      "references/prompts/registry.json": "6b38760b2f3ff1f0500d2c70d38230d4e867eb401ca05f36c93d8e1fefedea82",
+      "wiki/graph/context_brief.md": "7a48d8e9f2bf1bfbd14a8121a547e61b807e50472a0b1bd3284ddaf9449b6dda"
+    },
+    "ok": true,
+    "passed": true,
+    "repo_path": "$HOME/.local/share/alphadev-imac/repos/alpha-wiki-creator.git",
+    "source_sha": "3885218752300b204392df0502a4f6394c97bb9b"
+  },
+  "schema": "alphadev.imac-de04-git-context/1",
+  "source_sha": "3885218752300b204392df0502a4f6394c97bb9b",
+  "sync_result": {
+    "bundle_verified": true,
+    "detail": "git bundle verified and fetched over SSH stdin",
+    "node_id": "imac",
+    "ok": true,
+    "previous_main_sha": "269eff612013b77bd0f9203f202c3456b35c566a",
+    "ref": "refs/heads/main",
+    "repo_path": "$HOME/.local/share/alphadev-imac/repos/alpha-wiki-creator.git",
+    "source_sha": "3885218752300b204392df0502a4f6394c97bb9b"
+  }
+}

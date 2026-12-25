@@ -1,0 +1,52 @@
+{
+  "backup_path": "$HOME/.config/opencode/backups/opencode.json.pre-v7-a11.20261225T100930Z.bak",
+  "backup_reconstructs_original_sha256": "45363011746d106fcf262e0b9953426cd72bddd38e89663712c00ccba66c2f86",
+  "backup_sha256": "45363011746d106fcf262e0b9953426cd72bddd38e89663712c00ccba66c2f86",
+  "claude_global_instructions_path": "$HOME/.claude/CLAUDE.md",
+  "claude_global_instructions_sha256": "afa1926ecbcb70ab17373128a40b683f315383e5293b5fbeda4b889f7f991c9e",
+  "codex_global_agents_path": "$HOME/.codex/AGENTS.md",
+  "codex_global_agents_sha256": "6993ff9cf629fdac9218d6796eefbd2d59c6ca2a3ca55fba01c41b4af5207ce1",
+  "config_path": "$HOME/.config/opencode/opencode.json",
+  "global_agents_path": "$HOME/.config/opencode/AGENTS.md",
+  "global_agents_sha256": "afa1926ecbcb70ab17373128a40b683f315383e5293b5fbeda4b889f7f991c9e",
+  "loaded_debug_config_rules": 7,
+  "policy_note": "Raw SSH/SCP/SFTP/Rsync/Mosh denied; only validated alphadev-imac wrapper allowed. No arbitrary remote shell subcommand exists in the wrapper.",
+  "scoped_permissions": [
+    {
+      "action": "shell",
+      "effect": "deny",
+      "resource": "ssh *"
+    },
+    {
+      "action": "shell",
+      "effect": "deny",
+      "resource": "scp *"
+    },
+    {
+      "action": "shell",
+      "effect": "deny",
+      "resource": "sftp *"
+    },
+    {
+      "action": "shell",
+      "effect": "deny",
+      "resource": "rsync *"
+    },
+    {
+      "action": "shell",
+      "effect": "deny",
+      "resource": "mosh *"
+    },
+    {
+      "action": "shell",
+      "effect": "allow",
+      "resource": "alphadev-imac *"
+    },
+    {
+      "action": "shell",
+      "effect": "allow",
+      "resource": "$HOME/.local/bin/alphadev-imac *"
+    }
+  ],
+  "verified_backup_matches_original": true
+}

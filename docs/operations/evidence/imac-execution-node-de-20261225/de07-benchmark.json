@@ -1,0 +1,75 @@
+{
+  "bottlenecks_identified": [
+    "Remote model authentication/quota is the immediate blocker to any dual-node benchmark.",
+    "Temporal worker readiness is unavailable without independent node credentials or owner-authorized provisioning.",
+    "No observed evidence yet for CPU/memory/provider-rate-limit attribution on accepted tasks."
+  ],
+  "limitations": [
+    "Do not infer agent capacity from 10 CPU cores or 16 GiB RAM.",
+    "No linear scaling claim; no accepted-task throughput, cost, rework, failure/recovery rate comparison measured."
+  ],
+  "measured_control_plane_overhead": {
+    "deterministic_sleep_6s_task_actual_elapsed_seconds": 6.157,
+    "deterministic_smoke_task_seconds": 1.112,
+    "doctor_seconds": {
+      "argv": [
+        "alphadev-imac",
+        "doctor",
+        "--json"
+      ],
+      "max_seconds": 0.687,
+      "median_seconds": 0.664,
+      "min_seconds": 0.56,
+      "runs_seconds": [
+        0.687,
+        0.664,
+        0.56
+      ]
+    },
+    "git_sync_seconds": {
+      "argv": [
+        "alphadev-imac",
+        "git",
+        "sync",
+        "--source-sha",
+        "3885218752300b204392df0502a4f6394c97bb9b"
+      ],
+      "max_seconds": 11.933,
+      "median_seconds": 11.933,
+      "min_seconds": 11.933,
+      "runs_seconds": [
+        11.933
+      ]
+    },
+    "note": "Actual direct-adapter/control-plane timings only; NOT accepted-task throughput and NOT efficiency proof.",
+    "status_seconds": {
+      "argv": [
+        "alphadev-imac",
+        "status",
+        "--json"
+      ],
+      "max_seconds": 0.688,
+      "median_seconds": 0.658,
+      "min_seconds": 0.574,
+      "runs_seconds": [
+        0.574,
+        0.658,
+        0.688
+      ]
+    }
+  },
+  "reproducible_next_step": "After owner authorizes remote-only model/Temporal auth or provides quota, run matched TaskSpec pairs A (local) vs B (iMac) over identical fixture/origin SHAs, models, budgets and acceptance criteria, recording accepted tasks/hour, wall time, launch/queue latency, token/cost provenance, rework, failures and context/Git overhead.",
+  "schema": "alphadev.imac-de07-benchmark/1",
+  "single_node_vs_dual_node_accepted_task_benchmark": {
+    "A_existing_single_node": {
+      "reason": "No comparable accepted-task benchmark executed in this turn; historical runs used copied credentials and are not accepted under current security boundary.",
+      "status": "NOT_RUN"
+    },
+    "B_distributed_dual_node": {
+      "reason": "Remote OpenCode has no authenticated integration; remote Codex is natively ChatGPT-authenticated but its usage quota is exhausted; Temporal credential copying is prohibited.",
+      "status": "BLOCKED_AUTH"
+    }
+  },
+  "source_sha": "3885218752300b204392df0502a4f6394c97bb9b",
+  "verdict": "NOT_RUN / INSUFFICIENT_EVIDENCE"
+}
