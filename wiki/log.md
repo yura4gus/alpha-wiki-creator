@@ -127,3 +127,5 @@
 ## [2026-12-25] document-update | Record V7-A11 DE-01–DE-08 distributed execution implementation/qualification: scoped permissions backup, execution-node adapter, Git/context sync, bounded delegation contract, Console node monitoring; remote auth/Temporal blocked and NOT_GRANTED | documents=`AGENTS.md`, `docs/roadmap-execution.md` | change=5e7094d3224cdf023fa3
 
 ## [2026-12-28] document-update | Record AlphaDev V8 Unified Agentic Engineering Standard: L1/L2/L3 responsibility levels, role library and team profiles, model routing policy with TARGET_UNQUALIFIED registry, lifecycle, separation of duties, backlog alignment and architecture registration | documents=`AGENTS.md`, `docs/roadmap-execution.md`, `docs/README.md` | change=58500b1ffbfcbf515bbb
+
+## [2026-12-28] document-update | Record V8 operational recovery and engineering qualification: Railway harness redeploy/API recovery, Temporal pollers, Harness² Vault blocker, X-Plan 401, Kit 0.17.0 local upgrade, real OpenCode model routing, fresh 11-component BOM rebuild with revision-2 compatibility; admission and operational re | documents=`docs/roadmap-execution.md` | change=070d8029b7cc1ad70596

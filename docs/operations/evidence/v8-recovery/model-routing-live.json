@@ -1,0 +1,57 @@
+{
+  "claims": {
+    "model_injected_by_router": true,
+    "model_qualification_claimed": false,
+    "provider_http_client_used": false,
+    "real_opencode_call": true
+  },
+  "code_commit": "429bd5611667a0a8843f244538f449574eaf7d46",
+  "error": "",
+  "head_sha": "6d27b545a1ce8e648d15a6a828655d3ec9485960",
+  "observed_at": "2026-12-28T16:04:36Z",
+  "receipt_digest": "f981fb70ff6c7155c85c744eb0156884b0d22bb148a0cb97987564c041c92e97",
+  "receipt_valid": true,
+  "review": {
+    "diff_sha256": "ff580d9ff484401c3bc81c9058ba053b20acf656d56093fe0dc46bb5ef841b43",
+    "findings": "rule-based: non-empty diff, tests passed",
+    "head_sha": "6d27b545a1ce8e648d15a6a828655d3ec9485960",
+    "prompt_sha256": "",
+    "reviewer": "stub-rule-based",
+    "verdict": "APPROVE"
+  },
+  "routing": {
+    "base_level": "L1",
+    "base_profile": "execution",
+    "candidate_qualification": "TARGET_UNQUALIFIED",
+    "capability_profile": "efficient-coding",
+    "effective_level": "L1",
+    "effective_profile": "execution",
+    "enforcement": {
+      "models_injected": 1,
+      "models_verified": 0,
+      "non_opencode_steps": 0,
+      "opencode_steps": 1,
+      "review_model": "opencode-go/deepseek-v4.1-flash"
+    },
+    "escalated": false,
+    "escalation_reason": null,
+    "policy_ref": {
+      "path": "agents/roles.json",
+      "sha256": "edf40fad55593b2e9edd70b49231fdcb7b0aae740dfe08fca4c5acbde0d455c1"
+    },
+    "policy_status": "TARGET_POLICY_UNQUALIFIED",
+    "qualification_claimed": false,
+    "registry_ref": {
+      "path": "agents/model-registry.json",
+      "sha256": "856075be55ab6aa03a4e8496fc3b8aafb256e8044e0dbaef4f5aafb38c792806"
+    },
+    "schema": "agent-factory.model-routing/1",
+    "selected_model": "opencode-go/deepseek-v4.1-flash",
+    "status": "ROUTED",
+    "task_class": "bug-fix"
+  },
+  "schema": "alphadev.v8-model-routing-live/1",
+  "status": "PR_OPEN",
+  "step_count": 1,
+  "task_id": "live-routing-1798472975"
+}

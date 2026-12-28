@@ -2715,3 +2715,68 @@ schema. Canonical data lives in `agents/roles.json` (generated from
   `tools/role_standard.py` contract validation + focused tests;
   `tools.project_standard validate --target .`; prompt registry verification;
   module architecture ownership baseline; document governance log.
+
+## 36. AlphaDev V8 Operational Recovery & Engineering Qualification (2026-12-28)
+
+Status: **PARTIAL / RECOVERY_AND_LOCAL_QUALIFICATION**; `CONTROLLED_OPERATIONAL_READY`
+NOT ACHIEVED; release admission NOT GRANTED. Baseline `7c62a63` preserved;
+local integration commits: `62330d3` (Temporal Agent Kit 0.17.0 + policy-driven
+OpenCode model routing), `5ce7327` (BOM database matrix revision 2),
+`429bd56` (fresh 11-component BOM rebuild). No X-Plan write, remote push/PR,
+hosted CI, deployment of the new image, or production action was performed.
+
+- **Operational recovery (Railway/Temporal existing services):** `agent-factory-harness`
+  redeployed in place (existing service, same source image; no new service or
+  infrastructure). Post-redeploy logs show `Session manager worker ready`,
+  `Connected to existing session manager`, and `GET /api/agents 200 OK`, with
+  no Jwt/unauthenticated error lines. Temporal SDK API-key readback: pollers
+  `factory-code` 1/1, `factory-coordinator` 1/1, `session-manager` 1/1,
+  `bsc-batch` 0/0. Secret parity verified: `TEMPORAL_API_KEY` matches the local
+  active key in both service variable stores; Cloud admin CLI OAuth login is
+  expired. Evidence: `docs/operations/evidence/v8-recovery/operational-recovery.json`
+  (`EV-V8-OPERATIONAL-RECOVERY`).
+- **Other auth probes:** Harness² `x2b auth status` has Timeweb/SSH/Docker/Vault
+  CA PASS and `auth.vault.identity` BLOCKED (no scoped AppRole/token in approved
+  local custody); X-Plan Keychain credential present but API `/settings/version`
+  and `/projects` return 401, browser redirects to login, writes 0; iMac execution
+  node wrapper reports SSH_PASS, direct_executor_ready, OpenCode authenticated
+  and Codex logged in, but Temporal worker tmux absent; local PostgreSQL not
+  running/no authorized live DSN. `bsc-batch` remains 0 pollers and `rx-back`
+  was not restored per restriction.
+- **Temporal Agent Kit upgrade:** optional harness extra migrated from
+  `temporal-agent-harness[ui]==0.11.0` to `temporal-agent-kit[ui]==0.17.0`
+  (renamed package), lockfile regenerated, imports/plugin/launcher updated;
+  coordinator schema generation is byte-identical
+  (`7c10b9c9…`). Full offline Factory/Harness suite PASS (live-flag tests
+  skipped), live local Harness Console HTTP test PASS, and submit/status/
+  approve/cancel/restart workflow tests PASS. Railway deployed image still
+  carries old 0.11.0 source (`4a7d018…`); kit rollout needs image
+  rebuild/push/redeploy. Evidence: `docs/operations/evidence/v8-recovery/kit-upgrade.json`
+  (`EV-V8-KIT-ROUTING`).
+- **Actual model routing:** `factory/src/agent_factory/model_routing.py`
+  resolves policy from generated `agents/roles.json` + `agents/model-registry.json`,
+  enforces task class/level/profile and mandatory non-empty `escalation_reason`
+  on escalation, injects or verifies OpenCode `-m <model>`, records the
+  `model_routing` receipt entry, and fails closed when only placeholder candidates
+  exist (L3 orchestration and long-context knowledge). Live local real OpenCode
+  task with omitted `-m` in TaskSpec reached `PR_OPEN` with routing-injected
+  `opencode-go/deepseek-v4.1-flash` and valid receipt. Candidate qualification
+  stays `TARGET_UNQUALIFIED`; no performance ranking is claimed.
+- **Release engineering:** fixed the deterministic false rejection by aligning
+  `tools/release_policy.py` default database compatibility with actual AlphaDev
+  migration revision 2 (validator semantics unchanged; external `[44,45]` policy
+  remains testable via explicit override). Fresh 11-component BOM rebuilt from
+  source `5ce7327` with fresh `contracts`/`governance`/`agent_factory`/`platform`
+  candidates and 7 declared co-located slices; validator `PASS / DRAFT_VALID`,
+  0 findings, artifacts 11/11 PASS, two-rebuild reproducibility all 11 PASS;
+  integration receipt `PARTIAL / LOCAL_CANDIDATE_ASSEMBLED`, failures `[]`,
+  admission `LOCAL_CANDIDATE_ASSEMBLED / RELEASE_ADMISSION_NOT_GRANTED`.
+  Evidence: `docs/operations/evidence/v8-recovery/release-bom-v8.json`
+  (`EV-V8-RELEASE-BOM`), `release/` files.
+- **Still open (blocking final qualification):** X-Plan API auth/readback and
+  4Prime X-Plan project mapping; real bounded X2B/4Prime Native-baseline vs
+  AlphaDev Core benchmark; Harness² live independent acceptance; Document Worker
+  knowledge feedback from accepted task; push/PR + hosted CI + fresh current-HEAD
+  native coverage; live PostgreSQL catalog/migration readback; 7 co-located
+  components extraction; deployment of kit/routing image; bsc-batch external
+  worker decision (without restoring rx-back).

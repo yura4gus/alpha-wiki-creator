@@ -6,12 +6,12 @@ This backlog refines [`docs/roadmap-execution.md`](../roadmap-execution.md) §33
 
 | ID | Task | Status (2026-12-23) | Evidence / current state | Definition of Done / next action |
 |---|---|---|---|---|
-| AW-01 | Railway runtime recovery | **BLOCKED** (EX-02 / NEEDS_OWNER) | Temporal key rotated and Railway variables updated; Railway returns `Your trial has expired…`; in-place restart keeps old key; services crash-loop | Owner activates plan; same-image redeploy existing services (no rebuild/new deploy); services healthy |
-| AW-02 | Temporal worker qualification | **BLOCKED** (depends AW-01) | Queue pollers `factory-code`, `factory-coordinator`, `session-manager`, `bsc-batch` all `0` | Required queues have pollers; one workflow runs and completes; no duplicate workflows |
-| AW-03 | Factory API qualification | **BLOCKED** (depends AW-01) | Harness `/api/agents` private check failed connection refused while harness crash-loops | `/api/agents` returns 200; dispatch/status/cancel verified via existing API |
-| AW-04 | ITSPlan authentication | **BLOCKED_AUTH** (EX-01) | `plan-api.value8.dev/docs` 401, `/openapi.json` 404; no API key in repo/env; browser GET-only sees workspace `ratexai` projects DB/H2REC/TD/X2B | Approved scoped read credential/snapshot readback; real project/issue IDs verified; no token in repo/logs |
+| AW-01 | Railway runtime recovery | **PARTIAL / RECOVERED 2026-12-28** | Existing `agent-factory-harness` service redeployed in place (same existing service/image, no new infra): deployment SUCCESS, 1/1 replica, logs `Session manager worker ready`, `GET /api/agents 200 OK`, no Jwt/auth errors; runtime deployment SUCCESS; secret variable matches local active key; evidence `EV-V8-OPERATIONAL-RECOVERY` | `bsc-batch` pollers remain 0; deployed image source still old `4a7d018`; live end-to-end qualification at current SHA pending |
+| AW-02 | Temporal worker qualification | **PARTIAL** | 2026-12-28 SDK probe: `factory-code` 1/1, `factory-coordinator` 1/1, `session-manager` 1/1 (wf/activity), `bsc-batch` 0/0; API-key auth connected; Cloud admin CLI OAuth expired; historical workflows COMPLETED | Live workflow run at current SHA and `bsc-batch` poller qualification pending; no duplicate workflow check at new run pending |
+| AW-03 | Factory API qualification | **PARTIAL** | After redeploy: post-redeploy logs show `GET /api/agents HTTP/1.1 200 OK` repeatedly; check `EV-V8-OPERATIONAL-RECOVERY` | Typed submit/status/approve/cancel via live Cloud Console/API still needs one recorded end-to-end receipt; Console remains private/domainless |
+| AW-04 | ITSPlan authentication | **BLOCKED_AUTH** (EX-01) | 2026-12-28: Keychain credential present but `/settings/version` and `/projects` return 401; `plan.value8.dev` redirects to `/login`; no write attempted; historical read-only workspace projects DB/H2REC/TD/X2B / no 4Prime project | Approved scoped read credential/snapshot readback; real project/issue IDs verified; writes only after separate explicit authorization |
 | AW-05 | Git integration | **PARTIAL** | GitLab API via private `glab-cli-x2b` config works; MR !25 created; MR !429/!449 read; exact SHA binding verified in A1/A4 | Branch/MR discovery and exact SHA binding documented in `RUNTIME_REGISTRY.md`/`ACTIVE_PROJECTS.md`; full qualification recorded |
-| AW-06 | Harness² live qualification | **PARTIAL / BLOCKED_AUTH** | Offline profile/doctor check 39/39 PASS; `x2b auth status` BLOCKED `SSH_TRANSPORT_UNAVAILABLE`; no live task verification | Restore approved SSH/Vault transport if required; independent verification on real task evidence |
+| AW-06 | Harness² live qualification | **PARTIAL / BLOCKED_AUTH** | 2026-12-28 `x2b auth status`: Timeweb server PASS, approved SSH transport PASS, Docker/Compose PASS, Vault CA PASS; Vault identity BLOCKED (`no scoped Vault AppRole or token in approved local custody`); no live task verification | Supply/restore scoped Vault identity in approved custody; run independent Harness² acceptance on exact candidate SHA with evidence receipt |
 | AW-07 | Document Worker qualification | **PARTIAL** | Canonical governance check PASS and lint 0/0 on current docs; prior documented stale-plan rejection/idempotency tests exist | Run/record stale-plan rejection + idempotent update qualification on current configuration; evidence path |
 | AW-08 | Context startup | **PARTIAL / IN_PROGRESS** | This canonical entrypoint set created and linked from AGENTS.md/roadmap; startup preflight result pending | New agent can run preflight and recover current project context from linked entrypoints; startup manifest evidence |
 | AW-09 | Task reconciliation | **BLOCKED** | ITSPlan API 401; X2B-69 already covered by open MR !449; no 4Prime ITSPlan project; no unsafe writes | Readback/proposed reconciliation with conflict handling; no duplicate issues; `SKIP_CONFLICT`/`STALE_SHA` on conflict |
@@ -271,24 +271,30 @@ existing equivalent X-Plan task before writing.
 | AD-01-OWNERSHIP | P0 | CONTRACT_RECORDED / LOCAL_VERIFIED | Canonical domain model, responsibility levels, separation of duties and authority table | Role/owner contract in `role_standard.py`; no duplicate state authority; schema/test validation |
 | AD-02-ROLE | P0 | CONTRACT_RECORDED / LOCAL_VERIFIED | Extend existing role library with leadership, execution, context and verification roles | `agents/roles.json.role_library` 30 unique roles; existing 9 project roles preserved; generated-only drift guard |
 | AD-02-TEAM | P0 | CONTRACT_RECORDED / LOCAL_VERIFIED | Standard team profiles by risk/scope | `team_profiles` valid against role library; no parallel team YAML |
-| AD-02-MODEL | P0 | CONTRACT_RECORDED / LOCAL_VERIFIED | L1/L2/L3 model routing policy; carry selection through TaskSpec/context assembly | `model_policy` + generated `agents/model-registry.json` (`TARGET_UNQUALIFIED`, frontier not default); `TaskSpec.model_policy` → binding/receipt/rendered context; actual routing execution NOT implemented/qualified |
-| AD-03-KIT | P0 | BACKLOG | Migrate harness runtime where Temporal Agent Kit is qualified | Existing workflow histories preserved; no second runtime |
-| AD-03-RELEASE | P0 | PARTIAL | Merge/release/deploy/rollback lifecycle and separation | Existing CI/release/BOM paths reused; exact-SHA evidence |
+| AD-02-MODEL | P0 | CONTRACT_RECORDED / LOCAL_VERIFIED | L1/L2/L3 model routing policy; actual OpenCode adapter routing and escalation enforcement | `model_policy` + generated `agents/model-registry.json` (`TARGET_UNQUALIFIED`, frontier not default); `TaskSpec.model_policy` → binding/receipt/rendered context AND `factory/src/agent_factory/model_routing.py` injects/verifies OpenCode `-m`, requires `escalation_reason` on escalation, records `model_routing` receipt, fails closed for placeholder-only profiles; live local real OpenCode smoke PR_OPEN (EV-V8-KIT-ROUTING); model qualification remains TARGET_UNQUALIFIED |
+| AD-03-KIT | P0 | LOCAL_VERIFIED / DEPLOYMENT_PENDING | Upgrade harness to Temporal Agent Kit 0.17.0 and qualify compatibility | `temporal-agent-kit[ui]==0.17.0` in pyproject/uv.lock; imports/plugin renamed; schema byte-identical; full offline Factory/Harness suite PASS; live local Console HTTP test PASS; submit/status/approve/cancel/restart tests PASS; old TaskWorkflow histories unchanged; Railway image still old 0.11.0 source pending rebuild/push/redeploy; old `session-manager` workflow replaced by `AgentKitRegistry` on rollout |
+| AD-03-RELEASE | P0 | PARTIAL / BOM_REBUILT | Merge/release/deploy/rollback lifecycle, BOM compatibility and reproducibility | Default DB matrix corrected to AlphaDev revision 2 (validator unchanged semantics); fresh 11-component V8 local BOM rebuilt from `5ce7327` with 4 extracted candidates + 7 co-located slices; BOM DRAFT_VALID 0 findings, artifacts 11/11 PASS, two-rebuild reproducibility PASS; admission still `LOCAL_CANDIDATE_ASSEMBLED / RELEASE_ADMISSION_NOT_GRANTED`; push/PR/hosted CI/live DB/independent acceptance NOT_RUN |
 | AD-04-EXEC | P0 | PARTIAL | OpenCode-first execution and bounded delegation | Existing Factory/V7 execution-node contracts reused |
-| AD-04-ESC | P0 | CONTRACT_RECORDED / LOCAL_VERIFIED | Evidence-based escalation and independent reviewers | Escalation triggers recorded; reviewer independence checked |
+| AD-04-ESC | P0 | CONTRACT_RECORDED / LOCAL_VERIFIED | Evidence-based escalation and independent reviewers | Escalation triggers recorded; reviewer independence checked; model_routing rejects escalated profile/level without non-empty escalation_reason and records reason in receipt (tests PASS) |
 | AD-05-CONTEXT | P0 | PARTIAL | Hierarchical L1/L2/L3 context assembly | Existing context-binding/handoff contracts reused; L1 task-scoped context; optional model-policy block additive (legacy bindings still valid) |
-| AD-06-QUAL | P0 | NOT_RUN | Quality-first comparative benchmark A/B/C | Fixed tasks/SHA/criteria; independent qualification; no score before evidence |
+| AD-06-QUAL | P0 | BLOCKED | Quality-first comparative benchmark Native baseline vs AlphaDev Core (SCIP/SpannerCG optional arms) | X-Plan/4Prime task auth blocked (API 401 / no 4Prime project); fixed tasks/SHA/criteria and independent qualification required; no score/ranking before evidence |
 | AD-07-DATA | P0 | PARTIAL | Correlate role/team/model/run/attempt/receipt | Existing analytics read model; no double-counted usage; UNKNOWN not zero |
 | AD-07-UI | P1 | BACKLOG | L1/L2/L3 and lifecycle analytics view | Extend existing four-screen Console; read-only; no new task manager |
-| AD-08-E2E | P0 | NOT_RUN | Independent full-flow acceptance | Real task through accepted release path with exact-SHA evidence |
+| AD-08-E2E | P0 | BLOCKED | Independent full-flow acceptance on real X2B/4Prime tasks | X-Plan task binding blocked; Harness² live Vault identity missing; live runtime deployment still old image; real accepted task → Document Worker knowledge feedback receipt NOT_RUN; release admission NOT_GRANTED |
 
-Status note (2026-12-28): the contract rows above are recorded locally in Git;
-X-Plan remains the authority for backlog/task state and no X-Plan issue,
-roadmap item, assignment, or status was written. Baseline `84dd536` plus the
-V8 integration work was locally verified (role-standard/project-standard/
-Factory-context/document-governance/prompt-library/architecture checks;
-evidence `EV-V8-ROLE-STANDARD`); the exact-SHA receipt is generated on the
-final integration commit. Model registry entries remain `TARGET_UNQUALIFIED`;
-policy carriage through TaskSpec/context is not a routing engine or
-performance qualification. Runtime qualification, comparative benchmarking,
-analytics correlation/UI and end-to-end acceptance remain open.
+Status note (2026-12-28, V8 operational recovery update): the rows above are
+local Git/evidence records; X-Plan remains the sole backlog/task authority and
+no X-Plan issue/roadmap/assignment/status write was performed. V8 integration
+commit `7c62a63` was preserved and followed by local recovery/qualification
+work: existing Railway harness redeployed and API 200; Temporal pollers active
+for factory-code/factory-coordinator/session-manager; Kit 0.17.0 migration and
+model routing locally verified including a real OpenCode PR_OPEN smoke; fresh
+11-component BOM rebuilt with revision-2 matrix and reproducibility PASS
+(evidence `EV-V8-OPERATIONAL-RECOVERY`, `EV-V8-KIT-ROUTING`,
+`EV-V8-RELEASE-BOM`). Still NOT proven/blocked: bsc-batch poller/worker (rx-back
+not restored by restriction), Harness² live Vault identity, X-Plan API 401/no
+4Prime project, live DB catalog/DSN, hosted CI/push, full current-HEAD coverage,
+real X2B/4Prime Native-vs-AlphaDev qualification, independent E2E acceptance
+and source→Document Worker knowledge feedback. Model candidates remain
+`TARGET_UNQUALIFIED`; routing execution does not imply qualification. No
+`CONTROLLED_OPERATIONAL_READY` or release admission is claimed.

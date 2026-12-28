@@ -256,3 +256,31 @@ unchanged.
 and locally verified with durable receipts, but all live integration, admitted release, longitudinal
 accepted-task efficiency and independent operational acceptance gates remain open. Do not mark any
 V7 checklist item fully accepted from local fixtures or screenshots.
+
+## V8 operational recovery update (2026-12-28)
+
+Read-only/live probes and evidence are recorded under `docs/operations/evidence/v8-recovery/`
+(`EV-V8-OPERATIONAL-RECOVERY`, `EV-V8-KIT-ROUTING`, `EV-V8-RELEASE-BOM`).
+
+- **Railway/Temporal:** existing `agent-factory-harness` redeployed in place; deployment
+  SUCCESS 1/1 replica, `/api/agents` 200, no Jwt errors in filtered logs; `agent-factory-runtime`
+  SUCCESS 1/1. Temporal API-key SDK readback: `factory-code` 1/1, `factory-coordinator` 1/1,
+  `session-manager` 1/1 workflow/activity pollers; `bsc-batch` 0/0. Cloud admin CLI OAuth login
+  remains expired. `TEMPORAL_API_KEY` parity local=both service stores true.
+- **Harness²:** Timeweb/SSH/Docker/Vault CA PASS; Vault identity BLOCKED (no scoped AppRole/token
+  in approved local custody); live independent acceptance NOT_RUN.
+- **X-Plan:** Keychain credential present but API returns 401 (`/settings/version`, `/projects`),
+  browser redirects to login; writes 0; 4Prime X-Plan project absent; EX-04 X2B-69/MR !449 conflict
+  remains.
+- **Execution node iMac:** SSH_PASS, direct_executor_ready, OpenCode authenticated and Codex
+  logged in; Temporal worker tmux absent; no credential copying.
+- **Factory/Harness:** Temporal Agent Kit 0.17.0 locally qualified (schema byte-identical, full
+  offline suite + local live console test PASS); deployed Railway image still 0.11.0 source
+  pending rebuild/push/redeploy. Model routing implemented/fail-closed with live local OpenCode
+  PR_OPEN smoke; registry remains `TARGET_UNQUALIFIED`.
+- **Release BOM:** validator `DRAFT_VALID` with revision-2 matrix, 11/11 artifacts and
+  two-rebuild reproducibility PASS; admission `LOCAL_CANDIDATE_ASSEMBLED / RELEASE_ADMISSION_NOT_GRANTED`;
+  7 co-located components, live DB/coverage/independent acceptance still NOT_RUN.
+- **Status:** `CONTROLLED_OPERATIONAL_READY` NOT ACHIEVED; release admission NOT GRANTED. Historical
+  rows above are superseded only for the specific operational facts in this addendum; no historical
+  receipt was rewritten.

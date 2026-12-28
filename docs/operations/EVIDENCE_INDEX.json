@@ -1292,6 +1292,57 @@
         "tests/unit/test_role_standard.py"
       ],
       "notes": "V8 L1/L2/L3 role/team/model contract integrated on baseline 84dd536: single generator tools/role_standard.py + tools/project_standard.py; 30 role_library roles with existing 9 functional roles preserved; 5 team profiles; 15 lifecycle stages; 9 separation-of-duty actions; agents/roles.json and agents/model-registry.json are generated-only with ROLES_PROFILE_DRIFT/MODEL_REGISTRY_DRIFT validation; model registry status TARGET_UNQUALIFIED (no ranking/routing claim); optional TaskSpec.model_policy passes profile/level/task_class/escalation_reason/policy_status into canon-aware binding/receipt and rendered context while legacy bindings remain valid and omitted input is NOT_RUN; no provider routing engine implemented; no X-Plan/remote/deploy/merge writes. Local checks: role-standard, project-standard regression, governance/factory context regression, module architecture PASS, prompt library verify PASS, document governance PASS. Exact-SHA receipt is generated against the final single integration commit."
+    },
+    {
+      "id": "EV-V8-OPERATIONAL-RECOVERY",
+      "kind": "operational-recovery-and-auth-probe",
+      "task_id": "AD-03-RUNTIME/AW-01/AW-02/AW-03/AW-06",
+      "project": "AlphaDev",
+      "status": "PARTIAL_RECOVERED",
+      "source_sha": "429bd5611667a0a8843f244538f449574eaf7d46",
+      "evidence_path": "docs/operations/evidence/v8-recovery/operational-recovery.json",
+      "key_files": [
+        "operational-recovery.json",
+        "harness2-auth.json",
+        "xplan-auth.json",
+        "execution-node-imac.json"
+      ],
+      "notes": "2026-12-28 probe/action: existing Railway service agent-factory-harness redeployed (same existing service/image, no new infra); post-redeploy logs show Session manager worker ready, Connected to existing session manager, GET /api/agents 200 OK; no Jwt/unauthenticated errors in filtered logs; Railway runtime/harness deployments SUCCESS with 1/1 replicas. Temporal Cloud API-key SDK connection OK: pollers factory-code 1/1, factory-coordinator 1/1, session-manager 1/1, bsc-batch 0/0. TEMPORAL_API_KEY parity local=both service variable stores true; Temporal Cloud admin CLI OAuth session expired; Harness2 auth 4/5 checks PASS (vault identity BLOCKED, no scoped AppRole/token); X-Plan API still 401 and browser needs login, writes 0; iMac execution node SSH_PASS/direct_executor_ready/auth codex+opencode present but Temporal worker tmux absent; bsc-batch remains 0 (rx-back not restored per restriction); no CONTROLLED_OPERATIONAL_READY/release admission claim."
+    },
+    {
+      "id": "EV-V8-KIT-ROUTING",
+      "kind": "temporal-agent-kit-upgrade-and-model-routing",
+      "task_id": "AD-03-KIT/AD-02-MODEL/AD-04-EXEC/AD-04-ESC",
+      "project": "AlphaDev",
+      "status": "LOCAL_VERIFIED_DEPLOYMENT_PENDING",
+      "source_sha": "429bd5611667a0a8843f244538f449574eaf7d46",
+      "evidence_path": "docs/operations/evidence/v8-recovery/kit-upgrade.json",
+      "key_files": [
+        "kit-upgrade.json",
+        "model-routing-live.json",
+        "factory/pyproject.toml",
+        "factory/uv.lock",
+        "factory/src/agent_factory/model_routing.py",
+        "factory/harness/FactoryCoordinatorAgent.schema.json"
+      ],
+      "notes": "Upgraded optional harness extra temporal-agent-harness[ui]==0.11.0 -> temporal-agent-kit[ui]==0.17.0; lock regenerated; imports/plugin renamed; schema generation byte-identical sha256 7c10b9c9...; full offline factory suite PASS (live tests skipped), harness unit/integration/batch/launcher/acceptance PASS, live local Harness console HTTP test PASS. Actual model routing module reads generated agents/roles.json + agents/model-registry.json, requires task_class/profile/level, mandates escalation_reason on escalation, injects/validates -m on OpenCode argv, records model_routing receipt entry, and fails closed for placeholder-only L3/long-context candidates; qualification stays TARGET_UNQUALIFIED. Live local real OpenCode smoke with model_policy injected -m opencode-go/deepseek-v4.1-flash reached PR_OPEN with valid receipt digest and model_routing entry. Railway deployed image still old 0.11.0 source; kit rollout requires rebuild/push/redeploy; no qualification claim for candidate models."
+    },
+    {
+      "id": "EV-V8-RELEASE-BOM",
+      "kind": "release-bom-compatibility-and-rebuild",
+      "task_id": "AD-03-RELEASE/AD-02-MODEL",
+      "project": "AlphaDev",
+      "status": "LOCAL_CANDIDATE_ASSEMBLED_NOT_ADMITTED",
+      "source_sha": "429bd5611667a0a8843f244538f449574eaf7d46",
+      "evidence_path": "docs/operations/evidence/v8-recovery/release-bom-v8.json",
+      "key_files": [
+        "release-bom-v8.json",
+        "release/candidate-manifest.json",
+        "release/release-bom.candidate.json",
+        "release/integration-receipt.json",
+        "tools/release_policy.py"
+      ],
+      "notes": "Release compatibility matrix corrected from external X2B [44,45] to actual AlphaDev database/alphadev revision 2; validator not weakened. Fresh 11-component V8 candidate rebuilt from source 5ce7327: extracted contracts 509857ec, governance fac67661, agent_factory 89e2e3bb, platform 8f81e15e; 7 co-located declared source slices. BOM validator PASS/DRAFT_VALID, 0 findings, artifacts 11/11 PASS, two independent rebuilds all 11 identical; integration receipt PARTIAL/LOCAL_CANDIDATE_ASSEMBLED, failures [], admission LOCAL_CANDIDATE_ASSEMBLED / RELEASE_ADMISSION_NOT_GRANTED (7 co-located + runtime/live DB/coverage/independent acceptance NOT_RUN). Component tests contracts/governance/agent_factory/platform PASS (monorepo snapshot tests explicitly excluded/NOT_RUN); no remote repo/push/package publish/deploy."
     }
   ]
 }

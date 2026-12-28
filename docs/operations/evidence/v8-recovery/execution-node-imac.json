@@ -1,0 +1,29 @@
+{
+  "access": "SSH_PASS",
+  "active_runs": 0,
+  "auth": {
+    "codex": {
+      "logged_in": true,
+      "status": "logged_in"
+    },
+    "opencode": {
+      "authenticated_integrations": 1,
+      "status": "authenticated"
+    }
+  },
+  "direct_executor_ready": true,
+  "node_id": "imac",
+  "notes": [
+    "temporal worker tmux session absent"
+  ],
+  "observed_at": "2026-12-28T16:04:37Z",
+  "recent_run_statuses": [
+    "CANCELED",
+    "CANCELED",
+    "PASSED",
+    "CANCELED",
+    "PASSED"
+  ],
+  "schema": "alphadev.v8-execution-node-status/1",
+  "writes_performed": false
+}

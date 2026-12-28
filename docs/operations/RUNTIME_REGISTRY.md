@@ -39,3 +39,24 @@ Alpha-Wiki Creator remote: `origin` → `https://github.com/yura4gus/alpha-wiki-
 - Do not add private project/service IDs to tracked files; keep them in private operator records.
 - Do not create new Railway projects/environments/deployments, do not enable live graph sync, and do not modify ITSPlan/BSC/production/financial systems without explicit owner approval.
 - Use isolated worktrees for every writer; do not refresh shared remote refs independently from parallel subagents without controller coordination.
+
+## V8 operational recovery probe (2026-12-28)
+
+Latest sanitized read-only probe/action record: `docs/operations/evidence/v8-recovery/operational-recovery.json`.
+Service names only; private IDs/credentials remain in operator records.
+
+- **Railway project `agent-factory-control` / environment `pilot`:** both services
+  `agent-factory-runtime` and `agent-factory-harness` deployment `SUCCESS`, replicas 1/1. Existing
+  `agent-factory-harness` was redeployed in place (no new service/infrastructure); logs show
+  `Session manager worker ready`, `Connected to existing session manager`, `GET /api/agents 200 OK`
+  and no Jwt/unauthenticated lines in the filtered window. Deployed image source is still the old
+  v0.8.2 pilot source (`4a7d018…`); Kit 0.17.0 rollout needs image rebuild/push/redeploy.
+- **Temporal Cloud:** API-key SDK connection works; pollers `factory-code` 1/1,
+  `factory-coordinator` 1/1, `session-manager` 1/1, `bsc-batch` 0/0, `agent-kit-registry` 0/0
+  (old 0.11 harness still serving `SessionManagerWorkflow`). `TEMPORAL_API_KEY` matches local
+  active key in both service stores; Cloud admin CLI OAuth session expired.
+- **Harness²:** Timeweb/SSH/Docker/Vault CA PASS; scoped Vault identity missing (BLOCKED_AUTH).
+- **X-Plan:** Keychain present but API `/settings/version` and `/projects` 401; browser login
+  required; no writes. **Execution node iMac:** SSH_PASS/direct_executor_ready/OpenCode+Codex auth
+  present; Temporal worker absent. **PostgreSQL:** no authorized live DSN/catalog probe; local
+  default endpoint not running. **bsc-batch:** 0 pollers; `rx-back` not restored per restriction.

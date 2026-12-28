@@ -1,0 +1,37 @@
+{
+  "blocker": "auth.vault.identity BLOCKED: no scoped Vault AppRole or token in approved local custody",
+  "checks": [
+    {
+      "id": "auth.timeweb.server",
+      "message": "Timeweb profile x2b and pinned Stage server are online",
+      "status": "PASS"
+    },
+    {
+      "id": "auth.ssh.transport",
+      "message": "approved SSH control master is live",
+      "status": "PASS"
+    },
+    {
+      "id": "auth.docker",
+      "message": "Docker and Compose are available",
+      "status": "PASS"
+    },
+    {
+      "id": "auth.vault.ca",
+      "message": "trusted Stage Vault CA is available",
+      "status": "PASS"
+    },
+    {
+      "id": "auth.vault.identity",
+      "message": "no scoped Vault AppRole or token is available in approved local custody",
+      "status": "BLOCKED"
+    }
+  ],
+  "environment": "stage",
+  "exit_code": 2,
+  "observed_at": "2026-12-28T15:23:46.666833Z",
+  "ok": false,
+  "schema": "alphadev.v8-harness2-auth/1",
+  "status": "BLOCKED",
+  "writes_performed": false
+}

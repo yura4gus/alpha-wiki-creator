@@ -1,0 +1,181 @@
+{
+  "claims": {
+    "all_services_healthy": false,
+    "controlled_operational_ready": false,
+    "release_admission_granted": false
+  },
+  "observed_at": "2026-12-28T16:05:30Z",
+  "railway": {
+    "environment_name": "pilot",
+    "project_name": "agent-factory-control",
+    "secret_parity": {
+      "agent-factory-harness": {
+        "FACTORY_HARNESS_TASK_QUEUE": "factory-coordinator",
+        "FACTORY_TASK_QUEUE": null,
+        "TEMPORAL_ADDRESS": "alpha-dev.n3kw9.tmprl.cloud:7233",
+        "TEMPORAL_API_KEY_matches_local_active_key": true,
+        "TEMPORAL_API_KEY_present": true,
+        "TEMPORAL_NAMESPACE": "alpha-dev.n3kw9",
+        "TEMPORAL_TLS": "true",
+        "variable_count": 23
+      },
+      "agent-factory-runtime": {
+        "FACTORY_HARNESS_TASK_QUEUE": "factory-coordinator",
+        "FACTORY_TASK_QUEUE": "factory-code",
+        "TEMPORAL_ADDRESS": "alpha-dev.n3kw9.tmprl.cloud:7233",
+        "TEMPORAL_API_KEY_matches_local_active_key": true,
+        "TEMPORAL_API_KEY_present": true,
+        "TEMPORAL_NAMESPACE": "alpha-dev.n3kw9",
+        "TEMPORAL_TLS": "true",
+        "variable_count": 29
+      }
+    },
+    "services": {
+      "agent-factory-harness": {
+        "api_agents_200_count": 76,
+        "bad_auth_log_lines": 0,
+        "created_at": "2026-12-28T15:26:52.291Z",
+        "image_digest": "sha256:8ac448f609d3d2b2ea8b32ada9f573e6a86aab92fa6a75995312c50332e4888c",
+        "latest_deployment_status": "SUCCESS",
+        "ready_log_lines": [
+          "Session manager worker ready: taskQueue='session-manager' namespace='alpha-dev.n3kw9'",
+          "Connected to existing session manager: session-manager"
+        ],
+        "replicas": {
+          "configured": 1,
+          "crashed": 0,
+          "exited": 0,
+          "running": 1,
+          "total": 1
+        },
+        "source_sha_note": "deployed image built from old v0.8.2 pilot source (4a7d018...)",
+        "state": null,
+        "status": "SUCCESS"
+      },
+      "agent-factory-runtime": {
+        "api_agents_200_count": 0,
+        "bad_auth_log_lines": 0,
+        "created_at": "2026-12-24T23:31:32.894Z",
+        "image_digest": "sha256:40b58f7202d718268a1e29d1bed42b236a5106b229e1d4282860396ff162dd29",
+        "latest_deployment_status": "SUCCESS",
+        "ready_log_lines": [],
+        "replicas": {
+          "configured": 1,
+          "crashed": 0,
+          "exited": 0,
+          "running": 1,
+          "total": 1
+        },
+        "source_sha_note": "deployed image built from old v0.8.2 pilot source (4a7d018...)",
+        "state": null,
+        "status": "SUCCESS"
+      }
+    }
+  },
+  "recovery_actions": [
+    {
+      "action": "redeploy existing service (same image, no new infrastructure)",
+      "post_redeploy_evidence": [
+        "Session manager worker ready: taskQueue=session-manager",
+        "Connected to existing session manager: session-manager",
+        "GET /api/agents HTTP/1.1 200 OK"
+      ],
+      "result": "SUCCESS",
+      "target": "agent-factory-harness"
+    }
+  ],
+  "remaining_blockers": [
+    "bsc-batch has 0 pollers; rx-back not restored per restriction / external compute decision pending",
+    "deployed image is old v0.8.2 pilot source; kit 0.17.0 rollout requires build/push/redeploy",
+    "Harness2 live auth blocked on Vault identity",
+    "X-Plan API 401; writes not authorized",
+    "no public Console auth; keep domainless/private"
+  ],
+  "schema": "alphadev.v8-operational-recovery/1",
+  "temporal": {
+    "api_key_auth_with_sdk": "CONNECTED",
+    "endpoint": "alpha-dev.n3kw9.tmprl.cloud:7233",
+    "namespace": "alpha-dev.n3kw9",
+    "pollers": {
+      "agent-kit-registry": {
+        "activity": 0,
+        "workflow": 0
+      },
+      "bsc-batch": {
+        "activity": 0,
+        "workflow": 0
+      },
+      "factory-code": {
+        "activity": 1,
+        "workflow": 1
+      },
+      "factory-coordinator": {
+        "activity": 1,
+        "workflow": 1
+      },
+      "session-manager": {
+        "activity": 1,
+        "workflow": 1
+      }
+    },
+    "recent_workflows": [
+      {
+        "id": "session-manager",
+        "status": "RUNNING",
+        "type": "SessionManagerWorkflow"
+      },
+      {
+        "id": "task-imac-exec-cancel-20261225b",
+        "status": "CANCELED",
+        "type": "TaskWorkflow"
+      },
+      {
+        "id": "task-imac-exec-calc-20261225b",
+        "status": "COMPLETED",
+        "type": "TaskWorkflow"
+      },
+      {
+        "id": "task-imac-exec-stats-20261225b",
+        "status": "COMPLETED",
+        "type": "TaskWorkflow"
+      },
+      {
+        "id": "task-imac-exec-stats-20261225a",
+        "status": "COMPLETED",
+        "type": "TaskWorkflow"
+      },
+      {
+        "id": "task-imac-exec-calc-20261225a",
+        "status": "COMPLETED",
+        "type": "TaskWorkflow"
+      },
+      {
+        "id": "task-railway-final-20261124T225707Z",
+        "status": "COMPLETED",
+        "type": "TaskWorkflow"
+      },
+      {
+        "id": "batch-acc-restart-20261124T225541Z-7ca629",
+        "status": "COMPLETED",
+        "type": "BatchWorkflow"
+      },
+      {
+        "id": "batch-bsc-acc-20261124T225521Z-231c09",
+        "status": "COMPLETED",
+        "type": "BatchWorkflow"
+      },
+      {
+        "id": "batch-bsc-acc-20261124T223930Z-70e4d9",
+        "status": "COMPLETED",
+        "type": "BatchWorkflow"
+      }
+    ],
+    "temporal_cloud_admin_cli_login": "EXPIRED_SESSION"
+  },
+  "writes_performed": {
+    "config_mutation": "redeploy existing service only",
+    "new_infrastructure": 0,
+    "new_services": 0,
+    "secrets_printed": false
+  }
+}
