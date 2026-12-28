@@ -232,7 +232,7 @@
         },
         {
           "path": "factory/README.md",
-          "sha256": "bc9677b21148cc3ce583bbe6c1689e4af744ce11ae6597b71120fd8b7f4e8020",
+          "sha256": "285a7b41eec553001a30f0d7bd30fdc47533829fd1fcb378a6d881ce505f524a",
           "source_type": "doc",
           "description": "Factory flow, review, evidence, recovery and test contracts"
         },
@@ -296,7 +296,7 @@
       "supports": [
         {
           "path": "factory/README.md",
-          "sha256": "bc9677b21148cc3ce583bbe6c1689e4af744ce11ae6597b71120fd8b7f4e8020",
+          "sha256": "285a7b41eec553001a30f0d7bd30fdc47533829fd1fcb378a6d881ce505f524a",
           "source_type": "doc",
           "description": "Factory flow, review, evidence, recovery and test contracts"
         },
@@ -363,7 +363,7 @@
         },
         {
           "path": "factory/README.md",
-          "sha256": "bc9677b21148cc3ce583bbe6c1689e4af744ce11ae6597b71120fd8b7f4e8020",
+          "sha256": "285a7b41eec553001a30f0d7bd30fdc47533829fd1fcb378a6d881ce505f524a",
           "source_type": "doc",
           "description": "Factory flow, review, evidence, recovery and test contracts"
         }
@@ -532,13 +532,13 @@
       "supports": [
         {
           "path": "factory/README.md",
-          "sha256": "bc9677b21148cc3ce583bbe6c1689e4af744ce11ae6597b71120fd8b7f4e8020",
+          "sha256": "285a7b41eec553001a30f0d7bd30fdc47533829fd1fcb378a6d881ce505f524a",
           "source_type": "doc",
           "description": "Factory flow, review, evidence, recovery and test contracts"
         },
         {
           "path": "factory/HARNESS.md",
-          "sha256": "2da7553855ccd70e607f2011c72e9a4d1c8da13385edc6643b1d6ccfb00f9bb6",
+          "sha256": "57ec12ca35710f45b8686582423c94f3d1f174f6c3509d61204175ddba0eb7e7",
           "source_type": "doc",
           "description": "Harness runbook, troubleshooting and operator recovery notes"
         }

@@ -26,7 +26,7 @@ from pathlib import Path
 import pytest
 
 httpx = pytest.importorskip("httpx")
-pytest.importorskip("temporal_agent_harness")
+pytest.importorskip("temporal_agent_kit")
 
 from conftest import make_spec
 

@@ -2,16 +2,16 @@
   "baseline_violations": [],
   "generated_at": "2026-12-28T00:00:00Z",
   "generated_by": "tools.module_architecture",
-  "generated_commit_sha": "84dd53618187cfaa544ccf106c2339cc4fbf9be4",
+  "generated_commit_sha": "7c62a6356c7ff08a71515c515a641da2fe16fe77",
   "inventory_snapshot": {
     "context_cycle_count": 0,
     "entrypoint_count": 68,
     "external_dependency_count": 14,
     "external_import_occurrences": 98,
-    "file_count": 116,
-    "internal_import_occurrences": 588,
+    "file_count": 117,
+    "internal_import_occurrences": 596,
     "lines_by_context": {
-      "agent_factory": 10867,
+      "agent_factory": 11341,
       "alpha_wiki_knowledge": 4530,
       "analytics": 18675,
       "console": 9085,
@@ -19,14 +19,14 @@
       "core_services": 602,
       "engineering_governance": 29702,
       "integrations": 2692,
-      "platform_composition": 11140,
+      "platform_composition": 11425,
       "quality_intelligence": 13215
     },
-    "module_count": 116,
+    "module_count": 117,
     "module_cycle_count": 0,
-    "module_edge_count": 194,
+    "module_edge_count": 198,
     "modules_by_context": {
-      "agent_factory": 41,
+      "agent_factory": 42,
       "alpha_wiki_knowledge": 20,
       "analytics": 5,
       "console": 1,
@@ -40,7 +40,7 @@
     "package_count": 5,
     "path_groups": [
       {
-        "bytes": 2991003,
+        "bytes": 3006690,
         "files": 60,
         "id": "tools",
         "paths": [
@@ -60,27 +60,27 @@
         "python_files": 15
       },
       {
-        "bytes": 462913,
-        "files": 41,
+        "bytes": 484522,
+        "files": 42,
         "id": "factory_source",
         "paths": [
           "factory/src"
         ],
         "present": true,
-        "python_files": 41
+        "python_files": 42
       },
       {
-        "bytes": 312319,
-        "files": 26,
+        "bytes": 319679,
+        "files": 27,
         "id": "factory_tests",
         "paths": [
           "factory/tests"
         ],
         "present": true,
-        "python_files": 26
+        "python_files": 27
       },
       {
-        "bytes": 44903,
+        "bytes": 46628,
         "files": 11,
         "id": "factory_packaging",
         "paths": [
@@ -94,7 +94,7 @@
         "python_files": 0
       },
       {
-        "bytes": 1905860,
+        "bytes": 1912978,
         "files": 519,
         "id": "root_tests",
         "paths": [
@@ -104,7 +104,7 @@
         "python_files": 251
       },
       {
-        "bytes": 434204,
+        "bytes": 435425,
         "files": 25,
         "id": "contracts",
         "paths": [
@@ -136,7 +136,7 @@
         "python_files": 2
       },
       {
-        "bytes": 195030,
+        "bytes": 195423,
         "files": 81,
         "id": "wiki",
         "paths": [
@@ -146,7 +146,7 @@
         "python_files": 0
       },
       {
-        "bytes": 2305887,
+        "bytes": 2314074,
         "files": 140,
         "id": "docs",
         "paths": [
@@ -166,7 +166,7 @@
         "python_files": 0
       },
       {
-        "bytes": 130145,
+        "bytes": 130183,
         "files": 5,
         "id": "architecture",
         "paths": [
@@ -176,7 +176,7 @@
         "python_files": 0
       },
       {
-        "bytes": 31570,
+        "bytes": 32071,
         "files": 4,
         "id": "platform_config",
         "paths": [
@@ -195,7 +195,7 @@
       "factory/src"
     ],
     "stdlib_dependency_count": 47,
-    "total_lines": 102780,
+    "total_lines": 103539,
     "unresolved_internal_import_count": 0,
     "violation_count": 0
   },

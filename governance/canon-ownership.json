@@ -110,7 +110,7 @@
         "tools/governance_qualification.py"
       ],
       "consumers_status": "EXPLICIT",
-      "content_sha256": "13f312ec4767b4c7362f4f103e14a6e3eb4227516c5dae704906b9129b8d6979",
+      "content_sha256": "12ba66c87ef0d9453a252011824d9eafe5dd7536bb0e817d7a9a72bfa32c986b",
       "evidence_refs": [
         "architecture/module-boundaries.json#bounded_contexts.engineering_governance.owned_paths",
         "tools/module_architecture.py",

@@ -11,6 +11,7 @@ from dataclasses import asdict
 from temporalio.client import Client, WorkflowHandle
 from temporalio.common import WorkflowIDConflictPolicy, WorkflowIDReusePolicy
 
+from . import model_routing
 from .connection import connect
 from .models import Decision, TaskSpec, validate_delegation_specs
 from .workflows import TaskWorkflow
@@ -36,6 +37,11 @@ def validate_batch(specs: list[TaskSpec]) -> None:
             raise ValueError(f"{spec.task_id}: owned_paths must be repo-relative")
         if spec.task_id in seen:
             raise ValueError(f"duplicate task_id {spec.task_id}")
+        if spec.model_policy is not None:
+            try:
+                model_routing.validate_model_policy(spec)
+            except model_routing.RoutingError as exc:
+                raise ValueError(f"{spec.task_id}: {exc}") from exc
         seen[spec.task_id] = spec.repo
     for i, a in enumerate(specs):
         for b in specs[i + 1:]:

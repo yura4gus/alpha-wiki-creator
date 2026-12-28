@@ -3,7 +3,7 @@
 `python -m agent_factory.launcher up --task task.json` starts a local Temporal
 server when the configured address is unreachable, runs the worker in this
 process, admits the tasks and reports state, review, receipts and measured
-step time. With `--harness` it also starts the Temporal Agent Harness console
+step time. With `--harness` it also starts the Temporal Agent Kit console
 and the coordinator worker; the console is a coordination surface, not the
 executor or approval authority.
 
@@ -135,8 +135,8 @@ def resolve_harness_registry(path: str | None) -> Path:
 
 
 def harness_dev_command(settings: HarnessSettings) -> list[str]:
-    """The packaged session manager + API/console, started through the harness extra."""
-    return ["uv", "run", "--extra", "harness", "temporal-agent-harness", "dev",
+    """The packaged API/console + registry worker, started through the harness extra."""
+    return ["uv", "run", "--extra", "harness", "temporal-agent-kit", "serve",
             str(settings.registry), "--port", str(settings.port), "--host", "127.0.0.1"]
 
 
@@ -180,7 +180,7 @@ def harness_preflight_reason(settings: HarnessSettings) -> str | None:
         return f"cannot read {pyproject}: {type(exc).__name__}: {exc}"
     if "harness" not in extras:
         return (f"the `harness` extra is not declared in {pyproject}; --harness needs "
-                f"`uv run --extra harness temporal-agent-harness`, or rerun without --harness")
+                f"`uv run --extra harness temporal-agent-kit`, or rerun without --harness")
     if not shutil.which("uv"):
         return "`uv` is not on PATH; --harness starts the harness through `uv run --extra harness`"
     worker = settings.factory_root / "src" / "agent_factory" / "harness" / "worker.py"
@@ -618,7 +618,7 @@ def _parser() -> argparse.ArgumentParser:
     up_.add_argument("--task", action="append", default=[],
                      help="TaskSpec JSON file; repeatable, optional with --harness")
     up_.add_argument("--harness", action="store_true",
-                     help="also start the Temporal Agent Harness console and coordinator worker")
+                     help="also start the Temporal Agent Kit console and coordinator worker")
     up_.add_argument("--harness-registry", default=None,
                      help="harness agents.toml (default <factory>/harness/agents.toml)")
     up_.add_argument("--harness-port", type=int, default=8000,

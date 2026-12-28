@@ -15,8 +15,8 @@ import os
 
 from temporalio.client import Client
 from temporalio.worker import Worker
-from temporal_agent_harness.plugin import AgentHarnessPlugin
-from temporal_agent_harness.utils.task_queue import task_queue_name
+from temporal_agent_kit.plugin import AgentKitPlugin
+from temporal_agent_kit.utils.task_queue import task_queue_name
 
 from ..connection import resolve_connect_config
 from .coordinator import FactoryCoordinatorAgent
@@ -30,7 +30,7 @@ async def run(address: str | None = None, task_queue: str | None = None) -> None
     # resolve_connect_config() is the factory's one connection rule and calls
     # ClientConfig.load_client_connect_config() whenever a TEMPORAL_* profile is present.
     connect_config = resolve_connect_config(address)
-    client = await Client.connect(**connect_config, plugins=[AgentHarnessPlugin(tools=ALL_TOOLS)])
+    client = await Client.connect(**connect_config, plugins=[AgentKitPlugin(tools=ALL_TOOLS)])
     queue = task_queue or task_queue_name(
         os.environ.get("FACTORY_HARNESS_TASK_QUEUE", DEFAULT_TASK_QUEUE))
     worker = Worker(client, task_queue=queue, workflows=[FactoryCoordinatorAgent])

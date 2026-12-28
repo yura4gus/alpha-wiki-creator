@@ -54,7 +54,7 @@ cmux API or state is required, so a missing or busy cmux never blocks a task.
 
 ## One command with the Agent Harness
 
-`--harness` adds the Temporal Agent Harness coordination layer to the same
+`--harness` adds the Temporal Agent Kit coordination layer to the same
 launcher. It is optional and starts only after Temporal is reachable:
 
 ```bash
@@ -67,8 +67,8 @@ uv run --extra harness python -m agent_factory.launcher up --harness
 uv run --extra harness python -m agent_factory.launcher up --harness --task task.json
 ```
 
-It starts the harness session manager/API/console
-(`uv run --extra harness temporal-agent-harness dev factory/harness/agents.toml`),
+It starts the Agent Kit API/console and registry worker
+(`uv run --extra harness temporal-agent-kit serve factory/harness/agents.toml`),
 the coordinator worker (`python -m agent_factory.harness.worker`) on
 `FACTORY_HARNESS_TASK_QUEUE` (default `factory-coordinator`), and keeps the
 existing factory `TaskWorkflow` worker in this process. `--harness-registry`
@@ -246,7 +246,7 @@ For the harness layer: the coordinator, Console HTTP API, worker restart and a
 three-real-task run are verified. The Console API is covered end-to-end by
 `tests/test_harness_console_live.py` (session, submit, status, approval,
 receipt); the browser UI itself is not separately automated. Temporal Agent
-Harness remains pre-1.0 and pinned to 0.11.0, and the console has no built-in
+Agent Kit (formerly Temporal Agent Harness) is pre-1.0 and pinned to 0.17.0, and the console has no built-in
 authentication layer. cmux remains manual.
 
 See [RELEASE.md](RELEASE.md) for the release candidate state, rollback and blockers.

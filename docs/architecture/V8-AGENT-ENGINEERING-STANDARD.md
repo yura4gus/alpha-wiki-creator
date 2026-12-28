@@ -46,21 +46,30 @@ work.
 - `agents/model-registry.json` holds candidate model classes per profile and
   qualification status; it is generated from `tools/role_standard.py`,
   managed in the project-standard manifest, and validated as
-  `TARGET_UNQUALIFIED`. Never infer qualification from inclusion or call the
-  registry an implemented router.
+  `TARGET_UNQUALIFIED`. Never infer qualification from inclusion; the separate
+  OpenCode routing adapter consumes concrete candidates from it without
+  changing qualification status.
 - Prompts are versioned in `references/prompts/registry.json`; prompts and role
   profiles are pinned by Git, never duplicated in a second role library.
 - Teams are assembled dynamically by project profile, risk and scope. Small
   fixes use an implementation agent plus an independent reviewer; financial
   releases add contract/security review, merge, release, deployment and
   acceptance roles.
-- **Policy propagation:** `TaskSpec.model_policy` is an optional selection
-  object (`profile`, `level`, `task_class`, `escalation_reason`,
+- **Policy propagation and routing:** `TaskSpec.model_policy` is an optional
+  selection object (`profile`, `level`, `task_class`, `escalation_reason`,
   `policy_status`). Canon-aware context assembly records it in the context
   binding/receipt (`model_policy`) and renders a Model policy section; old
   bindings without the optional field remain valid, and omitted input stays
-  `NOT_RUN`. This is policy carriage/receipting, not provider routing; actual
-  routing and qualification remain open work.
+  `NOT_RUN`. For task execution, `factory/src/agent_factory/model_routing.py`
+  validates the task class/level/profile against `agents/roles.json`, requires
+  a non-empty `escalation_reason` for escalations, resolves the first concrete
+  candidate from `agents/model-registry.json`, injects/verifies `-m <model>` on
+  OpenCode argv, and records a `model_routing` receipt entry. Candidate
+  qualification status is carried as `TARGET_UNQUALIFIED` and never upgraded by
+  routing; profiles with only placeholder candidates (for example current L3
+  orchestration and long-context knowledge) fail closed with `NO_ROUTABLE_MODEL`.
+  This executes policy selection through the existing OpenCode adapter, not a
+  new provider client or model-performance qualification.
 
 ## Separation of duties
 

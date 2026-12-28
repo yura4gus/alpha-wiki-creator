@@ -20,7 +20,7 @@ from pathlib import Path
 from temporalio import activity
 from temporalio.exceptions import ApplicationError
 
-from . import faults, gitops, governance_context, integrations, receipts, reviewer, telemetry
+from . import faults, gitops, governance_context, integrations, model_routing, receipts, reviewer, telemetry
 from .config import Config
 from .models import (ContextResult, EvidenceResult, PRRequest, ReviewRequest, ReviewResult,
                      StepResult, TaskSpec, TestResult)
@@ -135,6 +135,21 @@ async def build_context(spec: TaskSpec, base_sha: str) -> ContextResult:
     out.parent.mkdir(parents=True, exist_ok=True)
     out.write_text(body)
     return ContextResult(text=body, sources=sources)
+
+
+@activity.defn
+async def resolve_model_routing(spec: TaskSpec) -> dict:
+    """Resolve TaskSpec.model_policy to a concrete OpenCode model and enforce it.
+
+    The canonical policy/registry are read-only Git artifacts; no model or
+    provider is called here. Policy violations fail non-retryably so a task
+    cannot silently bypass escalation or model selection.
+    """
+    try:
+        return await asyncio.to_thread(model_routing.resolve_model_routing, spec)
+    except model_routing.RoutingError as exc:
+        raise ApplicationError(str(exc), type="ModelPolicyViolation",
+                               non_retryable=True) from exc
 
 
 @activity.defn
@@ -296,5 +311,6 @@ async def cleanup_worktree(spec: TaskSpec) -> bool:
     return await asyncio.to_thread(gitops.remove_worktree, cfg.work_root, spec.repo, spec.task_id)
 
 
-ALL = [pin_snapshot, build_context, collect_evidence, agent_step, run_tests, review, open_pr,
-       reconcile_dry_run, record_step, finalize_receipt, cleanup_worktree]
+ALL = [pin_snapshot, build_context, resolve_model_routing, collect_evidence, agent_step,
+       run_tests, review, open_pr, reconcile_dry_run, record_step, finalize_receipt,
+       cleanup_worktree]

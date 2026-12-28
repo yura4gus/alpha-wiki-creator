@@ -69,7 +69,7 @@ def harness_settings(tmp_path, port=8123, queue="factory-coordinator", extra=Tru
     src.mkdir(parents=True)
     if worker:
         (src / "worker.py").write_text("")
-    extras = "[project.optional-dependencies]\nharness = ['temporal-agent-harness[ui]==0.11.0']\n"
+    extras = "[project.optional-dependencies]\nharness = ['temporal-agent-kit[ui]==0.17.0']\n"
     (root / "pyproject.toml").write_text("[project]\nname = 'x'\n" + (extras if extra else ""))
     path = root / "harness" / "agents.toml"
     path.parent.mkdir(parents=True)
@@ -82,7 +82,7 @@ def harness_settings(tmp_path, port=8123, queue="factory-coordinator", extra=Tru
 def test_harness_commands_name_registry_port_and_local_host(tmp_path):
     settings = harness_settings(tmp_path)
     command = launcher.harness_dev_command(settings)
-    assert command[:6] == ["uv", "run", "--extra", "harness", "temporal-agent-harness", "dev"]
+    assert command[:6] == ["uv", "run", "--extra", "harness", "temporal-agent-kit", "serve"]
     assert command[6] == str(settings.registry)
     assert command[command.index("--port") + 1] == "8123"
     assert command[command.index("--host") + 1] == "127.0.0.1"
@@ -190,7 +190,7 @@ def test_harness_stack_starts_harness_then_coordinator_and_stops_groups(tmp_path
     asyncio.run(stack.start())
 
     assert [proc.command[0] for proc in spawned] == ["uv", sys.executable]
-    assert spawned[0].command[5] == "dev"
+    assert spawned[0].command[5] == "serve"
     assert spawned[1].command[1:] == ["-m", "agent_factory.harness.worker"]
     assert spawned[0].kwargs["cwd"] == str(settings.factory_root)
     assert spawned[0].kwargs["env"]["TEMPORAL_ADDRESS"] == "localhost:9999"

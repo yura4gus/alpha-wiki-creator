@@ -58,6 +58,7 @@ COPY factory/harness ./harness
 COPY factory/scripts ./scripts
 COPY tools /app/tools
 COPY .alpha-wiki /app/.alpha-wiki
+COPY agents /app/agents
 COPY AGENTS.md /app/AGENTS.md
 
 COPY factory/docker/lib.sh /usr/local/bin/factory-lib.sh

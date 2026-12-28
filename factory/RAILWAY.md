@@ -18,7 +18,7 @@ the operator's private notes, not in this public repository.
 | Railway service | Process(es) | Task queues | Volume | Public domain |
 |---|---|---|---|---|
 | `agent-factory-runtime` | `python -m agent_factory.worker` + `python -m agent_factory.harness.worker` | `factory-code`, `factory-coordinator` | `/data` | none |
-| `agent-factory-harness` | `temporal-agent-harness dev factory/harness/agents.toml --host 0.0.0.0 --port 8000` | `session-manager` (adopts the existing workflow) | none | none |
+| `agent-factory-harness` | `temporal-agent-kit serve factory/harness/agents.toml --host 0.0.0.0 --port 8000` | `agent-kit-registry` (Temporal registry workflow) | none | none |
 
 One image serves both services: [Dockerfile](Dockerfile), built from the
 repository root so it also carries `tools/xplan_dry_run.py`. The executor and
@@ -50,7 +50,7 @@ this with one shared server later; keep exactly one and point
 |---|---|---|
 | `factory-code` | Railway runtime + external compute | portable coding tasks; the first available poller wins |
 | `factory-coordinator` | Railway runtime | typed submit/status/approve/cancel only |
-| `session-manager` | Railway harness | adopts the existing durable workflow |
+| `agent-kit-registry` | Railway harness | Agent Kit registry workflow started by `serve` |
 | `bsc-batch` | external compute (A1/A2) | **never** polled by Railway; bulk data stays off the control plane |
 
 Host-affine work (repos or data that exist only on `the external compute host`) must use a
@@ -157,8 +157,8 @@ temporal task-queue describe --address alpha-dev.n3kw9.tmprl.cloud:7233 \
 ```
 
 Restart `agent-factory-runtime`; both queues must regain a poller. Restart
-`agent-factory-harness`; `/api/agents` must return 200 and the existing
-`session-manager` workflow must be adopted, not recreated.
+`agent-factory-harness`; `/api/agents` must return 200 and the
+`agent-kit-registry` workflow must be served by the restarted process.
 
 ## One bounded pilot task
 
