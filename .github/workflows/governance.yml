@@ -47,6 +47,31 @@ jobs:
         run: |
           python -m pip install --disable-pip-version-check uv
           uv sync --dev --locked
+          set -euo pipefail
+          has_pg() { command -v initdb >/dev/null 2>&1 && command -v pg_ctl >/dev/null 2>&1 && command -v psql >/dev/null 2>&1; }
+          if ! has_pg; then
+            pg_bin=""
+            for d in /usr/lib/postgresql/*/bin; do
+              if [ -x "$d/initdb" ] && [ -x "$d/pg_ctl" ] && [ -x "$d/psql" ]; then
+                pg_bin="$d"
+              fi
+            done
+            if [ -z "$pg_bin" ]; then
+              sudo apt-get update -qq
+              sudo apt-get install -y -qq postgresql
+              for d in /usr/lib/postgresql/*/bin; do
+                if [ -x "$d/initdb" ] && [ -x "$d/pg_ctl" ] && [ -x "$d/psql" ]; then
+                  pg_bin="$d"
+                fi
+              done
+            fi
+            test -n "$pg_bin"
+            echo "$pg_bin" >> "$GITHUB_PATH"
+            export PATH="$pg_bin:$PATH"
+          fi
+          initdb --version
+          pg_ctl --version
+          psql --version
       - name: collect native coverage and real validator receipts
         env:
           CANDIDATE_SHA: ${{ github.event.pull_request.head.sha || github.sha }}

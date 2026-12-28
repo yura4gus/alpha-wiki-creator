@@ -27,6 +27,11 @@ GIT_ENV = {
     "GIT_CONFIG_NOSYSTEM": "1",
     "GIT_CONFIG_GLOBAL": os.devnull,
     "GIT_TERMINAL_PROMPT": "0",
+    # Hosted runners have no global git identity; fixture commits must not rely on one.
+    "GIT_AUTHOR_NAME": "Extraction Test",
+    "GIT_AUTHOR_EMAIL": "extraction-test@example.invalid",
+    "GIT_COMMITTER_NAME": "Extraction Test",
+    "GIT_COMMITTER_EMAIL": "extraction-test@example.invalid",
 }
 
 

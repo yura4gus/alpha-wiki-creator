@@ -29,7 +29,7 @@
     },
     {
       "source_path": ".github/workflows/governance.yml",
-      "content_sha256": "48cc738510d9b334a04344dfa32ceb4ca80e3f92217712ee009f6822421c452d",
+      "content_sha256": "2fd0116b931b9e2e3a7b6f300affe826f68f735af84ab6d95c976d4c9d8ad9df",
       "owner": "platform_composition",
       "owner_status": "EXPLICIT",
       "consumers": [],
@@ -56,7 +56,7 @@
     {
       "consumers": [],
       "consumers_status": "UNRESOLVED",
-      "content_sha256": "3e0ddcd777ef60970ac5b493525dcce944890ef1a4ccff72e70fff4d7c3b334b",
+      "content_sha256": "281d1140da544a1a2c4545061b2834ef07c95544342d6991d6e3aad1ac166445",
       "evidence_refs": [
         "architecture/module-boundaries.json#bounded_contexts.platform_composition.owned_paths",
         ".github/workflows/plugin-ci.yml"
