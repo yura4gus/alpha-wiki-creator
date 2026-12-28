@@ -128,44 +128,44 @@ class QualificationCommonTests(unittest.TestCase):
 class ReleasePolicyTests(unittest.TestCase):
     def test_policy_object_preserves_legacy_defaults_and_is_separate(self) -> None:
         self.assertEqual(rp.DEFAULT_COMPATIBILITY_POLICY.contract_range, ">=1.0.0 <2.0.0")
-        self.assertEqual(rp.DEFAULT_COMPATIBILITY_POLICY.database_revisions, (44, 45))
+        self.assertEqual(rp.DEFAULT_COMPATIBILITY_POLICY.database_revisions, (2,))
         self.assertEqual(rb.COMPATIBILITY_MATRIX, rp.COMPATIBILITY_MATRIX)
-        self.assertEqual(rb.SUPPORTED_DATABASE_REVISIONS, (44, 45))
+        self.assertEqual(rb.SUPPORTED_DATABASE_REVISIONS, (2,))
         self.assertEqual(rb.SUPPORTED_CONTRACT_RANGE, ">=1.0.0 <2.0.0")
         self.assertTrue(rp.DEFAULT_COMPATIBILITY_POLICY.supports_contract_core((1, 0, 0)))
         self.assertFalse(rp.DEFAULT_COMPATIBILITY_POLICY.supports_contract_core((2, 0, 0)))
-        self.assertTrue(rp.DEFAULT_COMPATIBILITY_POLICY.supports_database_revision(45))
-        self.assertFalse(rp.DEFAULT_COMPATIBILITY_POLICY.supports_database_revision(2))
+        self.assertTrue(rp.DEFAULT_COMPATIBILITY_POLICY.supports_database_revision(2))
+        self.assertFalse(rp.DEFAULT_COMPATIBILITY_POLICY.supports_database_revision(45))
         self.assertTrue(rb._semver_supported("1.4.0"))
         self.assertFalse(rb._semver_supported("2.0.0"))
 
-    def test_validate_bom_default_rejects_revision_two_but_injected_policy_controls(self) -> None:
+    def test_validate_bom_default_accepts_actual_revision_and_policy_override_controls(self) -> None:
         bom = json.loads((ROOT / "tests/fixtures/release_bom/draft_bom.json").read_text(encoding="utf-8"))
         bom["compatibility"]["contract_version"] = "1.0.0"
         bom["compatibility"]["database_revision"] = 2
         kwargs = dict(source_sha="a" * 40, observed_at="2026-12-24T00:00:00Z")
         default_receipt = rb.validate_bom(copy.deepcopy(bom), "draft", **kwargs)
-        self.assertEqual(default_receipt["status"], "FAIL")
-        self.assertIn(
-            "INCOMPATIBLE_DATABASE_REVISION",
-            {item["code"] for item in default_receipt["findings"]},
+        self.assertEqual(default_receipt["status"], "PASS", default_receipt["findings"])
+        self.assertEqual(
+            default_receipt["evidence"]["compatibility_matrix"]["database_revision"], {"allowed": [2]}
         )
-        self.assertEqual(default_receipt["evidence"]["compatibility_matrix"], rp.COMPATIBILITY_MATRIX)
         custom = rp.CompatibilityPolicy(
             contract_range=">=1.0.0 <2.0.0",
             contract_major=1,
             contract_min_core=(1, 0, 0),
-            database_revisions=(2,),
+            database_revisions=(44, 45),
         )
+        custom_bom = copy.deepcopy(bom)
+        custom_bom["compatibility"]["database_revision"] = 45
         custom_receipt = rb.validate_bom(
-            copy.deepcopy(bom), "draft", compatibility_policy=custom, **kwargs
+            custom_bom, "draft", compatibility_policy=custom, **kwargs
         )
-        self.assertEqual(custom_receipt["status"], "PASS")
+        self.assertEqual(custom_receipt["status"], "PASS", custom_receipt["findings"])
         self.assertEqual(
-            custom_receipt["evidence"]["compatibility_matrix"]["database_revision"], {"allowed": [2]}
+            custom_receipt["evidence"]["compatibility_matrix"]["database_revision"], {"allowed": [44, 45]}
         )
         # Default policy object was not mutated by the injected policy.
-        self.assertEqual(rp.DEFAULT_COMPATIBILITY_POLICY.database_revisions, (44, 45))
+        self.assertEqual(rp.DEFAULT_COMPATIBILITY_POLICY.database_revisions, (2,))
 
 
 class TransitionPlannerValidationTests(unittest.TestCase):

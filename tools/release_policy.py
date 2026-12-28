@@ -39,12 +39,16 @@ class CompatibilityPolicy:
         }
 
 
-# Proposed compatibility matrix; owner confirmation is still required.
+# AlphaDev platform compatibility matrix derived from the actual repository
+# database migration set (database/alphadev): the current combined schema
+# revision is 2 (module migrations plus analytics/0002_governance_read_model).
+# The previous proposed matrix (44, 45) described the external X2B baseline,
+# not the AlphaDev database, and rejected every real AlphaDev release BOM.
 DEFAULT_COMPATIBILITY_POLICY = CompatibilityPolicy(
     contract_range=">=1.0.0 <2.0.0",
     contract_major=1,
     contract_min_core=(1, 0, 0),
-    database_revisions=(44, 45),
+    database_revisions=(2,),
 )
 
 SUPPORTED_CONTRACT_RANGE = DEFAULT_COMPATIBILITY_POLICY.contract_range

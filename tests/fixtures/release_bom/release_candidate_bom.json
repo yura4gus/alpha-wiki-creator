@@ -110,7 +110,7 @@
   },
   "compatibility": {
     "contract_version": "1.0.0",
-    "database_revision": 45,
+    "database_revision": 2,
     "integration_receipt": {
       "receipt_id": "rc-2026-12-24-fixture",
       "candidate_sha": "c0c0c0c0c0c0c0c0c0c0c0c0c0c0c0c0c0c0c0c0",

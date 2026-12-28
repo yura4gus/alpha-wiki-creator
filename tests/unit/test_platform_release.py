@@ -229,13 +229,16 @@ class PlatformReleaseBomTests(unittest.TestCase):
         self.assertEqual(integration["component_shas"], {n: e["git_sha"] for n, e in bom["components"].items()})
         self.assertIn(integration["status"], ("NOT_RUN", "UNKNOWN"))
 
-    def test_release_bom_validator_reports_only_database_matrix_mismatch(self) -> None:
+    def test_release_bom_validator_accepts_actual_database_revision(self) -> None:
         validation = rb.validate_bom_file(BOM_PATH, "draft", repo_root=ROOT, observed_at=OBSERVED)
-        self.assertEqual(validation["status"], "FAIL")
-        self.assertEqual(validation["verdict"], "REJECTED")
-        self.assertEqual([finding["code"] for finding in validation["findings"]], ["INCOMPATIBLE_DATABASE_REVISION"])
+        self.assertEqual(validation["status"], "PASS", validation["findings"])
+        self.assertEqual(validation["verdict"], "DRAFT_VALID")
+        self.assertEqual(validation["findings"], [])
         self.assertEqual(validation["acceptance_status"], "NOT_RUN")
         self.assertEqual(validation["evidence"]["artifact_verification"], "NOT_RUN")
+        self.assertEqual(
+            validation["evidence"]["compatibility_matrix"]["database_revision"], {"allowed": [2]}
+        )
 
     def test_real_manifest_declares_complete_schema_and_co_located_slices(self) -> None:
         manifest = _load(MANIFEST_PATH)
@@ -330,9 +333,9 @@ class PlatformAssembleToolTests(unittest.TestCase):
             artifacts.mkdir()
             for name in rb.CANONICAL_COMPONENTS:
                 (artifacts / manifest["components"][name]["artifact_file"]).write_bytes(f"synthetic {name}\n".encode("utf-8"))
-            # Test with matrix-supported revision only to prove assembly+artifact validation path.
+            # The real AlphaDev migration revision (2) is the compatibility matrix value.
             synthetic = copy.deepcopy(manifest)
-            synthetic["database"]["revision"] = 45
+            self.assertEqual(synthetic["database"]["revision"], 2)
             bom = pa.build_bom_object(synthetic, evidence_root=base / "evidence", artifact_root=artifacts, source_repo=ROOT)
             bom_path = base / "bom.json"
             pa.write_json(bom_path, bom)
@@ -344,16 +347,16 @@ class PlatformAssembleToolTests(unittest.TestCase):
             self.assertEqual(validation["evidence"]["artifact_verification"], "PASS")
             self.assertEqual(len(validation["evidence"]["artifact_checks"]), 11)
             self.assertTrue(all(check["status"] == "PASS" for check in validation["evidence"]["artifact_checks"]))
-            # Real DB revision 2 is rejected by the unchanged proposed matrix only.
-            real_bom = copy.deepcopy(bom)
-            real_bom["compatibility"]["database_revision"] = 2
-            real_path = base / "real.json"
-            pa.write_json(real_path, real_bom)
-            real_validation = rb.validate_bom_file(
-                real_path, "draft", source_sha="b" * 40, artifact_root=artifacts, observed_at=OBSERVED
+            # An unsupported external X2B baseline revision must still be rejected.
+            wrong_bom = copy.deepcopy(bom)
+            wrong_bom["compatibility"]["database_revision"] = 45
+            wrong_path = base / "wrong.json"
+            pa.write_json(wrong_path, wrong_bom)
+            wrong_validation = rb.validate_bom_file(
+                wrong_path, "draft", source_sha="b" * 40, artifact_root=artifacts, observed_at=OBSERVED
             )
-            self.assertEqual(real_validation["status"], "FAIL")
-            self.assertEqual([f["code"] for f in real_validation["findings"]], ["INCOMPATIBLE_DATABASE_REVISION"])
+            self.assertEqual(wrong_validation["status"], "FAIL")
+            self.assertEqual([f["code"] for f in wrong_validation["findings"]], ["INCOMPATIBLE_DATABASE_REVISION"])
 
     def test_cli_invalid_manifest_exit_code_two(self) -> None:
         with tempfile.TemporaryDirectory() as tmp:
