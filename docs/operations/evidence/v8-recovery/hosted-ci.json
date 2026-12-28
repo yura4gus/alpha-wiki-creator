@@ -1,17 +1,17 @@
 {
   "branch": "codex/v8-operational-recovery-20261228",
   "ci_portability_fixes": {
-    "commit_026b773": "Exposed installed /usr/lib/postgresql/*/bin (or installed postgresql) before pytest and gave extraction-test fixture commits explicit git author/committer identity; no assertions or coverage thresholds weakened.",
-    "commit_e5c76b8": "Refresh observed-at.txt and targeted-tests timestamp after data_boundaries validation so ledger evaluation time is not earlier than evidence generated later in collect step; hosted re-run pending."
+    "commit_026b773": "Exposed installed /usr/lib/postgresql/*/bin (or installed postgresql) before pytest and gave extraction-test fixture commits explicit git author/committer identity; hosted run at 026b773 plugin-ci PASS; no assertions/thresholds weakened.",
+    "commit_e5c76b8": "Refreshed observed-at.txt and targeted-tests timestamp after data_boundaries validation; hosted re-run at 5ee86f3 confirms database-migration gate PASS."
   },
   "claims": {
     "coverage_gate_pass": false,
     "hosted_full_qa_or_release_jobs_completed": false,
     "hosted_governance_pass": false,
-    "hosted_plugin_ci_pass_at_026b773": true,
+    "hosted_plugin_ci_pass_at_tested_sha": true,
     "release_admission_granted": false
   },
-  "follow_up_ci_fix_sha": "e5c76b883a87506d292f6daa4ac910433f90fa41",
+  "follow_up_ci_fix_sha": null,
   "governance_fast_mr_ledger": {
     "exit_code": 1,
     "gates": [
@@ -45,15 +45,10 @@
         "status": "PASS"
       },
       {
-        "blockers": [
-          {
-            "code": "EVIDENCE_TIMESTAMP_FUTURE",
-            "message": "evidence timestamp is after evaluation time"
-          }
-        ],
+        "blockers": [],
         "id": "database-migration",
         "required": true,
-        "status": "FAIL"
+        "status": "PASS"
       },
       {
         "blockers": [],
@@ -73,16 +68,16 @@
         "status": "FAIL"
       }
     ],
-    "path": "hosted-fast-mr-ledger-026b773.json",
+    "path": "hosted-fast-mr-ledger-5ee86f3.json",
     "summary": {
       "executed_commands": 0,
       "optional_passed": 0,
       "optional_total": 0,
       "required_blocked": 0,
-      "required_failed": 2,
+      "required_failed": 1,
       "required_not_run": 1,
       "required_partial": 0,
-      "required_passed": 4,
+      "required_passed": 5,
       "required_total": 7,
       "required_unknown": 0,
       "reused_gates": 0,
@@ -108,7 +103,7 @@
     },
     "gate_checks": [
       {
-        "detail": "report bound to candidate 026b77337e0bda1dc57ab3ca6b70365a7ab29afb by explicit source_sha argument",
+        "detail": "report bound to candidate 5ee86f381665be43e7da92f6151fc5129b72c497 by explicit source_sha argument",
         "id": "exact_sha_verification",
         "status": "PASS"
       },
@@ -152,11 +147,11 @@
       "status": "VALUE",
       "total": 45158
     },
-    "observed_at_utc": "2026-12-28T16:37:19Z",
-    "pipeline_id": "github-52338545860-1",
-    "receipt_id": "cr-ac19ace6a99cddee",
-    "receipt_path": "hosted-coverage-receipt-026b773.json",
-    "source_sha": "026b77337e0bda1dc57ab3ca6b70365a7ab29afb",
+    "observed_at_utc": "2026-12-28T16:48:47Z",
+    "pipeline_id": "github-52340567776-1",
+    "receipt_id": "cr-c774dc9298167c05",
+    "receipt_path": "hosted-coverage-receipt-5ee86f3.json",
+    "source_sha": "5ee86f381665be43e7da92f6151fc5129b72c497",
     "status": "FAIL",
     "unauthorized_exclusion_files": [
       {
@@ -360,60 +355,70 @@
   "hosted_test_result": {
     "pytest_exit_code": 0,
     "status": "PASS",
-    "targeted_tests_receipt": "hosted-targeted-tests-026b773.json"
+    "targeted_tests_receipt": "hosted-targeted-tests-5ee86f3.json"
   },
   "notes": [
-    "Both plugin-ci runs (push and pull_request) at 026b773 completed success; the previously env-sensitive governance_qualification/repo_extraction failures are fixed.",
-    "Governance collect-evidence succeeded and uploaded artifacts, but fast-mr failed: coverage thresholds (line 69.15% < 80%, branch 62.65% < 75%, changed lines 67.26% < 90%), 60 unauthorized exclusion lines in 15 files, contract-compatibility required evidence missing, and database-migration flagged EVIDENCE_TIMESTAMP_FUTURE (bug fixed in e5c76b8; re-run pending).",
-    "Failed governance test-exit-code at 91fd59c was 1; hosted run at 026b773 records pytest exit 0."
+    "Final hosted re-run at 5ee86f381665be43e7da92f6151fc5129b72c497: plugin-ci PASS on push run 52340558311 and PR run 52340567969 (factory/openflowkit/test success; pytest exit 0).",
+    "Governance run 52340567776: collect-evidence success; fast-mr failure limited to coverage gate (line 69.15% < 80%, branch 62.65% < 75%, changed lines 67.26% < 90%, 60 unauthorized exclusion lines in 15 files) and required contract-compatibility evidence missing (NOT_RUN). database-migration gate now PASS after e5c76b8 timestamp-ordering fix; targeted-tests/architecture/module-boundary/contract-schema PASS; full-qa/release skipped.",
+    "Coverage thresholds and tests were not weakened; release admission and CONTROLLED_OPERATIONAL_READY remain not granted."
   ],
-  "observed_at": "2026-12-28T16:47:11Z",
+  "observed_at": "2026-12-28T16:56:58Z",
+  "prior_container_test_sha": "026b77337e0bda1dc57ab3ca6b70365a7ab29afb",
+  "prior_runs_at_026b773": {
+    "governance": 52338545860,
+    "note": "Earlier hosted run at 026b773 proved CI portability fix; receipts retained as hosted-*-026b773.json.",
+    "plugin_ci_pr": 52338545943,
+    "plugin_ci_push": 52338533830
+  },
   "pull_request": {
     "number": 10,
     "state": "open_draft",
     "url": "https://github.com/yura4gus/alpha-wiki-creator/pull/10"
   },
   "schema": "alphadev.v8-hosted-ci/1",
-  "tested_code_sha": "026b77337e0bda1dc57ab3ca6b70365a7ab29afb",
+  "tested_code_sha": "5ee86f381665be43e7da92f6151fc5129b72c497",
   "workflow_runs": [
     {
       "conclusion": "success",
       "event": "push",
+      "head_sha": "5ee86f381665be43e7da92f6151fc5129b72c497",
       "jobs": [
         "factory:PASS",
         "openflowkit:PASS",
         "test:PASS"
       ],
-      "run_id": 52338533830,
+      "run_id": 52340558311,
       "status": "completed",
-      "url": "https://github.com/yura4gus/alpha-wiki-creator/actions/runs/52338533830",
+      "url": "https://github.com/yura4gus/alpha-wiki-creator/actions/runs/52340558311",
       "workflow": "plugin-ci"
     },
     {
       "conclusion": "success",
       "event": "pull_request",
+      "head_sha": "5ee86f381665be43e7da92f6151fc5129b72c497",
       "jobs": [
         "factory:PASS",
         "openflowkit:PASS",
         "test:PASS"
       ],
-      "run_id": 52338545943,
+      "run_id": 52340567969,
       "status": "completed",
-      "url": "https://github.com/yura4gus/alpha-wiki-creator/actions/runs/52338545943",
+      "url": "https://github.com/yura4gus/alpha-wiki-creator/actions/runs/52340567969",
       "workflow": "plugin-ci"
     },
     {
       "conclusion": "failure",
       "event": "pull_request",
+      "head_sha": "5ee86f381665be43e7da92f6151fc5129b72c497",
       "jobs": [
         "collect-evidence:success",
         "governance:fast-mr:failure",
         "governance:full-qa:skipped",
         "governance:release:skipped"
       ],
-      "run_id": 52338545860,
+      "run_id": 52340567776,
       "status": "completed",
-      "url": "https://github.com/yura4gus/alpha-wiki-creator/actions/runs/52338545860",
+      "url": "https://github.com/yura4gus/alpha-wiki-creator/actions/runs/52340567776",
       "workflow": "governance"
     }
   ]

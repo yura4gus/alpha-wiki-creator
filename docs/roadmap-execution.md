@@ -2727,8 +2727,8 @@ evidence and local coverage receipt), `026b773` (hosted CI portability:
 PostgreSQL binary exposure + explicit git identity in extraction fixtures),
 `e5c76b8` (governance evidence timestamp ordering). Branch
 `codex/v8-operational-recovery-20261228` was pushed and draft PR #10 opened;
-hosted CI was executed at `026b773`. No X-Plan write, deployment of the new
-Kit image, or production action was performed.
+hosted CI was executed at `026b773` and re-run at `5ee86f3`. No X-Plan write,
+deployment of the new Kit image, or production action was performed.
 
 - **Operational recovery (Railway/Temporal existing services):** `agent-factory-harness`
   redeployed in place (existing service, same source image; no new service or
@@ -2799,15 +2799,21 @@ Kit image, or production action was performed.
   contract-schema PASS, contract-compatibility NOT_RUN (required evidence
   missing), architecture-dependency PASS, module-boundary PASS,
   database-migration FAIL `EVIDENCE_TIMESTAMP_FUTURE` (workflow ordering bug
-  fixed in `e5c76b8`, hosted re-run pending), targeted-tests PASS, coverage
-  FAIL. Evidence: `docs/operations/evidence/v8-recovery/hosted-ci.json`
-  (`EV-V8-HOSTED-CI`) plus hosted coverage/ledger receipts.
+  fixed in `e5c76b8`, verified PASS in final re-run at `5ee86f3`), targeted-tests
+  PASS, coverage FAIL. Evidence: `docs/operations/evidence/v8-recovery/hosted-ci.json`
+  (`EV-V8-HOSTED-CI`) plus hosted coverage/ledger receipts. Final hosted re-run
+  at `5ee86f3`: plugin-ci PASS on push run 52340558311 and PR run 52340567969;
+  governance run 52340567776 collect-evidence success, fast-mr failure limited
+  to coverage (receipt `cr-c774dc9298167c05`, line 69.15% / branch 62.65% /
+  changed 67.26%, 60 unauthorized exclusions) and required contract-compatibility
+  evidence missing; database-migration PASS verified the timestamp fix;
+  full-qa/release skipped.
 - **V8 requested deliverable status (honest, as of 2026-12-28):**
 
 | Deliverable | Status | Evidence |
 |---|---|---|
 | Canonical backlog | UPDATED LOCAL / NO X-PLAN WRITE | `docs/operations/ENGINEERING_BACKLOG.md`, `EV-V8-XPLAN-RECONCILIATION` |
-| Hosted CI + fresh coverage receipts | plugin-ci PASS at `026b773`; governance fast-mr FAIL coverage and required evidence gaps; local coverage FAIL | `EV-V8-HOSTED-CI`, `EV-V8-COVERAGE` |
+| Hosted CI + fresh coverage receipts | plugin-ci PASS at `5ee86f3` (and `026b773`); governance fast-mr FAIL only coverage + required contract-compatibility evidence missing; local coverage FAIL | `EV-V8-HOSTED-CI`, `EV-V8-COVERAGE` |
 | Live runtime/auth receipts | PARTIAL_RECOVERED (Harness API 200, 3 queues 1/1, bsc-batch 0/0; Harness² Vault BLOCKED; X-Plan 401; iMac ready/no worker; live DB NOT_RUN) | `EV-V8-OPERATIONAL-RECOVERY`, `EV-V8-POSTGRES-READONLY` |
 | Factory/Harness compatibility | LOCAL_VERIFIED_DEPLOYMENT_PENDING (Kit 0.17.0, schema identical, suite + live console PASS; Railway image still 0.11.0 source) | `EV-V8-KIT-ROUTING` |
 | Model routing/escalation | LOCAL_VERIFIED_TARGET_UNQUALIFIED (OpenCode `-m` injection/fail-closed/escalation reason; live local PR_OPEN smoke) | `EV-V8-KIT-ROUTING` |

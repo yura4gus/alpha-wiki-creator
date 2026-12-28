@@ -273,7 +273,7 @@ existing equivalent X-Plan task before writing.
 | AD-02-TEAM | P0 | CONTRACT_RECORDED / LOCAL_VERIFIED | Standard team profiles by risk/scope | `team_profiles` valid against role library; no parallel team YAML |
 | AD-02-MODEL | P0 | CONTRACT_RECORDED / LOCAL_VERIFIED | L1/L2/L3 model routing policy; actual OpenCode adapter routing and escalation enforcement | `model_policy` + generated `agents/model-registry.json` (`TARGET_UNQUALIFIED`, frontier not default); `TaskSpec.model_policy` → binding/receipt/rendered context AND `factory/src/agent_factory/model_routing.py` injects/verifies OpenCode `-m`, requires `escalation_reason` on escalation, records `model_routing` receipt, fails closed for placeholder-only profiles; live local real OpenCode smoke PR_OPEN (EV-V8-KIT-ROUTING); model qualification remains TARGET_UNQUALIFIED |
 | AD-03-KIT | P0 | LOCAL_VERIFIED / DEPLOYMENT_PENDING | Upgrade harness to Temporal Agent Kit 0.17.0 and qualify compatibility | `temporal-agent-kit[ui]==0.17.0` in pyproject/uv.lock; imports/plugin renamed; schema byte-identical; full offline Factory/Harness suite PASS; live local Console HTTP test PASS; submit/status/approve/cancel/restart tests PASS; old TaskWorkflow histories unchanged; Railway image still old 0.11.0 source pending rebuild/push/redeploy; old `session-manager` workflow replaced by `AgentKitRegistry` on rollout |
-| AD-03-RELEASE | P0 | PARTIAL / BOM_REBUILT | Merge/release/deploy/rollback lifecycle, BOM compatibility and reproducibility | Default DB matrix corrected to AlphaDev revision 2 (validator unchanged semantics); fresh 11-component V8 local BOM rebuilt from `5ce7327` with 4 extracted candidates + 7 co-located slices; BOM DRAFT_VALID 0 findings, artifacts 11/11 PASS, two-rebuild reproducibility PASS; admission still `LOCAL_CANDIDATE_ASSEMBLED / RELEASE_ADMISSION_NOT_GRANTED`; branch pushed/draft PR #10, hosted CI at `026b773` plugin-ci PASS both runs / governance fast-mr FAIL coverage thresholds + required evidence gaps (`EV-V8-HOSTED-CI`); live DB/independent acceptance NOT_RUN |
+| AD-03-RELEASE | P0 | PARTIAL / BOM_REBUILT | Merge/release/deploy/rollback lifecycle, BOM compatibility and reproducibility | Default DB matrix corrected to AlphaDev revision 2 (validator unchanged semantics); fresh 11-component V8 local BOM rebuilt from `5ce7327` with 4 extracted candidates + 7 co-located slices; BOM DRAFT_VALID 0 findings, artifacts 11/11 PASS, two-rebuild reproducibility PASS; admission still `LOCAL_CANDIDATE_ASSEMBLED / RELEASE_ADMISSION_NOT_GRANTED`; branch pushed/draft PR #10, hosted CI at final evidence SHA `5ee86f3` plugin-ci PASS push/PR; governance fast-mr FAIL only coverage gate + required contract-compatibility evidence missing (database-migration PASS after `e5c76b8`; `EV-V8-HOSTED-CI`); live DB/independent acceptance NOT_RUN |
 | AD-04-EXEC | P0 | PARTIAL | OpenCode-first execution and bounded delegation | Existing Factory/V7 execution-node contracts reused |
 | AD-04-ESC | P0 | CONTRACT_RECORDED / LOCAL_VERIFIED | Evidence-based escalation and independent reviewers | Escalation triggers recorded; reviewer independence checked; model_routing rejects escalated profile/level without non-empty escalation_reason and records reason in receipt (tests PASS) |
 | AD-05-CONTEXT | P0 | PARTIAL | Hierarchical L1/L2/L3 context assembly | Existing context-binding/handoff contracts reused; L1 task-scoped context; optional model-policy block additive (legacy bindings still valid) |
@@ -293,11 +293,12 @@ pollers active for factory-code/factory-coordinator/session-manager; Kit 0.17.0 
 model routing locally verified including a real OpenCode PR_OPEN smoke; fresh 11-component BOM
 rebuilt with revision-2 matrix and reproducibility PASS (evidence `EV-V8-OPERATIONAL-RECOVERY`,
 `EV-V8-KIT-ROUTING`, `EV-V8-RELEASE-BOM`). Branch `codex/v8-operational-recovery-20261228`
-pushed and draft PR #10 opened; hosted CI at `026b773`: both plugin-ci push/PR runs PASS
-(factory/openflowkit/test; pytest exit 0), governance collect-evidence success but fast-mr FAIL
-(coverage line 69.15%, branch 62.65%, changed 67.26%, 60 unauthorized exclusion lines; plus
-required contract-compatibility evidence missing and a timestamp-ordering bug fixed in `e5c76b8`);
-full-qa/release skipped. Fresh local coverage at `b89c366` was also FAIL (line 70.1%, branch
+pushed and draft PR #10 opened; hosted CI at `026b773` proved the pytest portability fix
+(both plugin-ci push/PR runs PASS) and final re-run at `5ee86f3` confirmed plugin-ci PASS on
+push/PR (factory/openflowkit/test; pytest exit 0) and governance collect-evidence success with
+fast-mr FAIL limited to coverage (line 69.15%, branch 62.65%, changed 67.26%, 60 unauthorized
+exclusion lines) and required contract-compatibility evidence missing; database-migration PASS
+confirmed the `e5c76b8` timestamp-ordering fix; full-qa/release skipped. Fresh local coverage at `b89c366` was also FAIL (line 70.1%, branch
 63.3%, 60 unauthorized exclusions; `EV-V8-COVERAGE`); thresholds not weakened.
 Still NOT proven/blocked: bsc-batch poller/worker (rx-back not restored by restriction),
 Harness² live Vault identity, X-Plan API 401/no 4Prime project, live DB catalog/DSN, real

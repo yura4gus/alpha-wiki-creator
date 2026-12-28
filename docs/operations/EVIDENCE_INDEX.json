@@ -1364,15 +1364,18 @@
       "task_id": "AD-03-CI/AD-03-RELEASE",
       "project": "AlphaDev",
       "status": "PLUGIN_CI_PASS_GOVERNANCE_FAST_MR_FAIL_COVERAGE",
-      "source_sha": "026b77337e0bda1dc57ab3ca6b70365a7ab29afb",
+      "source_sha": "5ee86f381665be43e7da92f6151fc5129b72c497",
       "evidence_path": "docs/operations/evidence/v8-recovery/hosted-ci.json",
       "key_files": [
         "hosted-ci.json",
         "hosted-coverage-receipt-026b773.json",
+        "hosted-coverage-receipt-5ee86f3.json",
         "hosted-fast-mr-ledger-026b773.json",
-        "hosted-targeted-tests-026b773.json"
+        "hosted-fast-mr-ledger-5ee86f3.json",
+        "hosted-targeted-tests-026b773.json",
+        "hosted-targeted-tests-5ee86f3.json"
       ],
-      "notes": "Branch codex/v8-operational-recovery-20261228 pushed; draft PR #10 opened. Hosted CI at 026b773: plugin-ci PASS on push run 52338533830 and PR run 52338545943 (factory/openflowkit/test all success, pytest exit 0); governance run 52338545860 collect-evidence success then fast-mr failure, full-qa/release skipped. Hosted coverage receipt cr-ac19ace6a99cddee status FAIL: line 69.15% (31226/45158), branch 62.65% (13579/21676), changed-lines 67.26% partial (27053/40224), 60 unauthorized exclusion lines in 15 files; thresholds unchanged. fast-mr gates: contract-schema PASS, contract-compatibility NOT_RUN required evidence missing, architecture-dependency PASS, module-boundary PASS, database-migration FAIL EVIDENCE_TIMESTAMP_FUTURE (workflow timestamp-ordering bug fixed in e5c76b8 pending rerun), targeted-tests PASS, coverage FAIL. CI portability fix 026b773 exposes installed PostgreSQL binaries (or installs postgresql) and adds explicit git identity in extraction test fixtures; no assertions/thresholds weakened. No release admission."
+      "notes": "Final hosted re-run at 5ee86f381665be43e7da92f6151fc5129b72c497: plugin-ci PASS on push run 52340558311 and PR run 52340567969 (factory/openflowkit/test all success; pytest exit 0). Governance run 52340567776 collect-evidence success, fast-mr failure limited to coverage gate (receipt cr-c774dc9298167c05 FAIL: line 69.15% 31226/45158, branch 62.65% 13579/21676, changed-lines 67.26% partial 27053/40224, 60 unauthorized exclusion lines in 15 files) and required contract-compatibility evidence missing (NOT_RUN); database-migration PASS after e5c76b8 timestamp-ordering fix; architecture-dependency/module-boundary/targeted-tests/contract-schema PASS; full-qa/release skipped. Earlier 026b773 plugin-ci PASS run confirmed portability fix (PostgreSQL binary exposure/install + explicit fixture git identity); no assertions/thresholds weakened. No release admission. Prior receipts hosted-*-026b773.json retained."
     },
     {
       "id": "EV-V8-POSTGRES-READONLY",
@@ -1433,12 +1436,12 @@
       "task_id": "AD-08-E2E/QUAL-13/M5",
       "project": "AlphaDev",
       "status": "NOT_ACCEPTED / BLOCKED",
-      "source_sha": "e5c76b883a87506d292f6daa4ac910433f90fa41",
+      "source_sha": "5ee86f381665be43e7da92f6151fc5129b72c497",
       "evidence_path": "docs/operations/evidence/v8-recovery/independent-e2e-acceptance.json",
       "key_files": [
         "independent-e2e-acceptance.json"
       ],
-      "notes": "Independent E2E verdict NOT_ACCEPTED / BLOCKED; CONTROLLED_OPERATIONAL_READY false; release admission NOT_GRANTED. Deliverable statuses: canonical backlog local updated/no X-Plan write; hosted plugin-ci PASS at 026b773 / governance fast-mr FAIL coverage and required evidence gaps; fresh coverage FAIL hosted+local; runtime/auth PARTIAL_RECOVERED; Kit/routing LOCAL_VERIFIED_DEPLOYMENT_PENDING/TARGET_UNQUALIFIED; Native-vs-AlphaDev NOT_RUN_BLOCKED; X-Plan reconciliation BLOCKED_AUTH_NOT_RUN; live telemetry/knowledge NOT_RUN_SOURCE_TASK_ABSENT; BOM local candidate not admitted. No live writes or credential transfers."
+      "notes": "Independent E2E verdict NOT_ACCEPTED / BLOCKED; CONTROLLED_OPERATIONAL_READY false; release admission NOT_GRANTED. Deliverable statuses: canonical backlog local updated/no X-Plan write; hosted plugin-ci PASS at 5ee86f3 / governance fast-mr FAIL coverage and contract-compatibility evidence gap (timestamp fix verified); fresh coverage FAIL hosted+local; runtime/auth PARTIAL_RECOVERED; Kit/routing LOCAL_VERIFIED_DEPLOYMENT_PENDING/TARGET_UNQUALIFIED; Native-vs-AlphaDev NOT_RUN_BLOCKED; X-Plan reconciliation BLOCKED_AUTH_NOT_RUN; live telemetry/knowledge NOT_RUN_SOURCE_TASK_ABSENT; BOM local candidate not admitted. No live writes or credential transfers."
     }
   ]
 }

@@ -133,3 +133,5 @@
 ## [2026-12-28] document-update | Record fresh full-suite local pass and honest coverage threshold failure at clean b89c366 (line 70.1%, branch 63.3%, 60 unauthorized exclusions); hosted CI still pending | documents=`docs/roadmap-execution.md` | change=b80cc00db9b72dfcaa1b
 
 ## [2026-12-28] document-update | Record V8 hosted CI results (plugin-ci PASS at 026b773; governance fast-mr FAIL coverage and required evidence gaps), CI portability/timestamp fixes, and honest status of all requested V8 deliverables including blocked Native-vs-AlphaDev, X-Plan reconciliation, live telemetry/knowledge feedback and  | documents=`docs/roadmap-execution.md` | change=21baa14e777db22158c8
+
+## [2026-12-28] document-update | Record final V8 hosted re-run at 5ee86f3: plugin-ci PASS push/PR; governance collect success and fast-mr failure limited to coverage gate plus required contract-compatibility evidence missing, with database-migration timestamp fix verified PASS; update honest deliverable statuses | documents=`docs/roadmap-execution.md` | change=d9cabd10ea1f2f881b90

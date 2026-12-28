@@ -297,9 +297,14 @@ Read-only/live probes and evidence are recorded under `docs/operations/evidence/
   exclusion lines in 15 files. Fast-MR gates: contract-schema PASS, contract-compatibility
   NOT_RUN (required evidence missing), architecture-dependency PASS, module-boundary PASS,
   database-migration FAIL `EVIDENCE_TIMESTAMP_FUTURE` (ordering bug fixed in `e5c76b8`,
-  hosted re-run pending), targeted-tests PASS, coverage FAIL. Portability fix `026b773`
+  verified PASS in final re-run at `5ee86f3`), targeted-tests PASS, coverage FAIL. Portability fix `026b773`
   exposes PostgreSQL binaries/installs postgresql for replay tests and sets explicit
   fixture git identity; no thresholds/assertions weakened. Evidence `EV-V8-HOSTED-CI`.
+- **Final hosted re-run at `5ee86f3`:** plugin-ci PASS on push run 52340558311 and PR run
+  52340567969; governance run 52340567776 collect-evidence success, fast-mr failure limited to
+  coverage (receipt `cr-c774dc9298167c05`: line 69.15%, branch 62.65%, changed-lines 67.26%,
+  60 unauthorized exclusions) and required contract-compatibility evidence missing;
+  database-migration PASS (timestamp fix verified); full-qa/release skipped.
 - **Blocked deliverable receipts:** X-Plan reconciliation `EV-V8-XPLAN-RECONCILIATION`
   (BLOCKED_AUTH_NOT_RUN; 0 snapshot, 0 payloads, 0 writes); Native-vs-AlphaDev
   `EV-V8-NATIVE-QUALIFICATION` (NOT_RUN_BLOCKED; null scores/ranking); live
