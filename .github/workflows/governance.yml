@@ -154,6 +154,8 @@ jobs:
             --baseline-sha "$DB_BASELINE" \
             --output "$EVIDENCE_DIR/data-boundaries.json" > /dev/null
           set -e
+          OBSERVED_AT="$(date -u +%Y-%m-%dT%H:%M:%SZ)"
+          printf '%s\n' "$OBSERVED_AT" > "$EVIDENCE_DIR/observed-at.txt"
 
           TEST_RC="$TEST_RC" \
           OBSERVED_AT="$OBSERVED_AT" \
