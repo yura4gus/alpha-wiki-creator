@@ -1357,6 +1357,88 @@
         "pytest-full.log"
       ],
       "notes": "Clean HEAD b89c366: full local root pytest suite PASS (all collected tests, 2 skips in test_tool_decisions due ephemeral benchmark evidence root); native coverage.py JSON collected for tools/scripts with --branch --omit tests/*. coverage_governance receipt cr-f1f3a2c22e5f6afa status FAIL: line 70.1% (31656/45158), branch 63.3% (13720/21676), 60 unauthorized exclusion lines; changed-lines NOT_RUN (no baseline diff). Thresholds not weakened; full coverage gate remains FAIL. Hosted CI not yet run."
+    },
+    {
+      "id": "EV-V8-HOSTED-CI",
+      "kind": "hosted-ci-and-fresh-coverage-receipts",
+      "task_id": "AD-03-CI/AD-03-RELEASE",
+      "project": "AlphaDev",
+      "status": "PLUGIN_CI_PASS_GOVERNANCE_FAST_MR_FAIL_COVERAGE",
+      "source_sha": "026b77337e0bda1dc57ab3ca6b70365a7ab29afb",
+      "evidence_path": "docs/operations/evidence/v8-recovery/hosted-ci.json",
+      "key_files": [
+        "hosted-ci.json",
+        "hosted-coverage-receipt-026b773.json",
+        "hosted-fast-mr-ledger-026b773.json",
+        "hosted-targeted-tests-026b773.json"
+      ],
+      "notes": "Branch codex/v8-operational-recovery-20261228 pushed; draft PR #10 opened. Hosted CI at 026b773: plugin-ci PASS on push run 52338533830 and PR run 52338545943 (factory/openflowkit/test all success, pytest exit 0); governance run 52338545860 collect-evidence success then fast-mr failure, full-qa/release skipped. Hosted coverage receipt cr-ac19ace6a99cddee status FAIL: line 69.15% (31226/45158), branch 62.65% (13579/21676), changed-lines 67.26% partial (27053/40224), 60 unauthorized exclusion lines in 15 files; thresholds unchanged. fast-mr gates: contract-schema PASS, contract-compatibility NOT_RUN required evidence missing, architecture-dependency PASS, module-boundary PASS, database-migration FAIL EVIDENCE_TIMESTAMP_FUTURE (workflow timestamp-ordering bug fixed in e5c76b8 pending rerun), targeted-tests PASS, coverage FAIL. CI portability fix 026b773 exposes installed PostgreSQL binaries (or installs postgresql) and adds explicit git identity in extraction test fixtures; no assertions/thresholds weakened. No release admission."
+    },
+    {
+      "id": "EV-V8-POSTGRES-READONLY",
+      "kind": "postgres-readonly-probe",
+      "task_id": "AD-03-RUNTIME/GOV-G3",
+      "project": "AlphaDev",
+      "status": "NOT_RUN_OWNER_DSN_REQUIRED",
+      "source_sha": "026b77337e0bda1dc57ab3ca6b70365a7ab29afb",
+      "evidence_path": "docs/operations/evidence/v8-recovery/postgres-readonly.json",
+      "key_files": [
+        "postgres-readonly.json"
+      ],
+      "notes": "Local default PostgreSQL endpoint /tmp:5432 no response; brew postgresql services all stopped; credentials file keys present but no owner-authorized live project DSN/role used; catalog/migration fingerprints NOT_RUN; zero writes. Live DB validation remains blocked on owner-approved read-only DSN and target confirmation."
+    },
+    {
+      "id": "EV-V8-XPLAN-RECONCILIATION",
+      "kind": "xplan-reconciliation-receipt",
+      "task_id": "AW-04/AW-09/ITSPLAN_TASK_BINDING_PASS",
+      "project": "AlphaDev",
+      "status": "BLOCKED_AUTH_NOT_RUN",
+      "source_sha": "026b77337e0bda1dc57ab3ca6b70365a7ab29afb",
+      "evidence_path": "docs/operations/evidence/v8-recovery/xplan-reconciliation.json",
+      "key_files": [
+        "xplan-reconciliation.json",
+        "xplan-auth.json"
+      ],
+      "notes": "tools.xplan_reconcile reconcile NOT_RUN: no authenticated X-Plan/ITSPlan snapshot (settings/version and projects returned 401; browser login absent; no 4Prime project in historical context). Zero snapshot inputs fabricated, zero planned payloads, zero writes attempted/performed. X2B-69/MR !449 conflict remains historical context; X-Plan/ITSPlan remains sole task authority."
+    },
+    {
+      "id": "EV-V8-NATIVE-QUALIFICATION",
+      "kind": "native-vs-alphadev-qualification-report",
+      "task_id": "AD-06-QUAL/QUAL-07/QUAL-13",
+      "project": "AlphaDev",
+      "status": "NOT_RUN_BLOCKED",
+      "source_sha": "026b77337e0bda1dc57ab3ca6b70365a7ab29afb",
+      "evidence_path": "docs/operations/evidence/v8-recovery/native-vs-alphadev-qualification.json",
+      "key_files": [
+        "native-vs-alphadev-qualification.json"
+      ],
+      "notes": "Native (A) vs AlphaDev Core (B), optional C SCIP and D SpannerCG arms all NOT_RUN (D NOT_ADMITTED); no fixed task set/SHA/criteria or independent review; scores/ranking/leads null; decision INSUFFICIENT_EVIDENCE. Blocked by X-Plan auth/4Prime mapping, Harness2 Vault identity, old deployed image/0 bsc-batch pollers and absent fixed benchmark inputs. Historical 2026-12-23 X2B-69 n=1 pilot not transferred to current SHA."
+    },
+    {
+      "id": "EV-V8-TELEMETRY-KNOWLEDGE",
+      "kind": "live-telemetry-knowledge-feedback-receipt",
+      "task_id": "AD-05/AD-07/AW-13",
+      "project": "AlphaDev",
+      "status": "NOT_RUN_SOURCE_TASK_ABSENT",
+      "source_sha": "026b77337e0bda1dc57ab3ca6b70365a7ab29afb",
+      "evidence_path": "docs/operations/evidence/v8-recovery/telemetry-knowledge-feedback.json",
+      "key_files": [
+        "telemetry-knowledge-feedback.json"
+      ],
+      "notes": "No accepted real X2B/4Prime task at current SHA: live telemetry NOT_RUN, 0 quality receipts created, 0 model runs attributed to accepted task, Document Worker knowledge feedback NOT_RUN with 0 updated documents. Historical A07.3 normalized local snapshot predates V8 and is not live current-SHA telemetry or acceptance evidence; no feedback fabricated."
+    },
+    {
+      "id": "EV-V8-INDEPENDENT-E2E",
+      "kind": "independent-e2e-acceptance-verdict",
+      "task_id": "AD-08-E2E/QUAL-13/M5",
+      "project": "AlphaDev",
+      "status": "NOT_ACCEPTED / BLOCKED",
+      "source_sha": "e5c76b883a87506d292f6daa4ac910433f90fa41",
+      "evidence_path": "docs/operations/evidence/v8-recovery/independent-e2e-acceptance.json",
+      "key_files": [
+        "independent-e2e-acceptance.json"
+      ],
+      "notes": "Independent E2E verdict NOT_ACCEPTED / BLOCKED; CONTROLLED_OPERATIONAL_READY false; release admission NOT_GRANTED. Deliverable statuses: canonical backlog local updated/no X-Plan write; hosted plugin-ci PASS at 026b773 / governance fast-mr FAIL coverage and required evidence gaps; fresh coverage FAIL hosted+local; runtime/auth PARTIAL_RECOVERED; Kit/routing LOCAL_VERIFIED_DEPLOYMENT_PENDING/TARGET_UNQUALIFIED; Native-vs-AlphaDev NOT_RUN_BLOCKED; X-Plan reconciliation BLOCKED_AUTH_NOT_RUN; live telemetry/knowledge NOT_RUN_SOURCE_TASK_ABSENT; BOM local candidate not admitted. No live writes or credential transfers."
     }
   ]
 }

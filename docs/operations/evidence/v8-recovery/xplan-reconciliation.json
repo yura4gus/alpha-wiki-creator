@@ -1,0 +1,49 @@
+{
+  "authentication_probe": {
+    "api_projects_http": 401,
+    "api_settings_version_http": 401,
+    "authenticated_session": false,
+    "browser_plan_ui_redirected_to_login": true,
+    "evidence_ref": "docs/operations/evidence/v8-recovery/xplan-auth.json",
+    "keychain_credential_present": true
+  },
+  "authority": "X-Plan/ITSPlan remains the sole task/backlog authority; AlphaDev docs/evidence are not a task manager or second backlog.",
+  "blocks": [
+    "ITSPLAN_TASK_BINDING_PASS",
+    "real X2B/4Prime task admission",
+    "X-Plan reconciliation receipt acceptance"
+  ],
+  "claims": {
+    "live_task_authority_verified": false,
+    "xplan_reconciled": false,
+    "xplan_writes_performed": false
+  },
+  "known_conflicts": [
+    {
+      "conflict": "open draft MR !449 (historical read-only context; not re-probed or modified in this pass)",
+      "native_issue": "X2B-69"
+    }
+  ],
+  "observed_at": "2026-12-28T16:40:56Z",
+  "prerequisites": [
+    "Owner-approved scoped read credential or sanitized X-Plan snapshot for X2B and 4Prime",
+    "Separate explicit owner authorization before any X-Plan write"
+  ],
+  "reconciliation": {
+    "bindings_verified": 0,
+    "decision": "NOT_RUN",
+    "native_issues_reconciled": 0,
+    "ran": false,
+    "reason": "No authenticated X-Plan/ITSPlan snapshot readback for X2B or 4Prime; 4Prime X-Plan project absent in historical read-only context. No snapshot was fabricated.",
+    "snapshot_input": null,
+    "tool": "tools.xplan_reconcile reconcile"
+  },
+  "schema": "alphadev.v8-xplan-reconciliation/1",
+  "source_sha": "026b77337e0bda1dc57ab3ca6b70365a7ab29afb",
+  "status": "BLOCKED_AUTH_NOT_RUN",
+  "writes": {
+    "attempted": 0,
+    "performed": 0,
+    "planned_payloads_emitted": 0
+  }
+}

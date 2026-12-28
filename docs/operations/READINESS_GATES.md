@@ -286,3 +286,27 @@ Read-only/live probes and evidence are recorded under `docs/operations/evidence/
   receipt was rewritten.
 
 - **Fresh local coverage (2026-12-28, clean `b89c366`):** full root pytest PASS (2 skipped); coverage gate FAIL — line 70.1%, branch 63.3%, 60 unauthorized exclusions; receipt `docs/operations/evidence/v8-recovery/coverage-receipt.json`; hosted CI NOT_RUN.
+
+## V8 hosted CI and final verdict addendum (2026-12-28)
+
+- **Hosted CI at `026b773`:** draft PR #10 branch pushed. `plugin-ci` PASS on push run
+  52338533830 and PR run 52338545943 (factory/openflowkit/test success; pytest exit 0).
+  `governance` run 52338545860: collect-evidence success; fast-mr FAIL; full-qa/release
+  skipped. Hosted coverage receipt `cr-ac19ace6a99cddee` FAIL: line 69.15% (31226/45158),
+  branch 62.65% (13579/21676), changed-lines 67.26% partial (27053/40224), 60 unauthorized
+  exclusion lines in 15 files. Fast-MR gates: contract-schema PASS, contract-compatibility
+  NOT_RUN (required evidence missing), architecture-dependency PASS, module-boundary PASS,
+  database-migration FAIL `EVIDENCE_TIMESTAMP_FUTURE` (ordering bug fixed in `e5c76b8`,
+  hosted re-run pending), targeted-tests PASS, coverage FAIL. Portability fix `026b773`
+  exposes PostgreSQL binaries/installs postgresql for replay tests and sets explicit
+  fixture git identity; no thresholds/assertions weakened. Evidence `EV-V8-HOSTED-CI`.
+- **Blocked deliverable receipts:** X-Plan reconciliation `EV-V8-XPLAN-RECONCILIATION`
+  (BLOCKED_AUTH_NOT_RUN; 0 snapshot, 0 payloads, 0 writes); Native-vs-AlphaDev
+  `EV-V8-NATIVE-QUALIFICATION` (NOT_RUN_BLOCKED; null scores/ranking); live
+  telemetry/knowledge feedback `EV-V8-TELEMETRY-KNOWLEDGE` (NOT_RUN_SOURCE_TASK_ABSENT;
+  0 quality receipts, 0 Document Worker updates); live PostgreSQL probe
+  `EV-V8-POSTGRES-READONLY` (NOT_RUN_OWNER_DSN_REQUIRED).
+- **Independent E2E verdict:** `EV-V8-INDEPENDENT-E2E` **NOT_ACCEPTED / BLOCKED**;
+  `CONTROLLED_OPERATIONAL_READY` NOT ACHIEVED; release admission NOT GRANTED. Plugins/test
+  pass and local component verification do not override coverage, hosted governance,
+  runtime qualification, real-task acceptance or knowledge-feedback blockers.

@@ -1,0 +1,37 @@
+{
+  "arms": {
+    "A_native_engineering": "NOT_RUN",
+    "B_alphadev_core": "NOT_RUN",
+    "C_alphadev_core_scip": "NOT_RUN",
+    "D_alphadev_core_spannercg": "NOT_ADMITTED"
+  },
+  "blockers": [
+    "X-Plan/ITSPlan read auth returns 401; no active browser session; no 4Prime X-Plan project mapping",
+    "Harness2 live independent acceptance blocked on missing scoped Vault identity",
+    "Live Railway deployed image still old 0.8.2 pilot source (4a7d018); Temporal bsc-batch queue has 0 pollers; rx-back not restored by restriction",
+    "No fixed task set, exact-SHA baseline/candidate pair, equal-condition run receipts, or independent blind review available at current SHA"
+  ],
+  "claims": {
+    "alphadev_core_qualified": false,
+    "current_sha_benchmark_run": false,
+    "native_qualified": false,
+    "performance_or_cost_improvement_claimed": false
+  },
+  "decision": "INSUFFICIENT_EVIDENCE",
+  "fixed_tasks": {
+    "4prime": null,
+    "x2b": null
+  },
+  "historical_context": {
+    "x2b_69_pilot": "2026-12-23 historical n=1 pilot recorded in docs/operations/BENCHMARK_RESULTS_X2B-69.md; not transferred to current SHA and not a qualification result."
+  },
+  "observed_at": "2026-12-28T16:40:56Z",
+  "protocol_ref": "docs/operations/BENCHMARK_PROTOCOL.md",
+  "quality_lead": null,
+  "ranking": null,
+  "resource_lead": null,
+  "schema": "alphadev.v8-native-vs-alphadev-qualification/1",
+  "scores": null,
+  "source_sha": "026b77337e0bda1dc57ab3ca6b70365a7ab29afb",
+  "status": "NOT_RUN_BLOCKED"
+}

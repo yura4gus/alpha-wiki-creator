@@ -14,11 +14,11 @@ This backlog refines [`docs/roadmap-execution.md`](../roadmap-execution.md) §33
 | AW-06 | Harness² live qualification | **PARTIAL / BLOCKED_AUTH** | 2026-12-28 `x2b auth status`: Timeweb server PASS, approved SSH transport PASS, Docker/Compose PASS, Vault CA PASS; Vault identity BLOCKED (`no scoped Vault AppRole or token in approved local custody`); no live task verification | Supply/restore scoped Vault identity in approved custody; run independent Harness² acceptance on exact candidate SHA with evidence receipt |
 | AW-07 | Document Worker qualification | **PARTIAL** | Canonical governance check PASS and lint 0/0 on current docs; prior documented stale-plan rejection/idempotency tests exist | Run/record stale-plan rejection + idempotent update qualification on current configuration; evidence path |
 | AW-08 | Context startup | **PARTIAL / IN_PROGRESS** | This canonical entrypoint set created and linked from AGENTS.md/roadmap; startup preflight result pending | New agent can run preflight and recover current project context from linked entrypoints; startup manifest evidence |
-| AW-09 | Task reconciliation | **BLOCKED** | ITSPlan API 401; X2B-69 already covered by open MR !449; no 4Prime ITSPlan project; no unsafe writes | Readback/proposed reconciliation with conflict handling; no duplicate issues; `SKIP_CONFLICT`/`STALE_SHA` on conflict |
+| AW-09 | Task reconciliation | **BLOCKED** | ITSPlan API 401; X2B-69 already covered by open MR !449; no 4Prime ITSPlan project; no unsafe writes; V8 reconciliation receipt `EV-V8-XPLAN-RECONCILIATION` BLOCKED_AUTH_NOT_RUN (no snapshot, 0 writes, 0 payloads) | Readback/proposed reconciliation with conflict handling; no duplicate issues; `SKIP_CONFLICT`/`STALE_SHA` on conflict |
 | AW-10 | Goal decomposition | **NOT_RUN** | No accepted real task executed through end-to-end decomposition yet; A3 in progress | Business goal converted to dependency-aware backlog for a real issue; acceptance/evidence linked |
 | AW-11 | Parallel execution | **PARTIAL** | Multiple isolated worktrees/writers used for A1–A4 and V3 A1–A9; disjoint ownership enforced; no formal end-to-end parallel program yet | Multiple agents complete real tasks in parallel without conflicts; ownership/merge evidence recorded |
 | AW-12 | Session recovery | **PARTIAL** | A1 and A4 resumed after internal subagent/tool errors from preserved worktrees/evidence without full redo; no formal receipt yet | Interrupted task resumes without duplicate implementation; recovery receipt and timeline recorded |
-| AW-13 | Knowledge feedback | **PARTIAL** | A4 verified-knowledge payload prepared in evidence; wiki update not yet ingested/applied | Accepted result updates wiki/backlog via Document Worker; stale plan rejection/idempotency PASS |
+| AW-13 | Knowledge feedback | **PARTIAL / LIVE_BLOCKED** | A4 verified-knowledge payload prepared in evidence; wiki update not yet ingested/applied; V8 current-SHA live telemetry/knowledge feedback NOT_RUN_SOURCE_TASK_ABSENT (0 quality receipts, no accepted task; `EV-V8-TELEMETRY-KNOWLEDGE`) | Accepted result updates wiki/backlog via Document Worker; stale plan rejection/idempotency PASS; requires accepted real task at exact SHA |
 | AW-14 | Process improvement | **NOT_RUN** | No measured improvement of a real engineering process yet | Measured improvement with before/after evidence (e.g. CI pipeline duration on X2B-69 or real 4Prime flow) |
 | AW-15 | Operational release | **NOT_RUN** | Startup → execution → acceptance → knowledge loop not yet completed end-to-end | All applicable gates and DoD evidence accepted; release candidate/operational readiness decision recorded |
 
@@ -273,31 +273,38 @@ existing equivalent X-Plan task before writing.
 | AD-02-TEAM | P0 | CONTRACT_RECORDED / LOCAL_VERIFIED | Standard team profiles by risk/scope | `team_profiles` valid against role library; no parallel team YAML |
 | AD-02-MODEL | P0 | CONTRACT_RECORDED / LOCAL_VERIFIED | L1/L2/L3 model routing policy; actual OpenCode adapter routing and escalation enforcement | `model_policy` + generated `agents/model-registry.json` (`TARGET_UNQUALIFIED`, frontier not default); `TaskSpec.model_policy` → binding/receipt/rendered context AND `factory/src/agent_factory/model_routing.py` injects/verifies OpenCode `-m`, requires `escalation_reason` on escalation, records `model_routing` receipt, fails closed for placeholder-only profiles; live local real OpenCode smoke PR_OPEN (EV-V8-KIT-ROUTING); model qualification remains TARGET_UNQUALIFIED |
 | AD-03-KIT | P0 | LOCAL_VERIFIED / DEPLOYMENT_PENDING | Upgrade harness to Temporal Agent Kit 0.17.0 and qualify compatibility | `temporal-agent-kit[ui]==0.17.0` in pyproject/uv.lock; imports/plugin renamed; schema byte-identical; full offline Factory/Harness suite PASS; live local Console HTTP test PASS; submit/status/approve/cancel/restart tests PASS; old TaskWorkflow histories unchanged; Railway image still old 0.11.0 source pending rebuild/push/redeploy; old `session-manager` workflow replaced by `AgentKitRegistry` on rollout |
-| AD-03-RELEASE | P0 | PARTIAL / BOM_REBUILT | Merge/release/deploy/rollback lifecycle, BOM compatibility and reproducibility | Default DB matrix corrected to AlphaDev revision 2 (validator unchanged semantics); fresh 11-component V8 local BOM rebuilt from `5ce7327` with 4 extracted candidates + 7 co-located slices; BOM DRAFT_VALID 0 findings, artifacts 11/11 PASS, two-rebuild reproducibility PASS; admission still `LOCAL_CANDIDATE_ASSEMBLED / RELEASE_ADMISSION_NOT_GRANTED`; push/PR/hosted CI/live DB/independent acceptance NOT_RUN |
+| AD-03-RELEASE | P0 | PARTIAL / BOM_REBUILT | Merge/release/deploy/rollback lifecycle, BOM compatibility and reproducibility | Default DB matrix corrected to AlphaDev revision 2 (validator unchanged semantics); fresh 11-component V8 local BOM rebuilt from `5ce7327` with 4 extracted candidates + 7 co-located slices; BOM DRAFT_VALID 0 findings, artifacts 11/11 PASS, two-rebuild reproducibility PASS; admission still `LOCAL_CANDIDATE_ASSEMBLED / RELEASE_ADMISSION_NOT_GRANTED`; branch pushed/draft PR #10, hosted CI at `026b773` plugin-ci PASS both runs / governance fast-mr FAIL coverage thresholds + required evidence gaps (`EV-V8-HOSTED-CI`); live DB/independent acceptance NOT_RUN |
 | AD-04-EXEC | P0 | PARTIAL | OpenCode-first execution and bounded delegation | Existing Factory/V7 execution-node contracts reused |
 | AD-04-ESC | P0 | CONTRACT_RECORDED / LOCAL_VERIFIED | Evidence-based escalation and independent reviewers | Escalation triggers recorded; reviewer independence checked; model_routing rejects escalated profile/level without non-empty escalation_reason and records reason in receipt (tests PASS) |
 | AD-05-CONTEXT | P0 | PARTIAL | Hierarchical L1/L2/L3 context assembly | Existing context-binding/handoff contracts reused; L1 task-scoped context; optional model-policy block additive (legacy bindings still valid) |
-| AD-06-QUAL | P0 | BLOCKED | Quality-first comparative benchmark Native baseline vs AlphaDev Core (SCIP/SpannerCG optional arms) | X-Plan/4Prime task auth blocked (API 401 / no 4Prime project); fixed tasks/SHA/criteria and independent qualification required; no score/ranking before evidence |
+| AD-06-QUAL | P0 | BLOCKED | Quality-first comparative benchmark Native baseline vs AlphaDev Core (SCIP/SpannerCG optional arms) | X-Plan/4Prime task auth blocked (API 401 / no 4Prime project); fixed tasks/SHA/criteria and independent qualification required; V8 report `EV-V8-NATIVE-QUALIFICATION` NOT_RUN_BLOCKED with null scores/ranking; no score/ranking before evidence |
 | AD-07-DATA | P0 | PARTIAL | Correlate role/team/model/run/attempt/receipt | Existing analytics read model; no double-counted usage; UNKNOWN not zero |
 | AD-07-UI | P1 | BACKLOG | L1/L2/L3 and lifecycle analytics view | Extend existing four-screen Console; read-only; no new task manager |
-| AD-08-E2E | P0 | BLOCKED | Independent full-flow acceptance on real X2B/4Prime tasks | X-Plan task binding blocked; Harness² live Vault identity missing; live runtime deployment still old image; real accepted task → Document Worker knowledge feedback receipt NOT_RUN; release admission NOT_GRANTED |
+| AD-08-E2E | P0 | BLOCKED | Independent full-flow acceptance on real X2B/4Prime tasks | X-Plan task binding blocked; Harness² live Vault identity missing; live runtime deployment still old image; real accepted task → Document Worker knowledge feedback receipt NOT_RUN; V8 verdict `EV-V8-INDEPENDENT-E2E` **NOT_ACCEPTED / BLOCKED**, `CONTROLLED_OPERATIONAL_READY` false, release admission NOT_GRANTED |
 
-Status note (2026-12-28, V8 operational recovery update): the rows above are
-local Git/evidence records; X-Plan remains the sole backlog/task authority and
-no X-Plan issue/roadmap/assignment/status write was performed. V8 integration
-commit `7c62a63` was preserved and followed by local recovery/qualification
-work: existing Railway harness redeployed and API 200; Temporal pollers active
-for factory-code/factory-coordinator/session-manager; Kit 0.17.0 migration and
-model routing locally verified including a real OpenCode PR_OPEN smoke; fresh
-11-component BOM rebuilt with revision-2 matrix and reproducibility PASS
-(evidence `EV-V8-OPERATIONAL-RECOVERY`, `EV-V8-KIT-ROUTING`,
-`EV-V8-RELEASE-BOM`). Still NOT proven/blocked: bsc-batch poller/worker (rx-back
-not restored by restriction), Harness² live Vault identity, X-Plan API 401/no
-4Prime project, live DB catalog/DSN, hosted CI/push, full current-HEAD coverage,
-real X2B/4Prime Native-vs-AlphaDev qualification, independent E2E acceptance
-and source→Document Worker knowledge feedback. Fresh local coverage at clean
-`b89c366` passed the full pytest suite but the coverage gate FAILED (line 70.1%,
-branch 63.3%, 60 unauthorized exclusion lines; `EV-V8-COVERAGE`); hosted CI is
-not yet run. Model candidates remain `TARGET_UNQUALIFIED`; routing execution
-does not imply qualification. No `CONTROLLED_OPERATIONAL_READY` or release
-admission is claimed.
+Status note (2026-12-28, V8 operational recovery + hosted CI update): the rows above are
+local Git/evidence records; X-Plan remains the sole backlog/task authority and no X-Plan
+issue/roadmap/assignment/status write was performed. V8 integration commit `7c62a63` was
+preserved and followed by local recovery/qualification work plus CI portability fixes
+(`62330d3` Kit/routing, `5ce7327` release matrix, `429bd56` BOM rebuild, `b89c366` evidence,
+`91fd59c` coverage evidence, `026b773` hosted-test portability, `e5c76b8` governance evidence
+timestamp ordering). Existing Railway harness redeployed and `/api/agents` 200; Temporal
+pollers active for factory-code/factory-coordinator/session-manager; Kit 0.17.0 migration and
+model routing locally verified including a real OpenCode PR_OPEN smoke; fresh 11-component BOM
+rebuilt with revision-2 matrix and reproducibility PASS (evidence `EV-V8-OPERATIONAL-RECOVERY`,
+`EV-V8-KIT-ROUTING`, `EV-V8-RELEASE-BOM`). Branch `codex/v8-operational-recovery-20261228`
+pushed and draft PR #10 opened; hosted CI at `026b773`: both plugin-ci push/PR runs PASS
+(factory/openflowkit/test; pytest exit 0), governance collect-evidence success but fast-mr FAIL
+(coverage line 69.15%, branch 62.65%, changed 67.26%, 60 unauthorized exclusion lines; plus
+required contract-compatibility evidence missing and a timestamp-ordering bug fixed in `e5c76b8`);
+full-qa/release skipped. Fresh local coverage at `b89c366` was also FAIL (line 70.1%, branch
+63.3%, 60 unauthorized exclusions; `EV-V8-COVERAGE`); thresholds not weakened.
+Still NOT proven/blocked: bsc-batch poller/worker (rx-back not restored by restriction),
+Harness² live Vault identity, X-Plan API 401/no 4Prime project, live DB catalog/DSN, real
+X2B/4Prime Native-vs-AlphaDev qualification (`EV-V8-NATIVE-QUALIFICATION` NOT_RUN_BLOCKED),
+X-Plan reconciliation (`EV-V8-XPLAN-RECONCILIATION` BLOCKED_AUTH_NOT_RUN), live telemetry/
+knowledge feedback from accepted task (`EV-V8-TELEMETRY-KNOWLEDGE` NOT_RUN_SOURCE_TASK_ABSENT),
+and independent E2E acceptance (`EV-V8-INDEPENDENT-E2E` NOT_ACCEPTED/BLOCKED). Hosted CI and
+fresh coverage receipts are `EV-V8-HOSTED-CI`; live PostgreSQL probe `EV-V8-POSTGRES-READONLY`
+NOT_RUN_OWNER_DSN_REQUIRED. Model candidates remain `TARGET_UNQUALIFIED`; routing execution
+does not imply qualification. No `CONTROLLED_OPERATIONAL_READY` or release admission is claimed.

@@ -2722,8 +2722,13 @@ Status: **PARTIAL / RECOVERY_AND_LOCAL_QUALIFICATION**; `CONTROLLED_OPERATIONAL_
 NOT ACHIEVED; release admission NOT GRANTED. Baseline `7c62a63` preserved;
 local integration commits: `62330d3` (Temporal Agent Kit 0.17.0 + policy-driven
 OpenCode model routing), `5ce7327` (BOM database matrix revision 2),
-`429bd56` (fresh 11-component BOM rebuild). No X-Plan write, remote push/PR,
-hosted CI, deployment of the new image, or production action was performed.
+`429bd56` (fresh 11-component BOM rebuild), `b89c366`/`91fd59c` (durable
+evidence and local coverage receipt), `026b773` (hosted CI portability:
+PostgreSQL binary exposure + explicit git identity in extraction fixtures),
+`e5c76b8` (governance evidence timestamp ordering). Branch
+`codex/v8-operational-recovery-20261228` was pushed and draft PR #10 opened;
+hosted CI was executed at `026b773`. No X-Plan write, deployment of the new
+Kit image, or production action was performed.
 
 - **Operational recovery (Railway/Temporal existing services):** `agent-factory-harness`
   redeployed in place (existing service, same source image; no new service or
@@ -2778,10 +2783,46 @@ hosted CI, deployment of the new image, or production action was performed.
   `cr-f1f3a2c22e5f6afa` status FAIL: line 70.1% (31656/45158), branch 63.3%
   (13720/21676), 60 unauthorized exclusion lines; thresholds unchanged. Evidence:
   `docs/operations/evidence/v8-recovery/coverage-receipt.json` (`EV-V8-COVERAGE`).
+- **Hosted CI and portability (2026-12-28):** branch
+  `codex/v8-operational-recovery-20261228` pushed; draft PR #10 opened. CI
+  portability fix `026b773` exposes installed PostgreSQL binaries (or installs
+  `postgresql`) before pytest so disposable replay tests run on hosted runners,
+  and gives extraction-test fixture commits explicit git author/committer
+  identity; no assertions or coverage thresholds were weakened. Hosted result
+  at `026b773`: `plugin-ci` PASS on both push (run 52338533830) and PR (run
+  52338545943) with factory/openflowkit/test success and pytest exit 0;
+  `governance` run 52338545860 collected evidence successfully, then
+  `fast-mr` failed (full-qa/release skipped). Hosted coverage receipt
+  `cr-ac19ace6a99cddee` status FAIL: line 69.15% (31226/45158), branch 62.65%
+  (13579/21676), changed-lines 67.26% partial (27053/40224), 60 unauthorized
+  exclusion lines in 15 files; thresholds unchanged. Fast-MR gate outcomes:
+  contract-schema PASS, contract-compatibility NOT_RUN (required evidence
+  missing), architecture-dependency PASS, module-boundary PASS,
+  database-migration FAIL `EVIDENCE_TIMESTAMP_FUTURE` (workflow ordering bug
+  fixed in `e5c76b8`, hosted re-run pending), targeted-tests PASS, coverage
+  FAIL. Evidence: `docs/operations/evidence/v8-recovery/hosted-ci.json`
+  (`EV-V8-HOSTED-CI`) plus hosted coverage/ledger receipts.
+- **V8 requested deliverable status (honest, as of 2026-12-28):**
+
+| Deliverable | Status | Evidence |
+|---|---|---|
+| Canonical backlog | UPDATED LOCAL / NO X-PLAN WRITE | `docs/operations/ENGINEERING_BACKLOG.md`, `EV-V8-XPLAN-RECONCILIATION` |
+| Hosted CI + fresh coverage receipts | plugin-ci PASS at `026b773`; governance fast-mr FAIL coverage and required evidence gaps; local coverage FAIL | `EV-V8-HOSTED-CI`, `EV-V8-COVERAGE` |
+| Live runtime/auth receipts | PARTIAL_RECOVERED (Harness API 200, 3 queues 1/1, bsc-batch 0/0; Harness² Vault BLOCKED; X-Plan 401; iMac ready/no worker; live DB NOT_RUN) | `EV-V8-OPERATIONAL-RECOVERY`, `EV-V8-POSTGRES-READONLY` |
+| Factory/Harness compatibility | LOCAL_VERIFIED_DEPLOYMENT_PENDING (Kit 0.17.0, schema identical, suite + live console PASS; Railway image still 0.11.0 source) | `EV-V8-KIT-ROUTING` |
+| Model routing/escalation | LOCAL_VERIFIED_TARGET_UNQUALIFIED (OpenCode `-m` injection/fail-closed/escalation reason; live local PR_OPEN smoke) | `EV-V8-KIT-ROUTING` |
+| Native vs AlphaDev qualification report | NOT_RUN_BLOCKED; null scores/ranking/leads | `EV-V8-NATIVE-QUALIFICATION` |
+| X-Plan reconciliation receipt | BLOCKED_AUTH_NOT_RUN; snapshot absent, 0 payloads, 0 writes | `EV-V8-XPLAN-RECONCILIATION` |
+| Live telemetry/knowledge feedback receipts | NOT_RUN_SOURCE_TASK_ABSENT; 0 quality receipts, 0 Document Worker updates | `EV-V8-TELEMETRY-KNOWLEDGE` |
+| Release BOM validation receipt | DRAFT_VALID local candidate 11/11 artifacts + reproducibility PASS; NOT ADMITTED (7 co-located slices, live DB/coverage/independent acceptance NOT_RUN) | `EV-V8-RELEASE-BOM` |
+| Independent E2E acceptance verdict | **NOT_ACCEPTED / BLOCKED**; `CONTROLLED_OPERATIONAL_READY` false; `RELEASE_ADMISSION_NOT_GRANTED` | `EV-V8-INDEPENDENT-E2E` |
+
 - **Still open (blocking final qualification):** X-Plan API auth/readback and
   4Prime X-Plan project mapping; real bounded X2B/4Prime Native-baseline vs
   AlphaDev Core benchmark; Harness² live independent acceptance; Document Worker
-  knowledge feedback from accepted task; push/PR + hosted CI; coverage threshold
-  remediation/authorized-exclusion review; live PostgreSQL catalog/migration
-  readback; 7 co-located components extraction; deployment of kit/routing image;
-  bsc-batch external worker decision (without restoring rx-back).
+  knowledge feedback from accepted task; coverage threshold remediation and
+  unauthorized-exclusion review; hosted governance required evidence gaps
+  (contract-compatibility) and re-run after `e5c76b8`; live PostgreSQL
+  catalog/migration readback; 7 co-located components extraction; deployment of
+  Kit/routing image; bsc-batch external worker decision (without restoring
+  rx-back).
