@@ -1,0 +1,549 @@
+{
+  "artifact_ref": "/private/var/folders/y8/615f29r920b7rjkmk6lz6lfh0000gn/T/opencode/v8-final-evidence/coverage.json",
+  "artifact_sha256": "aad7248236898285c6427d2bf66291767a51dfda4d08518a6e4e6a2b2e9e633a",
+  "baseline_delta": {
+    "baseline_percentage": null,
+    "baseline_source_sha": null,
+    "candidate_percentage": 70.1,
+    "comparable": false,
+    "delta_percentage_points": null,
+    "reason": "no baseline receipt or baseline SHA supplied",
+    "status": "NOT_RUN"
+  },
+  "baseline_sha": null,
+  "breakouts": {
+    "branch": {
+      "covered": 13720,
+      "denominator": 21676,
+      "numerator": 13720,
+      "percentage": 63.3,
+      "status": "VALUE",
+      "total": 21676
+    },
+    "function": {
+      "covered": null,
+      "denominator": null,
+      "numerator": null,
+      "percentage": null,
+      "status": "UNKNOWN",
+      "total": null
+    },
+    "line": {
+      "covered": 31656,
+      "denominator": 45158,
+      "numerator": 31656,
+      "percentage": 70.1,
+      "status": "VALUE",
+      "total": 45158
+    }
+  },
+  "changed_lines": {
+    "changed_files": null,
+    "covered": null,
+    "denominator": null,
+    "files": [],
+    "numerator": null,
+    "percentage": null,
+    "reason": "no baseline diff or unified diff supplied",
+    "source": "none",
+    "status": "NOT_RUN",
+    "total": null,
+    "unknown_files": []
+  },
+  "critical_modules": [],
+  "diagnostics": [
+    "report has no embedded source SHA; bound by explicit source_sha argument",
+    "report timestamp is after observed_at; age clamped to 0"
+  ],
+  "duplicates": [],
+  "evidence_ref": "coverage-receipt:cr-f1f3a2c22e5f6afa",
+  "exclusions": {
+    "approvals": [],
+    "count": 60,
+    "files": [
+      {
+        "approval_refs": [],
+        "count": 3,
+        "lines": [
+          1151,
+          1152,
+          1153
+        ],
+        "matched_pattern": null,
+        "path": "scripts/alphadev_analytics.py",
+        "status": "UNAUTHORIZED"
+      },
+      {
+        "approval_refs": [],
+        "count": 8,
+        "lines": [
+          5504,
+          5505,
+          8998,
+          8999,
+          9000,
+          9040,
+          9041,
+          9042
+        ],
+        "matched_pattern": null,
+        "path": "scripts/alphadev_console.py",
+        "status": "UNAUTHORIZED"
+      },
+      {
+        "approval_refs": [],
+        "count": 4,
+        "lines": [
+          22,
+          23,
+          24,
+          25
+        ],
+        "matched_pattern": null,
+        "path": "scripts/architecture_routing.py",
+        "status": "UNAUTHORIZED"
+      },
+      {
+        "approval_refs": [],
+        "count": 4,
+        "lines": [
+          15,
+          16,
+          17,
+          18
+        ],
+        "matched_pattern": null,
+        "path": "scripts/openflowkit_pilot.py",
+        "status": "UNAUTHORIZED"
+      },
+      {
+        "approval_refs": [],
+        "count": 4,
+        "lines": [
+          473,
+          474,
+          500,
+          501
+        ],
+        "matched_pattern": null,
+        "path": "scripts/operator_dashboard.py",
+        "status": "UNAUTHORIZED"
+      },
+      {
+        "approval_refs": [],
+        "count": 2,
+        "lines": [
+          296,
+          297
+        ],
+        "matched_pattern": null,
+        "path": "tools/architecture_governance.py",
+        "status": "UNAUTHORIZED"
+      },
+      {
+        "approval_refs": [],
+        "count": 4,
+        "lines": [
+          277,
+          278,
+          424,
+          425
+        ],
+        "matched_pattern": null,
+        "path": "tools/canon_registry.py",
+        "status": "UNAUTHORIZED"
+      },
+      {
+        "approval_refs": [],
+        "count": 2,
+        "lines": [
+          2476,
+          2477
+        ],
+        "matched_pattern": null,
+        "path": "tools/data_boundaries.py",
+        "status": "UNAUTHORIZED"
+      },
+      {
+        "approval_refs": [],
+        "count": 2,
+        "lines": [
+          304,
+          305
+        ],
+        "matched_pattern": null,
+        "path": "tools/doctor.py",
+        "status": "UNAUTHORIZED"
+      },
+      {
+        "approval_refs": [],
+        "count": 6,
+        "lines": [
+          39,
+          40,
+          44,
+          45,
+          968,
+          969
+        ],
+        "matched_pattern": null,
+        "path": "tools/governance_store.py",
+        "status": "UNAUTHORIZED"
+      },
+      {
+        "approval_refs": [],
+        "count": 5,
+        "lines": [
+          43,
+          44,
+          45,
+          80,
+          81
+        ],
+        "matched_pattern": null,
+        "path": "tools/platform_assemble.py",
+        "status": "UNAUTHORIZED"
+      },
+      {
+        "approval_refs": [],
+        "count": 5,
+        "lines": [
+          54,
+          55,
+          62,
+          368,
+          369
+        ],
+        "matched_pattern": null,
+        "path": "tools/release_bom.py",
+        "status": "UNAUTHORIZED"
+      },
+      {
+        "approval_refs": [],
+        "count": 5,
+        "lines": [
+          2142,
+          2143,
+          3365,
+          3366,
+          3367
+        ],
+        "matched_pattern": null,
+        "path": "tools/service_topology.py",
+        "status": "UNAUTHORIZED"
+      },
+      {
+        "approval_refs": [],
+        "count": 4,
+        "lines": [
+          2678,
+          2679,
+          2685,
+          2686
+        ],
+        "matched_pattern": null,
+        "path": "tools/solid_governance.py",
+        "status": "UNAUTHORIZED"
+      },
+      {
+        "approval_refs": [],
+        "count": 2,
+        "lines": [
+          40,
+          41
+        ],
+        "matched_pattern": null,
+        "path": "tools/xplan_reconcile.py",
+        "status": "UNAUTHORIZED"
+      }
+    ],
+    "patterns": [],
+    "policy_authorized": false,
+    "violations": [
+      {
+        "count": 3,
+        "lines": [
+          1151,
+          1152,
+          1153
+        ],
+        "path": "scripts/alphadev_analytics.py",
+        "reason": "excluded_lines_not_matched_by_allowed_pattern_or_approval"
+      },
+      {
+        "count": 8,
+        "lines": [
+          5504,
+          5505,
+          8998,
+          8999,
+          9000,
+          9040,
+          9041,
+          9042
+        ],
+        "path": "scripts/alphadev_console.py",
+        "reason": "excluded_lines_not_matched_by_allowed_pattern_or_approval"
+      },
+      {
+        "count": 4,
+        "lines": [
+          22,
+          23,
+          24,
+          25
+        ],
+        "path": "scripts/architecture_routing.py",
+        "reason": "excluded_lines_not_matched_by_allowed_pattern_or_approval"
+      },
+      {
+        "count": 4,
+        "lines": [
+          15,
+          16,
+          17,
+          18
+        ],
+        "path": "scripts/openflowkit_pilot.py",
+        "reason": "excluded_lines_not_matched_by_allowed_pattern_or_approval"
+      },
+      {
+        "count": 4,
+        "lines": [
+          473,
+          474,
+          500,
+          501
+        ],
+        "path": "scripts/operator_dashboard.py",
+        "reason": "excluded_lines_not_matched_by_allowed_pattern_or_approval"
+      },
+      {
+        "count": 2,
+        "lines": [
+          296,
+          297
+        ],
+        "path": "tools/architecture_governance.py",
+        "reason": "excluded_lines_not_matched_by_allowed_pattern_or_approval"
+      },
+      {
+        "count": 4,
+        "lines": [
+          277,
+          278,
+          424,
+          425
+        ],
+        "path": "tools/canon_registry.py",
+        "reason": "excluded_lines_not_matched_by_allowed_pattern_or_approval"
+      },
+      {
+        "count": 2,
+        "lines": [
+          2476,
+          2477
+        ],
+        "path": "tools/data_boundaries.py",
+        "reason": "excluded_lines_not_matched_by_allowed_pattern_or_approval"
+      },
+      {
+        "count": 2,
+        "lines": [
+          304,
+          305
+        ],
+        "path": "tools/doctor.py",
+        "reason": "excluded_lines_not_matched_by_allowed_pattern_or_approval"
+      },
+      {
+        "count": 6,
+        "lines": [
+          39,
+          40,
+          44,
+          45,
+          968,
+          969
+        ],
+        "path": "tools/governance_store.py",
+        "reason": "excluded_lines_not_matched_by_allowed_pattern_or_approval"
+      },
+      {
+        "count": 5,
+        "lines": [
+          43,
+          44,
+          45,
+          80,
+          81
+        ],
+        "path": "tools/platform_assemble.py",
+        "reason": "excluded_lines_not_matched_by_allowed_pattern_or_approval"
+      },
+      {
+        "count": 5,
+        "lines": [
+          54,
+          55,
+          62,
+          368,
+          369
+        ],
+        "path": "tools/release_bom.py",
+        "reason": "excluded_lines_not_matched_by_allowed_pattern_or_approval"
+      },
+      {
+        "count": 5,
+        "lines": [
+          2142,
+          2143,
+          3365,
+          3366,
+          3367
+        ],
+        "path": "tools/service_topology.py",
+        "reason": "excluded_lines_not_matched_by_allowed_pattern_or_approval"
+      },
+      {
+        "count": 4,
+        "lines": [
+          2678,
+          2679,
+          2685,
+          2686
+        ],
+        "path": "tools/solid_governance.py",
+        "reason": "excluded_lines_not_matched_by_allowed_pattern_or_approval"
+      },
+      {
+        "count": 2,
+        "lines": [
+          40,
+          41
+        ],
+        "path": "tools/xplan_reconcile.py",
+        "reason": "excluded_lines_not_matched_by_allowed_pattern_or_approval"
+      }
+    ]
+  },
+  "freshness": {
+    "age_seconds": 0,
+    "max_age_seconds": 86400,
+    "observed_at_utc": "2026-12-28T16:08:45Z",
+    "report_timestamp_utc": "2026-12-28T19:18:52Z",
+    "status": "FRESH",
+    "timestamp_source": "report_metadata"
+  },
+  "gate_checks": [
+    {
+      "actual": null,
+      "detail": "report bound to candidate b89c3665029fae041577dd542ccf8f3ac00d88a3 by explicit source_sha argument",
+      "id": "exact_sha_verification",
+      "status": "PASS",
+      "threshold": "b89c3665029fae041577dd542ccf8f3ac00d88a3"
+    },
+    {
+      "actual": 0,
+      "detail": "report age 0s within max 86400s",
+      "id": "report_freshness",
+      "status": "PASS",
+      "threshold": 86400
+    },
+    {
+      "actual": 70.1,
+      "detail": "line coverage: 70.1% is below required minimum 80%",
+      "id": "line_threshold",
+      "status": "FAIL",
+      "threshold": 80
+    },
+    {
+      "actual": 63.3,
+      "detail": "branch coverage: 63.3% is below required minimum 75%",
+      "id": "branch_threshold",
+      "status": "FAIL",
+      "threshold": 75
+    },
+    {
+      "actual": null,
+      "detail": "changed-lines coverage not requested (no baseline diff or unified diff supplied)",
+      "id": "changed_lines_threshold",
+      "status": "NOT_APPLICABLE",
+      "threshold": 90
+    },
+    {
+      "actual": null,
+      "detail": "no baseline declared: no baseline receipt or baseline SHA supplied",
+      "id": "coverage_regression",
+      "status": "NOT_APPLICABLE",
+      "threshold": null
+    },
+    {
+      "actual": 60,
+      "detail": "unauthorized exclusion(s) detected in 15 file(s): scripts/alphadev_analytics.py, scripts/alphadev_console.py, scripts/architecture_routing.py, scripts/openflowkit_pilot.py, scripts/operator_dashboard.py, tools/architecture_governance.py, tools/canon_registry.py, tools/data_boundaries.py, tools/doctor.py, tools/governance_store.py, tools/platform_assemble.py, tools/release_bom.py, tools/service_topology.py, tools/solid_governance.py, tools/xplan_reconcile.py",
+      "id": "exclusion_policy",
+      "status": "FAIL",
+      "threshold": 0
+    }
+  ],
+  "gate_status": "FAIL",
+  "observed_at_utc": "2026-12-28T16:08:45Z",
+  "pipeline_id": "local-v8-b89c3665029fae041577dd542ccf8f3ac00d88a3",
+  "policy": {
+    "critical": {
+      "patterns": [
+        "**/critical/**",
+        "**/security/**",
+        "**/financial/**"
+      ],
+      "thresholds": {
+        "branch_minimum": 85,
+        "changed_lines_minimum": 95,
+        "line_minimum": 90,
+        "regression_allowed": false
+      }
+    },
+    "exclusions": {
+      "allowed_patterns": [],
+      "approved": []
+    },
+    "freshness": {
+      "max_age_seconds": 86400
+    },
+    "profile_id": "alphadev-backend-default",
+    "thresholds": {
+      "branch_minimum": 75,
+      "changed_lines_minimum": 90,
+      "line_minimum": 80,
+      "regression_allowed": false
+    }
+  },
+  "project_id": "alpha-wiki-creator",
+  "receipt_id": "cr-f1f3a2c22e5f6afa",
+  "regression_flag": false,
+  "repository_id": "alpha-wiki-creator",
+  "schema": "alphadev.coverage-receipt/1",
+  "source_sha": "b89c3665029fae041577dd542ccf8f3ac00d88a3",
+  "status": "FAIL",
+  "summary": {
+    "covered": 31656,
+    "denominator": 45158,
+    "numerator": 31656,
+    "percentage": 70.1,
+    "status": "VALUE",
+    "total": 45158,
+    "unit": "lines"
+  },
+  "test_suite": "pytest-full",
+  "tool": {
+    "format": "coverage.py-json",
+    "name": "coverage.py",
+    "version": "7.13.5"
+  },
+  "verification": {
+    "basis": "explicit_argument",
+    "candidate_source_sha": "b89c3665029fae041577dd542ccf8f3ac00d88a3",
+    "report_source_sha": null,
+    "status": "VERIFIED"
+  }
+}

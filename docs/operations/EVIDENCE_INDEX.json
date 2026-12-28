@@ -1343,6 +1343,20 @@
         "tools/release_policy.py"
       ],
       "notes": "Release compatibility matrix corrected from external X2B [44,45] to actual AlphaDev database/alphadev revision 2; validator not weakened. Fresh 11-component V8 candidate rebuilt from source 5ce7327: extracted contracts 509857ec, governance fac67661, agent_factory 89e2e3bb, platform 8f81e15e; 7 co-located declared source slices. BOM validator PASS/DRAFT_VALID, 0 findings, artifacts 11/11 PASS, two independent rebuilds all 11 identical; integration receipt PARTIAL/LOCAL_CANDIDATE_ASSEMBLED, failures [], admission LOCAL_CANDIDATE_ASSEMBLED / RELEASE_ADMISSION_NOT_GRANTED (7 co-located + runtime/live DB/coverage/independent acceptance NOT_RUN). Component tests contracts/governance/agent_factory/platform PASS (monorepo snapshot tests explicitly excluded/NOT_RUN); no remote repo/push/package publish/deploy."
+    },
+    {
+      "id": "EV-V8-COVERAGE",
+      "kind": "fresh-native-coverage-full-suite",
+      "task_id": "AD-06-QUAL/AD-03-RELEASE",
+      "project": "AlphaDev",
+      "status": "LOCAL_SUITE_PASS_COVERAGE_THRESHOLD_FAIL",
+      "source_sha": "b89c3665029fae041577dd542ccf8f3ac00d88a3",
+      "evidence_path": "docs/operations/evidence/v8-recovery/coverage-receipt.json",
+      "key_files": [
+        "coverage-receipt.json",
+        "pytest-full.log"
+      ],
+      "notes": "Clean HEAD b89c366: full local root pytest suite PASS (all collected tests, 2 skips in test_tool_decisions due ephemeral benchmark evidence root); native coverage.py JSON collected for tools/scripts with --branch --omit tests/*. coverage_governance receipt cr-f1f3a2c22e5f6afa status FAIL: line 70.1% (31656/45158), branch 63.3% (13720/21676), 60 unauthorized exclusion lines; changed-lines NOT_RUN (no baseline diff). Thresholds not weakened; full coverage gate remains FAIL. Hosted CI not yet run."
     }
   ]
 }

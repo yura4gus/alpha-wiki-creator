@@ -129,3 +129,5 @@
 ## [2026-12-28] document-update | Record AlphaDev V8 Unified Agentic Engineering Standard: L1/L2/L3 responsibility levels, role library and team profiles, model routing policy with TARGET_UNQUALIFIED registry, lifecycle, separation of duties, backlog alignment and architecture registration | documents=`AGENTS.md`, `docs/roadmap-execution.md`, `docs/README.md` | change=58500b1ffbfcbf515bbb
 
 ## [2026-12-28] document-update | Record V8 operational recovery and engineering qualification: Railway harness redeploy/API recovery, Temporal pollers, Harness² Vault blocker, X-Plan 401, Kit 0.17.0 local upgrade, real OpenCode model routing, fresh 11-component BOM rebuild with revision-2 compatibility; admission and operational re | documents=`docs/roadmap-execution.md` | change=070d8029b7cc1ad70596
+
+## [2026-12-28] document-update | Record fresh full-suite local pass and honest coverage threshold failure at clean b89c366 (line 70.1%, branch 63.3%, 60 unauthorized exclusions); hosted CI still pending | documents=`docs/roadmap-execution.md` | change=b80cc00db9b72dfcaa1b

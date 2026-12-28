@@ -2773,10 +2773,15 @@ hosted CI, deployment of the new image, or production action was performed.
   admission `LOCAL_CANDIDATE_ASSEMBLED / RELEASE_ADMISSION_NOT_GRANTED`.
   Evidence: `docs/operations/evidence/v8-recovery/release-bom-v8.json`
   (`EV-V8-RELEASE-BOM`), `release/` files.
+- **Fresh local coverage (2026-12-28):** clean `b89c366` full root pytest suite
+  PASS (2 skipped ephemeral-benchmark tests); `coverage_governance` receipt
+  `cr-f1f3a2c22e5f6afa` status FAIL: line 70.1% (31656/45158), branch 63.3%
+  (13720/21676), 60 unauthorized exclusion lines; thresholds unchanged. Evidence:
+  `docs/operations/evidence/v8-recovery/coverage-receipt.json` (`EV-V8-COVERAGE`).
 - **Still open (blocking final qualification):** X-Plan API auth/readback and
   4Prime X-Plan project mapping; real bounded X2B/4Prime Native-baseline vs
   AlphaDev Core benchmark; Harness² live independent acceptance; Document Worker
-  knowledge feedback from accepted task; push/PR + hosted CI + fresh current-HEAD
-  native coverage; live PostgreSQL catalog/migration readback; 7 co-located
-  components extraction; deployment of kit/routing image; bsc-batch external
-  worker decision (without restoring rx-back).
+  knowledge feedback from accepted task; push/PR + hosted CI; coverage threshold
+  remediation/authorized-exclusion review; live PostgreSQL catalog/migration
+  readback; 7 co-located components extraction; deployment of kit/routing image;
+  bsc-batch external worker decision (without restoring rx-back).

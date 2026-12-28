@@ -284,3 +284,5 @@ Read-only/live probes and evidence are recorded under `docs/operations/evidence/
 - **Status:** `CONTROLLED_OPERATIONAL_READY` NOT ACHIEVED; release admission NOT GRANTED. Historical
   rows above are superseded only for the specific operational facts in this addendum; no historical
   receipt was rewritten.
+
+- **Fresh local coverage (2026-12-28, clean `b89c366`):** full root pytest PASS (2 skipped); coverage gate FAIL — line 70.1%, branch 63.3%, 60 unauthorized exclusions; receipt `docs/operations/evidence/v8-recovery/coverage-receipt.json`; hosted CI NOT_RUN.

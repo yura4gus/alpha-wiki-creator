@@ -295,6 +295,9 @@ model routing locally verified including a real OpenCode PR_OPEN smoke; fresh
 not restored by restriction), Harness² live Vault identity, X-Plan API 401/no
 4Prime project, live DB catalog/DSN, hosted CI/push, full current-HEAD coverage,
 real X2B/4Prime Native-vs-AlphaDev qualification, independent E2E acceptance
-and source→Document Worker knowledge feedback. Model candidates remain
-`TARGET_UNQUALIFIED`; routing execution does not imply qualification. No
-`CONTROLLED_OPERATIONAL_READY` or release admission is claimed.
+and source→Document Worker knowledge feedback. Fresh local coverage at clean
+`b89c366` passed the full pytest suite but the coverage gate FAILED (line 70.1%,
+branch 63.3%, 60 unauthorized exclusion lines; `EV-V8-COVERAGE`); hosted CI is
+not yet run. Model candidates remain `TARGET_UNQUALIFIED`; routing execution
+does not imply qualification. No `CONTROLLED_OPERATIONAL_READY` or release
+admission is claimed.
