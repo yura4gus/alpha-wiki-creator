@@ -85,7 +85,7 @@ real `tool_start` / `tool_end` events. Failures come back as `TaskStatus.error`;
 never fabricated. `TaskStatus.entries` lists receipt entry keys; `metrics` carries the recorded
 step/test metrics.
 
-`FactoryTaskSpec` mirrors `agent_factory.models.TaskSpec` field for field (25 fields); the
+`FactoryTaskSpec` mirrors `agent_factory.models.TaskSpec` field for field (49 fields); the
 conversion is `TaskSpec(**spec.model_dump())`. `test_harness_units.py` fails if the two
 definitions drift.
 

@@ -51,6 +51,14 @@ ASSEMBLY_SLOTS = (
     "Acceptance criteria",
 )
 NON_BASE_SLOTS = ASSEMBLY_SLOTS[1:]
+MODEL_POLICY_PROFILES = frozenset({
+    "execution", "specialist", "knowledge", "orchestration", "deterministic",
+})
+MODEL_POLICY_LEVELS = frozenset({"L1", "L2", "L3"})
+MODEL_POLICY_FIELDS = (
+    "status", "source", "profile", "level", "task_class", "escalation_reason",
+    "policy_status", "detail",
+)
 
 SHA40_RE = re.compile(r"^[0-9a-f]{40}$")
 SHA64_RE = re.compile(r"^[0-9a-f]{64}$")
@@ -1408,6 +1416,59 @@ def _normalize_authorization(spec: Any) -> dict[str, Any]:
     }
 
 
+def _normalize_model_policy(spec: Any) -> dict[str, Any]:
+    """Normalize optional TaskSpec.model_policy into a receipt-safe block.
+
+    The factory only carries/renders the policy selection; it does not execute
+    provider routing. Omitting the field preserves legacy NOT_RUN semantics.
+    """
+    raw = _securely_get(spec, "model_policy", None)
+    if raw in (None, {}):
+        return {
+            "status": "NOT_RUN",
+            "source": None,
+            "profile": None,
+            "level": None,
+            "task_class": None,
+            "escalation_reason": None,
+            "policy_status": None,
+            "detail": "NOT_RUN: no model_policy supplied",
+        }
+    if not isinstance(raw, Mapping):
+        raise GovernanceContextError("model_policy must be an object or null")
+    profile = raw.get("profile")
+    if not isinstance(profile, str) or profile not in MODEL_POLICY_PROFILES:
+        raise GovernanceContextError(
+            f"model_policy.profile must be one of {sorted(MODEL_POLICY_PROFILES)}"
+        )
+    level = raw.get("level")
+    if level is not None and (not isinstance(level, str) or level not in MODEL_POLICY_LEVELS):
+        raise GovernanceContextError("model_policy.level must be null or one of L1, L2, L3")
+    task_class = raw.get("task_class")
+    if task_class is not None and (not isinstance(task_class, str) or not task_class.strip()):
+        raise GovernanceContextError("model_policy.task_class must be a non-empty string or null")
+    escalation_reason = raw.get("escalation_reason")
+    if escalation_reason is not None and (
+        not isinstance(escalation_reason, str) or not escalation_reason.strip()
+    ):
+        raise GovernanceContextError("model_policy.escalation_reason must be a non-empty string or null")
+    policy_status = raw.get("policy_status")
+    if policy_status is not None and (
+        not isinstance(policy_status, str) or not policy_status.strip()
+    ):
+        raise GovernanceContextError("model_policy.policy_status must be a non-empty string or null")
+    return {
+        "status": "RESOLVED",
+        "source": "task_spec",
+        "profile": profile,
+        "level": level,
+        "task_class": _single_line(task_class, 120) if task_class else None,
+        "escalation_reason": _single_line(escalation_reason, 300) if escalation_reason else None,
+        "policy_status": _single_line(policy_status, 120) if policy_status else None,
+        "detail": None,
+    }
+
+
 def _normalize_criteria(spec: Any) -> tuple[list[str], str]:
     raw = _securely_get(spec, "acceptance_criteria", None)
     if (raw is None or raw == []) and isinstance(_securely_get(spec, "xplan", None), Mapping):
@@ -1618,10 +1679,11 @@ def validate_binding(binding: Any) -> list[str]:
         "unresolved_governance_violations", "alpha_wiki_context", "repo_state",
         "freshness", "verification", "sources",
     }
+    optional = {"model_policy"}
     keys = set(binding)
-    if keys != required:
-        missing = sorted(required - keys)
-        unknown = sorted(keys - required)
+    missing = sorted(required - keys)
+    unknown = sorted(keys - required - optional)
+    if missing or unknown:
         if missing:
             problems.append(f"missing keys: {', '.join(missing)}")
         if unknown:
@@ -1653,6 +1715,23 @@ def validate_binding(binding: Any) -> list[str]:
     if not isinstance(profile, Mapping) or set(profile) != {
             "profile_id", "version", "path", "sha256", "status", "source", "attributes"}:
         problems.append("project_profile shape invalid")
+    if "model_policy" in binding:
+        policy = binding.get("model_policy")
+        if not isinstance(policy, Mapping) or set(policy) != set(MODEL_POLICY_FIELDS):
+            problems.append("model_policy shape invalid")
+        else:
+            if policy.get("status") not in {"RESOLVED", "NOT_RUN"}:
+                problems.append("model_policy.status invalid")
+            if policy.get("source") not in {None, "task_spec"}:
+                problems.append("model_policy.source invalid")
+            if policy.get("profile") is not None and policy.get("profile") not in MODEL_POLICY_PROFILES:
+                problems.append("model_policy.profile invalid")
+            if policy.get("level") is not None and policy.get("level") not in MODEL_POLICY_LEVELS:
+                problems.append("model_policy.level invalid")
+            for field in ("task_class", "escalation_reason", "policy_status", "detail"):
+                value = policy.get(field)
+                if value is not None and (not isinstance(value, str) or len(value) > 500):
+                    problems.append(f"model_policy.{field} must be a string or null")
     prompt_bundle = binding.get("prompt_bundle")
     if not isinstance(prompt_bundle, Mapping) or prompt_bundle.get("stage") != binding.get("prompt_stage"):
         problems.append("prompt_bundle shape/stage invalid")
@@ -1806,6 +1885,19 @@ def _render_context(binding: Mapping[str, Any], repo: Path | None, base_sha: str
     if prompt_excerpt:
         lines.append("")
         lines.append(sanitize_text(prompt_excerpt, 2500))
+    lines.append("")
+
+    policy = binding.get("model_policy") or {}
+    lines.append("## Model policy")
+    lines.append(
+        f"- Status: {policy.get('status', 'NOT_RUN')} | Source: {policy.get('source') or 'NONE'} "
+        f"| Profile: {policy.get('profile') or 'UNKNOWN'} | Level: {policy.get('level') or 'UNKNOWN'} "
+        f"| Task class: {policy.get('task_class') or 'UNKNOWN'} "
+        f"| Policy status: {policy.get('policy_status') or 'UNKNOWN'}")
+    if policy.get("escalation_reason"):
+        lines.append(f"- Escalation reason: {sanitize_text(policy['escalation_reason'], 300)}")
+    if policy.get("detail"):
+        lines.append(f"- Detail: {sanitize_text(policy['detail'], 300)}")
     lines.append("")
 
     lines.append("## Project Standard")
@@ -2021,6 +2113,7 @@ def binding_receipt(binding: Mapping[str, Any], spec: Any = None) -> dict[str, A
             "detail": bundle.get("detail"),
         },
         "project_standard": _receipt_block(binding.get("project_standard")),
+        "model_policy": _sanitize_value(binding.get("model_policy") or {}),
         "canon_refs": _receipt_refs(binding.get("canon_refs")),
         "contract_revisions": _receipt_contracts(binding.get("contract_revisions")),
         "sql_schema_revision": _receipt_block(binding.get("sql_schema_revision")),
@@ -2068,6 +2161,7 @@ def binding_receipt(binding: Mapping[str, Any], spec: Any = None) -> dict[str, A
                               if str(item).strip()],
             "project_profile_input": _sanitize_value(
                 spec_field("project_profile", None) or {}),
+            "model_policy_input": _sanitize_value(spec_field("model_policy", None) or {}),
         }
     return receipt
 
@@ -2137,6 +2231,7 @@ def resolve_context(spec: Any, *, repo_path: str | Path | None = None,
         repo, base_sha, tree, spec)
     identity = _identity(spec, profile)
     authorization = _normalize_authorization(spec)
+    model_policy = _normalize_model_policy(spec)
     acceptance_criteria, acceptance_status = _normalize_criteria(spec)
     required_tests = _normalize_required_tests(spec)
     checkpoint = _securely_get(spec, "checkpoint_ref", None)
@@ -2226,6 +2321,8 @@ def resolve_context(spec: Any, *, repo_path: str | Path | None = None,
           detail=None if required_tests else "NOT_RUN: no test_command/required tests supplied")
     check("authorization", "PASS" if authorization["status"] == "RESOLVED" else "UNKNOWN",
           required=False, detail=authorization.get("detail"))
+    check("model_policy", "PASS" if model_policy["status"] == "RESOLVED" else "UNKNOWN",
+          required=False, detail=model_policy.get("detail"))
     check("checkpoint_handoff_ref", "PASS" if cp_status == "RESOLVED" else "UNKNOWN",
           required=False,
           detail=None if cp_status == "RESOLVED" else f"{cp_status}: checkpoint/handoff refs not supplied")
@@ -2273,6 +2370,7 @@ def resolve_context(spec: Any, *, repo_path: str | Path | None = None,
         "prompt_stage": prompt_stage,
         "prompt_bundle": prompt_bundle,
         "project_standard": project_standard,
+        "model_policy": model_policy,
         "canon_refs": canon_refs,
         "contract_revisions": contract_revisions,
         "sql_schema_revision": sql_revision,
@@ -2312,9 +2410,9 @@ def uses_governance_context(spec: Any) -> bool:
     """True when optional AD-04/05 context fields are populated (non-legacy mode)."""
     if _securely_get(spec, "prompt_stage", "implement") not in {"", None, "implement"}:
         return True
-    for field in ("task_brief", "project_profile", "authorization", "agent_id", "role_id",
-                  "team_id", "run_id", "session_id", "parent_session_id", "checkpoint_ref",
-                  "handoff_ref", "candidate_sha"):
+    for field in ("task_brief", "project_profile", "model_policy", "authorization", "agent_id",
+                  "role_id", "team_id", "run_id", "session_id", "parent_session_id",
+                  "checkpoint_ref", "handoff_ref", "candidate_sha"):
         value = _securely_get(spec, field, None)
         if value not in (None, "", {}, []):
             return True

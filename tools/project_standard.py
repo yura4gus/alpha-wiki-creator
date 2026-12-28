@@ -36,6 +36,14 @@ import sys
 from pathlib import Path
 from typing import Any, Mapping, Sequence
 
+from .role_standard import (
+    model_registry,
+    model_registry_text,
+    role_standard,
+    validate_model_registry,
+    validate_role_standard,
+)
+
 SCHEMA_VERSION = "alphadev.engineering-profile/1"
 MANIFEST_SCHEMA = "alphadev.project-standard-manifest/1"
 VALIDATION_SCHEMA = "alphadev.project-standard-validation/1"
@@ -45,6 +53,7 @@ CONTEXT_SCHEMA = "alphadev.project-context/1"
 CI_GATES_SCHEMA = "alphadev.ci-gates/1"
 TEST_PLAN_SCHEMA = "alphadev.test-plan/1"
 ROLES_SCHEMA = "alphadev.roles/1"
+MODEL_REGISTRY_REL = "agents/model-registry.json"
 
 STANDARD_ID = "AD-02-STD"
 STANDARD_NAME = "AlphaDev Unified Engineering Standard"
@@ -1664,11 +1673,19 @@ def _roles_document(profile: str) -> dict[str, Any]:
         entry["mandatory_for_profiles"] = list(role.get("mandatory_for_profiles", list(PROFILES)))
         entry["profile_ref"] = f"agents/roles.json#{role['id']}"
         roles.append(entry)
+    standard = role_standard()
     return {
         "schema": ROLES_SCHEMA,
         "standard": {"id": STANDARD_ID, "version": STANDARD_VERSION},
         "profile": profile,
         "roles": roles,
+        "responsibility_levels": standard["responsibility_levels"],
+        "role_library": standard["role_library"],
+        "team_profiles": standard["team_profiles"],
+        "model_policy": standard["model_policy"],
+        "lifecycle": standard["lifecycle"],
+        "separation_of_duties": standard["separation_of_duties"],
+        "role_standard_schema": standard["schema"],
     }
 
 
@@ -2160,6 +2177,7 @@ def render_artifacts(
         "quality/test-plan.json": _json_text(_test_plan_document(doc)),
         "ci/gates.json": _json_text(_ci_gates_document(doc)),
         "agents/roles.json": _json_text(_roles_document(profile)),
+        MODEL_REGISTRY_REL: model_registry_text(),
     }
     return doc, artifacts
 
@@ -4018,6 +4036,61 @@ def _validate_profile_against_target(
                             "ids": [item.get("id") for item in doc_roles if isinstance(item, Mapping)],
                             "seo_required": bool(seo.get("required_for_project")) if isinstance(seo, Mapping) else False,
                         }
+                    for error in validate_role_standard(roles_doc):
+                        errors.append(_safe_finding("ROLES_STANDARD_INVALID", roles_rel, error))
+                    if project_profile is not None:
+                        expected_roles = _roles_document(project_profile)
+                        if roles_doc != expected_roles:
+                            errors.append(
+                                _safe_finding(
+                                    "ROLES_PROFILE_DRIFT",
+                                    roles_rel,
+                                    "roles profile differs from generator output (tools.role_standard + tools.project_standard)",
+                                )
+                            )
+                    policy = roles_doc.get("model_policy")
+                    registry_ref = MODEL_REGISTRY_REL
+                    if isinstance(policy, Mapping):
+                        raw_registry_ref = policy.get("model_registry_ref", MODEL_REGISTRY_REL)
+                        try:
+                            registry_ref = _safe_relpath(raw_registry_ref, "roles.model_policy.model_registry_ref")
+                        except ProfileError as exc:
+                            errors.append(_safe_finding("MODEL_REGISTRY_REF_INVALID", roles_rel, str(exc)))
+                            registry_ref = None
+                    if registry_ref:
+                        registry_path = target / registry_ref
+                        if not registry_path.is_file():
+                            errors.append(
+                                _safe_finding(
+                                    "MODEL_REGISTRY_MISSING",
+                                    registry_ref,
+                                    "model registry referenced by roles profile is missing",
+                                )
+                            )
+                        else:
+                            try:
+                                registry_doc = _read_json_file(registry_path)
+                            except (OSError, ValueError) as exc:
+                                errors.append(
+                                    _safe_finding("MODEL_REGISTRY_INVALID", registry_ref, f"invalid model registry JSON: {exc}")
+                                )
+                                registry_doc = None
+                            if isinstance(registry_doc, dict):
+                                if registry_doc != model_registry():
+                                    errors.append(
+                                        _safe_finding(
+                                            "MODEL_REGISTRY_DRIFT",
+                                            registry_ref,
+                                            "model registry differs from tools.role_standard.model_registry() generator output",
+                                        )
+                                    )
+                                for error in validate_model_registry(registry_doc):
+                                    errors.append(_safe_finding("MODEL_REGISTRY_INVALID", registry_ref, error))
+                                refs["model_registry"] = {
+                                    "path": registry_ref,
+                                    "sha256": _sha256_file(registry_path),
+                                    "status": registry_doc.get("status"),
+                                }
     summary["architecture_refs"] = refs["architecture"]
     return errors, warnings, refs
 
@@ -4228,6 +4301,27 @@ def render_context(target: Path | str, *, profile_path: str = "alphadev.yaml") -
                 coverage_sha = _sha256_file(policy_path)
         except ProfileError:
             coverage_sha = None
+    roles_ref = receipt["references"].get("roles") or {}
+    roles_doc: dict[str, Any] = {}
+    roles_rel = roles_ref.get("path") if isinstance(roles_ref, Mapping) else None
+    if isinstance(roles_rel, str):
+        try:
+            loaded_roles = _read_json_file(target_path / _safe_relpath(roles_rel, "roles.profile_ref"))
+            if isinstance(loaded_roles, dict):
+                roles_doc = loaded_roles
+        except (ProfileError, OSError, ValueError):
+            roles_doc = {}
+    model_policy = roles_doc.get("model_policy") if isinstance(roles_doc.get("model_policy"), Mapping) else {}
+    registry_rel = model_policy.get("model_registry_ref", MODEL_REGISTRY_REL)
+    try:
+        registry_rel = _safe_relpath(registry_rel, "roles.model_policy.model_registry_ref")
+    except ProfileError:
+        registry_rel = MODEL_REGISTRY_REL
+    registry_path = target_path / registry_rel
+    registry_sha = _sha256_file(registry_path) if registry_path.is_file() else None
+    role_library = roles_doc.get("role_library") if isinstance(roles_doc.get("role_library"), list) else []
+    team_profiles = roles_doc.get("team_profiles") if isinstance(roles_doc.get("team_profiles"), list) else []
+    level_rows = roles_doc.get("responsibility_levels") if isinstance(roles_doc.get("responsibility_levels"), list) else []
     context = {
         "schema": CONTEXT_SCHEMA,
         "standard": {
@@ -4296,6 +4390,19 @@ def render_context(target: Path | str, *, profile_path: str = "alphadev.yaml") -
             }
             for role in profile["roles"]
         ],
+        "role_standard": {
+            "schema": roles_doc.get("role_standard_schema"),
+            "responsibility_levels": [
+                row.get("id") for row in level_rows if isinstance(row, Mapping)
+            ],
+            "role_library_count": len(role_library),
+            "team_profiles": team_profiles,
+            "model_policy": dict(model_policy) if isinstance(model_policy, Mapping) else {},
+            "model_registry_ref": {
+                "path": registry_rel,
+                "sha256": registry_sha,
+            },
+        },
         "quality": {
             "thresholds": quality.get("thresholds"),
             "legacy_adoption": quality.get("legacy_adoption"),

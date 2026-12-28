@@ -128,6 +128,9 @@ class TaskSpec:
     prompt_stage: str = "implement"  # startup/plan/implement/review/test/release/handoff/recover
     task_brief: str = ""
     project_profile: Optional[dict] = None
+    # V8 model-policy selection carried to context/receipt; no routing engine
+    # is executed by the factory. Shape: profile/level/task_class/escalation_reason.
+    model_policy: Optional[dict] = None
     acceptance_criteria: list[str] = field(default_factory=list)
     required_tests: list[str] = field(default_factory=list)
     canon_refs: list[dict] = field(default_factory=list)

@@ -1,0 +1,58 @@
+{
+  "note": "Candidate routing classes only; concrete provider/model qualification is separate and must not be inferred.",
+  "profiles": {
+    "balanced-reasoning": {
+      "candidates": [
+        {
+          "model": "deepseek-v4.1-flash",
+          "provider": "opencode-go",
+          "qualification": "TARGET_UNQUALIFIED"
+        }
+      ],
+      "level": "L2"
+    },
+    "efficient-coding": {
+      "candidates": [
+        {
+          "model": "deepseek-v4.1-flash",
+          "provider": "opencode-go",
+          "qualification": "TARGET_UNQUALIFIED"
+        },
+        {
+          "model": "kimi-k2",
+          "provider": "opencode-go",
+          "qualification": "TARGET_UNQUALIFIED"
+        }
+      ],
+      "level": "L1"
+    },
+    "frontier-reasoning": {
+      "candidates": [
+        {
+          "model": "qualified-frontier",
+          "provider": "codex",
+          "qualification": "TARGET_UNQUALIFIED"
+        },
+        {
+          "model": "qualified-frontier",
+          "provider": "claude",
+          "qualification": "TARGET_UNQUALIFIED"
+        }
+      ],
+      "level": "L3"
+    },
+    "long-context": {
+      "candidates": [
+        {
+          "model": "UNAVAILABLE",
+          "provider": "qualified-long-context",
+          "qualification": "TARGET_UNQUALIFIED"
+        }
+      ],
+      "level": "L2"
+    }
+  },
+  "schema": "alphadev.model-registry/1",
+  "status": "TARGET_UNQUALIFIED",
+  "version": 1
+}

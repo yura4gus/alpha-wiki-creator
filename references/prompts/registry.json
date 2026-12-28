@@ -103,7 +103,7 @@
       "supports": [
         {
           "path": "AGENTS.md",
-          "sha256": "106774198a9a552037c84278d9d6470b911e3d792c26bb8a0515420aeab0673c",
+          "sha256": "a184d3ad5e85c02aec9384309bd4473f5b609ea8e6cc653908843576a8953557",
           "source_type": "contract",
           "description": "Repository agent contract and AlphaDev V1 execution rules"
         },
@@ -226,7 +226,7 @@
       "supports": [
         {
           "path": "AGENTS.md",
-          "sha256": "106774198a9a552037c84278d9d6470b911e3d792c26bb8a0515420aeab0673c",
+          "sha256": "a184d3ad5e85c02aec9384309bd4473f5b609ea8e6cc653908843576a8953557",
           "source_type": "contract",
           "description": "Repository agent contract and AlphaDev V1 execution rules"
         },

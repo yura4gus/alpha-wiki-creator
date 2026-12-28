@@ -258,3 +258,37 @@ missing external evidence is `UNKNOWN/NOT_RUN`, durable receipts were regenerate
   writes/4Prime, live DB catalog, full current-HEAD coverage + hosted CI, real admitted BOM,
   QUAL-05..13 and independent E2E remain `NOT_RUN/BLOCKED`. `CONTROLLED_OPERATIONAL_READY` NOT
   ACHIEVED; release admission NOT GRANTED; no proven engineering efficiency improvement.
+
+## Track AD-V8 — Unified Agentic Engineering Standard
+
+Local contract recorded in `agents/roles.json`, `agents/model-registry.json`,
+`tools/role_standard.py`, `docs/architecture/V8-AGENT-ENGINEERING-STANDARD.md`
+and `AGENTS.md`. No X-Plan issue was created or changed; map each row to the
+existing equivalent X-Plan task before writing.
+
+| ID | Priority | State | Scope | Acceptance |
+|---|---|---|---|---|
+| AD-01-OWNERSHIP | P0 | CONTRACT_RECORDED / LOCAL_VERIFIED | Canonical domain model, responsibility levels, separation of duties and authority table | Role/owner contract in `role_standard.py`; no duplicate state authority; schema/test validation |
+| AD-02-ROLE | P0 | CONTRACT_RECORDED / LOCAL_VERIFIED | Extend existing role library with leadership, execution, context and verification roles | `agents/roles.json.role_library` 30 unique roles; existing 9 project roles preserved; generated-only drift guard |
+| AD-02-TEAM | P0 | CONTRACT_RECORDED / LOCAL_VERIFIED | Standard team profiles by risk/scope | `team_profiles` valid against role library; no parallel team YAML |
+| AD-02-MODEL | P0 | CONTRACT_RECORDED / LOCAL_VERIFIED | L1/L2/L3 model routing policy; carry selection through TaskSpec/context assembly | `model_policy` + generated `agents/model-registry.json` (`TARGET_UNQUALIFIED`, frontier not default); `TaskSpec.model_policy` → binding/receipt/rendered context; actual routing execution NOT implemented/qualified |
+| AD-03-KIT | P0 | BACKLOG | Migrate harness runtime where Temporal Agent Kit is qualified | Existing workflow histories preserved; no second runtime |
+| AD-03-RELEASE | P0 | PARTIAL | Merge/release/deploy/rollback lifecycle and separation | Existing CI/release/BOM paths reused; exact-SHA evidence |
+| AD-04-EXEC | P0 | PARTIAL | OpenCode-first execution and bounded delegation | Existing Factory/V7 execution-node contracts reused |
+| AD-04-ESC | P0 | CONTRACT_RECORDED / LOCAL_VERIFIED | Evidence-based escalation and independent reviewers | Escalation triggers recorded; reviewer independence checked |
+| AD-05-CONTEXT | P0 | PARTIAL | Hierarchical L1/L2/L3 context assembly | Existing context-binding/handoff contracts reused; L1 task-scoped context; optional model-policy block additive (legacy bindings still valid) |
+| AD-06-QUAL | P0 | NOT_RUN | Quality-first comparative benchmark A/B/C | Fixed tasks/SHA/criteria; independent qualification; no score before evidence |
+| AD-07-DATA | P0 | PARTIAL | Correlate role/team/model/run/attempt/receipt | Existing analytics read model; no double-counted usage; UNKNOWN not zero |
+| AD-07-UI | P1 | BACKLOG | L1/L2/L3 and lifecycle analytics view | Extend existing four-screen Console; read-only; no new task manager |
+| AD-08-E2E | P0 | NOT_RUN | Independent full-flow acceptance | Real task through accepted release path with exact-SHA evidence |
+
+Status note (2026-12-28): the contract rows above are recorded locally in Git;
+X-Plan remains the authority for backlog/task state and no X-Plan issue,
+roadmap item, assignment, or status was written. Baseline `84dd536` plus the
+V8 integration work was locally verified (role-standard/project-standard/
+Factory-context/document-governance/prompt-library/architecture checks;
+evidence `EV-V8-ROLE-STANDARD`); the exact-SHA receipt is generated on the
+final integration commit. Model registry entries remain `TARGET_UNQUALIFIED`;
+policy carriage through TaskSpec/context is not a routing engine or
+performance qualification. Runtime qualification, comparative benchmarking,
+analytics correlation/UI and end-to-end acceptance remain open.

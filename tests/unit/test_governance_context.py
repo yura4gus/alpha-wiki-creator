@@ -137,10 +137,55 @@ class GovernanceContextTests(unittest.TestCase):
         self.addCleanup(tmp.cleanup)
         result = governance_context.resolve_context(new_spec(repo), repo_path=repo, base_sha=base_sha)
         binding = result["binding"]
-        self.assertEqual(set(binding), set(schema["required"]))
+        self.assertEqual(set(binding), set(schema["required"]) | {"model_policy"})
+        self.assertIn("model_policy", schema["properties"])
         self.assertEqual(governance_context.validate_binding(binding), [])
         self.assertEqual(binding["verification"]["status"], "PASS")
         self.assertEqual(binding["schema"], "alphadev.agent-context-binding/1")
+        self.assertEqual(binding["model_policy"]["status"], "NOT_RUN")
+
+    def test_model_policy_passes_through_taskspec_binding_receipt_and_render(self) -> None:
+        tmp, repo, base_sha = make_repo()
+        self.addCleanup(tmp.cleanup)
+        policy_input = {
+            "profile": "specialist",
+            "level": "L2",
+            "task_class": "code-review",
+            "escalation_reason": "high-risk change requires independent review",
+            "policy_status": "TARGET_POLICY_UNQUALIFIED",
+        }
+        spec = new_spec(repo, model_policy=policy_input)
+        self.assertTrue(governance_context.uses_governance_context(spec))
+        result = governance_context.resolve_context(spec, repo_path=repo, base_sha=base_sha)
+        binding = result["binding"]
+        policy = binding["model_policy"]
+        self.assertEqual(policy["status"], "RESOLVED")
+        self.assertEqual(policy["source"], "task_spec")
+        self.assertEqual(policy["profile"], "specialist")
+        self.assertEqual(policy["level"], "L2")
+        self.assertEqual(policy["task_class"], "code-review")
+        self.assertEqual(policy["escalation_reason"], policy_input["escalation_reason"])
+        self.assertEqual(policy["policy_status"], "TARGET_POLICY_UNQUALIFIED")
+        self.assertEqual(governance_context.validate_binding(binding), [])
+        self.assertIn("## Model policy", result["rendered"])
+        self.assertIn("code-review", result["rendered"])
+        receipt = governance_context.binding_receipt(binding, spec=spec)
+        self.assertEqual(receipt["model_policy"]["profile"], "specialist")
+        self.assertEqual(receipt["task_spec"]["model_policy_input"]["task_class"], "code-review")
+
+        minimal = TaskSpec(
+            task_id="policy-only",
+            repo=str(repo),
+            agent_steps=[["true"]],
+            test_command=["true"],
+            owned_paths=["src"],
+            model_policy={"profile": "execution", "level": "L1", "task_class": "bug-fix"},
+        )
+        self.assertTrue(governance_context.uses_governance_context(minimal))
+
+        invalid = new_spec(repo, model_policy={"profile": "not-a-profile"})
+        with self.assertRaises(governance_context.GovernanceContextError):
+            governance_context.resolve_context(invalid, repo_path=repo, base_sha=base_sha)
 
     def test_resolves_canon_contracts_sql_architecture_coverage_and_prompt_bundle(self) -> None:
         tmp, repo, base_sha = make_repo()

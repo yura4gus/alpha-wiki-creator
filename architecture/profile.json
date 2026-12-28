@@ -52,6 +52,7 @@
       "tools/render_mermaid.py",
       "tools/repo_extraction.py",
       "tools/review.py",
+      "tools/role_standard.py",
       "tools/rollup.py",
       "tools/security.py",
       "tools/service_topology.py",

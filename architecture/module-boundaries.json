@@ -228,6 +228,7 @@
         "scripts.interview",
         "tools.release_bom",
         "tools.project_standard",
+        "tools.role_standard",
         "tools.repo_extraction",
         "tools.platform_assemble",
         "tools.release_policy",

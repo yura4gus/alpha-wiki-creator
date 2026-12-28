@@ -75,7 +75,7 @@
         "factory/src/agent_factory/activities.py"
       ],
       "consumers_status": "EXPLICIT",
-      "content_sha256": "106774198a9a552037c84278d9d6470b911e3d792c26bb8a0515420aeab0673c",
+      "content_sha256": "a184d3ad5e85c02aec9384309bd4473f5b609ea8e6cc653908843576a8953557",
       "evidence_refs": [
         "architecture/module-boundaries.json#bounded_contexts.platform_composition.owned_paths",
         "tools/doctor.py",
@@ -110,7 +110,7 @@
         "tools/governance_qualification.py"
       ],
       "consumers_status": "EXPLICIT",
-      "content_sha256": "022e46780ba8b1702bd7f65f96db1793e739b25930774e449d6a5a7b0f1c6271",
+      "content_sha256": "13f312ec4767b4c7362f4f103e14a6e3eb4227516c5dae704906b9129b8d6979",
       "evidence_refs": [
         "architecture/module-boundaries.json#bounded_contexts.engineering_governance.owned_paths",
         "tools/module_architecture.py",
@@ -132,7 +132,7 @@
         "tools/governance_qualification.py"
       ],
       "consumers_status": "EXPLICIT",
-      "content_sha256": "6a8240565d84732ef2fc29b03b2db177b5ce4ecc392f8fdfeaf2a004f3a9aace",
+      "content_sha256": "507b465a45fe1be6aa5c512d1dce8b5a5c1209483930da94c5fd025efda2fd53",
       "evidence_refs": [
         "architecture/module-boundaries.json#bounded_contexts.engineering_governance.owned_paths",
         "tools/module_architecture.py",
@@ -152,7 +152,7 @@
         "tools/project_standard.py"
       ],
       "consumers_status": "EXPLICIT",
-      "content_sha256": "3c4744171cfa272888367cefb0f5917bfb7dbf3fdf1c73bb5e29d6b14590d8b1",
+      "content_sha256": "c1037a234cbf2c3a3848fc1a4e21a078247116519a64f043eb9d05dc1567de70",
       "evidence_refs": [
         "architecture/module-boundaries.json#bounded_contexts.engineering_governance.owned_paths",
         "tools/architecture_governance.py",
@@ -169,7 +169,7 @@
         "tools/governance_qualification.py"
       ],
       "consumers_status": "EXPLICIT",
-      "content_sha256": "57b8622b0e17975f965a99e3663ee27bb0ae5cf837947aa1e0715ca4a2504852",
+      "content_sha256": "47403b53f85fd484709885dea0616343a1a210267346d1c09a605e1ef7c46e21",
       "evidence_refs": [
         "architecture/module-boundaries.json#bounded_contexts.engineering_governance.owned_paths",
         "tools/solid_governance.py",
@@ -557,7 +557,7 @@
         "tools/context_continuity.py"
       ],
       "consumers_status": "EXPLICIT",
-      "content_sha256": "aa7b199fc4b350e2d9e68a7c2571a28bd004f19812eea1b4750579006ab3aefa",
+      "content_sha256": "3b74fdd2941bdfce0f283957dbca27d800d0f80ee7f8cbbe6ab0417f6eb19ea9",
       "evidence_refs": [
         "architecture/module-boundaries.json#bounded_contexts.shared_contracts.owned_paths",
         "factory/src/agent_factory/governance_context.py",
@@ -1282,7 +1282,7 @@
         "factory/tests/test_harness_units.py"
       ],
       "consumers_status": "EXPLICIT",
-      "content_sha256": "08d5427a7b2533b27a73b9ef66ae921c0e2e5327d4ae241f594d749dfcc966b4",
+      "content_sha256": "7c10b9c9d88e4cdb2bde84e6c3b7587f8abea8b600cbbdf524dd1c5ba7f1b18b",
       "evidence_refs": [
         "architecture/module-boundaries.json#bounded_contexts.agent_factory.owned_paths",
         "factory/src/agent_factory/harness/coordinator.py",

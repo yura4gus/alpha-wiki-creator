@@ -1,5 +1,6 @@
 [
   "AGENTS.md",
+  "agents/model-registry.json",
   "agents/roles.json",
   "alphadev.yaml",
   "architecture/boundaries.md",

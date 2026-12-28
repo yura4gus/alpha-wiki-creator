@@ -15,7 +15,7 @@ source_files:
 
 Status: canonical development roadmap
 
-Updated: 2026-12-23
+Updated: 2026-12-28
 
 Alpha-Wiki is repo-native Markdown memory for AI agents and teams. This file is
 the single maintained roadmap and backlog for the Alpha-Wiki product. Dated
@@ -2664,3 +2664,54 @@ Host restart cleaned ephemeral operator temp evidence during V7; required receip
   context coupling) and stale evidence-index temp references (durable V7 evidence now committed;
   historical temp receipts missing after host restart) remain. No `CONTROLLED_OPERATIONAL_READY`
   or efficiency-improvement claim.
+
+## 35. AlphaDev V8 — Unified Agentic Engineering Standard (2026-12-28)
+
+Status: **CONTRACT_RECORDED / LOCAL_ONLY**; runtime qualification, benchmark
+evidence, X-Plan binding and end-to-end acceptance remain open. No X-Plan write,
+deployment or merge was performed by recording this contract.
+
+V8 extends the existing V4–V7 engineering canon without replacing X-Plan,
+Agent Factory, Temporal, Alpha-Wiki memory, Git/CI or the project-standard
+schema. Canonical data lives in `agents/roles.json` (generated from
+`tools/role_standard.py`), with candidate model classes separately versioned in
+`agents/model-registry.json` as `TARGET_UNQUALIFIED`.
+
+- **Responsibility levels:** L1 Engineering Execution (`execution` model
+  profile; bounded implementation, fixes, tests, migrations, docs); L2
+  Engineering Specialists (`specialist`/`knowledge`; analysis, review,
+  integration, release preparation, context reconciliation); L3 Engineering
+  Intelligence (`orchestration`; goals, roadmap decomposition, architecture,
+  critical review, independent acceptance). Frontier models are not the default
+  for mechanical work.
+- **Role library and teams:** the existing nine project roles remain in
+  `agents/roles.json#roles`; the V8 role library adds 30 roles and five team
+  profiles (small-fix, backend-engineering, feature-delivery,
+  financial-release, research) with explicit permissions and escalation paths.
+  Teams are assembled by scope/risk rather than cloning roles per harness.
+- **Separation of duties:** implementation, independent review/approval on the
+  exact candidate SHA, merge, release, deployment, acceptance and rollback are
+  distinct actors and permissions. A new commit invalidates prior approval;
+  no self-approval, gate bypass or deployment-permission expansion.
+- **Lifecycle:** requirements → architecture/plan → context/assignment →
+  implementation → local verification → merge request → independent review →
+  CI qualification → merge → release candidate → stage deployment → product
+  acceptance → production release → post-deploy verification → accept and
+  learn. Research/non-release work uses the short profile.
+- **Escalation:** route by task class, risk, context need and capability;
+  escalation requires recorded evidence (review failure, repeated defect,
+  architectural uncertainty, high risk, capability/context failure or
+  independent-review requirement).
+- **Backlog alignment:** use existing AD workstreams AD-01…AD-08; no new
+  program or task authority was created. Local rows in
+  `docs/operations/ENGINEERING_BACKLOG.md` (`Track AD-V8`) must be matched to
+  equivalent X-Plan tasks before any X-Plan mutation.
+- **Policy propagation:** optional `TaskSpec.model_policy` passes selection
+  metadata (`profile`, `level`, `task_class`, `escalation_reason`,
+  `policy_status`) into the canon-aware context binding/receipt and rendered
+  context; omitted input remains `NOT_RUN`. This is policy carriage, not
+  provider routing implementation or performance qualification.
+- **Validation:** generated-only role/model JSON is guarded by drift checks;
+  `tools/role_standard.py` contract validation + focused tests;
+  `tools.project_standard validate --target .`; prompt registry verification;
+  module architecture ownership baseline; document governance log.

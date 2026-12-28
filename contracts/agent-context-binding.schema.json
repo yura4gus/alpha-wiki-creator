@@ -2,7 +2,7 @@
   "$schema": "https://json-schema.org/draft/2020-12/schema",
   "$id": "https://alpha-wiki.local/contracts/agent-context-binding.schema.json",
   "title": "AlphaDev Canon-Aware Agent Context Binding (v1)",
-  "description": "Versioned, read-only binding for one agent execution context (AD-04/AD-05 V4). Binds persistent identity (agent/role/team/task/run/session), exact repository base/candidate SHA, prompt stage bundle, project standard, Git canon/contract/SQL/architecture/coverage-policy revisions by path@SHA#sha256, required tests, acceptance criteria, authorization, checkpoint/handoff references, unresolved governance violations, historical Alpha-Wiki context (non-authoritative and stale versus current Git canon) and freshness/verification state. Missing references are explicit UNKNOWN/NOT_RUN, never fabricated. Source metadata carries paths, hashes and provenance only; no file bodies, environment values or secrets.",
+  "description": "Versioned, read-only binding for one agent execution context (AD-04/AD-05 V4; V8 adds optional model_policy). Binds persistent identity (agent/role/team/task/run/session), exact repository base/candidate SHA, prompt stage bundle, project standard, optional model-policy selection, Git canon/contract/SQL/architecture/coverage-policy revisions by path@SHA#sha256, required tests, acceptance criteria, authorization, checkpoint/handoff references, unresolved governance violations, historical Alpha-Wiki context (non-authoritative and stale versus current Git canon) and freshness/verification state. Missing references are explicit UNKNOWN/NOT_RUN, never fabricated. Source metadata carries paths, hashes and provenance only; no file bodies, environment values or secrets.",
   "type": "object",
   "additionalProperties": false,
   "required": [
@@ -61,6 +61,7 @@
     "base_sha": { "$ref": "#/$defs/sha40" },
     "candidate_sha": { "$ref": "#/$defs/sha40_or_null" },
     "project_profile": { "$ref": "#/$defs/project_profile" },
+    "model_policy": { "$ref": "#/$defs/model_policy" },
     "prompt_stage": {
       "enum": ["startup", "plan", "implement", "review", "test", "release", "handoff", "recover"]
     },
@@ -314,6 +315,31 @@
         "source": { "type": ["string", "null"], "maxLength": 100 },
         "scope": { "type": ["string", "null"], "maxLength": 300 },
         "details": { "type": "object" },
+        "detail": { "type": ["string", "null"], "maxLength": 500 }
+      }
+    },
+    "model_policy": {
+      "type": "object",
+      "additionalProperties": false,
+      "description": "Optional V8 model-policy selection carried from TaskSpec.model_policy. Absence preserves legacy binding compatibility. Policy selection only; provider routing is not executed by context assembly.",
+      "required": [
+        "status",
+        "source",
+        "profile",
+        "level",
+        "task_class",
+        "escalation_reason",
+        "policy_status",
+        "detail"
+      ],
+      "properties": {
+        "status": { "enum": ["RESOLVED", "NOT_RUN"] },
+        "source": { "enum": ["task_spec", null] },
+        "profile": { "enum": ["execution", "specialist", "knowledge", "orchestration", "deterministic", null] },
+        "level": { "enum": ["L1", "L2", "L3", null] },
+        "task_class": { "type": ["string", "null"], "maxLength": 120 },
+        "escalation_reason": { "type": ["string", "null"], "maxLength": 300 },
+        "policy_status": { "type": ["string", "null"], "maxLength": 120 },
         "detail": { "type": ["string", "null"], "maxLength": 500 }
       }
     },

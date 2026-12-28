@@ -862,6 +862,9 @@ class FactoryContextIntegrationTests(unittest.TestCase):
         self.assertIn("session_id", harness_fields)
         self.assertIn("parent_session_id", harness_fields)
         self.assertIn("candidate_sha", harness_fields)
+        self.assertIn("model_policy", harness_fields)
+        self.assertIn("source_sha", harness_fields)
+        self.assertIn("result_destination", harness_fields)
 
         schema = json.loads(SCHEMA_PATH.read_text(encoding="utf-8"))
         defs = schema["$defs"]
@@ -879,7 +882,7 @@ class FactoryContextIntegrationTests(unittest.TestCase):
             self.assertNotIn("default", spec_schema["properties"][field])
         self.assertEqual(spec_schema["properties"]["canon_refs"]["items"],
                          {"additionalProperties": True, "type": "object"})
-        for field in ("project_profile", "authorization"):
+        for field in ("project_profile", "model_policy", "authorization"):
             self.assertEqual(spec_schema["properties"][field]["anyOf"][0],
                              {"additionalProperties": True, "type": "object"})
             self.assertEqual(spec_schema["properties"][field]["anyOf"][1], {"type": "null"})

@@ -50,6 +50,7 @@ For first-run use, start with [`quickstart.md`](quickstart.md). The `superpowers
 - [`operations/CONTROL_CENTER.md`](operations/CONTROL_CENTER.md) — AlphaDev V1 X-Plan Native control plane + AlphaDev Analytics plan
 - [`operations/QUALITY_METRICS.md`](operations/QUALITY_METRICS.md) — Quality First weights, metrics and verdict contract
 - [`operations/LONGITUDINAL_BENCHMARK.md`](operations/LONGITUDINAL_BENCHMARK.md) — multi-session quality benchmark protocol
+- [`architecture/V8-AGENT-ENGINEERING-STANDARD.md`](architecture/V8-AGENT-ENGINEERING-STANDARD.md) — AlphaDev V8 L1/L2/L3 role library, teams, model policy, lifecycle and separation of duties
 
 ## ADRs
 

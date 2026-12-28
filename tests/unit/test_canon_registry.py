@@ -2015,7 +2015,7 @@ class ProjectAdoptionOverlayTests(unittest.TestCase):
         self.assertEqual(receipt["project"]["profile"], "utility")
         self.assertEqual(receipt["project"]["bootstrap_mode"], "existing-project-incremental")
         self.assertEqual(receipt["manifest"]["status"], "MATCH")
-        self.assertEqual(receipt["manifest"]["generated_count"], 15)
+        self.assertEqual(receipt["manifest"]["generated_count"], 16)
         self.assertEqual(receipt["manifest"]["preserved_count"], 1)
         self.assertTrue((ROOT / "alphadev.yaml").is_file())
         self.assertTrue((ROOT / ".alphadev/manifest.json").is_file())
@@ -2096,7 +2096,7 @@ class ProjectAdoptionOverlayTests(unittest.TestCase):
             applied = ps.adopt_project(target, write=True, **kwargs)
             self.assertEqual(applied["status"], "APPLIED")
             self.assertTrue(applied["changed"])
-            self.assertEqual(len(applied["created"]), 16)
+            self.assertEqual(len(applied["created"]), 17)
             self.assertIn(".alphadev/manifest.json", applied["created"])
             self.assertIn("alphadev.yaml", applied["created"])
             self.assertEqual(

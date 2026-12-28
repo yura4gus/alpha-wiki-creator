@@ -701,6 +701,7 @@
             "tools/render_mermaid.py",
             "tools/repo_extraction.py",
             "tools/review.py",
+            "tools/role_standard.py",
             "tools/rollup.py",
             "tools/security.py",
             "tools/service_topology.py",
@@ -1406,10 +1407,10 @@
   "adoption_baseline": {
     "schema": "alphadev.solid-adoption-baseline/v1",
     "profile": "library",
-    "policy_digest_sha256": "cb50f776e5930d133dab66dc6e6ca2e783f7ed77cb0e45fcaa410cef015c2244",
+    "policy_digest_sha256": "8777f5541acbc3046fcde30c32702e22a31b67ab667a67f8cf2fe8ed2563df7f",
     "baseline_violations": [],
     "repository_id": "yura4gus/alpha-wiki-creator",
-    "generated_at": "2026-12-24T00:00:00Z",
+    "generated_at": "2026-12-28T00:00:00Z",
     "notes": [
       "Baseline entries are measured legacy debt only; they remain visible with baseline_status='baselined'.",
       "Refresh only under review; new errors or policy digest drift fail closed.",

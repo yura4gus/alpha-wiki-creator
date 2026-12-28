@@ -2,12 +2,17 @@
   "managed_files": [
     {
       "path": "AGENTS.md",
-      "sha256": "106774198a9a552037c84278d9d6470b911e3d792c26bb8a0515420aeab0673c",
+      "sha256": "a184d3ad5e85c02aec9384309bd4473f5b609ea8e6cc653908843576a8953557",
       "status": "preserved-existing"
     },
     {
+      "path": "agents/model-registry.json",
+      "sha256": "856075be55ab6aa03a4e8496fc3b8aafb256e8044e0dbaef4f5aafb38c792806",
+      "status": "generated"
+    },
+    {
       "path": "agents/roles.json",
-      "sha256": "237f2ef1819b0246d8be6f449cba5bc3a85b7415fa55df3362e60941e8d41da1",
+      "sha256": "edf40fad55593b2e9edd70b49231fdcb7b0aae740dfe08fca4c5acbde0d455c1",
       "status": "generated"
     },
     {
@@ -22,7 +27,7 @@
     },
     {
       "path": "architecture/profile.json",
-      "sha256": "3c4744171cfa272888367cefb0f5917bfb7dbf3fdf1c73bb5e29d6b14590d8b1",
+      "sha256": "c1037a234cbf2c3a3848fc1a4e21a078247116519a64f043eb9d05dc1567de70",
       "status": "generated"
     },
     {

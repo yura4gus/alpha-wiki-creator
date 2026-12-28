@@ -441,6 +441,19 @@
           "default": null,
           "title": "Project Profile"
         },
+        "model_policy": {
+          "anyOf": [
+            {
+              "additionalProperties": true,
+              "type": "object"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Model Policy"
+        },
         "acceptance_criteria": {
           "items": {
             "type": "string"
@@ -583,6 +596,69 @@
           ],
           "default": null,
           "title": "Candidate Sha"
+        },
+        "source_sha": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Source Sha"
+        },
+        "execution_node": {
+          "default": "local",
+          "title": "Execution Node",
+          "type": "string"
+        },
+        "parent_task_id": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Parent Task Id"
+        },
+        "parent_run_id": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Parent Run Id"
+        },
+        "delegation_depth": {
+          "default": 0,
+          "title": "Delegation Depth",
+          "type": "integer"
+        },
+        "max_delegation_depth": {
+          "default": 2,
+          "title": "Max Delegation Depth",
+          "type": "integer"
+        },
+        "result_destination": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Result Destination"
         }
       },
       "required": [

@@ -42,6 +42,7 @@
       "tools/project_audit.py",
       "tools/project_standard.py",
       "tools/prompt_library.py",
+      "tools/role_standard.py",
       "tools/qualification_common.py",
       "tools/release_audit.py",
       "tools/release_bom.py",
