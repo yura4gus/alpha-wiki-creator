@@ -6,7 +6,7 @@
     "release/release-bom.candidate.json",
     "docs/architecture/V6-A11-RELEASE-BOM.md"
   ],
-  "candidate_sha": "87917eef51ebf3bcab28ffc366002a55d54098f5",
+  "candidate_sha": "8f81e15ead7072652f7c932d4c6e446f5be37a8f",
   "components": {
     "agent_factory": {
       "artifact_file": "agent_factory.tar.gz",
@@ -16,7 +16,7 @@
       "dependencies": {
         "contracts": "==1.0.0"
       },
-      "git_sha": "4720ebbc05fa3f1d4d226cffdf05b7b322c42d0a",
+      "git_sha": "89e2e3bbe1f9b1b0bcc1a2d613bcbb763e227ea9",
       "kind": "extracted",
       "repo_name": "alphadev-agent-factory",
       "source_paths": [
@@ -25,12 +25,11 @@
       "test": {
         "command": [
           "python3",
-          "-m",
-          "unittest",
           "tests/test_extraction_layout.py",
           "-q"
         ],
         "env": {
+          "PYTHONDONTWRITEBYTECODE": "1",
           "PYTHONPATH": "src"
         }
       },
@@ -43,7 +42,7 @@
       "dependencies": {
         "contracts": "==1.0.0"
       },
-      "git_sha": "53e20de9f85f3313f8a805ceca89bd032d95464f",
+      "git_sha": "5ce73277286c7ffcd2ca8f742c92832ce67bf248",
       "kind": "co-located",
       "source_paths": [
         "scripts/alphadev_analytics.py",
@@ -66,7 +65,7 @@
         "analytics": "==0.8.2",
         "contracts": "==1.0.0"
       },
-      "git_sha": "53e20de9f85f3313f8a805ceca89bd032d95464f",
+      "git_sha": "5ce73277286c7ffcd2ca8f742c92832ce67bf248",
       "kind": "co-located",
       "source_paths": [
         "console",
@@ -86,7 +85,7 @@
         "contracts": "==1.0.0",
         "knowledge": "==0.8.2"
       },
-      "git_sha": "53e20de9f85f3313f8a805ceca89bd032d95464f",
+      "git_sha": "5ce73277286c7ffcd2ca8f742c92832ce67bf248",
       "kind": "co-located",
       "source_paths": [
         "tools/wiki_engine.py",
@@ -120,7 +119,7 @@
       "candidate_dir": "candidate-alphadev-contracts",
       "component": "contracts",
       "dependencies": {},
-      "git_sha": "047b09df8785b81d849058b2c003a58452bd90d3",
+      "git_sha": "509857ec09c009c8e79d789f570e34999f6f5c18",
       "kind": "extracted",
       "repo_name": "alphadev-contracts",
       "source_paths": [
@@ -130,7 +129,9 @@
         "command": [
           "./run-tests.sh"
         ],
-        "env": {}
+        "env": {
+          "PYTHONDONTWRITEBYTECODE": "1"
+        }
       },
       "version": "1.0.0"
     },
@@ -141,7 +142,7 @@
       "dependencies": {
         "contracts": "==1.0.0"
       },
-      "git_sha": "53e20de9f85f3313f8a805ceca89bd032d95464f",
+      "git_sha": "5ce73277286c7ffcd2ca8f742c92832ce67bf248",
       "kind": "co-located",
       "source_paths": [
         "tools/__init__.py",
@@ -162,7 +163,7 @@
       "dependencies": {
         "contracts": "==1.0.0"
       },
-      "git_sha": "4f13648ea10218cde0a62a303db206d0f77f0137",
+      "git_sha": "fac67661c5f796b2fa833fc66cba2a5adc51872a",
       "kind": "extracted",
       "repo_name": "alphadev-governance",
       "source_paths": [
@@ -204,7 +205,8 @@
           "./scripts/run_governance_tests.sh"
         ],
         "env": {
-          "ALPHADEV_CONTRACTS_ROOT": "$EVIDENCE/candidate-alphadev-contracts/schemas"
+          "ALPHADEV_CONTRACTS_ROOT": "$EVIDENCE/candidate-alphadev-contracts/schemas",
+          "PYTHONDONTWRITEBYTECODE": "1"
         }
       },
       "version": "0.1.0"
@@ -216,7 +218,7 @@
       "dependencies": {
         "contracts": "==1.0.0"
       },
-      "git_sha": "53e20de9f85f3313f8a805ceca89bd032d95464f",
+      "git_sha": "5ce73277286c7ffcd2ca8f742c92832ce67bf248",
       "kind": "co-located",
       "source_paths": [
         "tools/_env.py",
@@ -235,7 +237,7 @@
       "dependencies": {
         "contracts": "==1.0.0"
       },
-      "git_sha": "53e20de9f85f3313f8a805ceca89bd032d95464f",
+      "git_sha": "5ce73277286c7ffcd2ca8f742c92832ce67bf248",
       "kind": "co-located",
       "source_paths": [
         "skills",
@@ -274,7 +276,7 @@
         "knowledge": "==0.8.2",
         "quality": "==0.8.2"
       },
-      "git_sha": "87917eef51ebf3bcab28ffc366002a55d54098f5",
+      "git_sha": "8f81e15ead7072652f7c932d4c6e446f5be37a8f",
       "kind": "extracted",
       "repo_name": "alphadev-platform",
       "source_paths": [
@@ -284,14 +286,17 @@
         "tests/unit/__init__.py",
         "tests/unit/test_release_bom.py",
         "tests/fixtures/release_bom",
-        "docs/architecture/AD-03-MULTIREPO.md"
+        "docs/architecture/AD-03-MULTIREPO.md",
+        "tools/qualification_common.py",
+        "tools/release_policy.py"
       ],
       "test": {
         "command": [
           "./scripts/run_platform_tests.sh"
         ],
         "env": {
-          "ALPHADEV_CONTRACTS_ROOT": "$EVIDENCE/candidate-alphadev-contracts/schemas"
+          "ALPHADEV_CONTRACTS_ROOT": "$EVIDENCE/candidate-alphadev-contracts/schemas",
+          "PYTHONDONTWRITEBYTECODE": "1"
         }
       },
       "version": "0.1.0"
@@ -304,7 +309,7 @@
         "contracts": "==1.0.0",
         "governance": "==0.1.0"
       },
-      "git_sha": "53e20de9f85f3313f8a805ceca89bd032d95464f",
+      "git_sha": "5ce73277286c7ffcd2ca8f742c92832ce67bf248",
       "kind": "co-located",
       "source_paths": [
         "tools/release_audit.py",
@@ -333,15 +338,15 @@
   },
   "integration_receipt_ref": "release/integration-receipt.json",
   "notes": [
-    "First-wave components contracts/governance/agent_factory/platform are fresh local extraction candidates from source_sha.",
-    "core/context/knowledge/quality/analytics/console/integrations remain co-located in alpha-wiki-creator at source_sha; their artifacts are deterministic declared source slices for pinning only, not independently versioned release packages.",
-    "Co-located component version 0.8.2 is the alpha-wiki-creator package version; extracted component versions come from candidate VERSION/pyproject metadata.",
-    "Database migrations verified from source database/alphadev ownership/migrations through analytics 0002_governance_read_model.sql; existing release_bom proposed matrix (44,45) is recorded as a blocker without tool modification."
+    "V8 rebuild 2026-12-28 from source_sha on main: fresh local extraction candidates for contracts/governance/agent_factory/platform plus seven declared co-located source slices.",
+    "Database migrations verified from database/alphadev through analytics/0002_governance_read_model.sql; compatibility matrix is actual AlphaDev revision 2 (release_policy.py), not the external X2B baseline.",
+    "Co-located component version 0.8.2 is the alpha-wiki-creator package version; extracted candidate versions come from candidate metadata.",
+    "All artifacts are local deterministic archives; no remote repo, push, package publication, deployment or independent qualification was performed."
   ],
   "platform_metadata_sha": null,
-  "release_id": "alphadev-v6-a11-local-candidate-2026.12.24",
+  "release_id": "alphadev-v8-local-candidate-2026.12.28",
   "schema": "alphadev.platform-candidate-manifest/1",
-  "source_branch": "codex/v6-a11-release-bom-20261224",
+  "source_branch": "main",
   "source_repository": "alpha-wiki-creator",
-  "source_sha": "53e20de9f85f3313f8a805ceca89bd032d95464f"
+  "source_sha": "5ce73277286c7ffcd2ca8f742c92832ce67bf248"
 }

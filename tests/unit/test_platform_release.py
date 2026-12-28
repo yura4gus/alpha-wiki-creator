@@ -145,18 +145,21 @@ class PlatformIntegrationContractTests(unittest.TestCase):
             receipt["admission_decision"],
             "LOCAL_CANDIDATE_ASSEMBLED / RELEASE_ADMISSION_NOT_GRANTED",
         )
-        self.assertEqual(receipt["source_sha"], "53e20de9f85f3313f8a805ceca89bd032d95464f")
+        manifest = _load(MANIFEST_PATH)
+        self.assertEqual(receipt["source_sha"], manifest["source_sha"])
+        self.assertEqual(receipt["source_sha"], "5ce73277286c7ffcd2ca8f742c92832ce67bf248")
         self.assertEqual(set(receipt["components"]), set(rb.CANONICAL_COMPONENTS))
         self.assertEqual(receipt["database"]["revision"], 2)
         self.assertIn("0002_governance_read_model.sql", receipt["database"]["latest_migration"])
         self.assertEqual(receipt["database"]["migration_file_count"], 9)
-        self.assertFalse(receipt["database"]["validator_matrix_supported"])
+        self.assertTrue(receipt["database"]["validator_matrix_supported"])
+        self.assertEqual(receipt["database"]["validator_matrix_allowed"], [2])
+        self.assertEqual(receipt["failures"], [])
         self.assertFalse(receipt["claims"]["platform_release_qualified"])
         self.assertFalse(receipt["claims"]["production_ready"])
         self.assertFalse(receipt["claims"]["remote_push_performed"])
         self.assertTrue(receipt["reproducibility"]["all_artifacts_identical"])
         self.assertEqual(receipt["reproducibility"]["rebuild_count"], 2)
-        self.assertIn("BOM_VALIDATOR_INCOMPATIBLE_DATABASE_REVISION", {item["id"] for item in receipt["failures"]})
         co_located = sorted(receipt["compatibility"]["co_located_components"])
         self.assertEqual(
             co_located,

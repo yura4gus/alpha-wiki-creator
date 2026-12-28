@@ -1,3 +1,19 @@
+# AlphaDev V8 Local Platform Release Candidate (2026-12-28)
+
+- **Release id:** `alphadev-v8-local-candidate-2026.12.28`
+- **Status:** `LOCAL_CANDIDATE_ASSEMBLED / RELEASE_ADMISSION_NOT_GRANTED`
+- **Source:** `alpha-wiki-creator` @ `5ce73277286c7ffcd2ca8f742c92832ce67bf248` (`main`)
+- **Candidate SHA (platform):** `8f81e15ead7072652f7c932d4c6e446f5be37a8f`
+- **Evidence root:** `/private/var/folders/y8/615f29r920b7rjkmk6lz6lfh0000gn/T/opencode/v8-bom-rebuild-20261228/`
+- **Fresh extraction candidates:** `contracts` `509857ec…` (v1.0.0), `governance` `fac67661…` (v0.1.0), `agent_factory` `89e2e3bb…` (v0.1.0), `platform` `8f81e15e…` (v0.1.0); seven `0.8.2` components remain declared co-located source slices.
+- **Database compatibility:** actual `database/alphadev` migration revision **2** (9 migrations through `analytics/migrations/0002_governance_read_model.sql`); `tools/release_policy.py` default matrix is `[2]` (the prior external X2B `[44,45]` matrix was the false rejection cause).
+- **BOM validation:** `DRAFT_VALID`, 0 findings, artifacts 11/11 verified, receipt SHA-256 `d233c95f96df8f6a1258751157d409d6c824acc1affbe743007345f695991fb1`; integration receipt: `PARTIAL / LOCAL_CANDIDATE_ASSEMBLED`, reproducibility two rebuilds all 11 identical, failures `[]`; admission `LOCAL_CANDIDATE_ASSEMBLED / RELEASE_ADMISSION_NOT_GRANTED`.
+- **Remaining blockers:** 7/11 components co-located; runtime/live DB/live CI/full current-HEAD coverage/independent Harness² acceptance NOT_RUN; remote publication/push/package publication not performed. Local candidate evidence is not platform acceptance or production readiness.
+
+---
+
+# Historical V6-A11 record (superseded for current `release/` files by the V8 rebuild above)
+
 # AlphaDev V6-A11 Local Platform Release Candidate
 
 - **Release id:** `alphadev-v6-a11-local-candidate-2026.12.24`
