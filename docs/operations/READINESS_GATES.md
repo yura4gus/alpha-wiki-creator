@@ -453,3 +453,13 @@ Read-only/live probes and evidence are recorded under `docs/operations/evidence/
     services with `session-manager` -> `AgentKitRegistry` drain/migration; `OD-5`/`OD-6`
     Harness² Vault identity, live DB DSN if applicable, AD-06 model-run budget, X-Plan mapping/
     write policy for R3.
+
+- **Wave 3 coverage update (after `5faa742`/`95be46c`, committed before final measurement):**
+  both Wave 3A (`ea89ac3`/`b32cde5`) and Wave 3B (`c5db182`/`95be46c`) integrated — only new
+  test/evidence files added, all 71 frozen `dbbcb71` test files byte-identical, 0 exclusions
+  and thresholds unchanged; combined 15-file cross-pollution run **552 passed, exit 0**.
+  Sum of net new target lines executed in disjoint focused suites: **+2,914** changed lines
+  (target lists derived from `dd14900` full-run uncovered lines intersected with diff). Final
+  full coverage + pytest run on clean final candidate SHA with `test-exit-code` verification
+  is in progress at this note; interim numbers above are superseded only by the fresh exact-SHA
+  receipt once recorded. `CONTROLLED_OPERATIONAL_READY` remains false.

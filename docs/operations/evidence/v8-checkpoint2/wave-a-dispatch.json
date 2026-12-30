@@ -39,14 +39,30 @@
         "status": "COMPLETED_INTEGRATED_VERSION_BUMP_PENDING_OD2"
       },
       "AD-03E-WAVE3-DB-CANON": {
+        "integrated_commits": [
+          "ea89ac3",
+          "b32cde5"
+        ],
+        "result": "Only 2 new test files + 1 evidence JSON added; 0 tracked modifications; net +1740 target uncovered changed lines executed; exclusions 0; evidence wave3-a-coverage.json",
         "session_id": "ses_d37346cbfffeKZI6GQjdNsOAY2",
-        "status": "RUNNING_DISPATCHED",
-        "target": "new changed-line coverage in database_governance + canon_registry only in NEW test files"
+        "source_commits": [
+          "499ed5d6fb8acfa40faf97ba4e28a0306aed05cb",
+          "24a402b9982d6d2bc59ef512de081f6bf45c7d5a"
+        ],
+        "status": "COMPLETED_INTEGRATED"
       },
       "AD-03E-WAVE3-PROJ-GOV-RE": {
+        "integrated_commits": [
+          "c5db182",
+          "95be46c"
+        ],
+        "result": "Only 3 new test files + 1 evidence JSON added; 0 tracked modifications; net +1174 target uncovered changed lines executed; exclusions 0; evidence wave3-b-coverage.json",
         "session_id": "ses_d37346cbfffdZK3rvDMQRYTRkN",
-        "status": "RUNNING_DISPATCHED",
-        "target": "new changed-line coverage in project_standard + governance_data + release_evidence only in NEW test files"
+        "source_commits": [
+          "aa68094dfd68e35bacc687228b4848ec709e1b00",
+          "f8c9b211378d61c3252ac145d6d6b829fcebc9dc"
+        ],
+        "status": "COMPLETED_INTEGRATED"
       },
       "AD-04B-2-SOD-HARDENING": {
         "controller_schema_test_closeout_commit": "b732307",
@@ -74,7 +90,7 @@
     "one_controlled_integration_branch": "codex/v8-operational-recovery-20261228",
     "one_writer_per_file": true
   },
-  "observed_at": "2026-12-30T21:15:17Z",
+  "observed_at": "2026-12-30T21:43:16Z",
   "schema": "alphadev.v8-checkpoint2-wave-a-dispatch/1",
   "source_sha": "2d94ce064b3f5f3fef48493a1ed96112dd07e4bf",
   "status": "INTEGRATED_IN_CONTROLLER_BRANCH",
