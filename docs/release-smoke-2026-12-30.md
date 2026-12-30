@@ -1,12 +1,12 @@
 # Alpha-Wiki Release Smoke
 
-- Date: 2026-12-30
-- Version: `0.8.2`
-- Source SHA: `fb325eba94682827505de59ad97954d5530b4035`
+- Date: 2026-12-31
+- Version: `0.9.0`
+- Source SHA: `db608bc7dedf8f3c7f5ff512dca0c5380162b84e`
 - Worktree dirty: `false`
 - Smoke verdict: PASS
-- Project: `/var/folders/y8/615f29r920b7rjkmk6lz6lfh0000gn/T/alpha-wiki-release-smoke-h2r16ez5/project`
-- Codex home: `/var/folders/y8/615f29r920b7rjkmk6lz6lfh0000gn/T/alpha-wiki-release-smoke-h2r16ez5/.codex`
+- Project: `/var/folders/y8/615f29r920b7rjkmk6lz6lfh0000gn/T/alpha-wiki-release-smoke-g9cz4_91/project`
+- Codex home: `/var/folders/y8/615f29r920b7rjkmk6lz6lfh0000gn/T/alpha-wiki-release-smoke-g9cz4_91/.codex`
 
 ## Checks
 
