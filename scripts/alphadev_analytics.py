@@ -1148,7 +1148,7 @@ def _collect_codex(
                     parsed_list = list(pool.map(lambda p: _parse_rollout(p, zstd_bin), rollout_files))
             else:
                 parsed_list = [_parse_rollout(p, zstd_bin) for p in rollout_files]
-        except Exception as exc:  # pragma: no cover - defensive
+        except Exception as exc:
             source_files_error = f"{type(exc).__name__}: {_sanitize(exc)}"
             parsed_list = []
         for parsed in parsed_list:

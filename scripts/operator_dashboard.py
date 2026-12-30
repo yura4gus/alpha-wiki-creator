@@ -470,7 +470,7 @@ def collect_tasks(repo_root: Path, workspace: Path) -> dict[str, Any]:
                 "path": str(backlog_path), "status": "OK",
                 "detail": f"{len(backlog_tasks)} tasks, {len(programs)} programs",
             })
-        except Exception as exc:  # pragma: no cover - defensive
+        except Exception as exc:
             sources.append({
                 "id": "engineering_backlog", "kind": "docs",
                 "path": str(backlog_path), "status": "ERROR",
@@ -497,7 +497,7 @@ def collect_tasks(repo_root: Path, workspace: Path) -> dict[str, Any]:
                 "path": str(gates_path), "status": "OK",
                 "detail": f"{len(gates)} gates, {len(criteria)} criteria, {len(gate_exceptions)} exceptions",
             })
-        except Exception as exc:  # pragma: no cover - defensive
+        except Exception as exc:
             sources.append({
                 "id": "readiness_gates", "kind": "docs",
                 "path": str(gates_path), "status": "ERROR",

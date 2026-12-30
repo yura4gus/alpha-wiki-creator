@@ -5501,7 +5501,7 @@ def _build_services(ctx: _Ctx) -> dict[str, Any]:
     else:
         try:
             validation_errors = _service_topology_module().validate_service_connectivity(doc)
-        except Exception as exc:  # pragma: no cover - defensive
+        except Exception as exc:
             validation_errors = [_sanitize(f"service connectivity validation failed: {exc}", 240)]
 
     observed_at = _normalize_ts(doc.get("observed_at"))
@@ -8995,7 +8995,7 @@ def main(argv: list[str] | None = None) -> int:
                 dataset_label=args.dataset_label,
                 execution_nodes_path=getattr(args, "execution_nodes", None),
             )
-        except Exception as exc:  # pragma: no cover - defensive CLI boundary
+        except Exception as exc:
             sys.stderr.write(f"error: {_sanitize(exc, 300)}\n")
             return 2
         payload = _json_bytes(view_model)
@@ -9037,7 +9037,7 @@ def main(argv: list[str] | None = None) -> int:
         except ValueError as exc:
             sys.stderr.write(f"error: {_sanitize(exc, 300)}\n")
             return 2
-        except Exception as exc:  # pragma: no cover - defensive CLI boundary
+        except Exception as exc:
             sys.stderr.write(f"error: {_sanitize(exc, 300)}\n")
             return 2
         payload = _json_bytes(view_model)

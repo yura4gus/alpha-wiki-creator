@@ -12,9 +12,9 @@ import sys
 import tarfile
 import tempfile
 
-try:  # pragma: no cover - direct script and package import paths
+try:
     from scripts import scip_lookup
-except ImportError:  # pragma: no cover
+except ImportError:
     import scip_lookup  # type: ignore[no-redef]
 
 PACKAGE = "openflowkit@0.3.0"

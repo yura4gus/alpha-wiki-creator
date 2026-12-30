@@ -19,9 +19,9 @@ from pathlib import Path
 import sys
 from typing import Any
 
-try:  # pragma: no cover - exercised through both package and script imports
+try:
     from scripts import scip_lookup
-except ImportError:  # pragma: no cover
+except ImportError:
     import scip_lookup  # type: ignore[no-redef]
 
 SCHEMA = "alpha-wiki.adaptive-route/v1"
