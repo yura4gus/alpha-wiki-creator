@@ -987,6 +987,110 @@ class FixturePositiveTests(unittest.TestCase):
         self.assertEqual(no_cmd_ledger["verdict"], "NOT_RUN")
 
 
+class GeneratedContractDiffGateTests(unittest.TestCase):
+    def _repo_with_contracts(self, tmp: Path, *, breaking: bool) -> tuple[Path, str, str]:
+        repo = tmp / "repo"
+        _init_git_repo(repo)
+        base_doc = {
+            "type": "object",
+            "properties": {"id": {"type": "string"}, "amount": {"type": "integer"}},
+            "required": ["id", "amount"],
+        }
+        _write_json(repo / "contracts/item.schema.json", base_doc)
+        baseline = _commit_all(repo, "fixture baseline", date="2026-12-23T00:00:00Z")
+        target_doc = copy.deepcopy(base_doc)
+        if breaking:
+            target_doc["properties"]["amount"]["type"] = "string"
+        else:
+            target_doc["properties"]["note"] = {"type": "string"}
+        _write_json(repo / "contracts/item.schema.json", target_doc)
+        candidate = _commit_all(repo, "fixture candidate", date="2026-12-23T01:00:00Z")
+        return repo, baseline, candidate
+
+    def _generate_and_evaluate(self, tmp: Path, *, breaking: bool) -> tuple[subprocess.CompletedProcess, dict, dict]:
+        repo, baseline, candidate = self._repo_with_contracts(tmp, breaking=breaking)
+        evidence = tmp / "evidence"
+        evidence.mkdir()
+        artifact_path = evidence / "contract-compatibility.json"
+        generated = _run(
+            [
+                sys.executable,
+                "-m",
+                "tools.canon_registry",
+                "diff-repo",
+                "--repo",
+                str(repo),
+                "--baseline-sha",
+                baseline,
+                "--candidate-sha",
+                candidate,
+                "--project-id",
+                "fixture",
+                "--repository-id",
+                "fixture",
+                "--observed-at",
+                OBSERVED,
+                "--output",
+                str(artifact_path),
+            ]
+        )
+        expected_rc = 1 if breaking else 0
+        self.assertEqual(generated.returncode, expected_rc, generated.stdout + generated.stderr)
+        artifact = _load_json(artifact_path)
+        evaluated = _run(
+            [
+                sys.executable,
+                "-m",
+                "tools.ci_governance",
+                "evaluate",
+                "--repo-root",
+                str(repo),
+                "--profile",
+                "fast-mr",
+                "--environment",
+                "ci",
+                "--baseline-sha",
+                baseline,
+                "--candidate-sha",
+                candidate,
+                "--observed-at",
+                OBSERVED,
+                "--evidence",
+                str(evidence),
+            ]
+        )
+        ledger = json.loads(evaluated.stdout)
+        return evaluated, ledger, artifact
+
+    def test_real_generated_non_breaking_receipt_passes_contract_compatibility_gate(self) -> None:
+        with tempfile.TemporaryDirectory(prefix="ci-governance-contract-diff-") as tmp:
+            evaluated, ledger, artifact = self._generate_and_evaluate(Path(tmp), breaking=False)
+            self.assertEqual(artifact["schema"], cg.CANON_RECEIPT_SCHEMA)
+            self.assertEqual(artifact["operation"], "diff")
+            self.assertEqual(artifact["status"], "PASS")
+            self.assertEqual(evaluated.returncode, 1)  # contract-schema evidence is intentionally absent
+            gate = _gate(ledger, "contract-compatibility")
+            self.assertEqual(gate["status"], "PASS", gate)
+            self.assertEqual(gate["source_sha"], artifact["source_sha"])
+            self.assertEqual(gate["baseline_sha"], artifact["baseline_sha"])
+            self.assertTrue(gate["evidence_refs"])
+            self.assertIn(
+                f"contracts/item.schema.json@{artifact['source_sha']}",
+                gate["evidence_refs"],
+            )
+            self.assertEqual(gate["blockers"], [])
+
+    def test_real_generated_breaking_receipt_fails_contract_compatibility_gate(self) -> None:
+        with tempfile.TemporaryDirectory(prefix="ci-governance-contract-diff-") as tmp:
+            evaluated, ledger, artifact = self._generate_and_evaluate(Path(tmp), breaking=True)
+            self.assertEqual(artifact["status"], "FAIL")
+            self.assertTrue(artifact["diff"]["breaking"])
+            self.assertEqual(evaluated.returncode, 1)
+            gate = _gate(ledger, "contract-compatibility")
+            self.assertEqual(gate["status"], "FAIL", gate)
+            self.assertIn("CONTRACT_BREAKING_CHANGE", _blocker_codes(gate))
+
+
 class NegativeEvidenceTests(unittest.TestCase):
     @classmethod
     def setUpClass(cls) -> None:

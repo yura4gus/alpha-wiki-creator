@@ -367,6 +367,21 @@ collect_evidence() {
       --root "$TARGET_ROOT" --source-sha "$CANDIDATE_SHA" --baseline-sha "$db_baseline" \
       --output "$EVIDENCE_DIR/data-boundaries.json" ) \
     > "$EVIDENCE_DIR/data-boundaries.stdout" 2> "$EVIDENCE_DIR/data-boundaries.stderr"; echo $? > "$EVIDENCE_DIR/data-boundaries.exit"
+  if [ -n "$BASELINE_SHA" ] && git -C "$TARGET_ROOT" cat-file -e "${BASELINE_SHA}^{commit}" 2>/dev/null; then
+    rm -f "$EVIDENCE_DIR/.contract-compatibility.json.tmp"
+    ( cd "$CODE_ROOT" && PYTHONPATH="$py_path" "${PY_CMD[@]}" -m tools.canon_registry diff-repo \
+        --repo "$TARGET_ROOT" --baseline-sha "$BASELINE_SHA" --candidate-sha "$CANDIDATE_SHA" \
+        --project-id alpha-wiki-creator --repository-id alpha-wiki-creator \
+        --observed-at "$OBSERVED_AT" --environment ci \
+        --output "$EVIDENCE_DIR/.contract-compatibility.json.tmp" ) \
+      > "$EVIDENCE_DIR/contract-compatibility.stdout" 2> "$EVIDENCE_DIR/contract-compatibility.stderr"
+    echo $? > "$EVIDENCE_DIR/contract-compatibility.exit"
+    if [ -s "$EVIDENCE_DIR/.contract-compatibility.json.tmp" ]; then
+      mv "$EVIDENCE_DIR/.contract-compatibility.json.tmp" "$EVIDENCE_DIR/contract-compatibility.json"
+    else
+      rm -f "$EVIDENCE_DIR/.contract-compatibility.json.tmp"
+    fi
+  fi
   set -e
 
   TEST_RC="$test_rc" OBSERVED_AT="$OBSERVED_AT" CANDIDATE_SHA="$CANDIDATE_SHA" BASELINE_SHA="${BASELINE_SHA:-}" \

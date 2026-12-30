@@ -6085,48 +6085,982 @@ def load_registry_file(path: Path | str) -> dict:
     return data
 
 
+def _load_document_bytes_for_diff(raw: bytes, source_path: str, kind: str) -> tuple[Any | None, list[dict]]:
+    try:
+        text = raw.decode("utf-8")
+    except UnicodeDecodeError:
+        return None, [
+            _violation(
+                "SOURCE_NOT_UTF8",
+                "ERROR",
+                source_path,
+                "encoding",
+                f"{kind} document {source_path} is not valid UTF-8",
+                [source_path],
+            )
+        ]
+    suffix = Path(source_path).suffix.lower()
+    if kind in {"event_schema", "json_schema"}:
+        if suffix in {".yaml", ".yml"}:
+            return _load_yaml_document(text, source_path, rule="event-schema-structural")
+        return _load_json_document(text, source_path)
+    if kind == "asyncapi":
+        if suffix == ".json" or text.lstrip().startswith(("{", "[")):
+            return _load_json_document(text, source_path)
+        return _load_yaml_document(text, source_path, rule="asyncapi-2.x-3.x-structure")
+    if kind == "openapi":
+        if suffix == ".json" or text.lstrip().startswith(("{", "[")):
+            return _load_json_document(text, source_path)
+        return _load_yaml_document(text, source_path, rule="openapi-3.x-structure")
+    return None, [
+        _violation(
+            "CONTRACT_KIND_UNSUPPORTED",
+            "ERROR",
+            source_path,
+            "contract-compatibility",
+            f"unsupported diff kind: {kind}",
+            [source_path],
+        )
+    ]
+
+
 def _load_document_file_for_diff(path: Path, kind: str) -> tuple[Any, bytes]:
     try:
         raw = path.read_bytes()
     except OSError as exc:
         raise UsageError(f"cannot read {kind} document {path}: {exc}") from exc
+    doc, violations = _load_document_bytes_for_diff(raw, str(path), kind)
+    if violations:
+        raise UsageError(violations[0]["message"])
+    return doc, raw
+
+
+# ---------------------------------------------------------------------------
+# Repository contract compatibility diff (explicit baseline..candidate commits)
+
+COMPATIBILITY_CONTRACT_TYPES = ("openapi", "asyncapi", "event_schema", "json_schema")
+COMPATIBILITY_CONTRACT_TYPE_SET = frozenset(COMPATIBILITY_CONTRACT_TYPES)
+CI_EVIDENCE_SCHEMA = "alphadev.ci-evidence/1"
+
+
+def _git_commit_exists(root: Path, sha: str) -> bool:
+    proc = _run_git(root, ["cat-file", "-e", f"{sha}^{{commit}}"], check=False)
+    return proc.returncode == 0
+
+
+def _git_show_blob(root: Path, commit: str, rel_path: str) -> bytes | None:
+    proc = _run_git(root, ["show", f"{commit}:{rel_path}"], check=False, text=False)
+    if proc.returncode != 0:
+        return None
+    raw = proc.stdout
+    if isinstance(raw, str):  # pragma: no cover - defensive
+        return raw.encode("utf-8", errors="surrogateescape")
+    return raw
+
+
+def _git_changed_statuses(root: Path, baseline_sha: str, candidate_sha: str) -> list[tuple[str, str, str]]:
+    proc = _run_git(
+        root,
+        ["diff", "--name-status", "-z", "-M", baseline_sha, candidate_sha, "--"],
+        check=True,
+        text=True,
+    )
+    tokens = proc.stdout.split("\0")
+    entries: list[tuple[str, str, str]] = []
+    index = 0
+    while index < len(tokens):
+        status = tokens[index]
+        if not status:
+            index += 1
+            continue
+        code = status[0]
+        if code in {"R", "C"}:
+            old_path = tokens[index + 1] if index + 1 < len(tokens) else ""
+            new_path = tokens[index + 2] if index + 2 < len(tokens) else ""
+            entries.append((code, old_path, new_path))
+            index += 3
+        elif code == "A":
+            new_path = tokens[index + 1] if index + 1 < len(tokens) else ""
+            entries.append((code, "", new_path))
+            index += 2
+        elif code == "D":
+            old_path = tokens[index + 1] if index + 1 < len(tokens) else ""
+            entries.append((code, old_path, ""))
+            index += 2
+        else:
+            path = tokens[index + 1] if index + 1 < len(tokens) else ""
+            entries.append((code, path, path))
+            index += 2
+    return entries
+
+
+def _path_excluded_from_repo_diff(rel_path: str) -> bool:
+    parts = rel_path.split("/")
+    if any(part in DEFAULT_EXCLUDED_DIRS for part in parts[:-1]):
+        return True
+    if any(rel_path == prefix or rel_path.startswith(prefix + "/") for prefix in DEFAULT_EXCLUDED_PREFIXES):
+        return True
+    return _is_secret_path(rel_path)
+
+
+def _load_repo_contract_blob(
+    root: Path, commit: str, rel_path: str
+) -> tuple[str | None, bytes | None, str | None]:
+    """Return (contract_type, bytes, skip_reason) for a historical repo path."""
+    if not rel_path:
+        return None, None, None
+    if _path_excluded_from_repo_diff(rel_path) or not _candidate_supported(rel_path):
+        return None, None, None
+    raw = _git_show_blob(root, commit, rel_path)
+    if raw is None:
+        raise UsageError(f"cannot read {rel_path} at commit {commit}")
+    if len(raw) > MAX_FILE_BYTES:
+        return None, raw, "too_large_skipped"
+    if b"\x00" in raw:
+        return None, raw, "binary_skipped"
     try:
         text = raw.decode("utf-8")
-    except UnicodeDecodeError as exc:
-        raise UsageError(f"{kind} document {path} is not valid UTF-8") from exc
-    suffix = path.suffix.lower()
-    if kind in {"event_schema", "json_schema"}:
-        if suffix in {".yaml", ".yml"}:
-            doc, violations = _load_yaml_document(text, str(path), rule="event-schema-structural")
-        else:
-            doc, violations = _load_json_document(text, str(path))
-        if violations:
-            raise UsageError(violations[0]["message"])
-        return doc, raw
-    if kind == "asyncapi":
-        if suffix == ".json" or text.lstrip().startswith(("{", "[")):
-            doc, violations = _load_json_document(text, str(path))
-        else:
-            doc, violations = _load_yaml_document(text, str(path), rule="asyncapi-2.x-3.x-structure")
-        if violations:
-            raise UsageError(violations[0]["message"])
-        return doc, raw
+    except UnicodeDecodeError:
+        return None, raw, "not_utf8_skipped"
+    if _looks_secret_text(text):
+        return None, raw, "secret_like_skipped"
+    contract_type = _classify_file(rel_path, raw)
+    return contract_type, raw, None
+
+
+def _validate_repo_policy(policy: Mapping[str, Any] | None) -> dict[str, bool]:
+    if policy is None:
+        return {}
+    if not isinstance(policy, Mapping):
+        raise UsageError("policy must be a JSON object of boolean flags")
+    allowed = set(DEFAULT_OPENAPI_POLICY) | set(DEFAULT_EVENT_POLICY)
+    normalized: dict[str, bool] = {}
+    for key, value in policy.items():
+        if key not in allowed:
+            raise UsageError(f"unknown compatibility policy flag: {key!r}")
+        if not isinstance(value, bool):
+            raise UsageError(f"compatibility policy flag {key!r} must be boolean")
+        normalized[key] = value
+    return normalized
+
+
+def _compat_policy_for_kind(policy: Mapping[str, bool], kind: str) -> dict[str, bool]:
+    defaults = DEFAULT_OPENAPI_POLICY if kind == "openapi" else DEFAULT_EVENT_POLICY
+    filtered = {key: value for key, value in policy.items() if key in defaults}
+    return _normalize_policy(filtered, defaults)
+
+
+def _scope_change_path(path: str, rel_path: str) -> str:
+    if path.startswith("#"):
+        return f"{rel_path}{path}"
+    if path.startswith("/"):
+        return f"{rel_path}#{path}"
+    if path in {"baseline", "target"}:
+        return rel_path
+    return path
+
+
+def _scope_change(change: Mapping[str, Any], rel_path: str) -> dict:
+    scoped = dict(change)
+    scoped["path"] = _scope_change_path(str(change.get("path", "")), rel_path)
+    evidence: list[str] = []
+    for entry in change.get("evidence", []):
+        text = str(entry)
+        if text.startswith("#") or text.startswith("/"):
+            text = _scope_change_path(text, rel_path)
+        evidence.append(text)
+    scoped["evidence"] = evidence
+    return scoped
+
+
+def _rewrite_violation(
+    violation: Mapping[str, Any],
+    baseline_path: str | None,
+    target_path: str | None,
+) -> dict:
+    rewritten = dict(violation)
+    path = str(violation.get("path", ""))
+    if baseline_path and path.startswith("baseline#"):
+        path = baseline_path + path[len("baseline"):]
+    elif target_path and path.startswith("target#"):
+        path = target_path + path[len("target"):]
+    elif baseline_path and path == "baseline":
+        path = baseline_path
+    elif target_path and path == "target":
+        path = target_path
+    elif path.startswith("#"):
+        rel = target_path or baseline_path
+        if rel:
+            path = f"{rel}{path}"
+    rewritten["path"] = path
+    evidence: list[str] = []
+    for entry in violation.get("evidence", []):
+        text = str(entry)
+        if baseline_path and text.startswith("baseline#"):
+            text = baseline_path + text[len("baseline"):]
+        elif target_path and text.startswith("target#"):
+            text = target_path + text[len("target"):]
+        elif baseline_path and text == "baseline":
+            text = baseline_path
+        elif target_path and text == "target":
+            text = target_path
+        elif text.startswith("#"):
+            rel = target_path or baseline_path
+            if rel:
+                text = f"{rel}{text}"
+        evidence.append(text)
+    rewritten["evidence"] = evidence
+    return rewritten
+
+
+def _change_sort_key(change: Mapping[str, Any]) -> tuple:
+    return (
+        str(change.get("path", "")),
+        str(change.get("code", "")),
+        str(change.get("message", "")),
+        str(change.get("classification", "")),
+    )
+
+
+def _diff_summary_extra(changes: Sequence[Mapping[str, Any]], files_total: int, skipped_total: int = 0) -> dict[str, int]:
+    return {
+        "changes_total": len(changes),
+        "breaking_changes": sum(1 for c in changes if c.get("classification") == "BREAKING"),
+        "additive_changes": sum(1 for c in changes if c.get("classification") == "ADDITIVE"),
+        "compatible_changes": sum(1 for c in changes if c.get("classification") == "COMPATIBLE"),
+        "files_total": files_total,
+        "skipped_files_total": skipped_total,
+    }
+
+
+def _build_file_diff_receipt(
+    *,
+    kind: str,
+    observed_at: str,
+    project_id: str,
+    repository_id: str,
+    baseline_sha: str,
+    candidate_sha: str,
+    changes: Sequence[Mapping[str, Any]],
+    validation_violations: Sequence[Mapping[str, Any]],
+    policy: Mapping[str, bool],
+    file_record: dict[str, Any],
+) -> dict:
+    sorted_changes = sorted((dict(change) for change in changes), key=_change_sort_key)
+    combined_violations = list(validation_violations) + _convert_changes_to_violations(sorted_changes)
+    breaking = any(change.get("classification") == "BREAKING" for change in sorted_changes)
+    diff_payload = {
+        "kind": kind,
+        "baseline_sha": baseline_sha,
+        "target_sha": candidate_sha,
+        "breaking": breaking,
+        "changes": sorted_changes,
+        "policy": dict(policy),
+        "files": [file_record],
+    }
+    receipt = _finalize_receipt(
+        operation="diff",
+        observed_at=observed_at,
+        project_id=project_id,
+        repository_id=repository_id,
+        source_sha=candidate_sha,
+        baseline_sha=baseline_sha,
+        violations=combined_violations,
+        exceptions_report=_empty_exceptions_report(),
+        checks=[],
+        diff=diff_payload,
+        policy=dict(policy),
+        extra_summary=_diff_summary_extra(sorted_changes, 1),
+    )
+    file_record.update(
+        {
+            "status": receipt["status"],
+            "breaking": receipt["diff"]["breaking"],
+            "changes_total": len(receipt["diff"]["changes"]),
+            "violations_total": len(receipt["violations"]),
+        }
+    )
+    receipt["diff"]["files"] = [file_record]
+    return receipt
+
+
+def _diff_contract_content(
+    *,
+    baseline_path: str,
+    target_path: str,
+    kind: str,
+    baseline_raw: bytes,
+    target_raw: bytes,
+    policy: Mapping[str, bool],
+    observed_at: str,
+    project_id: str,
+    repository_id: str,
+    baseline_sha: str,
+    candidate_sha: str,
+) -> tuple[list[dict], list[dict], dict[str, bool]]:
+    kind_policy = _compat_policy_for_kind(policy, kind)
+    baseline_doc, base_load_violations = _load_document_bytes_for_diff(baseline_raw, baseline_path, kind)
+    target_doc, target_load_violations = _load_document_bytes_for_diff(target_raw, target_path, kind)
+    if base_load_violations or target_load_violations:
+        violations = [
+            _rewrite_violation(item, baseline_path, target_path)
+            for item in [*base_load_violations, *target_load_violations]
+        ]
+        return [], violations, kind_policy
+    filtered_policy = {key: value for key, value in policy.items() if key in (DEFAULT_OPENAPI_POLICY if kind == "openapi" else DEFAULT_EVENT_POLICY)}
     if kind == "openapi":
-        if suffix == ".json" or text.lstrip().startswith(("{", "[")):
-            try:
-                doc = _json_loads_unique(text)
-            except _DuplicateJSONKeyError as exc:
-                raise UsageError(f"OpenAPI document contains duplicate key {exc.key!r}") from exc
-            except json.JSONDecodeError as exc:
-                raise UsageError(
-                    f"OpenAPI JSON is invalid: {exc.msg} at line {exc.lineno} column {exc.colno}"
-                ) from exc
-            return doc, raw
-        doc, violations = _load_yaml_document(text, str(path), rule="openapi-3.x-structure")
-        if violations:
-            raise UsageError(violations[0]["message"])
-        return doc, raw
-    raise UsageError(f"unsupported diff kind: {kind}")
+        receipt = diff_openapi(
+            baseline_doc,
+            target_doc,
+            policy=filtered_policy,
+            baseline_sha=baseline_sha,
+            target_sha=candidate_sha,
+            project_id=project_id,
+            repository_id=repository_id,
+            observed_at=observed_at,
+        )
+    else:
+        receipt = diff_event_schemas(
+            baseline_doc,
+            target_doc,
+            policy=filtered_policy,
+            baseline_sha=baseline_sha,
+            target_sha=candidate_sha,
+            project_id=project_id,
+            repository_id=repository_id,
+            observed_at=observed_at,
+            kind=kind,
+        )
+    raw_changes = receipt["diff"]["changes"]
+    scoped_changes = [_scope_change(change, target_path) for change in raw_changes]
+    if raw_changes:
+        validation_violations: list[dict] = []
+    else:
+        validation_violations = [
+            _rewrite_violation(item, baseline_path, target_path)
+            for item in receipt["violations"]
+        ]
+    return scoped_changes, validation_violations, kind_policy
+
+
+def _file_record(
+    *,
+    path: str,
+    change: str,
+    kind: str | None,
+    baseline_kind: str | None,
+    target_kind: str | None,
+    baseline_path: str | None,
+    target_path: str | None,
+    baseline_raw: bytes | None,
+    target_raw: bytes | None,
+    baseline_sha: str,
+    candidate_sha: str,
+) -> dict[str, Any]:
+    evidence_refs: list[str] = []
+    if baseline_path:
+        evidence_refs.append(f"{baseline_path}@{baseline_sha}")
+    if target_path:
+        evidence_refs.append(f"{target_path}@{candidate_sha}")
+    return {
+        "path": path,
+        "change": change,
+        "kind": kind,
+        "baseline_kind": baseline_kind,
+        "target_kind": target_kind,
+        "baseline_path": baseline_path,
+        "target_path": target_path,
+        "baseline_blob_sha": git_blob_sha(baseline_raw) if baseline_raw is not None else None,
+        "target_blob_sha": git_blob_sha(target_raw) if target_raw is not None else None,
+        "baseline_content_sha256": sha256_bytes(baseline_raw) if baseline_raw is not None else None,
+        "target_content_sha256": sha256_bytes(target_raw) if target_raw is not None else None,
+        "evidence_refs": sorted(set(evidence_refs)),
+    }
+
+
+def diff_repository(
+    root: Path | str,
+    *,
+    baseline_sha: str,
+    candidate_sha: str,
+    project_id: str | None = None,
+    repository_id: str | None = None,
+    observed_at: str | None = None,
+    policy: Mapping[str, Any] | None = None,
+    environment: str = "ci",
+) -> dict:
+    """Diff compatibility-applicable contracts changed between two explicit commits.
+
+    Uses git ``show``/``diff`` read-only against the exact commits and reuses the
+    existing OpenAPI/AsyncAPI/JSON Schema compatibility rules. A single-kind
+    result is returned as an ``alphadev.canon-registry-receipt/1`` diff receipt;
+    mixed-kind or no-change results use the documented
+    ``alphadev.ci-evidence/1`` shape derived from the same real per-file diffs.
+    """
+    baseline_sha_v = _validate_sha(baseline_sha, "baseline_sha", allow_none=False)
+    candidate_sha_v = _validate_sha(candidate_sha, "candidate_sha", allow_none=False)
+    observed = normalize_timestamp(observed_at, field="observed_at")
+    validated_policy = _validate_repo_policy(policy)
+    toplevel, _head_sha, _head_blobs = git_head_info(root)
+    repo_id = repository_id or toplevel.name
+    proj_id = project_id or repo_id
+    if not isinstance(proj_id, str) or not proj_id.strip():
+        raise UsageError("project_id must be a non-empty string")
+    if not isinstance(repo_id, str) or not repo_id.strip():
+        raise UsageError("repository_id must be a non-empty string")
+    proj_id = proj_id.strip()
+    repo_id = repo_id.strip()
+    for label, sha in (("baseline", baseline_sha_v), ("candidate", candidate_sha_v)):
+        if not _git_commit_exists(toplevel, sha):
+            raise UsageError(f"{label} commit not found in repository: {sha}")
+
+    per_file_receipts: list[dict] = []
+    ignored_files: list[dict[str, str]] = []
+
+    for status_code, old_path, new_path in _git_changed_statuses(toplevel, baseline_sha_v, candidate_sha_v):
+        old_kind, old_raw, old_skip = _load_repo_contract_blob(toplevel, baseline_sha_v, old_path)
+        new_kind, new_raw, new_skip = _load_repo_contract_blob(toplevel, candidate_sha_v, new_path)
+        for path_value, skip in ((old_path, old_skip), (new_path, new_skip)):
+            if path_value and skip:
+                ignored_files.append({"path": path_value, "change": status_code, "reason": skip})
+        old_supported = old_kind in COMPATIBILITY_CONTRACT_TYPE_SET
+        new_supported = new_kind in COMPATIBILITY_CONTRACT_TYPE_SET
+
+        if not old_supported and not new_supported:
+            for path_value, kind_value in ((old_path, old_kind), (new_path, new_kind)):
+                if path_value and kind_value is not None and kind_value not in COMPATIBILITY_CONTRACT_TYPE_SET:
+                    ignored_files.append(
+                        {
+                            "path": path_value,
+                            "change": status_code,
+                            "reason": f"contract_type_not_compatibility_applicable:{kind_value}",
+                        }
+                    )
+            continue
+
+        receipt: dict | None = None
+
+        if status_code == "D":
+            if not old_supported:
+                continue
+            assert old_path and old_kind
+            kind_policy = _compat_policy_for_kind(validated_policy, old_kind)
+            changes = [
+                _change(
+                    "CONTRACT_FILE_REMOVED",
+                    "BREAKING",
+                    old_path,
+                    "contract-compatibility",
+                    f"{old_kind} contract removed: {old_path}",
+                    [f"{old_path}@{baseline_sha_v}"],
+                )
+            ]
+            record = _file_record(
+                path=old_path,
+                change="deleted",
+                kind=old_kind,
+                baseline_kind=old_kind,
+                target_kind=None,
+                baseline_path=old_path,
+                target_path=None,
+                baseline_raw=old_raw,
+                target_raw=None,
+                baseline_sha=baseline_sha_v,
+                candidate_sha=candidate_sha_v,
+            )
+            receipt = _build_file_diff_receipt(
+                kind=old_kind,
+                observed_at=observed,
+                project_id=proj_id,
+                repository_id=repo_id,
+                baseline_sha=baseline_sha_v,
+                candidate_sha=candidate_sha_v,
+                changes=changes,
+                validation_violations=[],
+                policy=kind_policy,
+                file_record=record,
+            )
+        elif status_code == "A":
+            if not new_supported:
+                continue
+            assert new_path and new_kind and new_raw is not None
+            kind_policy = _compat_policy_for_kind(validated_policy, new_kind)
+            validation_violations = _validate_content(new_kind, new_path, new_raw)
+            changes: list[dict] = []
+            _add_additive_change(
+                changes,
+                kind_policy,
+                code="CONTRACT_FILE_ADDED",
+                flag="allow_additive",
+                path=new_path,
+                rule="contract-compatibility",
+                message=f"{new_kind} contract added: {new_path}",
+                evidence=[f"{new_path}@{candidate_sha_v}"],
+            )
+            record = _file_record(
+                path=new_path,
+                change="added",
+                kind=new_kind,
+                baseline_kind=None,
+                target_kind=new_kind,
+                baseline_path=None,
+                target_path=new_path,
+                baseline_raw=None,
+                target_raw=new_raw,
+                baseline_sha=baseline_sha_v,
+                candidate_sha=candidate_sha_v,
+            )
+            receipt = _build_file_diff_receipt(
+                kind=new_kind,
+                observed_at=observed,
+                project_id=proj_id,
+                repository_id=repo_id,
+                baseline_sha=baseline_sha_v,
+                candidate_sha=candidate_sha_v,
+                changes=changes,
+                validation_violations=validation_violations,
+                policy=kind_policy,
+                file_record=record,
+            )
+        elif status_code == "R" and old_path and new_path:
+            if old_supported and new_supported and old_kind == new_kind:
+                assert old_kind and old_raw is not None and new_raw is not None
+                kind_policy = _compat_policy_for_kind(validated_policy, old_kind)
+                content_changes, validation_violations, _ = _diff_contract_content(
+                    baseline_path=old_path,
+                    target_path=new_path,
+                    kind=old_kind,
+                    baseline_raw=old_raw,
+                    target_raw=new_raw,
+                    policy=validated_policy,
+                    observed_at=observed,
+                    project_id=proj_id,
+                    repository_id=repo_id,
+                    baseline_sha=baseline_sha_v,
+                    candidate_sha=candidate_sha_v,
+                )
+                changes = list(content_changes)
+                _add_additive_change(
+                    changes,
+                    kind_policy,
+                    code="CONTRACT_FILE_RENAMED",
+                    flag="allow_additive",
+                    path=new_path,
+                    rule="contract-compatibility",
+                    message=f"{old_kind} contract renamed: {old_path} -> {new_path}",
+                    evidence=[f"{old_path}@{baseline_sha_v}", f"{new_path}@{candidate_sha_v}"],
+                )
+                record = _file_record(
+                    path=new_path,
+                    change="renamed",
+                    kind=old_kind,
+                    baseline_kind=old_kind,
+                    target_kind=new_kind,
+                    baseline_path=old_path,
+                    target_path=new_path,
+                    baseline_raw=old_raw,
+                    target_raw=new_raw,
+                    baseline_sha=baseline_sha_v,
+                    candidate_sha=candidate_sha_v,
+                )
+                receipt = _build_file_diff_receipt(
+                    kind=old_kind,
+                    observed_at=observed,
+                    project_id=proj_id,
+                    repository_id=repo_id,
+                    baseline_sha=baseline_sha_v,
+                    candidate_sha=candidate_sha_v,
+                    changes=changes,
+                    validation_violations=validation_violations,
+                    policy=kind_policy,
+                    file_record=record,
+                )
+            elif old_supported:
+                assert old_path and old_kind
+                kind_policy = _compat_policy_for_kind(validated_policy, old_kind)
+                changes = [
+                    _change(
+                        "CONTRACT_TYPE_CHANGED",
+                        "BREAKING",
+                        new_path or old_path,
+                        "contract-compatibility",
+                        f"contract type changed: {old_kind} -> {new_kind or 'non-contract'} ({old_path} -> {new_path})",
+                        [f"{old_path}@{baseline_sha_v}", f"{new_path}@{candidate_sha_v}"],
+                    )
+                ]
+                record = _file_record(
+                    path=new_path or old_path,
+                    change="type_changed",
+                    kind=old_kind,
+                    baseline_kind=old_kind,
+                    target_kind=new_kind,
+                    baseline_path=old_path,
+                    target_path=new_path or None,
+                    baseline_raw=old_raw,
+                    target_raw=new_raw,
+                    baseline_sha=baseline_sha_v,
+                    candidate_sha=candidate_sha_v,
+                )
+                receipt = _build_file_diff_receipt(
+                    kind=old_kind,
+                    observed_at=observed,
+                    project_id=proj_id,
+                    repository_id=repo_id,
+                    baseline_sha=baseline_sha_v,
+                    candidate_sha=candidate_sha_v,
+                    changes=changes,
+                    validation_violations=[],
+                    policy=kind_policy,
+                    file_record=record,
+                )
+            elif new_supported:
+                assert new_path and new_kind and new_raw is not None
+                kind_policy = _compat_policy_for_kind(validated_policy, new_kind)
+                validation_violations = _validate_content(new_kind, new_path, new_raw)
+                changes = []
+                _add_additive_change(
+                    changes,
+                    kind_policy,
+                    code="CONTRACT_FILE_ADDED",
+                    flag="allow_additive",
+                    path=new_path,
+                    rule="contract-compatibility",
+                    message=f"{new_kind} contract added via rename: {new_path}",
+                    evidence=[f"{new_path}@{candidate_sha_v}"],
+                )
+                record = _file_record(
+                    path=new_path,
+                    change="added",
+                    kind=new_kind,
+                    baseline_kind=None,
+                    target_kind=new_kind,
+                    baseline_path=None,
+                    target_path=new_path,
+                    baseline_raw=None,
+                    target_raw=new_raw,
+                    baseline_sha=baseline_sha_v,
+                    candidate_sha=candidate_sha_v,
+                )
+                receipt = _build_file_diff_receipt(
+                    kind=new_kind,
+                    observed_at=observed,
+                    project_id=proj_id,
+                    repository_id=repo_id,
+                    baseline_sha=baseline_sha_v,
+                    candidate_sha=candidate_sha_v,
+                    changes=changes,
+                    validation_violations=validation_violations,
+                    policy=kind_policy,
+                    file_record=record,
+                )
+        elif status_code == "C":
+            if new_supported:
+                assert new_path and new_kind and new_raw is not None
+                kind_policy = _compat_policy_for_kind(validated_policy, new_kind)
+                validation_violations = _validate_content(new_kind, new_path, new_raw)
+                changes = []
+                _add_additive_change(
+                    changes,
+                    kind_policy,
+                    code="CONTRACT_FILE_ADDED",
+                    flag="allow_additive",
+                    path=new_path,
+                    rule="contract-compatibility",
+                    message=f"{new_kind} contract copied/added: {new_path}",
+                    evidence=[f"{new_path}@{candidate_sha_v}"],
+                )
+                record = _file_record(
+                    path=new_path,
+                    change="added",
+                    kind=new_kind,
+                    baseline_kind=None,
+                    target_kind=new_kind,
+                    baseline_path=None,
+                    target_path=new_path,
+                    baseline_raw=None,
+                    target_raw=new_raw,
+                    baseline_sha=baseline_sha_v,
+                    candidate_sha=candidate_sha_v,
+                )
+                receipt = _build_file_diff_receipt(
+                    kind=new_kind,
+                    observed_at=observed,
+                    project_id=proj_id,
+                    repository_id=repo_id,
+                    baseline_sha=baseline_sha_v,
+                    candidate_sha=candidate_sha_v,
+                    changes=changes,
+                    validation_violations=validation_violations,
+                    policy=kind_policy,
+                    file_record=record,
+                )
+        else:
+            path = new_path or old_path
+            if old_supported and new_supported:
+                assert old_path and new_path and old_kind and new_kind and old_raw is not None and new_raw is not None
+                if old_kind == new_kind:
+                    kind_policy = _compat_policy_for_kind(validated_policy, old_kind)
+                    changes, validation_violations, _ = _diff_contract_content(
+                        baseline_path=old_path,
+                        target_path=new_path,
+                        kind=old_kind,
+                        baseline_raw=old_raw,
+                        target_raw=new_raw,
+                        policy=validated_policy,
+                        observed_at=observed,
+                        project_id=proj_id,
+                        repository_id=repo_id,
+                        baseline_sha=baseline_sha_v,
+                        candidate_sha=candidate_sha_v,
+                    )
+                    record = _file_record(
+                        path=new_path,
+                        change="modified",
+                        kind=old_kind,
+                        baseline_kind=old_kind,
+                        target_kind=new_kind,
+                        baseline_path=old_path,
+                        target_path=new_path,
+                        baseline_raw=old_raw,
+                        target_raw=new_raw,
+                        baseline_sha=baseline_sha_v,
+                        candidate_sha=candidate_sha_v,
+                    )
+                    receipt = _build_file_diff_receipt(
+                        kind=old_kind,
+                        observed_at=observed,
+                        project_id=proj_id,
+                        repository_id=repo_id,
+                        baseline_sha=baseline_sha_v,
+                        candidate_sha=candidate_sha_v,
+                        changes=changes,
+                        validation_violations=validation_violations,
+                        policy=kind_policy,
+                        file_record=record,
+                    )
+                else:
+                    kind_policy = _compat_policy_for_kind(validated_policy, old_kind)
+                    changes = [
+                        _change(
+                            "CONTRACT_TYPE_CHANGED",
+                            "BREAKING",
+                            path,
+                            "contract-compatibility",
+                            f"contract type changed: {old_kind} -> {new_kind}",
+                            [f"{old_path}@{baseline_sha_v}", f"{new_path}@{candidate_sha_v}"],
+                        )
+                    ]
+                    record = _file_record(
+                        path=path,
+                        change="type_changed",
+                        kind=old_kind,
+                        baseline_kind=old_kind,
+                        target_kind=new_kind,
+                        baseline_path=old_path,
+                        target_path=new_path,
+                        baseline_raw=old_raw,
+                        target_raw=new_raw,
+                        baseline_sha=baseline_sha_v,
+                        candidate_sha=candidate_sha_v,
+                    )
+                    receipt = _build_file_diff_receipt(
+                        kind=old_kind,
+                        observed_at=observed,
+                        project_id=proj_id,
+                        repository_id=repo_id,
+                        baseline_sha=baseline_sha_v,
+                        candidate_sha=candidate_sha_v,
+                        changes=changes,
+                        validation_violations=[],
+                        policy=kind_policy,
+                        file_record=record,
+                    )
+            elif old_supported and not new_supported:
+                assert old_path and old_kind
+                kind_policy = _compat_policy_for_kind(validated_policy, old_kind)
+                changes = [
+                    _change(
+                        "CONTRACT_TYPE_CHANGED",
+                        "BREAKING",
+                        path,
+                        "contract-compatibility",
+                        f"contract type changed: {old_kind} -> {new_kind or 'non-contract'}",
+                        [f"{old_path}@{baseline_sha_v}"],
+                    )
+                ]
+                record = _file_record(
+                    path=path,
+                    change="type_changed",
+                    kind=old_kind,
+                    baseline_kind=old_kind,
+                    target_kind=new_kind,
+                    baseline_path=old_path,
+                    target_path=new_path or None,
+                    baseline_raw=old_raw,
+                    target_raw=new_raw,
+                    baseline_sha=baseline_sha_v,
+                    candidate_sha=candidate_sha_v,
+                )
+                receipt = _build_file_diff_receipt(
+                    kind=old_kind,
+                    observed_at=observed,
+                    project_id=proj_id,
+                    repository_id=repo_id,
+                    baseline_sha=baseline_sha_v,
+                    candidate_sha=candidate_sha_v,
+                    changes=changes,
+                    validation_violations=[],
+                    policy=kind_policy,
+                    file_record=record,
+                )
+            elif new_supported:
+                assert new_path and new_kind and new_raw is not None
+                kind_policy = _compat_policy_for_kind(validated_policy, new_kind)
+                validation_violations = _validate_content(new_kind, new_path, new_raw)
+                changes = []
+                _add_additive_change(
+                    changes,
+                    kind_policy,
+                    code="CONTRACT_FILE_ADDED",
+                    flag="allow_additive",
+                    path=new_path,
+                    rule="contract-compatibility",
+                    message=f"{new_kind} contract added: {new_path}",
+                    evidence=[f"{new_path}@{candidate_sha_v}"],
+                )
+                record = _file_record(
+                    path=new_path,
+                    change="added",
+                    kind=new_kind,
+                    baseline_kind=None,
+                    target_kind=new_kind,
+                    baseline_path=None,
+                    target_path=new_path,
+                    baseline_raw=None,
+                    target_raw=new_raw,
+                    baseline_sha=baseline_sha_v,
+                    candidate_sha=candidate_sha_v,
+                )
+                receipt = _build_file_diff_receipt(
+                    kind=new_kind,
+                    observed_at=observed,
+                    project_id=proj_id,
+                    repository_id=repo_id,
+                    baseline_sha=baseline_sha_v,
+                    candidate_sha=candidate_sha_v,
+                    changes=changes,
+                    validation_violations=validation_violations,
+                    policy=kind_policy,
+                    file_record=record,
+                )
+        if receipt is not None:
+            per_file_receipts.append(receipt)
+
+    ignored_sorted = [
+        {"path": path, "change": change, "reason": reason}
+        for path, change, reason in sorted(
+            {
+                (item.get("path", ""), item.get("change", ""), item.get("reason", ""))
+                for item in ignored_files
+            }
+        )
+    ]
+    kinds = sorted({receipt["diff"]["kind"] for receipt in per_file_receipts})
+    if per_file_receipts and len(kinds) == 1:
+        kind = kinds[0]
+        all_changes: list[dict] = []
+        all_violations: list[dict] = []
+        all_files: list[dict] = []
+        for receipt in per_file_receipts:
+            all_changes.extend(receipt["diff"]["changes"])
+            all_violations.extend(receipt["violations"])
+            all_files.extend(receipt["diff"].get("files", []))
+        all_changes_sorted = sorted(all_changes, key=_change_sort_key)
+        all_files_sorted = sorted(all_files, key=lambda item: str(item.get("path", "")))
+        policy_for_kind = dict(per_file_receipts[0]["diff"]["policy"])
+        breaking = any(change.get("classification") == "BREAKING" for change in all_changes_sorted)
+        diff_payload = {
+            "kind": kind,
+            "baseline_sha": baseline_sha_v,
+            "target_sha": candidate_sha_v,
+            "breaking": breaking,
+            "changes": all_changes_sorted,
+            "policy": policy_for_kind,
+            "files": all_files_sorted,
+            "compatibility_kinds": kinds,
+            "skipped_files": ignored_sorted,
+        }
+        return _finalize_receipt(
+            operation="diff",
+            observed_at=observed,
+            project_id=proj_id,
+            repository_id=repo_id,
+            source_sha=candidate_sha_v,
+            baseline_sha=baseline_sha_v,
+            violations=all_violations,
+            exceptions_report=_empty_exceptions_report(),
+            checks=[],
+            diff=diff_payload,
+            policy=policy_for_kind,
+            extra_summary=_diff_summary_extra(all_changes_sorted, len(all_files_sorted), len(ignored_sorted)),
+        )
+
+    files = sorted(
+        [receipt["diff"]["files"][0] for receipt in per_file_receipts],
+        key=lambda item: str(item.get("path", "")),
+    )
+    all_refs = sorted({ref for record in files for ref in record.get("evidence_refs", [])})
+    if not all_refs:
+        all_refs = [f"git-diff:{baseline_sha_v}..{candidate_sha_v}"]
+    checks: list[dict[str, str]] = []
+    if per_file_receipts:
+        for receipt in per_file_receipts:
+            record = receipt["diff"]["files"][0]
+            status = "PASS" if receipt["status"] == "PASS" else "FAIL"
+            checks.append(
+                {
+                    "id": f"contract-diff:{record['path']}",
+                    "status": status,
+                    "detail": (
+                        f"change={record.get('change')}; kind={record.get('kind')}; "
+                        f"breaking={str(receipt['diff']['breaking']).lower()}; "
+                        f"changes={len(receipt['diff']['changes'])}; violations={len(receipt['violations'])}"
+                    ),
+                }
+            )
+        status = "PASS" if all(receipt["status"] == "PASS" for receipt in per_file_receipts) else "FAIL"
+    else:
+        status = "PASS"
+        checks.append(
+            {
+                "id": "contract-diff",
+                "status": "PASS",
+                "detail": (
+                    "no changed compatible contract files (openapi/asyncapi/event_schema/json_schema) "
+                    "between baseline and candidate"
+                ),
+            }
+        )
+    return {
+        "schema": CI_EVIDENCE_SCHEMA,
+        "gate_id": "contract-compatibility",
+        "status": status,
+        "source_sha": candidate_sha_v,
+        "baseline_sha": baseline_sha_v,
+        "observed_at_utc": observed,
+        "environment": environment,
+        "evidence_refs": all_refs,
+        "checks": checks,
+        "details": {
+            "derived_from": "tools.canon_registry.diff",
+            "files": files,
+            "compatibility_kinds": kinds,
+            "policy": validated_policy,
+            "skipped_files": ignored_sorted,
+            "no_changed_contracts": not per_file_receipts,
+            "canon_diff_receipts": per_file_receipts,
+        },
+    }
 
 
 # ---------------------------------------------------------------------------
@@ -6208,6 +7142,20 @@ def _build_parser() -> argparse.ArgumentParser:
     diff.add_argument("--project-id", default="UNKNOWN")
     diff.add_argument("--repository-id", default="UNKNOWN")
     diff.add_argument("--observed-at", help="Fixed UTC timestamp for deterministic output.")
+
+    diff_repo = subparsers.add_parser(
+        "diff-repo",
+        help="Diff compatibility-applicable contracts changed between two explicit Git commits.",
+    )
+    diff_repo.add_argument("--repo", type=Path, default=Path("."), help="Git repository/worktree path.")
+    diff_repo.add_argument("--baseline-sha", required=True, help="Explicit baseline 40-hex commit SHA.")
+    diff_repo.add_argument("--candidate-sha", required=True, help="Explicit candidate 40-hex commit SHA.")
+    diff_repo.add_argument("--policy", type=Path, help="Compatibility policy flags JSON.")
+    diff_repo.add_argument("--project-id", default="UNKNOWN")
+    diff_repo.add_argument("--repository-id", default="UNKNOWN")
+    diff_repo.add_argument("--environment", default="ci")
+    diff_repo.add_argument("--observed-at", help="Fixed UTC timestamp for deterministic output.")
+    diff_repo.add_argument("--output", type=Path, help="Write the receipt/evidence JSON to this path.")
     return parser
 
 
@@ -6326,6 +7274,30 @@ def main(argv: Sequence[str] | None = None) -> int:
                 )
             print(json.dumps(receipt, indent=2, sort_keys=True, ensure_ascii=False))
             return receipt_exit_code(receipt)
+        if args.command == "diff-repo":
+            policy = load_json_file(args.policy, label="policy file") if args.policy else None
+            artifact = diff_repository(
+                args.repo,
+                baseline_sha=args.baseline_sha,
+                candidate_sha=args.candidate_sha,
+                project_id=args.project_id,
+                repository_id=args.repository_id,
+                observed_at=args.observed_at,
+                policy=policy,
+                environment=args.environment,
+            )
+            rendered = json.dumps(artifact, indent=2, sort_keys=True, ensure_ascii=False) + "\n"
+            if args.output is not None:
+                try:
+                    args.output.parent.mkdir(parents=True, exist_ok=True)
+                    args.output.write_text(rendered, encoding="utf-8")
+                except OSError as exc:
+                    raise UsageError(f"cannot write output {args.output}: {exc}") from exc
+            else:
+                print(rendered, end="")
+            if artifact.get("schema") == RECEIPT_SCHEMA:
+                return receipt_exit_code(artifact)
+            return 0 if artifact.get("status") == "PASS" else 1
     except UsageError as exc:
         print(f"error: {exc}", file=sys.stderr)
         return 2

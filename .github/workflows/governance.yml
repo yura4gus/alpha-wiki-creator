@@ -153,6 +153,26 @@ jobs:
             --source-sha "$CANDIDATE_SHA" \
             --baseline-sha "$DB_BASELINE" \
             --output "$EVIDENCE_DIR/data-boundaries.json" > /dev/null
+          if [ -n "${BASELINE_SHA:-}" ] && git cat-file -e "${BASELINE_SHA}^{commit}" 2>/dev/null; then
+            CONTRACT_DIFF_TMP="$EVIDENCE_DIR/.contract-compatibility.json.tmp"
+            rm -f "$CONTRACT_DIFF_TMP"
+            uv run python -m tools.canon_registry diff-repo \
+              --repo . \
+              --baseline-sha "$BASELINE_SHA" \
+              --candidate-sha "$CANDIDATE_SHA" \
+              --project-id alpha-wiki-creator \
+              --repository-id alpha-wiki-creator \
+              --observed-at "$OBSERVED_AT" \
+              --environment ci \
+              --output "$CONTRACT_DIFF_TMP"
+            CONTRACT_DIFF_RC=$?
+            printf '%s\n' "$CONTRACT_DIFF_RC" > "$EVIDENCE_DIR/contract-compatibility.exit"
+            if [ -s "$CONTRACT_DIFF_TMP" ]; then
+              mv "$CONTRACT_DIFF_TMP" "$EVIDENCE_DIR/contract-compatibility.json"
+            else
+              rm -f "$CONTRACT_DIFF_TMP"
+            fi
+          fi
           set -e
           OBSERVED_AT="$(date -u +%Y-%m-%dT%H:%M:%SZ)"
           printf '%s\n' "$OBSERVED_AT" > "$EVIDENCE_DIR/observed-at.txt"

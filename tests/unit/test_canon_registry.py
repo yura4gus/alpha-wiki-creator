@@ -739,6 +739,332 @@ class EventSchemaDiffTests(unittest.TestCase):
         _assert_valid_receipt(self, receipt)
 
 
+class RepositoryDiffTests(unittest.TestCase):
+    def _commit_all(self, repo: Path, message: str) -> str:
+        _git(repo, "add", "-A")
+        _git(repo, "commit", "-q", "-m", message)
+        return _git(repo, "rev-parse", "HEAD")
+
+    def _run_cli(self, repo: Path, args: list[str]) -> subprocess.CompletedProcess:
+        return subprocess.run(
+            [sys.executable, str(ROOT / "tools" / "canon_registry.py"), "diff-repo", "--repo", str(repo), *args],
+            cwd=str(repo),
+            capture_output=True,
+            text=True,
+        )
+
+    def test_added_contracts_are_additive_pass_with_explicit_commit_shas(self) -> None:
+        with tempfile.TemporaryDirectory() as tmp:
+            repo = Path(tmp) / "repo"
+            baseline = _make_repo(repo, {"README.md": "# base\n"})
+            _write_json(
+                repo / "contracts/item.schema.json",
+                {
+                    "$schema": "https://json-schema.org/draft/2020-12/schema",
+                    "type": "object",
+                    "properties": {"id": {"type": "string"}},
+                    "required": ["id"],
+                },
+            )
+            _write_json(
+                repo / "contracts/other.schema.json",
+                {
+                    "$schema": "https://json-schema.org/draft/2020-12/schema",
+                    "type": "object",
+                    "properties": {"name": {"type": "string"}},
+                },
+            )
+            candidate = self._commit_all(repo, "add contracts")
+
+            artifact = cr.diff_repository(
+                repo,
+                baseline_sha=baseline,
+                candidate_sha=candidate,
+                project_id="demo",
+                repository_id="demo-repo",
+                observed_at=FIXED_NOW,
+            )
+            _assert_valid_receipt(self, artifact)
+            self.assertEqual(artifact["schema"], cr.RECEIPT_SCHEMA)
+            self.assertEqual(artifact["operation"], "diff")
+            self.assertEqual(artifact["status"], "PASS")
+            self.assertTrue(artifact["ok"])
+            self.assertEqual(artifact["source_sha"], candidate)
+            self.assertEqual(artifact["baseline_sha"], baseline)
+            self.assertEqual(artifact["observed_at"], FIXED_NOW)
+            self.assertFalse(artifact["diff"]["breaking"])
+            self.assertEqual(artifact["diff"]["kind"], "json_schema")
+            self.assertEqual(artifact["diff"]["target_sha"], candidate)
+            self.assertEqual(artifact["diff"]["baseline_sha"], baseline)
+            self.assertEqual({c["code"] for c in artifact["diff"]["changes"]}, {"CONTRACT_FILE_ADDED"})
+            self.assertTrue(all(c["classification"] == "ADDITIVE" for c in artifact["diff"]["changes"]))
+            self.assertEqual(len(artifact["diff"]["files"]), 2)
+            for record in artifact["diff"]["files"]:
+                self.assertEqual(record["status"], "PASS")
+                self.assertTrue(record["evidence_refs"])
+                self.assertIn(f"{record['path']}@{candidate}", record["evidence_refs"])
+
+            output = Path(tmp) / "contract-compatibility.json"
+            proc = self._run_cli(
+                repo,
+                [
+                    "--baseline-sha",
+                    baseline,
+                    "--candidate-sha",
+                    candidate,
+                    "--project-id",
+                    "demo",
+                    "--repository-id",
+                    "demo-repo",
+                    "--observed-at",
+                    FIXED_NOW,
+                    "--output",
+                    str(output),
+                ],
+            )
+            self.assertEqual(proc.returncode, 0, proc.stderr)
+            cli_artifact = _load_json(output)
+            _assert_valid_receipt(self, cli_artifact)
+            self.assertEqual(cli_artifact, artifact)
+
+    def test_changed_schema_breaking_change_fails_and_binds_shas(self) -> None:
+        with tempfile.TemporaryDirectory() as tmp:
+            repo = Path(tmp) / "repo"
+            base_doc = {
+                "$schema": "https://json-schema.org/draft/2020-12/schema",
+                "type": "object",
+                "properties": {
+                    "id": {"type": "string"},
+                    "amount": {"type": "integer"},
+                },
+                "required": ["id", "amount"],
+            }
+            baseline = _make_repo(repo, {"contracts/event.schema.json": json.dumps(base_doc, indent=2) + "\n"})
+            broken_doc = copy.deepcopy(base_doc)
+            broken_doc["properties"]["amount"]["type"] = "string"
+            _write_json(repo / "contracts/event.schema.json", broken_doc)
+            candidate = self._commit_all(repo, "break event schema")
+
+            proc = self._run_cli(
+                repo,
+                [
+                    "--baseline-sha",
+                    baseline,
+                    "--candidate-sha",
+                    candidate,
+                    "--project-id",
+                    "demo",
+                    "--repository-id",
+                    "demo-repo",
+                    "--observed-at",
+                    FIXED_NOW,
+                ],
+            )
+            self.assertEqual(proc.returncode, 1, proc.stderr)
+            artifact = json.loads(proc.stdout)
+            _assert_valid_receipt(self, artifact)
+            self.assertEqual(artifact["schema"], cr.RECEIPT_SCHEMA)
+            self.assertEqual(artifact["operation"], "diff")
+            self.assertEqual(artifact["status"], "FAIL")
+            self.assertFalse(artifact["ok"])
+            self.assertEqual(artifact["source_sha"], candidate)
+            self.assertEqual(artifact["baseline_sha"], baseline)
+            self.assertTrue(artifact["diff"]["breaking"])
+            self.assertIn("EVENT_SCHEMA_TYPE_CHANGED", {c["code"] for c in artifact["diff"]["changes"]})
+            self.assertTrue(any(v["severity"] == "ERROR" for v in artifact["violations"]))
+
+    def test_deleted_contract_file_fails_closed(self) -> None:
+        with tempfile.TemporaryDirectory() as tmp:
+            repo = Path(tmp) / "repo"
+            baseline = _make_repo(
+                repo,
+                {
+                    "contracts/event.schema.json": json.dumps(
+                        {"type": "object", "properties": {"id": {"type": "string"}}, "required": ["id"]},
+                        indent=2,
+                    )
+                    + "\n"
+                },
+            )
+            (repo / "contracts/event.schema.json").unlink()
+            candidate = self._commit_all(repo, "delete contract")
+
+            artifact = cr.diff_repository(
+                repo,
+                baseline_sha=baseline,
+                candidate_sha=candidate,
+                project_id="demo",
+                repository_id="demo-repo",
+                observed_at=FIXED_NOW,
+            )
+            _assert_valid_receipt(self, artifact)
+            self.assertEqual(artifact["status"], "FAIL")
+            self.assertTrue(artifact["diff"]["breaking"])
+            self.assertIn("CONTRACT_FILE_REMOVED", {c["code"] for c in artifact["diff"]["changes"]})
+            record = artifact["diff"]["files"][0]
+            self.assertEqual(record["change"], "deleted")
+            self.assertIn(f"contracts/event.schema.json@{baseline}", record["evidence_refs"])
+
+    def test_renamed_contract_is_detected_and_respects_policy(self) -> None:
+        with tempfile.TemporaryDirectory() as tmp:
+            repo = Path(tmp) / "repo"
+            baseline = _make_repo(
+                repo,
+                {
+                    "contracts/old.schema.json": json.dumps(
+                        {"type": "object", "properties": {"id": {"type": "string"}}, "required": ["id"]},
+                        indent=2,
+                    )
+                    + "\n"
+                },
+            )
+            _git(repo, "mv", "contracts/old.schema.json", "contracts/new.schema.json")
+            candidate = self._commit_all(repo, "rename contract")
+
+            artifact = cr.diff_repository(
+                repo,
+                baseline_sha=baseline,
+                candidate_sha=candidate,
+                project_id="demo",
+                repository_id="demo-repo",
+                observed_at=FIXED_NOW,
+            )
+            _assert_valid_receipt(self, artifact)
+            self.assertEqual(artifact["status"], "PASS")
+            self.assertFalse(artifact["diff"]["breaking"])
+            rename_changes = [c for c in artifact["diff"]["changes"] if c["code"] == "CONTRACT_FILE_RENAMED"]
+            self.assertEqual(len(rename_changes), 1)
+            self.assertEqual(rename_changes[0]["classification"], "ADDITIVE")
+            record = artifact["diff"]["files"][0]
+            self.assertEqual(record["change"], "renamed")
+            self.assertEqual(record["baseline_path"], "contracts/old.schema.json")
+            self.assertEqual(record["target_path"], "contracts/new.schema.json")
+            self.assertIn(f"contracts/old.schema.json@{baseline}", record["evidence_refs"])
+            self.assertIn(f"contracts/new.schema.json@{candidate}", record["evidence_refs"])
+
+            denied = cr.diff_repository(
+                repo,
+                baseline_sha=baseline,
+                candidate_sha=candidate,
+                project_id="demo",
+                repository_id="demo-repo",
+                observed_at=FIXED_NOW,
+                policy={"allow_additive": False},
+            )
+            self.assertEqual(denied["status"], "FAIL")
+            self.assertTrue(denied["diff"]["breaking"])
+            self.assertEqual(denied["diff"]["changes"][0]["code"], "CONTRACT_FILE_RENAMED")
+
+    def test_asyncapi_changed_channel_removal_fails_through_existing_diff(self) -> None:
+        with tempfile.TemporaryDirectory() as tmp:
+            repo = Path(tmp) / "repo"
+            base_doc = {
+                "asyncapi": "2.6.0",
+                "info": {"title": "Events", "version": "1.0.0"},
+                "channels": {
+                    "orders": {"messages": {"created": {"payload": {"type": "object"}}}},
+                    "audit": {"messages": {"logged": {"payload": {"type": "object"}}}},
+                },
+            }
+            baseline = _make_repo(repo, {"contracts/events.yaml": json.dumps(base_doc, indent=2) + "\n"})
+            target_doc = copy.deepcopy(base_doc)
+            del target_doc["channels"]["audit"]
+            _write(repo / "contracts/events.yaml", json.dumps(target_doc, indent=2) + "\n")
+            candidate = self._commit_all(repo, "remove asyncapi channel")
+
+            artifact = cr.diff_repository(
+                repo,
+                baseline_sha=baseline,
+                candidate_sha=candidate,
+                project_id="demo",
+                repository_id="demo-repo",
+                observed_at=FIXED_NOW,
+            )
+            _assert_valid_receipt(self, artifact)
+            self.assertEqual(artifact["diff"]["kind"], "asyncapi")
+            self.assertEqual(artifact["status"], "FAIL")
+            self.assertTrue(artifact["diff"]["breaking"])
+            self.assertIn("EVENT_CHANNEL_REMOVED", {v["code"] for v in artifact["violations"]})
+
+    def test_no_changed_contracts_and_mixed_kinds_use_honest_ci_evidence(self) -> None:
+        with tempfile.TemporaryDirectory() as tmp:
+            repo = Path(tmp) / "repo"
+            baseline = _make_repo(repo, {"README.md": "# base\n"})
+            _write(repo / "README.md", "# candidate\n")
+            candidate = self._commit_all(repo, "docs only")
+            unchanged = cr.diff_repository(
+                repo,
+                baseline_sha=baseline,
+                candidate_sha=candidate,
+                project_id="demo",
+                repository_id="demo-repo",
+                observed_at=FIXED_NOW,
+            )
+            self.assertEqual(unchanged["schema"], cr.CI_EVIDENCE_SCHEMA)
+            self.assertEqual(unchanged["gate_id"], "contract-compatibility")
+            self.assertEqual(unchanged["status"], "PASS")
+            self.assertEqual(unchanged["source_sha"], candidate)
+            self.assertEqual(unchanged["baseline_sha"], baseline)
+            self.assertEqual(unchanged["observed_at_utc"], FIXED_NOW)
+            self.assertTrue(unchanged["evidence_refs"])
+            self.assertTrue(unchanged["details"]["no_changed_contracts"])
+            self.assertTrue(all(check["status"] == "PASS" for check in unchanged["checks"]))
+
+            _write_json(repo / "contracts/openapi.json", _sample_openapi())
+            _write_json(
+                repo / "contracts/item.schema.json",
+                {"type": "object", "properties": {"id": {"type": "string"}}, "required": ["id"]},
+            )
+            mixed_candidate = self._commit_all(repo, "add mixed contracts")
+            mixed = cr.diff_repository(
+                repo,
+                baseline_sha=candidate,
+                candidate_sha=mixed_candidate,
+                project_id="demo",
+                repository_id="demo-repo",
+                observed_at=FIXED_NOW,
+            )
+            self.assertEqual(mixed["schema"], cr.CI_EVIDENCE_SCHEMA)
+            self.assertEqual(mixed["status"], "PASS")
+            self.assertEqual(mixed["details"]["compatibility_kinds"], ["json_schema", "openapi"])
+            self.assertEqual(len(mixed["details"]["canon_diff_receipts"]), 2)
+            self.assertEqual(len(mixed["checks"]), 2)
+            self.assertTrue(all(check["status"] == "PASS" for check in mixed["checks"]))
+            self.assertTrue(mixed["evidence_refs"])
+
+    def test_invalid_shas_and_missing_commits_are_rejected(self) -> None:
+        with tempfile.TemporaryDirectory() as tmp:
+            repo = Path(tmp) / "repo"
+            baseline = _make_repo(repo, {"README.md": "# base\n"})
+            with self.assertRaises(cr.UsageError):
+                cr.diff_repository(
+                    repo,
+                    baseline_sha="not-a-sha",
+                    candidate_sha=baseline,
+                    observed_at=FIXED_NOW,
+                )
+            with self.assertRaises(cr.UsageError):
+                cr.diff_repository(
+                    repo,
+                    baseline_sha="f" * 40,
+                    candidate_sha=baseline,
+                    observed_at=FIXED_NOW,
+                )
+            proc = self._run_cli(
+                repo,
+                [
+                    "--baseline-sha",
+                    "f" * 40,
+                    "--candidate-sha",
+                    baseline,
+                    "--observed-at",
+                    FIXED_NOW,
+                ],
+            )
+            self.assertEqual(proc.returncode, 2)
+            self.assertIn("error:", proc.stderr)
+
+
 class ReferenceAndClientVerificationTests(unittest.TestCase):
     def _registry(self, repo: Path, observed_at: str = FIXED_NOW) -> dict:
         registry = cr.discover_repository(

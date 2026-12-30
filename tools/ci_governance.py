@@ -846,6 +846,19 @@ def _extract_evidence_refs(data: Mapping[str, Any]) -> list[str]:
             safe = _safe_ref(item)
             if safe:
                 refs.append(safe)
+    diff = data.get("diff")
+    if isinstance(diff, Mapping):
+        diff_files = diff.get("files")
+        if isinstance(diff_files, list):
+            for item in diff_files:
+                if not isinstance(item, Mapping):
+                    continue
+                item_refs = item.get("evidence_refs")
+                if isinstance(item_refs, list):
+                    for ref in item_refs:
+                        safe = _safe_ref(ref)
+                        if safe:
+                            refs.append(safe)
     return sorted(set(refs))
 
 
