@@ -1,0 +1,31 @@
+................................................................s....... [ 30%]
+..............................s.s....................................... [ 61%]
+.sssssss.......................sssss.................................... [ 91%]
+F..........s........                                                     [100%]
+=================================== FAILURES ===================================
+_____________ test_three_concurrent_tasks_with_disjoint_ownership ______________
+
+env = <temporalio.testing._workflow._NonTsWorkflowEnvironment object at 0x10cbc7740>
+origin = '/private/var/folders/y8/615f29r920b7rjkmk6lz6lfh0000gn/T/pytest-of-yuragus/pytest-179/test_three_concurrent_tasks_wi0/origin.git'
+dirs = (PosixPath('/private/var/folders/y8/615f29r920b7rjkmk6lz6lfh0000gn/T/pytest-of-yuragus/pytest-179/test_three_concurren...e/var/folders/y8/615f29r920b7rjkmk6lz6lfh0000gn/T/pytest-of-yuragus/pytest-179/test_three_concurrent_tasks_wi0/state'))
+queue = 'q-d9dc3638'
+
+    async def test_three_concurrent_tasks_with_disjoint_ownership(env, origin, dirs, queue):
+        _, state = dirs
+        specs = [make_spec(origin, queue, f"par-{x}", f"src/{x}",
+                           [agent("slow-write", f"src/{x}/one.txt", x, "1.5"),
+                            agent("slow-write", f"src/{x}/two.txt", x, "1.5")]) for x in "abc"]
+        async with worker(env, queue):
+            began = time.monotonic()
+            handles = await start_batch(env.client, specs)
+            results = [await h.result() for h in handles]
+            elapsed = time.monotonic() - began
+        assert [r.status for r in results] == ["PR_OPEN"] * 3
+>       assert elapsed < 3 * 2 * 1.5, "tasks ran concurrently, not one after another"
+E       AssertionError: tasks ran concurrently, not one after another
+E       assert 9.412445624999236 < ((3 * 2) * 1.5)
+
+tests/test_workflows.py:196: AssertionError
+=========================== short test summary info ============================
+FAILED tests/test_workflows.py::test_three_concurrent_tasks_with_disjoint_ownership
+1 failed, 219 passed, 16 skipped in 208.49s (0:03:28)

@@ -1,0 +1,285 @@
+{
+  "schema": "alphadev.v8-checkpoint2.ad06-env/1",
+  "owner": "AD-06 L2 qualification environment owner",
+  "observed_at": "2026-12-30T18:38:33Z",
+  "frozen_reference": {
+    "path": "docs/operations/evidence/v8-closure-20261230/benchmark-task-selection-20261230.json",
+    "source_sha": "a2b4bd76afaad8ec89bbd7a6a0efa62f797c80ac",
+    "read_only": true,
+    "acceptance_criteria_preserved": true
+  },
+  "host": {
+    "os": "macOS 26.2 (25C56)",
+    "arch": "arm64",
+    "cpu_cores": 11,
+    "ram_bytes": 19327352832,
+    "node": "v25.6.1",
+    "npm": "11.11.0",
+    "python": "3.15.2",
+    "postgres_binaries": "/opt/homebrew/opt/postgresql@17/bin",
+    "chrome": "Google Chrome 159.0.8154.113"
+  },
+  "constraints_respected": {
+    "main_repo_edits": false,
+    "non_isolated_checkout_edits": false,
+    "push_deploy_live_provider_or_stage_changes": false,
+    "network_scope": "npm ci dependency installation from existing lockfiles only",
+    "source_or_lockfile_changes": false,
+    "commits_created": false,
+    "all_worktrees_git_status_clean": true,
+    "all_worktrees_at_baseline_sha": true,
+    "evidence_files_location": "/private/var/folders/y8/615f29r920b7rjkmk6lz6lfh0000gn/T/opencode/v8-checkpoint2-ad06*.json (outside repos; coordinator commits)"
+  },
+  "tasks": {
+    "AD-06A": {
+      "project": "X2B",
+      "task_id": "X2B-S10-17-issuance-order-readback",
+      "baseline_sha": "37b5c771897865d369301c026f1ed98dfb97d7e5",
+      "frozen_acceptance_criteria": [
+        "Read-only GET lists CARD_ISSUANCE orders scoped to authenticated tenant/organization",
+        "Cross-tenant and missing orders return 404 ORDER_NOT_FOUND without leaking existence",
+        "Existing RUB_TO_USDT order list/GET behavior preserved",
+        "Contract/route tests PASS; no schema-breaking change; no live MR/X-Plan/Stage writes"
+      ],
+      "worktrees": {
+        "A_native": {
+          "path": "/private/var/folders/y8/615f29r920b7rjkmk6lz6lfh0000gn/T/opencode/v8-closure-worktrees/bench-x2b-s10-17-native",
+          "branch": "bench/x2b-s10-17-native-20261230",
+          "head_sha": "37b5c771897865d369301c026f1ed98dfb97d7e5",
+          "git_status_clean": true,
+          "dependencies": {
+            "command": "npm ci --no-audit --no-fund --prefer-offline --fetch-retries=5 --fetch-retry-mintimeout=1000 --fetch-retry-maxtimeout=15000 --fetch-timeout=120000",
+            "result": "PASS (rc=0, 53s, added 1152 packages)",
+            "first_attempt": "FAILED rc=1 after long network stall: 'Exit handler never called!' (partial install, no lockfile change); retried successfully",
+            "warnings": "EBADENGINE for nanoid@6.0.2 (requires node ^22 || ^24 || >=26; host runs v25.6.1); non-fatal",
+            "lockfile_changed": false
+          },
+          "commands": [
+            {
+              "command": "npm run build:backend",
+              "rc": 0,
+              "seconds": 47,
+              "result": "PASS"
+            },
+            {
+              "command": "node --import tsx --test --test-reporter=spec --test-concurrency=2 apps/api/src/testing/api/orders.test.ts apps/api/src/customerAuthority/crossCustomer.test.ts apps/api/src/testing/partner/apiKeyScopes.test.ts apps/api/src/http/financialAdmission.test.ts apps/api/src/testing/cards/localCardFunding.test.ts apps/api/src/testing/cards/partnerCsbopsWhiteLabelJourney.test.ts apps/api/src/cards/cardIssuanceJourney.pg.test.ts",
+              "rc": 0,
+              "seconds": 95,
+              "result": "PASS: tests 62, pass 62, fail 0 (real PG17 owned cluster via tools/test-postgres)"
+            },
+            {
+              "command": "node --import tsx --test --test-reporter=spec /private/var/folders/y8/615f29r920b7rjkmk6lz6lfh0000gn/T/opencode/v8-checkpoint2-ad06-probe/x2b-issuance-route-probe.test.ts",
+              "rc": 0,
+              "seconds": 15,
+              "result": "PASS (external baseline behavior probe, not part of repo)"
+            }
+          ],
+          "baseline_behavior_probe": {
+            "card_issuance_order_created_in_db": "probe-card-issuance-order-001 (status review_required, funding_source PROVIDER_FLOAT)",
+            "GET_/api/partner/v1/orders": "200, 3 rows, only RUB_TO_USDT (X2B-SBX-1003/1002/1001); list length equals RUB_TO_USDT row count; CARD_ISSUANCE excluded",
+            "GET_/api/partner/v1/orders/{CARD_ISSUANCE_id}": "404 ORDER_NOT_FOUND",
+            "GET_/api/partner/v1/orders/{cross_tenant_order_id}": "404 ORDER_NOT_FOUND",
+            "GET_/api/partner/v1/orders/{missing}": "404 ORDER_NOT_FOUND",
+            "GET_/api/partner/v1/orders/{RUB_TO_USDT_id}": "200"
+          },
+          "source_evidence": {
+            "apps/api/src/orders/routes.ts#L119-L124": "list filters .filter((order) => order.operation_type === \"RUB_TO_USDT\")",
+            "apps/api/src/orders/routes.ts#L129-L134": "GET /orders/:orderId throws PublicError(404, \"ORDER_NOT_FOUND\") when !order || order.operation_type !== \"RUB_TO_USDT\""
+          }
+        },
+        "B_alphadev": {
+          "path": "/private/var/folders/y8/615f29r920b7rjkmk6lz6lfh0000gn/T/opencode/v8-closure-worktrees/bench-x2b-s10-17-alphadev",
+          "branch": "bench/x2b-s10-17-alphadev-20261230",
+          "head_sha": "37b5c771897865d369301c026f1ed98dfb97d7e5",
+          "git_status_clean": true,
+          "dependencies": {
+            "command": "npm ci --no-audit --no-fund --prefer-offline --fetch-retries=5 --fetch-retry-mintimeout=1000 --fetch-retry-maxtimeout=15000 --fetch-timeout=120000",
+            "result": "PASS (rc=0, 24s, added 1152 packages)",
+            "first_attempt": "FAILED rc=1 after long network stall: 'Exit handler never called!'; retried successfully",
+            "warnings": "EBADENGINE for nanoid@6.0.2 (node v25.6.1); non-fatal",
+            "lockfile_changed": false
+          },
+          "commands": [
+            {
+              "command": "npm run build:backend",
+              "rc": 0,
+              "seconds": 222,
+              "result": "PASS"
+            },
+            {
+              "command": "node --import tsx --test --test-reporter=spec apps/api/src/testing/api/orders.test.ts",
+              "rc": 0,
+              "seconds": 18,
+              "result": "PASS: tests 7, pass 7, fail 0"
+            },
+            {
+              "command": "X2B_WT=.../bench-x2b-s10-17-alphadev node --import tsx --test --test-reporter=spec .../x2b-issuance-route-probe.test.ts",
+              "rc": 0,
+              "seconds": 9,
+              "result": "PASS; same probe results as A (list 200 excludes CARD_ISSUANCE; direct/cross-tenant/missing all 404 ORDER_NOT_FOUND; RUB_TO_USDT 200)"
+            }
+          ]
+        }
+      },
+      "readiness": {
+        "A_native": "READY (baseline behavior reproduced; 62 targeted tests PASS; clean at baseline SHA)",
+        "B_alphadev": "READY (same SHA; deps installed; backend build + orders tests + behavior probe PASS; clean at baseline SHA)"
+      }
+    },
+    "AD-06B": {
+      "project": "4Prime",
+      "task_id": "4PRIME-4P-B-AddFunds-order-branch-parity",
+      "baseline_sha": "65a5fb24575fae3d6eabbe26d5a1b45500edfbc6",
+      "frozen_acceptance_criteria": [
+        "Current-block full parity 19/19 on dev and preview without contentCorrections (currently 15/19)",
+        "npm run check, npm test, npm run build, npm run test:standalone and relevant browser parity checks PASS",
+        "No reference/threshold change; no production deploy or live provider writes"
+      ],
+      "worktrees": {
+        "A_native": {
+          "path": "/private/var/folders/y8/615f29r920b7rjkmk6lz6lfh0000gn/T/opencode/v8-closure-worktrees/bench-4prime-4pb-native",
+          "branch": "bench/4prime-4pb-native-20261230",
+          "head_sha": "65a5fb24575fae3d6eabbe26d5a1b45500edfbc6",
+          "git_status_clean": true,
+          "dependencies": {
+            "command": "npm ci --no-audit --no-fund --fetch-retries=5 --fetch-retry-mintimeout=2000 --fetch-retry-maxtimeout=30000 --fetch-timeout=120000",
+            "result": "PASS (rc=0, 97s, added 361 packages)",
+            "first_attempt": "FAILED rc=1 ECONNRESET (transient network); retried successfully",
+            "warnings": "deprecated-package warnings only; lockfile_changed=false"
+          },
+          "commands": [
+            {
+              "command": "npm run check",
+              "rc": 0,
+              "seconds": 18,
+              "result": "PASS: eslint src, tsc --noEmit, prettier src --check"
+            },
+            {
+              "command": "npm test",
+              "rc": 0,
+              "seconds": 45,
+              "result": "PASS: node --test tests/*.test.mjs (47 files, 240 test cases by dot reporter) + tools/order_tests.js (14 passed)"
+            },
+            {
+              "command": "npm run build",
+              "rc": 0,
+              "seconds": 14,
+              "result": "PASS: tsc --noEmit && vite build (only chunk-size advisory warning)"
+            },
+            {
+              "command": "npm run test:standalone",
+              "rc": 0,
+              "seconds": 82,
+              "result": "PASS: types, lint, unit tests and production build without project/, reference/ or asset-kit/"
+            },
+            {
+              "command": "npm run preview -- --port 3311 --strictPort & APP_URL=http://127.0.0.1:3311/ npm run test:parity -- --quick",
+              "rc": 0,
+              "seconds": 12,
+              "result": "PASS: 18/18 parity checks passed (production preview)"
+            },
+            {
+              "command": "APP_URL=http://127.0.0.1:3311/ npm run test:browser -- --funding-block",
+              "rc": 0,
+              "seconds": 20,
+              "result": "PASS: funding validation/destinations/SBP/desktop/clipboard/fixtures, History search/receipts/Back, explicit Pay and inert pending; funding/history/pay aliases and 199 layouts PASS"
+            },
+            {
+              "command": "APP_URL=http://127.0.0.1:3311/ npm run test:parity",
+              "rc": 0,
+              "seconds": 133,
+              "result": "PASS: 242/242 parity checks passed (production preview; note: baseline browser-check.mjs active code performs no text/link/input snapshot assertion — knownDifferences/contentCorrections tables are unused in this commit)"
+            },
+            {
+              "command": "external snapshot probe .../v8-checkpoint2-ad06-probe/parity-probe.mjs (preview http://127.0.0.1:3311/ and dev http://127.0.0.1:3312/, 19 current-block targets, snapshot comparison identical to baseline browser-check.mjs with its existing contentCorrections)",
+              "rc": 0,
+              "seconds": 10,
+              "result": "14/19 on preview AND 14/19 on dev (not 15/19). Documented order-branch mismatches confirmed: CardsAddFunds.dc.html, CardsNoFunds.dc.html, CardsSbp.dc.html (text: prototype 'Funding for Visa Universe Card issuance $10 + first card balance $30 You pay 3,640 ₽ ...' vs app 'Complete the required check to continue. Visa Universe ...'), CardsWaiting.dc.html (glyphs / Demo / status note). Additional measured mismatch: History.dc.html (text + links: prototype uses thin-space '· ' separators in meta rows, app uses ', ' separators; History block interaction test itself passes)"
+            },
+            {
+              "command": "APP_URL=http://127.0.0.1:3311/ npm run test:browser (full monolithic suite, 2 attempts)",
+              "rc": 1,
+              "result": "BLOCKED_ENVIRONMENT_FLAKE: attempt 1 failed after 43 PASS lines at WalletTransfer.dc.html?plan=pro&lang=ru ('waitForFunction failed: frame got detached', 105s); attempt 2 failed after 36 PASS lines at wallet-send?gas=low&plan=pro&lang=en (TimeoutError 30000ms, 124s). Isolated blocks re-run and PASS: `npm run test:browser -- --wallet-transfer` rc=0 (7s), `--send` rc=0 (12s). Host had concurrent Chrome/Node workload (69 Chrome processes, low free memory)."
+            }
+          ],
+          "history_difference_note": {
+            "doc": "docs/FUNDING_HISTORY_PAY_MIGRATION.md (2026-11-06, commit 8ba4890) claims 15/19 with four mismatches",
+            "repo_fact": "History screen text was changed later by commit 7b6dbd1 (2026-11-17, V2 design) to comma separators; baseline 65a5fb24 therefore measures 14/19 under the snapshot comparison",
+            "action": "recorded, no source/test/reference changes made; frozen acceptance (19/19 without contentCorrections) unchanged; coordinator should treat 14/19 as measured baseline"
+          }
+        },
+        "B_alphadev": {
+          "path": "/private/var/folders/y8/615f29r920b7rjkmk6lz6lfh0000gn/T/opencode/v8-closure-worktrees/bench-4prime-4pb-alphadev",
+          "branch": "bench/4prime-4pb-alphadev-20261230",
+          "head_sha": "65a5fb24575fae3d6eabbe26d5a1b45500edfbc6",
+          "git_status_clean": true,
+          "dependencies": {
+            "command": "npm ci --no-audit --no-fund --fetch-retries=5 --fetch-retry-mintimeout=2000 --fetch-retry-maxtimeout=30000 --fetch-timeout=120000",
+            "result": "PASS (rc=0, 85s, added 361 packages)",
+            "first_attempt": "FAILED rc=1 ECONNRESET; retried successfully",
+            "lockfile_changed": false
+          },
+          "commands": [
+            {
+              "command": "npm run check",
+              "rc": 0,
+              "seconds": 126,
+              "result": "PASS"
+            },
+            {
+              "command": "npm test",
+              "rc": 0,
+              "seconds": 112,
+              "result": "PASS (47 test files + order_tests.js 14 passed)"
+            },
+            {
+              "command": "npm run build",
+              "rc": 0,
+              "seconds": 18,
+              "result": "PASS"
+            },
+            {
+              "command": "npm run test:standalone",
+              "rc": 0,
+              "seconds": 106,
+              "result": "PASS"
+            }
+          ],
+          "browser_parity_run": "NOT_RUN on alphadev worktree (same SHA + lockfile as native where preview/dev parity probe and funding block passed; coordinator may run during B arm)"
+        }
+      },
+      "readiness": {
+        "A_native": "READY_WITH_CAVEATS (all static/unit/build/standalone checks PASS; funding block + quick/full parity PASS; preview/dev snapshot parity measured 14/19; monolithic full test:browser flaky on loaded host but failing blocks pass in isolation)",
+        "B_alphadev": "READY (same SHA; deps installed; check/test/build/standalone PASS; clean at baseline SHA; browser parity not yet run in this worktree)"
+      }
+    }
+  },
+  "blockers": [
+    {
+      "id": "BLK-1",
+      "severity": "resolved_with_retry",
+      "summary": "Transient npm registry network failures during npm ci (ECONNRESET / npm 'Exit handler never called' / stalls). Resolved by retry with --prefer-offline and fetch retry flags; all four worktrees installed from unchanged lockfiles."
+    },
+    {
+      "id": "BLK-2",
+      "severity": "environment",
+      "summary": "4Prime full monolithic `npm run test:browser` did not complete on this loaded host in 2 attempts (frame detached in WalletTransfer; 30s timeout in Send); both blocks pass in isolation, so this is host-load flakiness, not a source failure. Run browser suite on an idle host during benchmark or per-block with recorded commands."
+    },
+    {
+      "id": "BLK-3",
+      "severity": "measurement",
+      "summary": "4P-B baseline snapshot parity is 14/19 (not 15/19 as stated in 2026-11-06 doc) because History.dc.html additionally differs in separator text/links (later V2 commit 7b6dbd1, 2026-11-17). Also baseline scripts/browser-check.mjs has no active text/link/input assertion in its non-visual path (contentCorrections/knownDifferences unused); an explicit parity oracle script is needed for measuring the frozen 19/19 criterion."
+    },
+    {
+      "id": "BLK-4",
+      "severity": "minor",
+      "summary": "Host Node v25.6.1 triggers EBADENGINE warnings for X2B dependency nanoid@6.0.2 (requires ^22 || ^24 || >=26); installs/tests pass. Consider pinning Node 22/24 for benchmark runs; 4Prime declares packageManager npm@10.8.2 while host npm is 11.11.0."
+    }
+  ],
+  "next_actions": [
+    "Coordinator commits evidence copies ad06a-env.json and ad06b-env.json under docs/operations/evidence/v8-checkpoint2/ in alpha-wiki (files staged outside repos at /private/var/folders/y8/615f29r920b7rjkmk6lz6lfh0000gn/T/opencode/v8-checkpoint2/).",
+    "Launch arm A (native) and arm B (alphadev) with identical brief/model/budget using the two worktree pairs at the pinned SHAs.",
+    "For 4P-B, freeze an explicit active parity oracle (snapshot text/links/inputs over 19 targets with no contentCorrections) and decide how to treat the pre-existing History text separator difference; run full browser suite on an idle host.",
+    "Optionally pin Node 22/24 for X2B to remove EBADENGINE warnings; no source/lockfile changes otherwise required."
+  ]
+}

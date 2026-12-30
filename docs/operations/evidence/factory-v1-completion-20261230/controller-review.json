@@ -1,0 +1,233 @@
+{
+  "ad04b_review_findings": [
+    {
+      "disposition": "AD-04B-2 subagent ses_d37bce46cffeV1Bh28rbRYgcdb fixing in isolated worktree",
+      "evidence": "factory/src/agent_factory/workflows.py _review_problem: when _v8_role_mode True and verdict has only reviewer='opencode:model' (role_id/actor_id/agent_id/session_id all empty), role_candidate=='' and structured_actor False falls through to return ''. test_sod_enforcement.py line ~113 asserts this passes. activities.py review() returns ReviewResult(**result) from reviewer.opencode_review/stub_review which never set structured identity fields, so production reviews always take fail-open path.",
+      "id": "AD04B-F1",
+      "severity": "HIGH",
+      "title": "V8 role-mode review fails open on adapter-label-only reviewer and activities.review emits no structured reviewer identity"
+    },
+    {
+      "disposition": "AD-04B-2 fixing",
+      "evidence": "_author_identities includes role_id; _author_keys returns all values; inconsistent with actor_keys in audit methods which exclude role_id. Role membership is not actor identity.",
+      "id": "AD04B-F2",
+      "severity": "MEDIUM",
+      "title": "Implementer role_id mixed into actor-identity self-review/self-approval comparison set"
+    },
+    {
+      "disposition": "AD-04B-2 fixing (require at least one implementer identity on patched approvals; test specs updated explicitly)",
+      "evidence": "TaskSpec defaults agent_id/session_id/run_id to None; _author_keys empty -> no identity collision possible.",
+      "id": "AD04B-F3",
+      "severity": "MEDIUM",
+      "title": "Self-approval trivially passes when implementer agent_id/session_id/run_id are all unset on patched non-role workflows"
+    },
+    {
+      "disposition": "AD-04B-2 moving policy load behind workflow activity recorded in history (patched marker protects pre-SoD histories)",
+      "evidence": "workflows.py _run calls load_role_policy(spec) directly inside workflow code; file content can differ on replay or across workers.",
+      "id": "AD04B-F4",
+      "severity": "HIGH",
+      "title": "Workflow determinism hazard: load_role_policy(spec) reads mutable agents/roles.json from filesystem inside workflow _run"
+    },
+    {
+      "disposition": "AD-04B-2 fixing + new tests/test_launcher_sod.py",
+      "evidence": "factory/src/agent_factory/launcher.py lines 478-481 Decision('approve', auto_approve, 'launcher auto-approve') lacks candidate_sha required by SoD validator; approved.add after update without error handling.",
+      "id": "AD04B-F5",
+      "severity": "HIGH",
+      "title": "launcher.py --approve-by regression: sends Decision without candidate_sha, uncaught WorkflowUpdateFailedError crashes _follow"
+    },
+    {
+      "disposition": "AD-04B-2 fixing with additive optional TaskApproval fields and explicit propagation",
+      "evidence": "TaskApproval (harness/models.py:93) only has task_id/verdict/by/note; approve_task auto-queries current approval_context candidate_sha and passes role_id='' (fails role mapping in V8 mode unless by is literally a role id). acceptance_remote.py:1233 calls decide without candidate_sha -> always rejected on SoD workflows.",
+      "id": "AD04B-F6",
+      "severity": "MEDIUM",
+      "title": "Harness TaskApproval/approve_task and factory/tests/acceptance_remote.py do not propagate caller candidate_sha/role_id cleanly"
+    }
+  ],
+  "ci_and_bom_structural_findings": {
+    "additional_release_producers": [
+      "runtime-identity",
+      "release-route"
+    ],
+    "exact_schema_requirements": {
+      "critical-invariants_and_contract-tests": "schema='alphadev.ci-evidence/1', gate_id matching gate, status='PASS', source_sha=40hex candidate, observed_at_utc ISO UTC <= ledger observed-at, evidence_refs non-empty list, checks non-empty list of {status:'PASS', ...}, environment omitted or compatible with 'ci'. Optional input_digest omitted unless computed with ci_governance exact gate input digest.",
+      "independent-evidence": "schema='alphadev.ci-evidence/1', gate_id='independent-evidence', status='PASS', source_sha=candidate, observed_at_utc valid/fresh/<=ledger, evidence_refs non-empty, independent=True, reviewer non-empty string identifying real independent reviewer distinct from implementers. MUST be imported from real reviewer artifact, never self-generated in CI.",
+      "release-bom": "schema='alphadev.release-bom-validation/1' output from tools.release_bom validate --mode release_candidate with mode='release_candidate', status='PASS', valid=True, verdict='RELEASE_CANDIDATE_VALID', acceptance_status='PASS', source_sha=candidate, observed_at ISO UTC, findings free of ERROR, plus non-empty evidence_refs via release_id (ci_governance adds release-bom:<release_id>).",
+      "release-route": "alphadev.ci-evidence/1 gate_id='release-route' with details.release_route {route: non-empty str, authorized: true, protected: true, duplicate_deployment_route: false} backed by real protected route config/branch protection evidence.",
+      "runtime-identity": "alphadev.ci-evidence/1 gate_id='runtime-identity' with details.runtime_identity.image non-empty and details.runtime_identity.digest matching (sha256:)?[0-9a-f]{64} from real built image bound to candidate SHA."
+    },
+    "existing_producers_in_collect_evidence": {
+      "architecture-dependency": "architecture.json (alphadev.engineering-architecture/1)",
+      "canon-contracts": "canon.json (tools.canon_registry validate, operation=validate -> gates canon-contracts + contract-schema)",
+      "contract-compatibility_and_schema-compatibility": "contract-compatibility.json (tools.canon_registry diff-repo, operation=diff -> gates contract-compatibility + schema-compatibility; requires baseline_sha match)",
+      "coverage_and_full-coverage": "coverage-receipt.json (alphadev.coverage-receipt/1 accepted by both coverage and full-coverage once PASS)",
+      "database-migration": "data-boundaries.json (accepted in database-migration accepted_schemas)",
+      "module-boundary": "module.json (alphadev.module-architecture-receipt/v1)",
+      "targeted-tests": "targeted-tests.json produced in scripts/run_governance_local.sh (check governance.yml uploads/contains it; Fast-MR targeted-tests already PASS at 2d94ce0)"
+    },
+    "missing_full_qa_producers": [
+      "critical-invariants",
+      "contract-tests",
+      "independent-evidence",
+      "release-bom"
+    ],
+    "traps_verified_in_code": [
+      "EVIDENCE_TIMESTAMP_FUTURE: ci_governance computes delta = ledger observed_dt - receipt ts; delta < 0 fails. collect-evidence rewrites observed-at.txt before end of collection; any producer running after that must either update observed-at.txt LAST or use receipt timestamps <= observed-at.txt.",
+      "Optional input_digest on ci-evidence receipts is compared to gate_input_digest when present; omit unless exact.",
+      "For gates with requires_baseline=False: if receipt includes baseline_sha and CLI baseline differs, fails BASELINE_SHA_MISMATCH; omit baseline_sha on non-baseline gates unless matching.",
+      "Self-referential BOM commit trap: release_bom validate sets receipt source_sha from git HEAD (or --source-sha verified against repo HEAD) and does NOT compare bom.candidate_sha == source_sha; ci_governance release-bom parser also does not cross-check them. Generate release_candidate BOM as uncommitted CI/build artifact at exact checkout C with bom.candidate_sha == C and --source-sha C; additionally harden release_bom receipt to emit candidate_sha and ci_governance to verify receipt candidate_sha == source_sha (with tests, never weakening).",
+      "release_bom --mode release_candidate requires all 11 components with semver, 40hex git_sha, sha256 artifact_digest, dependencies; integration_receipt.status == 'PASS' with matching component_shas and candidate_sha; acceptance.status == 'PASS' with non-empty evidence_refs. Pass --artifact-root so artifact digests are actually verified (otherwise WARN ARTIFACT_VERIFICATION_NOT_RUN).",
+      "governance-release runs on tag push and downloads governance-full-qa-ledger from same run (governance-full-qa runs on non-PR push incl. tags); prior-ledger reuse requires matching input digest/environment/freshness."
+    ]
+  },
+  "controller_session_id": "ses_d5dc0ee22ffe0SXs9MZL2nBRgC",
+  "coverage_baseline_and_deficits": {
+    "ad03b_focused_gains_in_process": {
+      "assigned_7_scripts_branch": "60.83% (3264/5366) -> 88.89% (4770/5366), +1506 branches",
+      "assigned_7_scripts_line": "70.15% (7643/10896) -> 95.23% (10376/10896), +2733 lines",
+      "caveat": "Focused in-process measurement, not a full-repo receipt. Full merged measurement required after AD-03C and AD-03D integrate."
+    },
+    "hosted_2d94ce0": {
+      "branch": {
+        "covered": 13875,
+        "deficit_branches": 2514,
+        "pct": 63.5,
+        "threshold": 75.0,
+        "total": 21852
+      },
+      "changed": {
+        "covered": 27977,
+        "deficit_lines": 8599,
+        "pct": 68.84,
+        "threshold": 90.0,
+        "total": 40639
+      },
+      "exclusions_unauthorized": 0,
+      "line": {
+        "covered": 32154,
+        "deficit_lines": 4306,
+        "pct": 70.55,
+        "threshold": 80.0,
+        "total": 45574
+      },
+      "note": "Denominators at 2d94ce0 changed-lines base differ after merging AD-03B/C tests (test files excluded from source coverage; changed-source diff filter scopes to tools/**/*.py and scripts/**/*.py in governance.yml). Measure fresh merged receipt rather than extrapolating."
+    }
+  },
+  "durable_evidence_copied_from_temp": {
+    "docs/operations/evidence/v8-checkpoint2/ad06-bench-env-qualification.json": {
+      "sha256": "523c45763b10089dc8a062289abec8f76bf2b3becb0b2d8a122c6180adb2acfd",
+      "source_ephemeral_path": "/private/var/folders/y8/615f29r920b7rjkmk6lz6lfh0000gn/T/opencode/v8-checkpoint2-ad06-report.json"
+    }
+  },
+  "external_and_owner_blockers": [
+    "Owner release-target/applicability decision for deferred BSC/rx-back vs historical 16 remote acceptance gates in agent_factory.acceptance (do not edit evaluator to bypass).",
+    "Push / PR merge / tag publication authorization (OD-3).",
+    "Railway build/redeploy authorization on existing services only + session-manager to AgentKitRegistry drain/migration rehearsal (OD-4).",
+    "Harness2 live Vault scoped identity missing (AW-06 BLOCKED_AUTH).",
+    "Live PostgreSQL read-only DSN requires owner (EV-V8-POSTGRES-READONLY NOT_RUN_OWNER_DSN_REQUIRED).",
+    "AD-06 comparative benchmark model-run budget authorization (env ready, 0 model runs; X2B baseline excludes CARD_ISSUANCE -> 404 ORDER_NOT_FOUND).",
+    "X-Plan 4Prime project absent (projects DB/H2REC/TD/X2B); 6 mapping proposals need owner approval; X-Plan writes unauthorized (0 performed).",
+    "iMac execution node: SSH/executor ready, Codex logged in, OpenCode reported authenticated, Temporal worker tmux absent, user reports subscription quota exhausted; model capacity unproven live; no credential copying allowed.",
+    "OpenCode Go weekly quota limit hit at 18:33-18:34Z on deepseek-v4.1-flash (later resumed on different credentialID); fan-out budget policy needed (OD-7)."
+  ],
+  "git_state": {
+    "handoff_branch": "codex/factory-v1-completion-handoff-20261230",
+    "integration_branch": "codex/factory-v1-wave-a-integration-20261230",
+    "integration_worktree": "/private/var/folders/y8/615f29r920b7rjkmk6lz6lfh0000gn/T/opencode/factory-v1-integration-worktree",
+    "local_head_at_audit": "efa2b3fb79935739cbaf6d86c0ff22e5fb4ebc8b",
+    "main_ref": "2663eb4",
+    "origin_branch_head": "2d94ce064b3f5f3fef48493a1ed96112dd07e4bf",
+    "pr_number": 10,
+    "pr_state": "open draft at 2d94ce0",
+    "shared_branch": "codex/v8-operational-recovery-20261228",
+    "unpushed_commits": [
+      "efa2b3fb79935739cbaf6d86c0ff22e5fb4ebc8b",
+      "6f4b269",
+      "624cfbe",
+      "4dad572"
+    ]
+  },
+  "handoff": {
+    "confirmation_quote": "Handoff confirmed — single-writer ownership transferred to incoming controller session ses_d5dc0ee22ffe0SXs9MZL2nBRgC.",
+    "confirmed_at": "2026-12-30T18:27:21Z",
+    "note": "Resumed children belong to outgoing coordinator subagent tree; completion notifications go to outgoing coordinator which was instructed (queued reminder) not to integrate or edit shared docs and only report terminal inventory. Controller is sole integration writer.",
+    "outgoing_snapshot_preservation_commit": "26c237ab4f355722a6a42757a002380050ec56ae",
+    "preservation_hash_verified_identical_before_after_copy": true,
+    "preserved_files": [
+      "docs/operations/ENGINEERING_BACKLOG.md",
+      "docs/operations/EVIDENCE_INDEX.json",
+      "docs/operations/READINESS_GATES.md",
+      "7 untracked JSON files under docs/operations/evidence/v8-checkpoint2/"
+    ],
+    "requested_at": "2026-12-30T18:26:15Z",
+    "resumed_children": [
+      "AD-03B",
+      "AD-03C",
+      "AD-03D",
+      "AD-06"
+    ],
+    "shared_checkout_left_untouched": true,
+    "user_resume_instruction": {
+      "at": "2026-12-30T18:35:27Z",
+      "session_id": "ses_e20211640ffeItSuKOEpCZzBeU",
+      "text": "возобнови агентов"
+    }
+  },
+  "observed_at": "2026-12-30T18:47:56Z",
+  "outgoing_coordinator_session_id": "ses_e20211640ffeItSuKOEpCZzBeU",
+  "schema": "alphadev.factory-v1-controller-review/1",
+  "verdict": {
+    "R1_package_release_current_candidate": "NOT_RELEASED",
+    "R2_runtime_current_sha": "NOT_DEPLOYED (Railway runs pilot source 4a7d018)",
+    "R3_independent_acceptance": "NOT_ACCEPTED",
+    "controlled_operational_ready": false,
+    "historical_v0_8_2_release": "SHIPPED 2026-11-24 at dc9f768 (does not cover V8/Kit 0.17/SoD candidate)",
+    "overall": "NOT_ACCEPTED / RELEASE_ADMISSION_NOT_GRANTED"
+  },
+  "verification_runs_by_controller": [
+    {
+      "command": "PYTHONDONTWRITEBYTECODE=1 PYTHONPATH=<archive>/factory/src python -m pytest -o addopts='' -q -p no:cacheprovider (FACTORY_LIVE_* unset)",
+      "environment": "factory/.venv/bin/python (temporalio 1.36.1, temporal-agent-kit 0.17.0, pytest 9.2.0)",
+      "exit_code": 1,
+      "failed": 1,
+      "failures": [
+        "tests/test_workflows.py::test_three_concurrent_tasks_with_disjoint_ownership: AssertionError elapsed 9.4124s < 9.0s (wall-clock load flake while 3 heavy coverage suites running concurrently; functional statuses all PR_OPEN)"
+      ],
+      "isolated_test_workflows_rerun_also_under_load": "tests/test_workflows.py: 17 passed, 1 skipped, 1 failed (same test, elapsed 11.1956s < 9.0s) in 127.85s",
+      "log_ref": "logs/factory-offline-efa2b3f-under-load.log",
+      "passed": 219,
+      "scope": "Factory offline full suite on clean git archive of efa2b3f (live env flags unset)",
+      "skipped": 16,
+      "wall_seconds": 208.49
+    },
+    {
+      "command": "pytest -o addopts='' -q -p no:cacheprovider tests/test_sod_enforcement.py tests/test_batch_cancel_regression.py tests/test_batch_harness.py tests/test_units.py tests/test_contracts.py tests/test_model_routing.py tests/test_harness_units.py tests/test_acceptance.py",
+      "commit": "d32e4982ed840a9a1787e493ef17296c9ea359b0",
+      "exit_code": 0,
+      "log_ref": "logs/ad04ab-combined-targeted.log",
+      "passed": 68,
+      "scope": "Integrated AD-04A (efa2b3f) + AD-04B (cherry-picked 882d14a as d32e498) targeted non-workflow suites on clean worktree",
+      "wall_seconds": 43.11
+    },
+    {
+      "command": "pytest -o addopts='' -p no:cacheprovider tests/test_workflows.py tests/test_harness_integration.py --tb=short -q",
+      "commit": "d32e4982ed840a9a1787e493ef17296c9ea359b0",
+      "exit_code": 0,
+      "log_ref": "logs/ad04ab-workflows.log",
+      "note": "test_three_concurrent_tasks_with_disjoint_ownership PASSED here (earlier failure reproduced as concurrent-load wall-clock flake; assertion not weakened). Live env-flag test skipped.",
+      "passed": 19,
+      "scope": "Integrated AD-04A + AD-04B Temporal workflow and harness integration suites (quieter host)",
+      "skipped": 1,
+      "wall_seconds": 77.2
+    },
+    {
+      "command": "pytest -p no:cacheprovider -q --tb=short (12 AD-03B files + test_ad07a_xplan_pagination.py + test_canon_registry.py)",
+      "commit": "86119f646db57faf82a8c3fc8956c1da6dc36cc3",
+      "exit_code": 0,
+      "failed": 0,
+      "log_ref": "logs/ad03b-integrated-86119f6-verify.log",
+      "passed": 202,
+      "scope": "Integration branch after cherry-picking AD-03B (1ec5d2d -> 86119f6): AD-03B 12-file focused set + AD-07A pagination + canon_registry tests in one pytest process (cross-test pollution check, clean worktree)",
+      "skipped": 0
+    }
+  ]
+}
