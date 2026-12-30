@@ -274,7 +274,7 @@ def git_blob_sha(data: bytes) -> str:
     # Git object IDs are SHA-1 for this hashing purpose; not a security primitive.
     try:
         hasher = hashlib.sha1(usedforsecurity=False)
-    except TypeError:  # pragma: no cover - older/custom hashlib builds
+    except TypeError:
         hasher = hashlib.sha1()
     hasher.update(header)
     hasher.update(data)
@@ -421,7 +421,7 @@ def git_head_info(root: Path | str) -> tuple[Path, str, dict[str, str]]:
     )
     head_blobs: dict[str, str] = {}
     raw = tree_proc.stdout
-    if isinstance(raw, str):  # pragma: no cover - defensive
+    if isinstance(raw, str):
         raw = raw.encode("utf-8", errors="surrogateescape")
     for entry in raw.split(b"\0"):
         if not entry:
@@ -6153,7 +6153,7 @@ def _git_show_blob(root: Path, commit: str, rel_path: str) -> bytes | None:
     if proc.returncode != 0:
         return None
     raw = proc.stdout
-    if isinstance(raw, str):  # pragma: no cover - defensive
+    if isinstance(raw, str):
         return raw.encode("utf-8", errors="surrogateescape")
     return raw
 
