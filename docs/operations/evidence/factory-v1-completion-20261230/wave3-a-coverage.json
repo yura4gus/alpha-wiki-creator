@@ -1,0 +1,161 @@
+{
+  "schema": "alphadev.wave3-coverage-evidence/1",
+  "task_id": "AD-03E-WAVE3-DB-CANON",
+  "base_sha": "ac7ab324e4074aad516982ad99c0dc73ccc373f7",
+  "verified_code_commit_sha": "499ed5d6fb8acfa40faf97ba4e28a0306aed05cb",
+  "branch": "codex/ad03e-wave3-db-canon-20261231",
+  "target_metric": {
+    "metric": "net_new_target_uncovered_lines_executed",
+    "value": 1740,
+    "net_new_target_uncovered_lines_executed": 1740,
+    "target_now_executed": 1740,
+    "baseline_executed_intersection": 0,
+    "target_pool_total": 1747,
+    "target_threshold": 850,
+    "met": true,
+    "stretch_target": 1000,
+    "stretch_met": true
+  },
+  "per_file": {
+    "database_governance.py": {
+      "line_before_percent_covered": 62.1471,
+      "line_after_percent_covered": 98.1661,
+      "statements_line_before_pct": 66.4342,
+      "statements_line_after_pct": 99.6513,
+      "branch_before_pct": 54.1814,
+      "branch_after_pct": 95.4064,
+      "covered_lines_before": 2096,
+      "covered_lines_after": 3144,
+      "num_statements": 3155,
+      "covered_branches_before": 920,
+      "covered_branches_after": 1620,
+      "num_branches": 1698,
+      "excluded_lines_before": 0,
+      "excluded_lines_after": 0,
+      "target_uncovered_lines_count": 995,
+      "target_lines_now_executed": 989,
+      "baseline_executed_intersection": 0,
+      "net_new_target_lines_executed": 989
+    },
+    "canon_registry.py": {
+      "line_before_percent_covered": 67.9163,
+      "line_after_percent_covered": 97.6072,
+      "statements_line_before_pct": 70.8837,
+      "statements_line_after_pct": 98.5116,
+      "branch_before_pct": 62.5698,
+      "branch_after_pct": 95.9777,
+      "covered_lines_before": 2286,
+      "covered_lines_after": 3177,
+      "num_statements": 3225,
+      "covered_branches_before": 1120,
+      "covered_branches_after": 1718,
+      "num_branches": 1790,
+      "excluded_lines_before": 0,
+      "excluded_lines_after": 0,
+      "target_uncovered_lines_count": 752,
+      "target_lines_now_executed": 751,
+      "baseline_executed_intersection": 0,
+      "net_new_target_lines_executed": 751
+    }
+  },
+  "totals": {
+    "target_uncovered_lines_count": 1747,
+    "target_lines_now_executed": 1740,
+    "baseline_executed_intersection": 0,
+    "net_new_target_lines_executed": 1740
+  },
+  "measurement": {
+    "python": "/Users/yuragus/Documents/GitLab/alpha-wiki-creator/.venv/bin/python (Python 3.14.4)",
+    "coverage_mode": "branch=True, source=tools.database_governance,tools.canon_registry, data files and JSON outside worktree",
+    "baseline_test_files": [
+      "tests/unit/test_database_governance.py",
+      "tests/unit/test_canon_registry.py"
+    ],
+    "after_test_files": [
+      "tests/unit/test_database_governance.py",
+      "tests/unit/test_canon_registry.py",
+      "tests/unit/test_ad03e_wave3_db_governance.py",
+      "tests/unit/test_ad03e_wave3_canon_registry.py"
+    ],
+    "baseline_source_dir": "/private/var/folders/y8/615f29r920b7rjkmk6lz6lfh0000gn/T/opencode/wave3a-cov/base-src",
+    "baseline_source_note": "git archive ac7ab324e4074aad516982ad99c0dc73ccc373f7 extracted to temp dir and initialized as a clean local git repo (commit 02959ba151f8e9c2e1b2b7f44ee830c453599b76) because real-repository canon_registry tests require git HEAD; without .git a plain git archive extract fails 3 discovery/overlay tests. No tracked content modified.",
+    "baseline_source_head": "02959ba151f8e9c2e1b2b7f44ee830c453599b76",
+    "after_run_worktree_clean": true,
+    "line_percent_fields_note": "line_before_percent_covered / line_after_percent_covered report summary.percent_covered (coverage.py combined line+branch ratio under --branch); statements_line_*_pct report summary.percent_statements_covered (pure covered_lines / num_statements line coverage).",
+    "remaining_uncovered_target_lines": {
+      "tools/database_governance.py": [
+        967,
+        1224,
+        1321,
+        1666,
+        1691,
+        3790
+      ],
+      "tools/canon_registry.py": [
+        819
+      ]
+    }
+  },
+  "verification": [
+    {
+      "name": "new_files_alone",
+      "command": "cd /private/var/folders/y8/615f29r920b7rjkmk6lz6lfh0000gn/T/opencode/v8-checkpoint2-worktrees/ad03e-wave3-db-canon && PYTHONDONTWRITEBYTECODE=1 PYTHONPATH=/private/var/folders/y8/615f29r920b7rjkmk6lz6lfh0000gn/T/opencode/v8-checkpoint2-worktrees/ad03e-wave3-db-canon /Users/yuragus/Documents/GitLab/alpha-wiki-creator/.venv/bin/python -m pytest -p no:cacheprovider -o addopts= -q tests/unit/test_ad03e_wave3_db_governance.py tests/unit/test_ad03e_wave3_canon_registry.py",
+      "exit_code": 0,
+      "passed": 87,
+      "failed": 0,
+      "skipped": 0,
+      "duration_seconds": 7.387,
+      "note": "Executed via runner adding '--junitxml=/private/var/folders/y8/615f29r920b7rjkmk6lz6lfh0000gn/T/opencode/wave3a-cov/new-files-alone.xml' outside worktree; counts read from JUnit XML."
+    },
+    {
+      "name": "four_file_module_set",
+      "command": "cd /private/var/folders/y8/615f29r920b7rjkmk6lz6lfh0000gn/T/opencode/v8-checkpoint2-worktrees/ad03e-wave3-db-canon && PYTHONDONTWRITEBYTECODE=1 PYTHONPATH=/private/var/folders/y8/615f29r920b7rjkmk6lz6lfh0000gn/T/opencode/v8-checkpoint2-worktrees/ad03e-wave3-db-canon /Users/yuragus/Documents/GitLab/alpha-wiki-creator/.venv/bin/python -m pytest -p no:cacheprovider -o addopts= -q tests/unit/test_database_governance.py tests/unit/test_canon_registry.py tests/unit/test_ad03e_wave3_db_governance.py tests/unit/test_ad03e_wave3_canon_registry.py",
+      "exit_code": 0,
+      "passed": 143,
+      "failed": 0,
+      "skipped": 0,
+      "duration_seconds": 26.151,
+      "note": "Executed via runner adding '--junitxml=/private/var/folders/y8/615f29r920b7rjkmk6lz6lfh0000gn/T/opencode/wave3a-cov/four-file-module-set.xml' outside worktree; counts read from JUnit XML."
+    },
+    {
+      "name": "cross_pollution",
+      "command": "cd /private/var/folders/y8/615f29r920b7rjkmk6lz6lfh0000gn/T/opencode/v8-checkpoint2-worktrees/ad03e-wave3-db-canon && PYTHONDONTWRITEBYTECODE=1 PYTHONPATH=/private/var/folders/y8/615f29r920b7rjkmk6lz6lfh0000gn/T/opencode/v8-checkpoint2-worktrees/ad03e-wave3-db-canon /Users/yuragus/Documents/GitLab/alpha-wiki-creator/.venv/bin/python -m pytest -p no:cacheprovider -o addopts= -q tests/unit/test_ad03e_wave3_db_governance.py tests/unit/test_ad03e_wave3_canon_registry.py tests/unit/test_release_bom.py tests/unit/test_ci_governance.py",
+      "exit_code": 0,
+      "passed": 154,
+      "failed": 0,
+      "skipped": 0,
+      "duration_seconds": 38.598,
+      "note": "Executed via runner adding '--junitxml=/private/var/folders/y8/615f29r920b7rjkmk6lz6lfh0000gn/T/opencode/wave3a-cov/cross-pollution.xml' outside worktree; counts read from JUnit XML."
+    },
+    {
+      "name": "baseline_coverage",
+      "command": "cd /private/var/folders/y8/615f29r920b7rjkmk6lz6lfh0000gn/T/opencode/wave3a-cov/base-src && PYTHONDONTWRITEBYTECODE=1 PYTHONPATH=/private/var/folders/y8/615f29r920b7rjkmk6lz6lfh0000gn/T/opencode/wave3a-cov/base-src /Users/yuragus/Documents/GitLab/alpha-wiki-creator/.venv/bin/python -m coverage run --branch --source=tools.database_governance,tools.canon_registry --data-file=/private/var/folders/y8/615f29r920b7rjkmk6lz6lfh0000gn/T/opencode/wave3a-cov/base.cov -m pytest -p no:cacheprovider -o addopts= -q tests/unit/test_database_governance.py tests/unit/test_canon_registry.py",
+      "exit_code": 0,
+      "passed": 56,
+      "failed": 0,
+      "skipped": 0,
+      "duration_seconds": 23.391,
+      "note": "JUnit XML written outside worktree at /private/var/folders/y8/615f29r920b7rjkmk6lz6lfh0000gn/T/opencode/wave3a-cov; coverage JSON generated from /private/var/folders/y8/615f29r920b7rjkmk6lz6lfh0000gn/T/opencode/wave3a-cov/base.cov."
+    },
+    {
+      "name": "after_coverage",
+      "command": "cd /private/var/folders/y8/615f29r920b7rjkmk6lz6lfh0000gn/T/opencode/v8-checkpoint2-worktrees/ad03e-wave3-db-canon && PYTHONDONTWRITEBYTECODE=1 PYTHONPATH=/private/var/folders/y8/615f29r920b7rjkmk6lz6lfh0000gn/T/opencode/v8-checkpoint2-worktrees/ad03e-wave3-db-canon /Users/yuragus/Documents/GitLab/alpha-wiki-creator/.venv/bin/python -m coverage run --branch --source=tools.database_governance,tools.canon_registry --data-file=/private/var/folders/y8/615f29r920b7rjkmk6lz6lfh0000gn/T/opencode/wave3a-cov/after.cov -m pytest -p no:cacheprovider -o addopts= -q tests/unit/test_database_governance.py tests/unit/test_canon_registry.py tests/unit/test_ad03e_wave3_db_governance.py tests/unit/test_ad03e_wave3_canon_registry.py",
+      "exit_code": 0,
+      "passed": 143,
+      "failed": 0,
+      "skipped": 0,
+      "duration_seconds": 31.171,
+      "note": "JUnit XML written outside worktree at /private/var/folders/y8/615f29r920b7rjkmk6lz6lfh0000gn/T/opencode/wave3a-cov; coverage JSON generated from /private/var/folders/y8/615f29r920b7rjkmk6lz6lfh0000gn/T/opencode/wave3a-cov/after.cov."
+    }
+  ],
+  "frozen_db_files_unchanged": true,
+  "tracked_files_modified_count": 0,
+  "exclusions_added": 0,
+  "thresholds_changed": false,
+  "not_run": [
+    "full-repo coverage receipt (controller runs on integrated SHA)",
+    "hosted CI",
+    "live PostgreSQL database",
+    "network / external service calls"
+  ]
+}
