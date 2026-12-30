@@ -32,6 +32,18 @@ Options:
                          (default: $PYTHON or python3; may contain arguments)
   --config PATH          Optional ci-governance config JSON
   --pipeline-id ID       Pipeline/local run identifier (default: local-v7-a04)
+  --review-bundle-dir DIR
+                         Optional external review bundle (independent-review.json
+                         and bom.json); imported only after strict verification
+  --implementer-id ID    Implementer identity excluded from reviewer role
+                         (repeatable; used by import-review)
+  --collect-release-evidence
+                         Opt-in release runtime-identity (docker build+inspect)
+                         and release-route checks (default: OFF)
+  --release-route ROUTE  Release route for release-route (default: tag:alphadev-release-*)
+  --api-repo OWNER/REPO  Optional owner/repo for read-only gh api ruleset lookup
+  --protection-evidence FILE
+                         Exported GitHub ruleset/protection JSON (repeatable)
   -h, --help             Show this help
 
 This script only writes inside --evidence-dir/--ledger-dir and never deploys.
@@ -59,6 +71,13 @@ PYTHON_CMD="${PYTHON:-python3}"
 CONFIG_PATH=""
 PIPELINE_ID="local-v7-a04"
 COV_TMP=""
+REVIEW_BUNDLE_DIR=""
+IMPLEMENTER_IDS=()
+COLLECT_RELEASE_EVIDENCE=0
+RELEASE_ROUTE=""
+API_REPO=""
+PROTECTION_EVIDENCE_FILES=()
+OBSERVED_AT_EXPLICIT=0
 
 cleanup_cov_tmp() {
   if [ -n "${COV_TMP:-}" ]; then
@@ -77,11 +96,17 @@ while [ "$#" -gt 0 ]; do
     --ledger-dir) LEDGER_DIR="${2:?missing value for --ledger-dir}"; shift 2 ;;
     --candidate-sha) CANDIDATE_SHA="${2:?missing value for --candidate-sha}"; shift 2 ;;
     --baseline-sha) BASELINE_SHA="${2:?missing value for --baseline-sha}"; shift 2 ;;
-    --observed-at) OBSERVED_AT="${2:?missing value for --observed-at}"; shift 2 ;;
+    --observed-at) OBSERVED_AT="${2:?missing value for --observed-at}"; OBSERVED_AT_EXPLICIT=1; shift 2 ;;
     --profile) PROFILE="${2:?missing value for --profile}"; shift 2 ;;
     --python) PYTHON_CMD="${2:?missing value for --python}"; shift 2 ;;
     --config) CONFIG_PATH="${2:?missing value for --config}"; shift 2 ;;
     --pipeline-id) PIPELINE_ID="${2:?missing value for --pipeline-id}"; shift 2 ;;
+    --review-bundle-dir) REVIEW_BUNDLE_DIR="${2:?missing value for --review-bundle-dir}"; shift 2 ;;
+    --implementer-id) IMPLEMENTER_IDS+=("${2:?missing value for --implementer-id}"); shift 2 ;;
+    --collect-release-evidence) COLLECT_RELEASE_EVIDENCE=1; shift ;;
+    --release-route) RELEASE_ROUTE="${2:?missing value for --release-route}"; shift 2 ;;
+    --api-repo) API_REPO="${2:?missing value for --api-repo}"; shift 2 ;;
+    --protection-evidence) PROTECTION_EVIDENCE_FILES+=("${2:?missing value for --protection-evidence}"); shift 2 ;;
     -h|--help) usage; exit 0 ;;
     *) die "unknown argument: $1 (try --help)" ;;
   esac
@@ -155,8 +180,20 @@ for module in (
     "tools.architecture_governance",
     "tools.data_boundaries",
     "tools.ci_governance",
+    "tools.release_evidence",
 ):
     check(f"real_command:{module}", module in text)
+for marker in (
+    "tools.release_evidence invariants",
+    "tools.release_evidence contract-tests",
+    "tools.release_evidence import-review",
+    "critical-invariants.json",
+    "contract-tests.json",
+    "imported-review",
+    "review_bundle_run_id",
+    "review_bundle_artifact_name",
+):
+    check(f"workflow_producer_marker:{marker}", marker in text, marker)
 check("workflow_real_command:coverage_governance_source_sha", "tools.coverage_governance" in text and '--source-sha "$CANDIDATE_SHA"' in text)
 check("workflow_real_command:targeted_tests_evidence", "targeted-tests.json" in text)
 check("workflow_fast_mr_profile", "--profile fast-mr" in text)
@@ -182,6 +219,7 @@ for module in (
     "architecture_governance",
     "data_boundaries",
     "ci_governance",
+    "release_evidence",
 ):
     check(f"module_file:{module}", (root / "tools" / f"{module}.py").is_file(), f"tools/{module}.py")
 
@@ -261,6 +299,16 @@ if script.is_file():
         "trap cleanup_cov_tmp EXIT",
     ):
         check(f"script_subprocess_coverage:{marker}", marker in stext, marker)
+    for marker in (
+        "tools.release_evidence invariants",
+        "tools.release_evidence contract-tests",
+        "tools.release_evidence import-review",
+        "critical-invariants.json",
+        "contract-tests.json",
+        "--review-bundle-dir",
+        "--collect-release-evidence",
+    ):
+        check(f"script_producer_marker:{marker}", marker in stext, marker)
 
 def _file_sha(path):
     return hashlib.sha256(path.read_bytes()).hexdigest() if path.is_file() else None
@@ -458,6 +506,84 @@ EOF
     fi
   fi
   set -e
+
+  # Curated offline critical-invariant and contract pytest producers (parity
+  # with governance.yml). test-exit-code.txt keeps the full pytest run code.
+  echo "[collect] curated invariant and contract producers"
+  local -a producer_ts_args=()
+  if [ "$OBSERVED_AT_EXPLICIT" -eq 1 ]; then producer_ts_args=(--observed-at "$OBSERVED_AT"); fi
+  set +e
+  ( cd "$CODE_ROOT" && PYTHONPATH="$py_path" "${PY_CMD[@]}" -m tools.release_evidence invariants \
+      --repo-root "$TARGET_ROOT" --source-sha "$CANDIDATE_SHA" --candidate-sha "$CANDIDATE_SHA" \
+      --python "$PYTHON_CMD" "${producer_ts_args[@]}" \
+      --output "$EVIDENCE_DIR/critical-invariants.json" ) \
+    > "$EVIDENCE_DIR/critical-invariants.stdout" 2> "$EVIDENCE_DIR/critical-invariants.stderr"
+  printf '%s\n' "$?" > "$EVIDENCE_DIR/critical-invariants.exit"
+  ( cd "$CODE_ROOT" && PYTHONPATH="$py_path" "${PY_CMD[@]}" -m tools.release_evidence contract-tests \
+      --repo-root "$TARGET_ROOT" --source-sha "$CANDIDATE_SHA" --candidate-sha "$CANDIDATE_SHA" \
+      --python "$PYTHON_CMD" "${producer_ts_args[@]}" \
+      --output "$EVIDENCE_DIR/contract-tests.json" ) \
+    > "$EVIDENCE_DIR/contract-tests.stdout" 2> "$EVIDENCE_DIR/contract-tests.stderr"
+  printf '%s\n' "$?" > "$EVIDENCE_DIR/contract-tests.exit"
+
+  # External review bundle import (verify-then-copy; nothing self-signed).
+  if [ -n "$REVIEW_BUNDLE_DIR" ]; then
+    local -a impl_args=()
+    local iid
+    for iid in "${IMPLEMENTER_IDS[@]}"; do impl_args+=(--implementer-id "$iid"); done
+    ( cd "$CODE_ROOT" && PYTHONPATH="$py_path" "${PY_CMD[@]}" -m tools.release_evidence import-review \
+        --bundle-dir "$REVIEW_BUNDLE_DIR" --repo-root "$TARGET_ROOT" --candidate-sha "$CANDIDATE_SHA" \
+        --dest-dir "$EVIDENCE_DIR/imported-review" \
+        --rejection-report "$LEDGER_DIR/review-import-rejection.json" \
+        "${impl_args[@]}" "${producer_ts_args[@]}" ) \
+      > "$LEDGER_DIR/import-review.stdout" 2> "$LEDGER_DIR/import-review.stderr"
+    local import_rc=$?
+    printf '%s\n' "$import_rc" > "$LEDGER_DIR/import-review.exit"
+    printf '[collect] import-review exit=%s (rejections: %s)\n' "$import_rc" "$LEDGER_DIR/review-import-rejection.json"
+  fi
+
+  # Opt-in release-only producers (local default OFF).
+  if [ "$COLLECT_RELEASE_EVIDENCE" -eq 1 ]; then
+    local image_ref="agent-factory-candidate:$CANDIDATE_SHA"
+    local build_image_rc image_digest route_name
+    ( cd "$TARGET_ROOT" && docker build \
+        --build-arg "SOURCE_SHA=$CANDIDATE_SHA" \
+        --label "org.opencontainers.image.revision=$CANDIDATE_SHA" \
+        -t "$image_ref" -f factory/Dockerfile . ) \
+      > "$EVIDENCE_DIR/runtime-image-build.log" 2>&1
+    build_image_rc=$?
+    printf '%s\n' "$build_image_rc" > "$EVIDENCE_DIR/runtime-image-build.exit"
+    image_digest=""
+    if [ "$build_image_rc" -eq 0 ]; then
+      image_digest="$(docker image inspect --format '{{.Id}}' "$image_ref" 2>/dev/null || true)"
+    fi
+    ( cd "$CODE_ROOT" && PYTHONPATH="$py_path" "${PY_CMD[@]}" -m tools.release_evidence runtime-identity \
+        --repo-root "$TARGET_ROOT" --candidate-sha "$CANDIDATE_SHA" \
+        --image "$image_ref" --digest "${image_digest:-UNAVAILABLE}" \
+        --provenance local_ci_build --build-label-sha "$CANDIDATE_SHA" \
+        --output "$EVIDENCE_DIR/runtime-identity.json" ) \
+      > "$EVIDENCE_DIR/runtime-identity.stdout" 2> "$EVIDENCE_DIR/runtime-identity.stderr"
+    printf '%s\n' "$?" > "$EVIDENCE_DIR/runtime-identity.exit"
+    route_name="${RELEASE_ROUTE:-tag:alphadev-release-*}"
+    local -a route_args=(
+      --repo-root "$TARGET_ROOT" --candidate-sha "$CANDIDATE_SHA" --route "$route_name"
+      --output "$EVIDENCE_DIR/release-route.json"
+    )
+    if [ -n "$API_REPO" ]; then route_args+=(--api-repo "$API_REPO"); fi
+    local pe
+    for pe in "${PROTECTION_EVIDENCE_FILES[@]}"; do route_args+=(--protection-evidence "$pe"); done
+    ( cd "$CODE_ROOT" && PYTHONPATH="$py_path" "${PY_CMD[@]}" -m tools.release_evidence release-route "${route_args[@]}" ) \
+      > "$EVIDENCE_DIR/release-route.stdout" 2> "$EVIDENCE_DIR/release-route.stderr"
+    printf '%s\n' "$?" > "$EVIDENCE_DIR/release-route.exit"
+  fi
+  set -e
+
+  # Refresh observed-at.txt AFTER producers so no receipt timestamp exceeds
+  # ledger --observed-at (unless caller pinned an explicit --observed-at above).
+  if [ "$OBSERVED_AT_EXPLICIT" -eq 0 ]; then
+    OBSERVED_AT="$(date -u +%Y-%m-%dT%H:%M:%SZ)"
+  fi
+  printf '%s\n' "$OBSERVED_AT" > "$EVIDENCE_DIR/observed-at.txt"
 
   TEST_RC="$test_rc" OBSERVED_AT="$OBSERVED_AT" CANDIDATE_SHA="$CANDIDATE_SHA" BASELINE_SHA="${BASELINE_SHA:-}" \
     EVIDENCE_DIR="$EVIDENCE_DIR" "${PY_CMD[@]}" - <<'PY'

@@ -15,6 +15,22 @@ on:
   schedule:
     - cron: '0 3 * * 1'
   workflow_dispatch:
+    inputs:
+      review_bundle_run_id:
+        description: 'Optional GitHub Actions run ID producing an external independent review bundle artifact'
+        required: false
+        type: string
+        default: ''
+      review_bundle_artifact_name:
+        description: 'Optional artifact name containing external review bundle (independent-review.json and bom.json)'
+        required: false
+        type: string
+        default: ''
+      collect_release_evidence:
+        description: 'Also collect release runtime-identity and release-route evidence on non-tag runs'
+        required: false
+        type: boolean
+        default: false
 
 permissions:
   contents: read
@@ -31,7 +47,10 @@ jobs:
   collect-evidence:
     name: collect exact-SHA governance evidence
     runs-on: ubuntu-latest
-    timeout-minutes: 30
+    timeout-minutes: 45
+    permissions:
+      contents: read
+      actions: read
     steps:
       - name: checkout exact candidate commit
         uses: actions/checkout@v4
@@ -72,11 +91,24 @@ jobs:
           initdb --version
           pg_ctl --version
           psql --version
+      - name: download external review bundle when supplied
+        if: ${{ github.event_name == 'workflow_dispatch' && inputs.review_bundle_run_id != '' && inputs.review_bundle_artifact_name != '' }}
+        continue-on-error: true
+        uses: actions/download-artifact@v4
+        with:
+          name: ${{ inputs.review_bundle_artifact_name }}
+          path: ${{ runner.temp }}/external-review-bundle
+          run-id: ${{ inputs.review_bundle_run_id }}
+          github-token: ${{ github.token }}
       - name: collect native coverage and real validator receipts
         env:
           CANDIDATE_SHA: ${{ github.event.pull_request.head.sha || github.sha }}
           BASELINE_SHA: ${{ github.event.pull_request.base.sha || vars.ALPHADEV_CI_GOVERNANCE_BASELINE_SHA || '' }}
           EVIDENCE_DIR: ${{ runner.temp }}/governance-evidence
+          REVIEW_BUNDLE_DIR: ${{ runner.temp }}/external-review-bundle
+          REVIEW_BUNDLE_RUN_ID: ${{ inputs.review_bundle_run_id }}
+          DISPATCH_COLLECT_RELEASE: ${{ inputs.collect_release_evidence }}
+          GH_TOKEN: ${{ github.token }}
         run: |
           set -euo pipefail
           mkdir -p "$EVIDENCE_DIR"
@@ -234,6 +266,108 @@ jobs:
             fi
           fi
           set -e
+
+          # Curated offline critical-invariant and contract pytest producers.
+          # Receipts omit input_digest/baseline_sha and default to real completion
+          # UTC; observed-at.txt is refreshed after producers so no receipt has a
+          # timestamp later than ledger --observed-at. test-exit-code.txt keeps
+          # the full pytest coverage run exit code unchanged.
+          PRODUCER_PY="$PWD/.venv/bin/python"
+          if [ ! -x "$PRODUCER_PY" ]; then
+            PRODUCER_PY="$(command -v python)"
+          fi
+          set +e
+          uv run python -m tools.release_evidence invariants \
+            --repo-root . \
+            --source-sha "$CANDIDATE_SHA" \
+            --candidate-sha "$CANDIDATE_SHA" \
+            --python "$PRODUCER_PY" \
+            --output "$EVIDENCE_DIR/critical-invariants.json" \
+            > "$EVIDENCE_DIR/critical-invariants.stdout" 2> "$EVIDENCE_DIR/critical-invariants.stderr"
+          printf '%s\n' "$?" > "$EVIDENCE_DIR/critical-invariants.exit"
+          uv run python -m tools.release_evidence contract-tests \
+            --repo-root . \
+            --source-sha "$CANDIDATE_SHA" \
+            --candidate-sha "$CANDIDATE_SHA" \
+            --python "$PRODUCER_PY" \
+            --output "$EVIDENCE_DIR/contract-tests.json" \
+            > "$EVIDENCE_DIR/contract-tests.stdout" 2> "$EVIDENCE_DIR/contract-tests.stderr"
+          printf '%s\n' "$?" > "$EVIDENCE_DIR/contract-tests.exit"
+
+          # External independent review + release BOM bundle import: CI never
+          # self-signs these gates. Verified files go to a subdirectory of
+          # EVIDENCE_DIR (recursively scanned by --evidence "$EVIDENCE_DIR");
+          # rejections write nothing into EVIDENCE_DIR and go to RUNNER_TEMP.
+          if [ -n "${REVIEW_BUNDLE_RUN_ID:-}" ]; then
+            uv run python -m tools.release_evidence import-review \
+              --bundle-dir "$REVIEW_BUNDLE_DIR" \
+              --repo-root . \
+              --candidate-sha "$CANDIDATE_SHA" \
+              --dest-dir "$EVIDENCE_DIR/imported-review" \
+              --rejection-report "${RUNNER_TEMP:-/tmp}/review-import-rejection.json" \
+              > "${RUNNER_TEMP:-/tmp}/review-import.stdout" 2> "${RUNNER_TEMP:-/tmp}/review-import.stderr"
+            IMPORT_REVIEW_RC=$?
+            printf 'import-review exit=%s\n' "$IMPORT_REVIEW_RC" > "${RUNNER_TEMP:-/tmp}/review-import.exit"
+            if [ -n "${GITHUB_STEP_SUMMARY:-}" ]; then
+              printf '## External review bundle import\n\nexit=%s\n\n' "$IMPORT_REVIEW_RC" >> "$GITHUB_STEP_SUMMARY" || true
+              if [ -f "${RUNNER_TEMP:-/tmp}/review-import-rejection.json" ]; then
+                cat "${RUNNER_TEMP:-/tmp}/review-import-rejection.json" >> "$GITHUB_STEP_SUMMARY" || true
+              fi
+            fi
+          fi
+
+          # Release-only producers (tag push or explicit dispatch opt-in).
+          RELEASE_INTENT=0
+          if [ "${GITHUB_EVENT_NAME:-}" = "push" ] && [[ "${GITHUB_REF:-}" == refs/tags/* ]]; then
+            RELEASE_INTENT=1
+          fi
+          if [ "${DISPATCH_COLLECT_RELEASE:-}" = "true" ] || [ "${DISPATCH_COLLECT_RELEASE:-}" = "True" ]; then
+            RELEASE_INTENT=1
+          fi
+          if [ "$RELEASE_INTENT" -eq 1 ]; then
+            IMAGE_REF="agent-factory-candidate:$CANDIDATE_SHA"
+            docker build \
+              --build-arg "SOURCE_SHA=$CANDIDATE_SHA" \
+              --label "org.opencontainers.image.revision=$CANDIDATE_SHA" \
+              -t "$IMAGE_REF" \
+              -f factory/Dockerfile . \
+              > "$EVIDENCE_DIR/runtime-image-build.log" 2>&1
+            BUILD_IMAGE_RC=$?
+            printf '%s\n' "$BUILD_IMAGE_RC" > "$EVIDENCE_DIR/runtime-image-build.exit"
+            IMAGE_DIGEST=""
+            if [ "$BUILD_IMAGE_RC" -eq 0 ]; then
+              IMAGE_DIGEST="$(docker image inspect --format '{{.Id}}' "$IMAGE_REF" 2>/dev/null || true)"
+            fi
+            uv run python -m tools.release_evidence runtime-identity \
+              --repo-root . \
+              --candidate-sha "$CANDIDATE_SHA" \
+              --image "$IMAGE_REF" \
+              --digest "${IMAGE_DIGEST:-UNAVAILABLE}" \
+              --provenance local_ci_build \
+              --build-label-sha "$CANDIDATE_SHA" \
+              --output "$EVIDENCE_DIR/runtime-identity.json" \
+              > "$EVIDENCE_DIR/runtime-identity.stdout" 2> "$EVIDENCE_DIR/runtime-identity.stderr"
+            printf '%s\n' "$?" > "$EVIDENCE_DIR/runtime-identity.exit"
+            case "${GITHUB_REF:-}" in
+              refs/tags/alphadev-release-*) RELEASE_ROUTE="tag:alphadev-release-*" ;;
+              refs/tags/v*) RELEASE_ROUTE="tag:v*" ;;
+              *) RELEASE_ROUTE="tag:alphadev-release-*" ;;
+            esac
+            ROUTE_ARGS=(
+              --repo-root .
+              --candidate-sha "$CANDIDATE_SHA"
+              --route "$RELEASE_ROUTE"
+              --output "$EVIDENCE_DIR/release-route.json"
+            )
+            if [ -n "${GITHUB_REPOSITORY:-}" ]; then
+              ROUTE_ARGS+=(--api-repo "$GITHUB_REPOSITORY")
+            fi
+            uv run python -m tools.release_evidence release-route "${ROUTE_ARGS[@]}" \
+              > "$EVIDENCE_DIR/release-route.stdout" 2> "$EVIDENCE_DIR/release-route.stderr"
+            printf '%s\n' "$?" > "$EVIDENCE_DIR/release-route.exit"
+          fi
+          set -e
+
           OBSERVED_AT="$(date -u +%Y-%m-%dT%H:%M:%SZ)"
           printf '%s\n' "$OBSERVED_AT" > "$EVIDENCE_DIR/observed-at.txt"
 

@@ -239,6 +239,7 @@ class WorkflowStructureTests(unittest.TestCase):
             "architecture_governance",
             "data_boundaries",
             "ci_governance",
+            "release_evidence",
         ):
             self.assertTrue((ROOT / "tools" / f"{module}.py").is_file(), module)
             proc = subprocess.run(
@@ -686,6 +687,238 @@ class LocalWrapperTests(unittest.TestCase):
             "Factory",
             "X2B",
             "4Prime",
+        ):
+            self.assertIn(required, text, required)
+
+
+class FullQaProducerWiringTests(unittest.TestCase):
+    """AD-03-FULLQA-PRODUCERS structural and workflow/local parity checks."""
+
+    def test_producer_commands_and_timestamp_order_parity(self) -> None:
+        data = _load_workflow()
+        collect = _job_runs(data["jobs"]["collect-evidence"])
+        wrapper = WRAPPER.read_text(encoding="utf-8")
+
+        for marker in (
+            "critical-invariants.exit",
+            "contract-tests.exit",
+        ):
+            self.assertIn(marker, collect, f"workflow missing {marker}")
+            self.assertIn(marker, wrapper, f"wrapper missing {marker}")
+        wrapper_collect_body = wrapper[wrapper.index("collect_evidence() {") :]
+        for label, text, root_flag in (
+            ("workflow", collect, "--repo-root ."),
+            ("wrapper", wrapper_collect_body, '--repo-root "$TARGET_ROOT"'),
+        ):
+            for marker in (
+                "tools.release_evidence invariants",
+                "tools.release_evidence contract-tests",
+                "tools.release_evidence import-review",
+                "critical-invariants.json",
+                "contract-tests.json",
+                "imported-review",
+            ):
+                self.assertIn(marker, text, f"{label} missing {marker}")
+            self.assertIn(root_flag, text, label)
+
+            # Producers run before final observed-at.txt refresh; targeted-tests
+            # heredoc runs after observed-at.txt is written.
+            inv_pos = text.index("tools.release_evidence invariants")
+            ct_pos = text.index("tools.release_evidence contract-tests")
+            ir_pos = text.index("tools.release_evidence import-review")
+            obs_write_pos = text.index('printf \'%s\\n\' "$OBSERVED_AT" > "$EVIDENCE_DIR/observed-at.txt"', inv_pos)
+            targeted_pos = text.index("targeted-tests.json", obs_write_pos)
+            self.assertLess(inv_pos, ct_pos, label)
+            self.assertLess(ct_pos, ir_pos, label)
+            self.assertLess(ir_pos, obs_write_pos, f"{label}: observed-at.txt must be written after producers")
+            self.assertLess(obs_write_pos, targeted_pos, f"{label}: targeted-tests must follow observed-at.txt")
+
+            # test-exit-code.txt remains full pytest TEST_RC before producers.
+            self.assertIn("test-exit-code.txt", text)
+            self.assertLess(text.index("test-exit-code.txt"), inv_pos, label)
+
+    def test_workflow_review_bundle_inputs_download_and_no_self_signing(self) -> None:
+        data = _load_workflow()
+        triggers = _triggers(data)
+        inputs = triggers["workflow_dispatch"]["inputs"]
+        for key in ("review_bundle_run_id", "review_bundle_artifact_name"):
+            self.assertIn(key, inputs)
+            self.assertEqual(inputs[key]["default"], "")
+            self.assertIs(inputs[key]["required"], False)
+        self.assertEqual(inputs["collect_release_evidence"]["default"], False)
+
+        self.assertEqual(data["permissions"], {"contents": "read"})
+        collect_job = data["jobs"]["collect-evidence"]
+        self.assertEqual(collect_job["permissions"], {"contents": "read", "actions": "read"})
+        self.assertNotIn("environment", collect_job)
+
+        download_steps = [
+            s
+            for s in collect_job["steps"]
+            if s.get("uses") == "actions/download-artifact@v4"
+            and "external-review-bundle" in str(s.get("with", {}).get("path", ""))
+        ]
+        self.assertEqual(len(download_steps), 1)
+        step = download_steps[0]
+        self.assertIs(step.get("continue-on-error"), True)
+        self.assertIn("workflow_dispatch", step["if"])
+        self.assertIn("inputs.review_bundle_run_id != ''", step["if"])
+        self.assertIn("inputs.review_bundle_artifact_name != ''", step["if"])
+        self.assertEqual(step["with"]["run-id"], "${{ inputs.review_bundle_run_id }}")
+        self.assertEqual(step["with"]["github-token"], "${{ github.token }}")
+        self.assertEqual(step["with"]["path"], "${{ runner.temp }}/external-review-bundle")
+        # Bundle path is outside governance-evidence EVIDENCE_DIR.
+        self.assertNotIn("governance-evidence", str(step["with"]["path"]))
+
+        collect = _job_runs(collect_job)
+        self.assertIn('if [ -n "${REVIEW_BUNDLE_RUN_ID:-}" ]; then', collect)
+        self.assertIn('--dest-dir "$EVIDENCE_DIR/imported-review"', collect)
+        self.assertIn('--rejection-report "${RUNNER_TEMP:-/tmp}/review-import-rejection.json"', collect)
+        self.assertNotIn('"gate_id": "independent-evidence"', collect)
+        self.assertNotIn('"gate_id": "release-bom"', collect)
+        self.assertNotIn('"independent": true', collect)
+        self.assertNotIn('"independent": True', collect)
+        # Profile jobs still pass EVIDENCE_DIR recursively and fail on EVAL_RC/TEST_RC.
+        for job_id, prof in (("governance-full-qa", "full-qa"), ("governance-release", "release")):
+            jtext = _job_runs(data["jobs"][job_id])
+            self.assertIn(f"--profile {prof}", jtext)
+            self.assertIn('--evidence "$EVIDENCE_DIR"', jtext)
+            self.assertIn('if [ "$EVAL_RC" -ne 0 ] || [ "$TEST_RC" -ne 0 ]; then', jtext)
+
+    def test_workflow_release_only_producers_gated_and_real(self) -> None:
+        data = _load_workflow()
+        collect = _job_runs(data["jobs"]["collect-evidence"])
+        self.assertIn("RELEASE_INTENT=0", collect)
+        self.assertIn('refs/tags/*', collect)
+        self.assertIn('DISPATCH_COLLECT_RELEASE', collect)
+        self.assertIn('if [ "$RELEASE_INTENT" -eq 1 ]; then', collect)
+        for marker in (
+            "docker build",
+            '--build-arg "SOURCE_SHA=$CANDIDATE_SHA"',
+            '--label "org.opencontainers.image.revision=$CANDIDATE_SHA"',
+            "-f factory/Dockerfile",
+            "docker image inspect --format '{{.Id}}'",
+            "tools.release_evidence runtime-identity",
+            "tools.release_evidence release-route",
+            "--provenance local_ci_build",
+            "--build-label-sha \"$CANDIDATE_SHA\"",
+            '--api-repo "$GITHUB_REPOSITORY"',
+        ):
+            self.assertIn(marker, collect, marker)
+        self.assertNotIn("docker push", collect)
+        # Release route is selected from explicit tag namespaces.
+        self.assertIn("refs/tags/alphadev-release-*) RELEASE_ROUTE=\"tag:alphadev-release-*\"", collect)
+        self.assertIn("refs/tags/v*) RELEASE_ROUTE=\"tag:v*\"", collect)
+
+        # Local wrapper supports review bundle and opt-in release flags in help.
+        help_proc = subprocess.run(
+            [str(WRAPPER), "--help"], capture_output=True, text=True, cwd=ROOT
+        )
+        self.assertEqual(help_proc.returncode, 0, help_proc.stderr)
+        for word in ("--review-bundle-dir", "--implementer-id", "--collect-release-evidence", "--release-route", "--protection-evidence"):
+            self.assertIn(word, help_proc.stdout, word)
+
+    def test_wrapper_validate_includes_new_producer_checks(self) -> None:
+        proc = subprocess.run(
+            [str(WRAPPER), "validate", "--python", sys.executable],
+            capture_output=True,
+            text=True,
+            cwd=ROOT,
+            timeout=120,
+        )
+        self.assertEqual(proc.returncode, 0, proc.stderr)
+        result = json.loads(proc.stdout)
+        self.assertTrue(result["valid"], result["errors"])
+        checks = result["checks"]
+        for module in ("tools.release_evidence", "release_evidence"):
+            key = f"real_command:{module}" if module.startswith("tools.") else f"module_file:{module}"
+            self.assertIn(key, checks)
+            self.assertIs(checks[key], True, key)
+        self.assertTrue(any(k.startswith("workflow_producer_marker:") for k in checks))
+        self.assertTrue(any(k.startswith("script_producer_marker:") for k in checks))
+        for key, ok in checks.items():
+            if key.startswith(("workflow_producer_marker:", "script_producer_marker:")):
+                self.assertIs(ok, True, key)
+
+    def test_release_evidence_cli_help_and_gate_specs_unchanged(self) -> None:
+        for args in (
+            ["--help"],
+            ["invariants", "--help"],
+            ["contract-tests", "--help"],
+            ["import-review", "--help"],
+            ["runtime-identity", "--help"],
+            ["release-route", "--help"],
+        ):
+            proc = subprocess.run(
+                [sys.executable, "-m", "tools.release_evidence", *args],
+                cwd=ROOT,
+                capture_output=True,
+                text=True,
+                timeout=60,
+            )
+            self.assertEqual(proc.returncode, 0, (args, proc.stderr))
+
+        from tools import ci_governance
+
+        self.assertEqual(
+            ci_governance.FULL_QA_REQUIRED,
+            (
+                "canon-contracts",
+                "architecture-dependency",
+                "module-boundary",
+                "database-migration",
+                "critical-invariants",
+                "full-coverage",
+                "contract-tests",
+                "independent-evidence",
+                "release-bom",
+            ),
+        )
+        self.assertEqual(len(ci_governance.RELEASE_REQUIRED), 12)
+        self.assertEqual(
+            ci_governance.RELEASE_REQUIRED,
+            ci_governance.FULL_QA_REQUIRED
+            + ("schema-compatibility", "runtime-identity", "release-route"),
+        )
+        self.assertEqual(
+            ci_governance.FAST_MR_GATES,
+            (
+                "contract-schema",
+                "contract-compatibility",
+                "architecture-dependency",
+                "module-boundary",
+                "database-migration",
+                "targeted-tests",
+                "coverage",
+            ),
+        )
+
+    def test_readme_documents_producers_review_contract_and_owner_flags(self) -> None:
+        text = README.read_text(encoding="utf-8")
+        for required in (
+            "tools.release_evidence",
+            "critical-invariants",
+            "contract-tests",
+            "import-review",
+            "independent-review.json",
+            "independent-evidence.json",
+            "release-bom-validation.json",
+            "bom_file_sha256",
+            "candidate_sha",
+            "verdict",
+            "reviewer_session_id",
+            "findings",
+            "EVIDENCE_TIMESTAMP_FUTURE",
+            "observed-at.txt",
+            "INPUT_DIGEST_MISMATCH",
+            "runtime-identity",
+            "release-route",
+            "duplicate_deployment_route",
+            "alphadev-release-*",
+            "vX.Y.Z",
+            "ruleset",
+            "NOT_RUN",
+            "cryptographic_signature_verified",
         ):
             self.assertIn(required, text, required)
 
