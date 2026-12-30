@@ -5372,6 +5372,49 @@ def _compare_schemas(
                 [pointer],
             )
 
+    # Compare named schema definitions ($defs/definitions) as well as root
+    # properties. Root-$defs-only schemas (for example generated coordinator
+    # schemas) must not fail open when their definitions change.
+    for defs_key in ("$defs", "definitions"):
+        b_defs = b_dict.get(defs_key) if isinstance(b_dict.get(defs_key), dict) else {}
+        t_defs = t_dict.get(defs_key) if isinstance(t_dict.get(defs_key), dict) else {}
+        for def_name in sorted(set(b_defs) | set(t_defs)):
+            def_ptr = f"{pointer}/{defs_key}/{_jptr_escape(str(def_name))}"
+            if def_name in b_defs and def_name not in t_defs:
+                _add_change(
+                    changes,
+                    f"{prefix}_SCHEMA_DEFINITION_REMOVED",
+                    "BREAKING",
+                    def_ptr,
+                    rule,
+                    f"schema definition removed: {def_name}",
+                    [def_ptr],
+                )
+            elif def_name not in b_defs and def_name in t_defs:
+                if isinstance(t_defs[def_name], dict):
+                    _add_additive_change(
+                        changes,
+                        policy,
+                        code=f"{prefix}_SCHEMA_DEFINITION_ADDED",
+                        flag="allow_additive",
+                        path=def_ptr,
+                        rule=rule,
+                        message=f"schema definition added: {def_name}",
+                        evidence=[def_ptr],
+                    )
+            else:
+                _compare_schemas(
+                    baseline_doc,
+                    target_doc,
+                    b_defs[def_name],
+                    t_defs[def_name],
+                    def_ptr,
+                    context=context,
+                    kind=kind,
+                    changes=changes,
+                    policy=policy,
+                )
+
 
 def _add_baseline_enum_added(
     changes: list[dict],
