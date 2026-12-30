@@ -17,7 +17,7 @@ It never installs packages, calls the network, writes secrets or deploys anythin
 | `collect-evidence` | all workflow events | creates exact-SHA evidence | `governance-evidence` |
 | `governance-fast-mr` | `pull_request` | `fast-mr` | `governance-fast-mr-ledger` |
 | `governance-full-qa` | `push` (`main`/tags), `schedule`, `workflow_dispatch` | `full-qa` | `governance-full-qa-ledger` |
-| `governance-release` | version tags `v*` / `alphadev-release-*` | `release` | `governance-release-ledger` |
+| `governance-release` | platform release tags `alphadev-release-*` only (`v*` plugin tags excluded by owner decision OD-1) | `release` | `governance-release-ledger` |
 
 The workflow uses `tools/ci_governance.py` and existing validators (`tools/canon_registry.py`,
 `tools/module_architecture.py`, `tools/architecture_governance.py`, `tools/data_boundaries.py`,
@@ -273,20 +273,16 @@ plus optional `--release-route ROUTE`, `--api-repo OWNER/REPO` and repeatable
 
 Owner decision flags (intentionally NOT changed by AD-03-FULLQA-PRODUCERS):
 
-- **`v*` tag trigger overlap with plugin `vX.Y.Z` releases:** `governance.yml` `push.tags` is
-  `['v*', 'alphadev-release-*']` and `governance-release` runs on `refs/tags/v...` as well as
-  `refs/tags/alphadev-release-...`. The plugin release checklist in `docs/docs-publishing.md`
-  creates `vX.Y.Z` tags, so a plugin release tag currently ALSO triggers platform `full-qa` and
-  `release` ledger evaluation (ledger evaluation only, no deploy job). Tag patterns were left
-  unchanged. Options for owner: (a) keep `v*` triggering the platform release ledger (documented
-  shared tag namespace, release ledger requires Full QA PASS + rulesets + BOM so it fails closed
-  for ordinary plugin tags); or (b) by explicit owner policy decision restrict `governance.yml`
-  `push.tags` and `governance-release` `if` to `alphadev-release-*` only (updating structural tests
-  and `canon-ownership.json` hash in the same controlled change).
+- **Platform tag trigger scope (resolved by owner decision OD-1, 2026-12-30):** `governance.yml`
+  `push.tags` and `governance-release` `if` are restricted to `alphadev-release-*`. Plugin `vX.Y.Z`
+  tags created by the `docs/docs-publishing.md` release checklist no longer trigger platform
+  `full-qa`/`release` ledger jobs; they run `plugin-ci` and follow the plugin release checklist.
+  `on.push.branches` remains `[main]`, so non-PR pushes to feature branches do not trigger
+  `governance.yml` (they trigger `plugin-ci.yml`).
 - **GitHub ruleset protection prerequisite for `release-route`:** this repository's
   `governance.yml` has no `environment:` protection block, and release tag rulesets are not
   configured/verified by CI code. Until an active tag ruleset protecting
-  `refs/tags/alphadev-release-*` (and `refs/tags/v*` only if option (a) above is kept for release)
+  `refs/tags/alphadev-release-*`
   with protective rules such as `non_fast_forward`/`deletion` exists and `GITHUB_TOKEN` can read it
   (or verified `--protection-evidence` is supplied locally), `release-route` fails closed with
   `authorized=false`, `protected=false`. Release profile cannot PASS until the owner configures

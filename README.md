@@ -38,7 +38,7 @@ Alpha-Wiki is published for real Claude Code and Codex use on active projects.
 Current release program:
 
 - Branch: `main`
-- Release version: [`v0.8.1`](https://github.com/yura4gus/alpha-wiki-creator/releases/tag/v0.8.1) (Codex Hook Repair And OpenCode Installation)
+- Release version: **0.9.0** (release candidate metadata; latest published GitHub release: [`v0.8.2`](https://github.com/yura4gus/alpha-wiki-creator/releases/tag/v0.8.2))
 - Status: source-bound document maintenance and dependency-safe tools; not v1.0
 - Workflows: **12 core + 4 optional AgentOps** (orchestrate, backlog, handoff, release-check)
 - Live docs: https://yura4gus.github.io/alpha-wiki-creator/

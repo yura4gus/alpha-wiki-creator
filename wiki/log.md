@@ -137,3 +137,5 @@
 ## [2026-12-28] document-update | Record final V8 hosted re-run at 5ee86f3: plugin-ci PASS push/PR; governance collect success and fast-mr failure limited to coverage gate plus required contract-compatibility evidence missing, with database-migration timestamp fix verified PASS; update honest deliverable statuses | documents=`docs/roadmap-execution.md` | change=d9cabd10ea1f2f881b90
 
 ## [2026-12-30] document-update | Record V8 execution correction first checkpoint: baseline pin, dispatched/actual agent sessions and worktrees, X-Plan x-api-key auth and complete 64-issue X2B snapshot/reconciliation, contract compatibility diff-repo evidence (70 additive/0 breaking local gate PASS), front-loaded coverage integrity/ | documents=`docs/roadmap-execution.md` | change=29daa5c9c10f754d55ab
+
+## [2026-12-31] document-update | Prepare 0.9.0 release metadata and Agent Factory SoD/governance hardening changelog | documents=`README.md`, `CHANGELOG.md` | change=fddbfd86d134907849d7

@@ -1,6 +1,6 @@
 {
   "name": "alpha-wiki",
-  "version": "0.8.2",
+  "version": "0.9.0",
   "description": "LLM-maintained wiki bootstrap (Karpathy + OmegaWiki inspired)",
   "author": {
     "name": "yura4gus",

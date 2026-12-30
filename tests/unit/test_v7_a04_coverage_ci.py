@@ -102,7 +102,8 @@ class WorkflowStructureTests(unittest.TestCase):
             {"pull_request", "push", "schedule", "workflow_dispatch"},
         )
         self.assertEqual(triggers["push"]["branches"], ["main"])
-        self.assertEqual(triggers["push"]["tags"], ["v*", "alphadev-release-*"])
+        self.assertEqual(triggers["push"]["tags"], ["alphadev-release-*"])
+        self.assertNotIn("v*", triggers["push"]["tags"])
         self.assertEqual(triggers["schedule"][0]["cron"], "0 3 * * 1")
         self.assertEqual(data["permissions"], {"contents": "read"})
         self.assertIn("concurrency", data)
@@ -126,7 +127,8 @@ class WorkflowStructureTests(unittest.TestCase):
         )
         self.assertIn("pull_request", jobs["governance-fast-mr"]["if"])
         self.assertIn("pull_request", jobs["governance-full-qa"]["if"])
-        self.assertIn("startsWith(github.ref, 'refs/tags/v')", jobs["governance-release"]["if"])
+        self.assertIn("startsWith(github.ref, 'refs/tags/alphadev-release-')", jobs["governance-release"]["if"])
+        self.assertNotIn("startsWith(github.ref, 'refs/tags/v')", jobs["governance-release"]["if"])
         self.assertIn("always()", jobs["governance-release"]["if"])
         for job in jobs.values():
             self.assertEqual(job["runs-on"], "ubuntu-latest")

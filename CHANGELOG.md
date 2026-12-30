@@ -14,6 +14,38 @@ All notable Alpha-Wiki release changes are recorded here.
   BSC 0029 read-only batch, restart recovery and token/cost telemetry.
 
 
+## [0.9.0] - 2026-12-30
+
+### Agent Factory V1 completion hardening and V8 runtime alignment
+
+- Upgrade Factory harness extra pin to Temporal Agent Kit `0.17.0` (`temporal-agent-kit[ui]==0.17.0`)
+  and keep coordinator schema lock current with additive optional fields only.
+- Add policy-driven OpenCode model routing with required escalation reasons and model routing receipts.
+- Fix batch cancellation acknowledgement: `cancel_batch` waits a bounded workflow result and requires
+  `CANCELED` plus a matching durable receipt (`AD-04A`).
+- Enforce separation of duties and exact candidate binding on new `TaskWorkflow` histories: actor identity
+  keys (`agent_id`/`session_id`/`run_id`, never `role_id`), independent reviewer session identity and role
+  validation, identified independent approver, exact 40-hex reviewed candidate SHA, single-use decision,
+  invalidation on candidate change and audit receipt entries (`review_audit`, `approval_audit`).
+- Load role policy through a workflow activity and gate new behavior with `workflow.patched` so pre-SoD
+  histories replay under legacy semantics.
+- Propagate `candidate_sha` and role/actor fields through `TaskApproval`, harness `approve_task`,
+  CLI `decide` and remote acceptance; fix launcher `--approve-by` to bind the reviewed candidate SHA and
+  handle rejected approvals without crashing the follow loop.
+
+### Governance, coverage and release smoke
+
+- Collect Python subprocess coverage in hosted and local collection (`COVERAGE_PROCESS_START`,
+  `sitecustomize` startup hook, `parallel` mode and `coverage combine`), preserving unchanged thresholds
+  (`line 80 / branch 75 / changed-lines 90`) and zero unauthorized exclusions.
+- Add real `critical-invariants` and `contract-tests` pytest/JUnit evidence producers and strict
+  verify-then-copy external review/BOM import (`tools/release_evidence.py`); CI never self-signs
+  `independent-evidence` or release-candidate acceptance. Restrict platform `governance:release` to
+  `alphadev-release-*` tags so plugin `v*` tags stay on the plugin release lane.
+- Record `Version`, `Source SHA` and clean-tree provenance in lifecycle smoke, add clean wheel/sdist
+  isolated venv smoke (`tools.release_smoke artifacts`), and make `release_audit` fail closed on stale
+  smoke versions or invalid/non-ancestor source SHAs.
+
 ## [0.8.2] - 2026-11-24
 
 ### Agent Factory V1

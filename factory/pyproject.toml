@@ -1,6 +1,6 @@
 [project]
 name = "agent-factory"
-version = "0.1.0"
+version = "0.2.0"
 description = "Temporal-powered Alpha-Wiki Agent Factory V1 (isolated from the plugin runtime)"
 requires-python = ">=3.12"
 dependencies = ["temporalio>=1.9"]
