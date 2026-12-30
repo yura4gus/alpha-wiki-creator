@@ -214,16 +214,42 @@ async def get_status(request: TaskStatusQuery) -> TaskStatus:
         return _failed(request.task_id, exc)
 
 
+async def _reviewed_candidate(client: Client, task_id: str) -> str:
+    """Resolve the exact reviewed candidate SHA the decision must bind to."""
+    handle = client.get_workflow_handle(workflow_id(task_id))
+    try:
+        context = await asyncio.wait_for(handle.query(TaskWorkflow.approval_context), timeout=5)
+        if isinstance(context, dict):
+            sha = str(context.get("candidate_sha") or "")
+            if sha:
+                return sha
+    except Exception:  # closed workflow, legacy worker, or query unavailable
+        pass
+    doc = _receipt(task_id)
+    if isinstance(doc, dict):
+        entries = doc.get("entries") or {}
+        review = entries.get("review")
+        if isinstance(review, dict) and review.get("head_sha"):
+            return str(review["head_sha"])
+        sha = _head_sha(entries)
+        if sha:
+            return sha
+    return ""
+
+
 @agent.activity_tool_defn(activity_config=TOOL_ACTIVITY)
 async def approve_task(request: TaskApproval) -> TaskStatus:
     """Forward a human decision to TaskWorkflow.decide, the existing approval authority.
 
     No second approval queue exists here: the workflow's own Update validator decides
-    whether the task is actually awaiting a decision.
+    whether the task is actually awaiting a decision and requires the exact reviewed
+    candidate SHA. The harness obtains that SHA from the workflow and never invents one.
     """
     try:
         client = await _temporal_client()
-        await decide(client, request.task_id, request.verdict, request.by, request.note)
+        candidate_sha = await _reviewed_candidate(client, request.task_id)
+        await decide(client, request.task_id, request.verdict, request.by, request.note,
+                     candidate_sha)
     except Exception as exc:  # noqa: BLE001
         try:
             return await _status(await _temporal_client(), request.task_id, _error_message(exc))

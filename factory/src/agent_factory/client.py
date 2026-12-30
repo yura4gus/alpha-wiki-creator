@@ -68,9 +68,13 @@ async def start_batch(client: Client, specs: list[TaskSpec]) -> list[WorkflowHan
     return [await start_task(client, spec) for spec in specs]
 
 
-async def decide(client: Client, task_id: str, verdict: str, by: str, note: str = "") -> str:
+async def decide(client: Client, task_id: str, verdict: str, by: str, note: str = "",
+                  candidate_sha: str = "", role_id: str = "", agent_id: str = "",
+                  session_id: str = "", run_id: str = "") -> str:
     handle = client.get_workflow_handle(workflow_id(task_id))
-    return await handle.execute_update(TaskWorkflow.decide, Decision(verdict, by, note))
+    return await handle.execute_update(
+        TaskWorkflow.decide,
+        Decision(verdict, by, note, candidate_sha, role_id, agent_id, session_id, run_id))
 
 
 def _spec(path: str) -> TaskSpec:
@@ -88,6 +92,9 @@ async def _main(argv: list[str]) -> int:
     d = sub.add_parser("decide")
     d.add_argument("task_id"), d.add_argument("verdict", choices=["approve", "reject"])
     d.add_argument("--by", required=True), d.add_argument("--note", default="")
+    d.add_argument("--candidate-sha", default="",
+                   help="exact 40-hex reviewed candidate SHA bound to this decision")
+    d.add_argument("--role-id", default="", help="approver role id from agents/roles.json")
     st = sub.add_parser("status")
     st.add_argument("task_id")
     c = sub.add_parser("cancel")
@@ -98,7 +105,8 @@ async def _main(argv: list[str]) -> int:
         for handle in await start_batch(client, [_spec(p) for p in args.spec]):
             print(handle.id)
     elif args.cmd == "decide":
-        print(await decide(client, args.task_id, args.verdict, args.by, args.note))
+        print(await decide(client, args.task_id, args.verdict, args.by, args.note,
+                           args.candidate_sha, args.role_id))
     elif args.cmd == "status":
         handle = client.get_workflow_handle(workflow_id(args.task_id))
         print(json.dumps({"state": await handle.query(TaskWorkflow.state),

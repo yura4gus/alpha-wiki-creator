@@ -2,8 +2,12 @@
 
 from __future__ import annotations
 
+import hashlib
+import json
+import os
 import re
 from dataclasses import dataclass, field
+from pathlib import Path
 from typing import Optional
 
 _SHA40_RE = re.compile(r"^[0-9a-f]{40}$")
@@ -11,6 +15,108 @@ _SAFE_ID_RE = re.compile(r"^[A-Za-z0-9][A-Za-z0-9._-]{0,63}$")
 _SAFE_NODE_RE = re.compile(r"^[A-Za-z0-9][A-Za-z0-9._-]{0,31}$")
 _SAFE_DEST_RE = re.compile(r"^[A-Za-z0-9][A-Za-z0-9._/-]{0,127}$")
 _MAX_DELEGATION_DEPTH = 3
+_ADAPTER_ACTOR_LABELS = {"stub", "stub-rule-based", "opencode"}
+
+
+def is_valid_sha40(value: object) -> bool:
+    """True for an exact lowercase 40-hex Git commit SHA."""
+    return isinstance(value, str) and bool(_SHA40_RE.fullmatch(value))
+
+
+def normalize_actor(value: object) -> str:
+    """Canonical comparison key for an actor identity; never invents a value."""
+    return value.strip().casefold() if isinstance(value, str) else ""
+
+
+def is_adapter_actor(value: object) -> bool:
+    """True for an adapter/model label that is not an independent human actor."""
+    key = normalize_actor(value)
+    return key in _ADAPTER_ACTOR_LABELS or key.startswith("opencode:")
+
+
+def load_role_policy(spec: "TaskSpec | None" = None,
+                     plugin_root: str | os.PathLike[str] | None = None) -> dict:
+    """Load the V8 role contract used to validate review/approval actors.
+
+    Read-only and fail closed when the contract is absent. The returned role
+    table is used only as policy data; workflow decisions still bind to their
+    recorded activity inputs and never recompute approvals from mutable refs.
+    """
+    candidates: list[Path] = []
+    if plugin_root is not None and str(plugin_root).strip():
+        candidates.append(Path(plugin_root).expanduser())
+    if spec is not None and getattr(spec, "plugin_root", None):
+        candidates.append(Path(spec.plugin_root).expanduser())
+    env_root = os.environ.get("FACTORY_PLUGIN_ROOT")
+    if env_root:
+        candidates.append(Path(env_root).expanduser())
+    candidates.append(Path(__file__).resolve().parents[3])
+    candidates.append(Path.cwd())
+    seen: set[Path] = set()
+    for candidate in candidates:
+        try:
+            resolved = candidate.resolve()
+        except OSError:
+            continue
+        if resolved in seen:
+            continue
+        seen.add(resolved)
+        roles_path = resolved / "agents" / "roles.json"
+        if not roles_path.is_file():
+            continue
+        try:
+            raw = roles_path.read_bytes()
+            document = json.loads(raw.decode("utf-8"))
+        except (OSError, UnicodeDecodeError, json.JSONDecodeError) as exc:
+            return {"available": False, "roles": {}, "roles_sha256": "",
+                    "model_registry_sha256": "",
+                    "error": f"agents/roles.json unreadable: {type(exc).__name__}"}
+        if not isinstance(document, dict):
+            return {"available": False, "roles": {}, "roles_sha256": "",
+                    "model_registry_sha256": "",
+                    "error": "agents/roles.json is not an object"}
+        roles: dict[str, dict] = {}
+        library = document.get("role_library")
+        if isinstance(library, list):
+            for entry in library:
+                if isinstance(entry, dict) and isinstance(entry.get("id"), str):
+                    roles[entry["id"]] = entry
+        registry_path = resolved / "agents" / "model-registry.json"
+        try:
+            registry_sha = (hashlib.sha256(registry_path.read_bytes()).hexdigest()
+                            if registry_path.is_file() else "")
+        except OSError:
+            registry_sha = ""
+        return {
+            "available": bool(roles),
+            "roles": roles,
+            "roles_sha256": hashlib.sha256(raw).hexdigest(),
+            "model_registry_sha256": registry_sha,
+            "error": "" if roles else "agents/roles.json has no role_library",
+        }
+    return {"available": False, "roles": {}, "roles_sha256": "",
+            "model_registry_sha256": "",
+            "error": "agents/roles.json not available under plugin_root/source root"}
+
+
+def validate_role_assignment(policy: dict, role_id: str, action: str, *,
+                             require_independent: bool) -> tuple[bool, str, dict]:
+    """Check one role against agents/roles.json permissions/acceptance."""
+    if not isinstance(policy, dict) or not policy.get("available"):
+        return False, "role policy unavailable", {}
+    role_key = role_id.strip() if isinstance(role_id, str) else ""
+    role = (policy.get("roles") or {}).get(role_key)
+    if not isinstance(role, dict):
+        return False, f"unmapped role {role_key or '<missing>'!r}", {}
+    permissions = role.get("permissions")
+    acceptance = role.get("acceptance")
+    if not isinstance(permissions, dict) or permissions.get(action) is not True:
+        return False, f"role {role_key!r} lacks {action} permission", role
+    if not isinstance(acceptance, dict) or acceptance.get("exact_candidate_sha") is not True:
+        return False, f"role {role_key!r} lacks exact_candidate_sha acceptance", role
+    if require_independent and acceptance.get("independent_from_author") is not True:
+        return False, f"role {role_key!r} is not independent_from_author", role
+    return True, "", role
 
 
 class DelegationContractError(ValueError):
@@ -208,6 +314,13 @@ class ReviewResult:
     diff_sha256: str = ""
     prompt_sha256: str = ""
     telemetry: dict = field(default_factory=dict)
+    # Optional structured reviewer identity for separation-of-duties evidence.
+    # Defaulted so legacy activity payloads/histories remain readable.
+    actor_id: str = ""
+    agent_id: str = ""
+    role_id: str = ""
+    session_id: str = ""
+    run_id: str = ""
 
     def __post_init__(self) -> None:
         if self.verdict not in {"APPROVE", "CHANGES", "BLOCKED"}:
@@ -227,6 +340,13 @@ class Decision:
     verdict: str  # approve | reject
     by: str
     note: str = ""
+    # Exact candidate binding and optional actor attributes. Defaults keep
+    # pre-enforcement workflow histories (which lack these keys) readable.
+    candidate_sha: str = ""
+    role_id: str = ""
+    agent_id: str = ""
+    session_id: str = ""
+    run_id: str = ""
 
 
 @dataclass

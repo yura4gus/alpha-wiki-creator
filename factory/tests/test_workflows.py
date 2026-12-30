@@ -90,10 +90,15 @@ async def test_approval_pauses_without_worker_and_resumes(env, origin, dirs, que
                 break
             await asyncio.sleep(0.2)
         assert await handle.query(TaskWorkflow.state) == "AWAITING_APPROVAL"
+        context = await handle.query(TaskWorkflow.approval_context)
+        candidate_sha = context["candidate_sha"]
+        assert len(candidate_sha) == 40
         with pytest.raises(WorkflowUpdateFailedError):
-            await decide(env.client, "appr", "maybe", "owner")
+            await decide(env.client, "appr", "maybe", "owner", candidate_sha=candidate_sha)
         with pytest.raises(WorkflowUpdateFailedError):
-            await decide(env.client, "appr", "approve", "")
+            await decide(env.client, "appr", "approve", "", candidate_sha=candidate_sha)
+        with pytest.raises(WorkflowUpdateFailedError):
+            await decide(env.client, "appr", "approve", "owner")  # missing candidate SHA
     assert prs(state) == {}  # nothing external happens before approval
     # the worker is gone: the workflow keeps waiting with no process and no activity running
     await asyncio.sleep(1)
@@ -101,7 +106,8 @@ async def test_approval_pauses_without_worker_and_resumes(env, origin, dirs, que
     assert described.status.name == "RUNNING"
     assert len(described.raw_description.pending_activities) == 0  # no CLI process, no activity held
     async with worker(env, queue):  # a different worker picks the workflow up
-        await decide(env.client, "appr", "approve", "owner", "ship it")
+        await decide(env.client, "appr", "approve", "owner", "ship it",
+                     candidate_sha=candidate_sha)
         result = await handle.result()
     assert result.status == "PR_OPEN" and len(prs(state)) == 1
     assert receipt(state, "appr")["entries"]["approval"] == {"verdict": "approve", "by": "owner", "note": "ship it"}
@@ -117,7 +123,9 @@ async def test_rejection_opens_no_pr(env, origin, dirs, queue):
             if await handle.query(TaskWorkflow.state) == "AWAITING_APPROVAL":
                 break
             await asyncio.sleep(0.2)
-        await decide(env.client, "rej", "reject", "owner", "not now")
+        context = await handle.query(TaskWorkflow.approval_context)
+        await decide(env.client, "rej", "reject", "owner", "not now",
+                     candidate_sha=context["candidate_sha"])
         result = await handle.result()
     assert result.status == "REJECTED" and prs(state) == {}
 
