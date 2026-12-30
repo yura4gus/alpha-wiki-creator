@@ -569,13 +569,13 @@ def test_analytics_iter_quality_files_and_collect_quality_status_matrix(tmp_path
     outside = tmp_path / "outside.json"
     _write_json(outside, {})
     original_rglob = Path.rglob
-    monkeypatch.setattr(Path, "rglob", lambda self, pattern: [outside, Path("x")])
+    monkeypatch.setattr(Path, "rglob", lambda self, pattern, *args, **kwargs: [outside, Path("x")])
     # outside path not relative to root is skipped; Path("x") also fails relative_to
     assert analytics._iter_quality_files(root) == []
-    monkeypatch.setattr(Path, "rglob", lambda self, pattern: (_ for _ in ()).throw(OSError("denied")))
+    monkeypatch.setattr(Path, "rglob", lambda self, pattern, *args, **kwargs: (_ for _ in ()).throw(OSError("denied")))
     assert analytics._iter_quality_files(root) == []
     monkeypatch.setattr(Path, "rglob",
-                        lambda self, pattern: [root / f"f{i}.json" for i in range(205)])
+                        lambda self, pattern, *args, **kwargs: [root / f"f{i}.json" for i in range(205)])
     assert len(analytics._iter_quality_files(root)) == 200
     monkeypatch.setattr(Path, "rglob", original_rglob)
 
@@ -1620,7 +1620,7 @@ def test_analytics_rollout_parser_and_codex_collector_edges(tmp_path, monkeypatc
     assert row["status"] == "MISSING"
 
     # sessions dir rglob OSError -> no files; parse error -> ERROR row
-    monkeypatch.setattr(Path, "rglob", lambda self, pattern: (_ for _ in ()).throw(OSError("denied")))
+    monkeypatch.setattr(Path, "rglob", lambda self, pattern, *args, **kwargs: (_ for _ in ()).throw(OSError("denied")))
     rglob_fail = analytics._collect_codex(db, sessions_dir, NOW, profiles)
     row = next(r for r in rglob_fail["source_rows"] if r["source_id"] == "codex_session_files")
     assert row["status"] == "MISSING"

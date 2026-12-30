@@ -402,7 +402,10 @@ def test_discovery_internal_skips_and_overlay_errors(tmp_path: Path, monkeypatch
         return orig_is_file(self)
 
     def fake_stat(self: Path, *a, **k):
-        if self.name == "stat_fail.yaml":
+        # Raise only on the direct size-check `path.stat()` call; let lstat()
+        # (is_symlink -> stat(follow_symlinks=False)) and is_file() delegate so
+        # Python 3.12 pathlib internal stat() calls do not trigger early errors.
+        if self.name == "stat_fail.yaml" and not a and not k:
             raise OSError("stat denied")  # 1117-1118
         return orig_stat(self, *a, **k)
 
@@ -1173,7 +1176,7 @@ def test_validate_coverage_policy_content_and_contract_file(tmp_path: Path, monk
     unreadable = _write(tmp_path / "unreadable.json", '{"openapi": "3.0.3"}')
     with monkeypatch.context() as m:
         orig_rb = Path.read_bytes
-        m.setattr(Path, "read_bytes", lambda self: (_ for _ in ()).throw(OSError("denied")) if self == unreadable else orig_rb(self))
+        m.setattr(Path, "read_bytes", lambda self, *args, **kwargs: (_ for _ in ()).throw(OSError("denied")) if self == unreadable else orig_rb(self))
         r_unr = cr.validate_contract_file(unreadable, "openapi")
         assert r_unr["status"] == "FAIL" and _codes(r_unr["violations"]) == {"SOURCE_UNREADABLE"}  # 3354-3364
 
@@ -1354,7 +1357,7 @@ def test_verify_path_sha_and_evidence_refs(tmp_path: Path, monkeypatch: pytest.M
 
     with monkeypatch.context() as m:
         orig_rb = Path.read_bytes
-        m.setattr(Path, "read_bytes", lambda self: (_ for _ in ()).throw(OSError("no read")) if self.name == "a.json" else orig_rb(self))
+        m.setattr(Path, "read_bytes", lambda self, *args, **kwargs: (_ for _ in ()).throw(OSError("no read")) if self.name == "a.json" else orig_rb(self))
         assert cr._verify_path_sha(repo, head_v1, blobs_v1, "contracts/a.json", "a" * 40) == "INVALID"  # 3712-3713
 
     # 64-char sha256 OK and STALE (3717).
@@ -1456,7 +1459,7 @@ def test_check_record_source_all_error_branches(tmp_path: Path, monkeypatch: pyt
     # read_bytes OSError (3913-3927).
     with monkeypatch.context() as m:
         orig_rb = Path.read_bytes
-        m.setattr(Path, "read_bytes", lambda self: (_ for _ in ()).throw(OSError("no")) if self.name == "ok.json" else orig_rb(self))
+        m.setattr(Path, "read_bytes", lambda self, *args, **kwargs: (_ for _ in ()).throw(OSError("no")) if self.name == "ok.json" else orig_rb(self))
         vs_rb, d_rb = cr._check_record_source(repo, hsha, hblobs, base_rec, validate_content=False)
         assert d_rb is None and _codes(vs_rb) == {"SOURCE_UNREADABLE"}
 
@@ -1576,7 +1579,7 @@ def test_verify_clients_all_generated_from_variants(tmp_path: Path, monkeypatch:
     # read_bytes OSError during content_sha256 check -> actual_sha None (4211-4212) -> STALE.
     with monkeypatch.context() as m:
         orig_rb = Path.read_bytes
-        m.setattr(Path, "read_bytes", lambda self: (_ for _ in ()).throw(OSError("gone")) if self.name == "openapi.json" else orig_rb(self))
+        m.setattr(Path, "read_bytes", lambda self, *args, **kwargs: (_ for _ in ()).throw(OSError("gone")) if self.name == "openapi.json" else orig_rb(self))
         v_os, rep_os = cr._verify_clients(
             repo, hsha, hblobs, records,
             [{"path": "clients/gen_client.py", "generated_from": {"contract_id": oa_rec["contract_id"], "content_sha256": oa_rec["content_sha256"]}}],

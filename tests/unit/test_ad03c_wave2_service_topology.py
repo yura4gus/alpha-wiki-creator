@@ -104,10 +104,10 @@ def test_generic_helpers_and_credential_sanitization(monkeypatch, tmp_path) -> N
     # _read_bytes OSError branch
     weird = tmp_path / "weird"
     weird.write_text("x", encoding="utf-8")
-    monkeypatch.setattr(Path, "is_file", lambda self: True)
-    monkeypatch.setattr(Path, "stat", lambda self: (_ for _ in ()).throw(OSError("stat boom")))
-    assert "unreadable" in st._read_bytes(weird)[1]
-    monkeypatch.undo()
+    with monkeypatch.context() as mp:
+        mp.setattr(Path, "is_file", lambda self, *args, **kwargs: True)
+        mp.setattr(Path, "stat", lambda self, *args, **kwargs: (_ for _ in ()).throw(OSError("stat boom")))
+        assert "unreadable" in st._read_bytes(weird)[1]
 
     # _git_readonly success and OSError branches
     monkeypatch.setattr(
@@ -1301,6 +1301,8 @@ def test_source_rows_record_provenance_and_summary_validator(monkeypatch, tmp_pa
 
 
 def test_catalog_self_check_errors_and_scan_edges(monkeypatch, tmp_path) -> None:
+    import os
+
     invalid_catalogs = [
         ({"id": "Bad"},),
         ({"id": "a"}, {"id": "a"}),
@@ -1310,10 +1312,10 @@ def test_catalog_self_check_errors_and_scan_edges(monkeypatch, tmp_path) -> None
         ({"id": "a", "dependencies": [("b", True, "bogus")]}, {"id": "b"}),
     ]
     for catalog in invalid_catalogs:
-        monkeypatch.setattr(st, "SERVICE_CATALOG", catalog)
-        with pytest.raises(ValueError):
-            st._catalog_self_check()
-        monkeypatch.undo()
+        with monkeypatch.context() as mp:
+            mp.setattr(st, "SERVICE_CATALOG", catalog)
+            with pytest.raises(ValueError):
+                st._catalog_self_check()
 
     # scan edges: direct file, unreadable file, scan limit
     root = tmp_path
@@ -1322,36 +1324,46 @@ def test_catalog_self_check_errors_and_scan_edges(monkeypatch, tmp_path) -> None
     (src / "a.py").write_text("alphadev.sample.v1", encoding="utf-8")
     (src / "b.py").write_text("alphadev.other/thing", encoding="utf-8")
     assert st._scan_contract_ids(root, ["src/a.py"], {"alphadev.sample.v1"}) == {"alphadev.sample.v1"}
-    monkeypatch.setattr(st, "MAX_SCAN_FILES", 1)
-    assert st._scan_contract_ids(root, ["src"], {"alphadev.sample.v1"}) == {"alphadev.sample.v1"}
-    monkeypatch.undo()
+    with monkeypatch.context() as mp:
+        mp.setattr(st, "MAX_SCAN_FILES", 1)
+        assert st._scan_contract_ids(root, ["src"], {"alphadev.sample.v1"}) == {"alphadev.sample.v1"}
 
     original_read_text = Path.read_text
+    original_stat = Path.stat
 
     def flaky_read_text(self, *args, **kwargs):
         if self.name == "b.py":
             raise OSError("unreadable")
         return original_read_text(self, *args, **kwargs)
 
-    monkeypatch.setattr(Path, "read_text", flaky_read_text)
-    assert st._scan_contract_ids(root, ["src"], {"alphadev.sample.v1"}) == {"alphadev.sample.v1"}
+    with monkeypatch.context() as mp:
+        mp.setattr(Path, "read_text", flaky_read_text)
+        assert st._scan_contract_ids(root, ["src"], {"alphadev.sample.v1"}) == {"alphadev.sample.v1"}
 
-    # factory oversized and unreadable skip branches
+    # factory oversized and unreadable skip branches (Python 3.12/3.14 stat contract safe)
     factory = root / "factory"
     factory.mkdir()
     (factory / "big.py").write_text("agent-factory.big/item", encoding="utf-8")
     (factory / "bad.toml").write_text("agent-factory.bad/toml", encoding="utf-8")
     (factory / "good.md").write_text("agent-factory.good/doc", encoding="utf-8")
-    original_stat = Path.stat
-    monkeypatch.setattr(st.Path, "stat", lambda self: SimpleNamespace(st_size=2 * 1024 * 1024) if self.name == "big.py" else original_stat(self))
+
+    def oversized_factory_stat(self, *args, **kwargs):
+        real_st = original_stat(self, *args, **kwargs)
+        if self.name == "big.py":
+            values = list(real_st)
+            values[6] = 2 * 1024 * 1024  # os.stat_result index 6 is st_size
+            return os.stat_result(tuple(values))
+        return real_st
 
     def flaky_factory_read(self, *args, **kwargs):
         if self.name == "bad.toml":
             raise OSError("unreadable")
         return original_read_text(self, *args, **kwargs)
 
-    monkeypatch.setattr(Path, "read_text", flaky_factory_read)
-    assert st._factory_contract_ids(root) == {"agent-factory.good/doc"}
+    with monkeypatch.context() as mp:
+        mp.setattr(Path, "stat", oversized_factory_stat)
+        mp.setattr(Path, "read_text", flaky_factory_read)
+        assert st._factory_contract_ids(root) == {"agent-factory.good/doc"}
 
 
 def test_collect_service_connectivity_errors_and_branches(monkeypatch, tmp_path) -> None:

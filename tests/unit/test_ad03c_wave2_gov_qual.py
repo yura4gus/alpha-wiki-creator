@@ -262,7 +262,7 @@ def test_check_preservation_pass_and_fail(monkeypatch, tmp_path) -> None:
 def test_yaml_interpreter_and_canon_contracts(monkeypatch) -> None:
     # _yaml_interpreter tries candidates, skips non-zero/empty output and finds working one.
     original_is_file = gq.Path.is_file
-    monkeypatch.setattr(gq.Path, "is_file", lambda self: True)
+    monkeypatch.setattr(gq.Path, "is_file", lambda self, *args, **kwargs: True)
     h = _harness(monkeypatch, root=ROOT)
     responses = iter([_proc(returncode=1), _proc(returncode=0, stdout="6.0.3\n3.9.6\n")])
     monkeypatch.setattr(gq, "_run", lambda args, **kwargs: next(responses))

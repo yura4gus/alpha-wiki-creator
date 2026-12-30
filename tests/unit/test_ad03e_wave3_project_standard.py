@@ -469,7 +469,7 @@ def test_file_exists_rel_handles_oserror(tmp_path: Path, monkeypatch: pytest.Mon
     f.write_text("x", encoding="utf-8")
     assert ps._file_exists_rel(tmp_path, "exists.txt") is True
     assert ps._file_exists_rel(tmp_path, "missing.txt") is False
-    monkeypatch.setattr(Path, "exists", lambda self: (_ for _ in ()).throw(OSError("stat failed")))
+    monkeypatch.setattr(Path, "exists", lambda self, *args, **kwargs: (_ for _ in ()).throw(OSError("stat failed")))
     assert ps._file_exists_rel(tmp_path, "exists.txt") is False
 
 
