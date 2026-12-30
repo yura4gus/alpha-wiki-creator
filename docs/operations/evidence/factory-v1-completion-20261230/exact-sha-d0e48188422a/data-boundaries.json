@@ -1,0 +1,131 @@
+{
+  "baseline_sha": "98154928b8f6517ec06f4a8732bbb41a4850919a",
+  "checks": [
+    {
+      "detail": "source=d0e48188422a6f9346197041232e6461d2cb7e42 baseline=98154928b8f6517ec06f4a8732bbb41a4850919a dirty=False",
+      "evidence": [
+        "."
+      ],
+      "id": "git.exact_sha",
+      "status": "PASS"
+    },
+    {
+      "detail": "ok",
+      "evidence": [
+        "contracts/data-ownership.schema.json",
+        "database/alphadev/ownership.json"
+      ],
+      "id": "contract.ownership_schema",
+      "status": "PASS"
+    },
+    {
+      "detail": "ok",
+      "evidence": [],
+      "id": "boundaries.required_modules_tables_columns",
+      "status": "PASS"
+    },
+    {
+      "detail": "ok",
+      "evidence": [],
+      "id": "migrations.naming_order",
+      "status": "PASS"
+    },
+    {
+      "detail": "ok",
+      "evidence": [
+        "database/alphadev/*/migrations/*.sql"
+      ],
+      "id": "sql.structure",
+      "status": "PASS"
+    },
+    {
+      "detail": "ok",
+      "evidence": [],
+      "id": "sql.xplan_task_authority",
+      "status": "PASS"
+    },
+    {
+      "detail": "ok",
+      "evidence": [
+        "database/alphadev/*/migrations/*.sql"
+      ],
+      "id": "sql.idempotency_constraints",
+      "status": "PASS"
+    },
+    {
+      "detail": "ok",
+      "evidence": [
+        "database/alphadev/*/migrations/*.sql"
+      ],
+      "id": "sql.transaction_sensitive_constraints",
+      "status": "PASS"
+    },
+    {
+      "detail": "ok",
+      "evidence": [
+        "database/alphadev/roles/*.sql",
+        "database/alphadev/grants/*.sql"
+      ],
+      "id": "grants.least_privilege",
+      "status": "PASS"
+    },
+    {
+      "detail": "ok",
+      "evidence": [],
+      "id": "cross_module.ownership",
+      "status": "PASS"
+    },
+    {
+      "detail": "ok",
+      "evidence": [
+        "database/alphadev/README.md",
+        "docs/architecture/AD-01-DATA-BOUNDARIES.md"
+      ],
+      "id": "docs.erd_matrix",
+      "status": "PASS"
+    },
+    {
+      "detail": "ok",
+      "evidence": [],
+      "id": "security.no_secret_material",
+      "status": "PASS"
+    }
+  ],
+  "evidence": {
+    "architecture": "docs/architecture/AD-01-DATA-BOUNDARIES.md",
+    "database_evidence": {
+      "architecture": "docs/architecture/AD-01-DATA-BOUNDARIES.md",
+      "grant_count": 83,
+      "module_count": 8,
+      "ownership": "database/alphadev/ownership.json",
+      "readme": "database/alphadev/README.md",
+      "role_count": 8,
+      "schema": "contracts/data-ownership.schema.json",
+      "table_count": 37,
+      "view_count": 15
+    },
+    "fixtures": "tests/fixtures/data_boundaries",
+    "ownership": "database/alphadev/ownership.json",
+    "readme": "database/alphadev/README.md",
+    "schema": "contracts/data-ownership.schema.json",
+    "tests": "tests/unit/test_data_boundaries.py"
+  },
+  "head_sha": "d0e48188422a6f9346197041232e6461d2cb7e42",
+  "mode": "static",
+  "observed_at_utc": "2026-12-30T22:13:51Z",
+  "project": "AlphaDev",
+  "repository": "yura4gus/alpha-wiki-creator",
+  "schema": "alphadev.data-boundaries.receipt/v1",
+  "source_sha": "d0e48188422a6f9346197041232e6461d2cb7e42",
+  "status": "PASS",
+  "summary": {
+    "checks_failed": 0,
+    "checks_not_run": 0,
+    "checks_passed": 12,
+    "checks_total": 12,
+    "violations": 0
+  },
+  "task_id": "AD-01-DATA-BOUNDARIES",
+  "violations": [],
+  "worktree_dirty": false
+}

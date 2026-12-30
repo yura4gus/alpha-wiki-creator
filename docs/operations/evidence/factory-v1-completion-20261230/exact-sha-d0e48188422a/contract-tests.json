@@ -1,0 +1,111 @@
+{
+  "checks": [
+    {
+      "candidate_sha": "d0e48188422a6f9346197041232e6461d2cb7e42",
+      "id": "source-sha-binding",
+      "source_sha": "d0e48188422a6f9346197041232e6461d2cb7e42",
+      "status": "PASS"
+    },
+    {
+      "command": [
+        "/Users/yuragus/Documents/GitLab/alpha-wiki-creator/.venv/bin/python",
+        "-m",
+        "pytest",
+        "-p",
+        "no:cacheprovider",
+        "-o",
+        "addopts=",
+        "-q",
+        "--tb=short",
+        "contract-tests-contracts-check.junit.xml",
+        "tests/unit/test_contracts_check.py"
+      ],
+      "errors": 0,
+      "exit_code": 0,
+      "failures": 0,
+      "id": "contracts-check",
+      "junit_artifact": "contract-tests-contracts-check.junit.xml",
+      "log_artifact": "contract-tests-contracts-check.pytest.log",
+      "skipped": 0,
+      "status": "PASS",
+      "tests": 2,
+      "verification_basis": "pytest_junit_xml_and_exit_code"
+    },
+    {
+      "command": [
+        "/Users/yuragus/Documents/GitLab/alpha-wiki-creator/.venv/bin/python",
+        "-m",
+        "pytest",
+        "-p",
+        "no:cacheprovider",
+        "-o",
+        "addopts=",
+        "-q",
+        "--tb=short",
+        "contract-tests-canon-schema-and-diff.junit.xml",
+        "tests/unit/test_canon_registry.py",
+        "-k",
+        "CanonRegistrySchemaTests or ValidationTests or OpenApiDiffTests or EventSchemaDiffTests or RepositoryDiffTests"
+      ],
+      "errors": 0,
+      "exit_code": 0,
+      "failures": 0,
+      "id": "canon-schema-and-diff",
+      "junit_artifact": "contract-tests-canon-schema-and-diff.junit.xml",
+      "log_artifact": "contract-tests-canon-schema-and-diff.pytest.log",
+      "skipped": 0,
+      "status": "PASS",
+      "tests": 19,
+      "verification_basis": "pytest_junit_xml_and_exit_code"
+    },
+    {
+      "command": [
+        "/Users/yuragus/Documents/GitLab/alpha-wiki-creator/.venv/bin/python",
+        "-m",
+        "pytest",
+        "-p",
+        "no:cacheprovider",
+        "-o",
+        "addopts=",
+        "-q",
+        "--tb=short",
+        "contract-tests-bom-contract-schema.junit.xml",
+        "tests/unit/test_release_bom.py",
+        "-k",
+        "schema or contract"
+      ],
+      "errors": 0,
+      "exit_code": 0,
+      "failures": 0,
+      "id": "bom-contract-schema",
+      "junit_artifact": "contract-tests-bom-contract-schema.junit.xml",
+      "log_artifact": "contract-tests-bom-contract-schema.pytest.log",
+      "skipped": 0,
+      "status": "PASS",
+      "tests": 6,
+      "verification_basis": "pytest_junit_xml_and_exit_code"
+    }
+  ],
+  "evidence_refs": [
+    "contract-tests-contracts-check.pytest.log#sha256:244dcaa8c4bb53c80e8fc121775fc4fc97761b3b274964d604fd87083c31eb3d",
+    "contract-tests-contracts-check.junit.xml#sha256:68cba536a088de140d10fadbe47e6bf3cdbd23207aa82a817d5f6161dad11b69",
+    "contract-tests-canon-schema-and-diff.pytest.log#sha256:15cdaf2d38cb45a3e6879aa1a2394f0a8678cb9109dbf7ea826836cc52645251",
+    "contract-tests-canon-schema-and-diff.junit.xml#sha256:8abfbb18f5fca4c9ef937abed8449bbbac1c2e29e01e3f47b5b2327dc0f764ff",
+    "contract-tests-bom-contract-schema.pytest.log#sha256:2785ccc137c3738a7ac47d14dc26017fb592a5ba68e5dd0d340e9d7c857da2d9",
+    "contract-tests-bom-contract-schema.junit.xml#sha256:7d422b13fe427d9c634c264706161e5a4cf1f4d94fffe39ae761381f8240b72c"
+  ],
+  "gate_id": "contract-tests",
+  "observed_at_utc": "2026-12-30T22:14:26Z",
+  "schema": "alphadev.ci-evidence/1",
+  "source_sha": "d0e48188422a6f9346197041232e6461d2cb7e42",
+  "status": "PASS",
+  "summary": {
+    "errors": 0,
+    "failures": 0,
+    "skipped": 0,
+    "suites_passed": 3,
+    "suites_total": 3,
+    "tests": 27,
+    "verification_basis": "pytest_junit_xml_and_exit_code"
+  }
+}

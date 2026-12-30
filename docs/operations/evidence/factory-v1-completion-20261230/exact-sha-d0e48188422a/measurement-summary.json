@@ -1,0 +1,181 @@
+{
+  "schema": "alphadev.factory-v1-local-fullqa-measurement/1",
+  "candidate_sha": "d0e48188422a6f9346197041232e6461d2cb7e42",
+  "baseline_sha": "98154928b8f6517ec06f4a8732bbb41a4850919a",
+  "ledger_observed_at_utc": "2026-12-30T22:14:26Z",
+  "measured_at_recorded": "2026-12-30T22:15:39Z",
+  "provenance_note": "Local clean-worktree collect via scripts/run_governance_local.sh collect at exact candidate_sha; ledgers evaluated with tools.ci_governance evaluate --environment ci matching .github/workflows/governance.yml on local receipts. This is a local rehearsal, NOT a hosted GitHub Actions run and NOT independent acceptance.",
+  "commands": {
+    "collect": "env -u COVERAGE_PROCESS_START -u COVERAGE_RCFILE -u COVERAGE_SUBPROCESS_RC -u COVERAGE_SUBPROCESS_HOOK -u PYTHONPATH ./scripts/run_governance_local.sh collect --repo-root <clean worktree> --evidence-dir <outside repo> --candidate-sha d0e48188422a6f9346197041232e6461d2cb7e42 --baseline-sha 98154928b8f6517ec06f4a8732bbb41a4850919a --pipeline-id local-factory-v1-final-d0e4818 --python <root .venv python>",
+    "fast_mr_evaluate": "python -m tools.ci_governance evaluate --repo-root <worktree> --profile fast-mr --environment ci --candidate-sha d0e48188422a6f9346197041232e6461d2cb7e42 --baseline-sha 98154928... --observed-at <observed-at.txt> --evidence <evidence dir>",
+    "full_qa_evaluate": "python -m tools.ci_governance evaluate --repo-root <worktree> --profile full-qa --environment ci --candidate-sha d0e48188422a6f9346197041232e6461d2cb7e42 --baseline-sha 98154928... --observed-at <observed-at.txt> --evidence <evidence dir>"
+  },
+  "exit_codes": {
+    "collect_wrapper": 0,
+    "pytest_test_exit_code": 0,
+    "coverage_combine": 0,
+    "coverage_json": 0,
+    "coverage_receipt": 0,
+    "canon": 0,
+    "architecture": 0,
+    "module": 0,
+    "data_boundaries": 0,
+    "contract_compatibility": 0,
+    "critical_invariants_producer": 0,
+    "contract_tests_producer": 0,
+    "fast_mr_evaluate": 0,
+    "full_qa_evaluate": 1
+  },
+  "coverage": {
+    "status": "PASS",
+    "gate_status": "PASS",
+    "source_sha": "d0e48188422a6f9346197041232e6461d2cb7e42",
+    "verification_status": "VERIFIED",
+    "receipt_id": "cr-2ec6598f50599b9c",
+    "line": {
+      "covered": 43814,
+      "total": 46949,
+      "percentage": 93.32
+    },
+    "branch": {
+      "covered": 19497,
+      "total": 22368,
+      "percentage": 87.16
+    },
+    "changed_lines": {
+      "covered": 39592,
+      "total": 42021,
+      "percentage": 94.22
+    },
+    "exclusions": {
+      "approvals": [],
+      "count": 0,
+      "files": [],
+      "patterns": [],
+      "policy_authorized": true,
+      "violations": []
+    },
+    "raw_coverage_json": {
+      "sha256_bound_in_receipt_artifact_sha256": "64f9a6068441178c46e2c1bd64fe6b63392ffda38fe1ffa71bcd2dfd2b7f58f1",
+      "committed_raw_json": false,
+      "note": "Raw 3 MB coverage.json kept uncommitted per AD-03D convention; its sha256 is bound in coverage-receipt.json artifact_sha256. CI upload-artifact carries raw evidence in hosted runs."
+    },
+    "pytest_verbosity_note": "Wrapper invokes pytest with addopts (-q) plus CLI -q, producing -qq (summary count line suppressed); pytest_exit_code=0 in test-exit-code.txt and targeted-tests.json status=PASS are authoritative and tests=exit 0."
+  },
+  "producers": {
+    "critical_invariants": {
+      "errors": 0,
+      "failures": 0,
+      "skipped": 0,
+      "suites_passed": 5,
+      "suites_total": 5,
+      "tests": 85,
+      "verification_basis": "pytest_junit_xml_and_exit_code"
+    },
+    "contract_tests": {
+      "errors": 0,
+      "failures": 0,
+      "skipped": 0,
+      "suites_passed": 3,
+      "suites_total": 3,
+      "tests": 27,
+      "verification_basis": "pytest_junit_xml_and_exit_code"
+    }
+  },
+  "fast_mr_ledger": {
+    "profile": "fast-mr",
+    "verdict": "PASS",
+    "status": "PASS",
+    "exit_code": 0,
+    "candidate_sha": "d0e48188422a6f9346197041232e6461d2cb7e42",
+    "baseline_sha": "98154928b8f6517ec06f4a8732bbb41a4850919a",
+    "summary": {
+      "executed_commands": 0,
+      "optional_passed": 0,
+      "optional_total": 0,
+      "required_blocked": 0,
+      "required_failed": 0,
+      "required_not_run": 0,
+      "required_partial": 0,
+      "required_passed": 7,
+      "required_total": 7,
+      "required_unknown": 0,
+      "reused_gates": 0,
+      "total_gates": 7
+    },
+    "file_sha256": "77b6b3ae2840694784080d1c5bcf3ae6e0004b96937011720f424e7a195ad36b",
+    "required_gates": {
+      "contract-schema": "PASS",
+      "contract-compatibility": "PASS",
+      "architecture-dependency": "PASS",
+      "module-boundary": "PASS",
+      "database-migration": "PASS",
+      "targeted-tests": "PASS",
+      "coverage": "PASS"
+    }
+  },
+  "full_qa_ledger": {
+    "profile": "full-qa",
+    "verdict": "NOT_RUN",
+    "status": "NOT_RUN",
+    "exit_code": 1,
+    "candidate_sha": "d0e48188422a6f9346197041232e6461d2cb7e42",
+    "baseline_sha": "98154928b8f6517ec06f4a8732bbb41a4850919a",
+    "summary": {
+      "executed_commands": 0,
+      "optional_passed": 0,
+      "optional_total": 1,
+      "required_blocked": 0,
+      "required_failed": 0,
+      "required_not_run": 2,
+      "required_partial": 0,
+      "required_passed": 7,
+      "required_total": 9,
+      "required_unknown": 0,
+      "reused_gates": 0,
+      "total_gates": 10
+    },
+    "file_sha256": "3281e126611f1c4965aab4b83e3346c1be0c83c9c579902bfd16a0521a74c827",
+    "required_gates": {
+      "architecture-dependency": "PASS",
+      "module-boundary": "PASS",
+      "database-migration": "PASS",
+      "canon-contracts": "PASS",
+      "critical-invariants": "PASS",
+      "full-coverage": "PASS",
+      "contract-tests": "PASS",
+      "independent-evidence": "NOT_RUN",
+      "release-bom": "NOT_RUN"
+    },
+    "expected_not_run_explanation": "7/9 required gates PASS from real local receipts. independent-evidence and release-bom are intentionally NOT_RUN (EVIDENCE_MISSING): CI never self-signs independent review or release-candidate BOM acceptance. They become eligible for PASS only after genuine external AD-08A review bundle is imported by tools.release_evidence import-review at exact candidate SHA."
+  },
+  "factory_offline_suite": {
+    "commit_sha_tested": "dd14900da0679ff29396a9c969630b31b727396a",
+    "passed": 264,
+    "skipped": 16,
+    "failed": 0,
+    "exit_code": 0,
+    "wall_seconds": 194,
+    "factory_src_tree_sha_at_dd14900": "7e95874fef364079e8e83f1b3befbeb31b077879",
+    "factory_src_tree_sha_at_d0e4818": "7e95874fef364079e8e83f1b3befbeb31b077879",
+    "factory_tests_tree_sha_at_d0e4818": "9883d6267a9b9f30975cc44cb3324fb711efd68a",
+    "note": "factory/src and factory/tests tree objects at d0e4818 are identical to dd14900 where full offline Factory suite ran 264 passed/16 skipped/0 failed exit 0 (live FACTORY_LIVE_* env unset).",
+    "log_file_sha256": "b2dfa18f55d08b0ef8ef0e431b807d49121c55cf4412c37748424835c5f015ef"
+  },
+  "package_and_plugin_smoke": {
+    "release_audit_at_0_8_2_pre_version_bump": "Verdict: READY, 8 PASS / 0 WARN / 0 FAIL (fresh lifecycle smoke docs/release-smoke-2026-12-30.md bound to commit fb325eba94682827505de59ad97954d5530b4035, verified ancestor of HEAD)",
+    "claude_plugin_validate": "PASS exit 0 (non-blocking ICON_MISSING warning)",
+    "version_bump": "PENDING owner OD-2 (plugin 0.8.2 and factory 0.1.0 unchanged at this measurement)"
+  },
+  "not_run_and_non_claims": [
+    "hosted GitHub Actions plugin-ci / governance workflows (no push performed; OD-3 owner approval required)",
+    "genuine AD-08A independent review and imported independent-evidence receipt (independent-evidence NOT_RUN)",
+    "release_candidate release_bom validation and release-bom gate receipt (release-bom NOT_RUN; depends on independent review PASS and integration PASS)",
+    "release profile runtime-identity and release-route gates (not collected locally by default; require real built image digest and verified active GitHub ruleset/protection)",
+    "Railway rollout / R2 runtime verification (OD-4)",
+    "Harness2 live verification (BLOCKED_AUTH Vault scoped identity)",
+    "AD-06 model runs (OD-5 budget)",
+    "X-Plan writes (0; OD-6)",
+    "CONTROLLED_OPERATIONAL_READY stays false; R3 acceptance NOT_ACCEPTED"
+  ]
+}

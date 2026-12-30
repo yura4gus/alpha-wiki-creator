@@ -1,0 +1,7 @@
+$ ['/Users/yuragus/Documents/GitLab/alpha-wiki-creator/.venv/bin/python', '-m', 'pytest', '-p', 'no:cacheprovider', '-o', 'addopts=', '-q', '--tb=short', 'critical-invariants-release-guardrails.junit.xml', 'tests/unit/test_release_guardrails.py']
+--- stdout ---
+............                                                             [100%]
+12 passed in 0.04s
+
+--- stderr ---
+

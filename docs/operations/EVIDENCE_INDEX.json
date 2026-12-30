@@ -1845,6 +1845,24 @@
         "subagent-dispatch-plan.json"
       ],
       "notes": "Official cross-session handoff confirmed 2026-12-30T18:27:21Z; outgoing dirty snapshot preserved byte-identically in commit 26c237a. Includes owner decisions OD-1..OD-7, release levels R1/R2/R3 separation, CI/BOM structural traps verified in code, waves B-E bounded subagent specs. Not a second task manager; X-Plan remains sole task authority (0 writes)."
+    },
+    {
+      "id": "EV-FACTORY-V1-FULLQA-LOCAL-MEASUREMENT",
+      "kind": "local-full-coverage-and-ci-governance-ledger-rehearsal",
+      "task_id": "AD-03-RELEASE/AD-03E-WAVE3-COVERAGE",
+      "project": "AlphaDev",
+      "status": "LOCAL_VERIFIED_FAST_MR_7_OF_7_PASS_COVERAGE_PASS_FULL_QA_7_OF_9_PASS_PENDING_INDEPENDENT_REVIEW",
+      "source_sha": "d0e48188422a6f9346197041232e6461d2cb7e42",
+      "evidence_path": "docs/operations/evidence/factory-v1-completion-20261230/exact-sha-d0e48188422a/measurement-summary.json",
+      "key_files": [
+        "measurement-summary.json",
+        "coverage-receipt.json",
+        "ledgers/fast-mr-ledger.json",
+        "ledgers/full-qa-ledger.json",
+        "critical-invariants.json",
+        "contract-tests.json"
+      ],
+      "notes": "Clean exact-SHA collect at d0e4818: pytest exit 0, line 93.32% (43814/46949), branch 87.16% (19497/22368), changed 94.22% (39592/42021), exclusions 0, coverage receipt PASS/VERIFIED; critical-invariants 85 tests PASS, contract-tests 27 tests PASS. Real ci_governance --environment ci evaluator: fast-mr verdict PASS exit 0 (7/7 required PASS); full-qa 7/9 required PASS with independent-evidence and release-bom honestly NOT_RUN (awaiting genuine external AD-08A review bundle \u2014 never CI self-signed). Factory offline suite on identical factory/src+tests trees: 264 passed/16 skipped exit 0. Hosted GitHub Actions NOT_RUN (OD-3); CONTROLLED_OPERATIONAL_READY false."
     }
   ]
 }

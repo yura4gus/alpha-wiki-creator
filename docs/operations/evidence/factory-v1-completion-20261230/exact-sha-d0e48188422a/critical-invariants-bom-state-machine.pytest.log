@@ -1,0 +1,7 @@
+$ ['/Users/yuragus/Documents/GitLab/alpha-wiki-creator/.venv/bin/python', '-m', 'pytest', '-p', 'no:cacheprovider', '-o', 'addopts=', '-q', '--tb=short', 'critical-invariants-bom-state-machine.junit.xml', 'tests/unit/test_release_bom.py']
+--- stdout ---
+.......................                                  [100%]
+23 passed, 16 subtests passed in 13.94s
+
+--- stderr ---
+

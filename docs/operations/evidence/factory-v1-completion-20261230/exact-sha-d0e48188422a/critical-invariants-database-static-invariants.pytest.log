@@ -1,0 +1,7 @@
+$ ['/Users/yuragus/Documents/GitLab/alpha-wiki-creator/.venv/bin/python', '-m', 'pytest', '-p', 'no:cacheprovider', '-o', 'addopts=', '-q', '--tb=short', 'critical-invariants-database-static-invariants.junit.xml', 'tests/unit/test_data_boundaries.py::DataBoundariesStaticTests']
+--- stdout ---
+........                                                           [100%]
+8 passed, 6 subtests passed in 6.20s
+
+--- stderr ---
+

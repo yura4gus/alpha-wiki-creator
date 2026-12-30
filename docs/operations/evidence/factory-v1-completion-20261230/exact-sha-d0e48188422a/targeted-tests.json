@@ -1,0 +1,19 @@
+{
+  "baseline_sha": "98154928b8f6517ec06f4a8732bbb41a4850919a",
+  "checks": [
+    {
+      "exit_code": 0,
+      "id": "pytest-full",
+      "status": "PASS"
+    }
+  ],
+  "environment": "ci",
+  "evidence_refs": [
+    "coverage-receipt.json"
+  ],
+  "gate_id": "targeted-tests",
+  "observed_at_utc": "2026-12-30T22:14:26Z",
+  "schema": "alphadev.ci-evidence/1",
+  "source_sha": "d0e48188422a6f9346197041232e6461d2cb7e42",
+  "status": "PASS"
+}

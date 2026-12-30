@@ -1,0 +1,7 @@
+$ ['/Users/yuragus/Documents/GitLab/alpha-wiki-creator/.venv/bin/python', '-m', 'pytest', '-p', 'no:cacheprovider', '-o', 'addopts=', '-q', '--tb=short', 'critical-invariants-sql-migration-governance.junit.xml', 'tests/unit/test_database_governance.py']
+--- stdout ---
+...............                                                          [100%]
+15 passed in 1.94s
+
+--- stderr ---
+

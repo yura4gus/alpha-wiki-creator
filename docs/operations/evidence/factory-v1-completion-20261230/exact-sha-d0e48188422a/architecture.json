@@ -1,0 +1,65 @@
+{
+  "baseline_sha": "98154928b8f6517ec06f4a8732bbb41a4850919a",
+  "details": {
+    "baseline_matches_source": false,
+    "cycles": [],
+    "edge_count": 245,
+    "exceptions": {
+      "applied": [],
+      "expired": [],
+      "suppressed_findings": [],
+      "unused": []
+    },
+    "external_import_count": 912,
+    "file_count": 118,
+    "layer_counts": {
+      "adapters": 42,
+      "ambiguous": 0,
+      "application": 60,
+      "composition": 16,
+      "domain": 0,
+      "ports": 0,
+      "unmapped": 0
+    },
+    "limitations": [
+      "Static import extraction does not prove absence of dynamic or reflective dependencies.",
+      "Python imports are extracted with ast from repository source files; imports guarded by TYPE_CHECKING are included as static edges.",
+      "External third-party packages are not resolved to layers; only configured forbidden patterns and domain isolation rules apply.",
+      "Working tree content is scanned; source_sha is HEAD and a dirty working tree yields PARTIAL rather than PASS."
+    ],
+    "profile_sha256": "dc229a14307277276d9aba8d84bd1d94e2d3d6897518548c6702b04181bd013e",
+    "source_state": "clean",
+    "source_tree_sha256": "9f838e59c91185afa4c41f68709e109aecc64959302ad2d656e5949496b7512c",
+    "tool": "architecture_governance",
+    "tool_version": "1.0.0",
+    "unmapped_modules": [],
+    "unresolved_imports": [],
+    "validation_method": {
+      "ignore_type_only": false,
+      "import_roots": [
+        ".",
+        "factory/src"
+      ],
+      "languages": [
+        "python"
+      ],
+      "name": "static-import-graph",
+      "source_roots": [
+        "tools",
+        "scripts",
+        "factory/src"
+      ]
+    }
+  },
+  "enforcement_level": "blocking",
+  "evidence_ref": "architecture-governance:alpha-wiki-creator:utility:d0e48188422a6f9346197041232e6461d2cb7e42",
+  "observed_at": "2026-12-30T22:00:13Z",
+  "profile": "utility",
+  "project_id": "alpha-wiki",
+  "record_type": "receipt",
+  "repository_id": "alpha-wiki-creator",
+  "schema_version": "alphadev.engineering-architecture/1",
+  "source_sha": "d0e48188422a6f9346197041232e6461d2cb7e42",
+  "status": "PASS",
+  "violations": []
+}

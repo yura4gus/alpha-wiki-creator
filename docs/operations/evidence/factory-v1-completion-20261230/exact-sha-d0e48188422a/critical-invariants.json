@@ -1,0 +1,161 @@
+{
+  "checks": [
+    {
+      "candidate_sha": "d0e48188422a6f9346197041232e6461d2cb7e42",
+      "id": "source-sha-binding",
+      "source_sha": "d0e48188422a6f9346197041232e6461d2cb7e42",
+      "status": "PASS"
+    },
+    {
+      "command": [
+        "/Users/yuragus/Documents/GitLab/alpha-wiki-creator/.venv/bin/python",
+        "-m",
+        "pytest",
+        "-p",
+        "no:cacheprovider",
+        "-o",
+        "addopts=",
+        "-q",
+        "--tb=short",
+        "critical-invariants-bom-state-machine.junit.xml",
+        "tests/unit/test_release_bom.py"
+      ],
+      "errors": 0,
+      "exit_code": 0,
+      "failures": 0,
+      "id": "bom-state-machine",
+      "junit_artifact": "critical-invariants-bom-state-machine.junit.xml",
+      "log_artifact": "critical-invariants-bom-state-machine.pytest.log",
+      "skipped": 0,
+      "status": "PASS",
+      "tests": 39,
+      "verification_basis": "pytest_junit_xml_and_exit_code"
+    },
+    {
+      "command": [
+        "/Users/yuragus/Documents/GitLab/alpha-wiki-creator/.venv/bin/python",
+        "-m",
+        "pytest",
+        "-p",
+        "no:cacheprovider",
+        "-o",
+        "addopts=",
+        "-q",
+        "--tb=short",
+        "critical-invariants-sod-role-separation.junit.xml",
+        "tests/unit/test_role_standard.py"
+      ],
+      "errors": 0,
+      "exit_code": 0,
+      "failures": 0,
+      "id": "sod-role-separation",
+      "junit_artifact": "critical-invariants-sod-role-separation.junit.xml",
+      "log_artifact": "critical-invariants-sod-role-separation.pytest.log",
+      "skipped": 0,
+      "status": "PASS",
+      "tests": 5,
+      "verification_basis": "pytest_junit_xml_and_exit_code"
+    },
+    {
+      "command": [
+        "/Users/yuragus/Documents/GitLab/alpha-wiki-creator/.venv/bin/python",
+        "-m",
+        "pytest",
+        "-p",
+        "no:cacheprovider",
+        "-o",
+        "addopts=",
+        "-q",
+        "--tb=short",
+        "critical-invariants-release-guardrails.junit.xml",
+        "tests/unit/test_release_guardrails.py"
+      ],
+      "errors": 0,
+      "exit_code": 0,
+      "failures": 0,
+      "id": "release-guardrails",
+      "junit_artifact": "critical-invariants-release-guardrails.junit.xml",
+      "log_artifact": "critical-invariants-release-guardrails.pytest.log",
+      "skipped": 0,
+      "status": "PASS",
+      "tests": 12,
+      "verification_basis": "pytest_junit_xml_and_exit_code"
+    },
+    {
+      "command": [
+        "/Users/yuragus/Documents/GitLab/alpha-wiki-creator/.venv/bin/python",
+        "-m",
+        "pytest",
+        "-p",
+        "no:cacheprovider",
+        "-o",
+        "addopts=",
+        "-q",
+        "--tb=short",
+        "critical-invariants-database-static-invariants.junit.xml",
+        "tests/unit/test_data_boundaries.py::DataBoundariesStaticTests"
+      ],
+      "errors": 0,
+      "exit_code": 0,
+      "failures": 0,
+      "id": "database-static-invariants",
+      "junit_artifact": "critical-invariants-database-static-invariants.junit.xml",
+      "log_artifact": "critical-invariants-database-static-invariants.pytest.log",
+      "skipped": 0,
+      "status": "PASS",
+      "tests": 14,
+      "verification_basis": "pytest_junit_xml_and_exit_code"
+    },
+    {
+      "command": [
+        "/Users/yuragus/Documents/GitLab/alpha-wiki-creator/.venv/bin/python",
+        "-m",
+        "pytest",
+        "-p",
+        "no:cacheprovider",
+        "-o",
+        "addopts=",
+        "-q",
+        "--tb=short",
+        "critical-invariants-sql-migration-governance.junit.xml",
+        "tests/unit/test_database_governance.py"
+      ],
+      "errors": 0,
+      "exit_code": 0,
+      "failures": 0,
+      "id": "sql-migration-governance",
+      "junit_artifact": "critical-invariants-sql-migration-governance.junit.xml",
+      "log_artifact": "critical-invariants-sql-migration-governance.pytest.log",
+      "skipped": 0,
+      "status": "PASS",
+      "tests": 15,
+      "verification_basis": "pytest_junit_xml_and_exit_code"
+    }
+  ],
+  "evidence_refs": [
+    "critical-invariants-bom-state-machine.pytest.log#sha256:01c080c70d928a939b066d1969d1f6f07a8beac8f35d676ceba4bfcabfcc53da",
+    "critical-invariants-bom-state-machine.junit.xml#sha256:5cc6bfb0ce3811cefb07de79aac53afd52d4f389f693b9dfbb0af6b560dbbbb4",
+    "critical-invariants-sod-role-separation.pytest.log#sha256:8d57e519ae8369317d12e1866ed1299402f29bcf5a489e9c1217f8692dbb2a8c",
+    "critical-invariants-sod-role-separation.junit.xml#sha256:cb9879a19e409dc7855072facbc953b649efa97284ef932e8bd97c114cf271ec",
+    "critical-invariants-release-guardrails.pytest.log#sha256:35cceccbac98946ee464b784f17f701c37e4c51fe0176ead4101fb046cbceb1d",
+    "critical-invariants-release-guardrails.junit.xml#sha256:0bcdaccad8f2f3b8c8f55c13725f82deaf9ef663868b3a7dc8414554790d5af9",
+    "critical-invariants-database-static-invariants.pytest.log#sha256:5352807ea32273ba4195e09fe0e144cf47e0aee3cc11419ceb7cc3dc8782e6cc",
+    "critical-invariants-database-static-invariants.junit.xml#sha256:b0bad8b0d5b0b97728bfa2431f668c87dacf6ad430e21bbbf33b32abb4ca6109",
+    "critical-invariants-sql-migration-governance.pytest.log#sha256:24b9b0591befa058e7e4950c0f539a9871b4bf4423d28a2ebf25b5a5ddd285db",
+    "critical-invariants-sql-migration-governance.junit.xml#sha256:b1bd1bb3e39b300525618f81834278392356a9b85a46bca37ec51a60b437c08d"
+  ],
+  "gate_id": "critical-invariants",
+  "observed_at_utc": "2026-12-30T22:14:17Z",
+  "schema": "alphadev.ci-evidence/1",
+  "source_sha": "d0e48188422a6f9346197041232e6461d2cb7e42",
+  "status": "PASS",
+  "summary": {
+    "errors": 0,
+    "failures": 0,
+    "skipped": 0,
+    "suites_passed": 5,
+    "suites_total": 5,
+    "tests": 85,
+    "verification_basis": "pytest_junit_xml_and_exit_code"
+  }
+}

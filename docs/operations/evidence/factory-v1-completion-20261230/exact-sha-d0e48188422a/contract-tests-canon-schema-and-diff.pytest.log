@@ -1,0 +1,7 @@
+$ ['/Users/yuragus/Documents/GitLab/alpha-wiki-creator/.venv/bin/python', '-m', 'pytest', '-p', 'no:cacheprovider', '-o', 'addopts=', '-q', '--tb=short', 'contract-tests-canon-schema-and-diff.junit.xml', 'tests/unit/test_canon_registry.py', '-k', 'CanonRegistrySchemaTests or ValidationTests or OpenApiDiffTests or EventSchemaDiffTests or RepositoryDiffTests']
+--- stdout ---
+...................                                                      [100%]
+19 passed, 22 deselected in 4.56s
+
+--- stderr ---
+

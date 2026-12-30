@@ -463,3 +463,16 @@ Read-only/live probes and evidence are recorded under `docs/operations/evidence/
   full coverage + pytest run on clean final candidate SHA with `test-exit-code` verification
   is in progress at this note; interim numbers above are superseded only by the fresh exact-SHA
   receipt once recorded. `CONTROLLED_OPERATIONAL_READY` remains false.
+
+- **Exact-SHA local Full-QA rehearsal result (`EV-FACTORY-V1-FULLQA-LOCAL-MEASUREMENT`):**
+  at clean candidate `d0e48188422a6f9346197041232e6461d2cb7e42` full pytest exit **0**,
+  coverage receipt **PASS** (`VERIFIED`) with line **93.32%**, branch **87.16%**, changed
+  **94.22%**, exclusions **0**; producers `critical-invariants` (85 tests) and `contract-tests`
+  (27 tests) **PASS**. Evaluated with real `tools.ci_governance` (`--environment ci`):
+  **`fast-mr` verdict PASS (7/7, exit 0)** and **`full-qa` 7/9 required PASS** with only
+  `independent-evidence` and `release-bom` `NOT_RUN` (awaiting genuine external AD-08A review
+  bundle; CI never self-signs them). Receipts/ledgers committed under
+  `docs/operations/evidence/factory-v1-completion-20261230/exact-sha-d0e48188422a/`.
+  Hosted GitHub Actions still `NOT_RUN` (OD-3); release readiness gates above are not changed
+  to PASS and `CONTROLLED_OPERATIONAL_READY` remains **false**.
+
