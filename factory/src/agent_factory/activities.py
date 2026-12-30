@@ -23,7 +23,7 @@ from temporalio.exceptions import ApplicationError
 from . import faults, gitops, governance_context, integrations, model_routing, receipts, reviewer, telemetry
 from .config import Config
 from .models import (ContextResult, EvidenceResult, PRRequest, ReviewRequest, ReviewResult,
-                     StepResult, TaskSpec, TestResult)
+                     StepResult, TaskSpec, TestResult, load_role_policy)
 from .prs import adapter_for
 
 BASE_ENV = ("PATH", "HOME", "LANG", "LC_ALL", "TMPDIR", "USER", "SHELL")
@@ -215,6 +215,29 @@ async def run_tests(spec: TaskSpec, sha: str) -> TestResult:
     return TestResult(code == 0, code, _tail(log), time.monotonic() - started)
 
 
+def _reviewer_role_id(spec: TaskSpec) -> str:
+    if isinstance(spec.reviewer_role_id, str) and spec.reviewer_role_id.strip():
+        return spec.reviewer_role_id.strip()
+    if isinstance(spec.role_id, str) and spec.role_id.strip():
+        return "independent-reviewer"
+    return ""
+
+
+def _real_session_id(value: object) -> str:
+    if isinstance(value, str) and value.strip() and value.strip() != telemetry.UNAVAILABLE:
+        return value.strip()
+    return ""
+
+
+@activity.defn
+async def load_role_policy_activity(spec: TaskSpec) -> dict:
+    """Read agents/roles.json in an activity so workflow replay never touches the filesystem.
+
+    The recorded result is replayed from history and cached on the workflow.
+    """
+    return await asyncio.to_thread(load_role_policy, spec)
+
+
 @activity.defn
 async def review(spec: TaskSpec, req: ReviewRequest) -> ReviewResult:
     cfg = Config.from_env()
@@ -227,7 +250,14 @@ async def review(spec: TaskSpec, req: ReviewRequest) -> ReviewResult:
             f"passed={req.tests_passed}\n{req.tests_tail}", diff, req.head_sha,
             telemetry_out=usage)
         result["telemetry"] = usage
+        # Only a real session observed in this OpenCode run is recorded; never
+        # synthesize actor_id/agent_id from model or adapter labels.
+        session_id = _real_session_id(result.get("session_id")) or _real_session_id(
+            usage.get("session_id"))
+        result["session_id"] = session_id
+        result["role_id"] = _reviewer_role_id(spec)
     elif spec.reviewer == "stub":
+        # Deterministic rule-based test reviewer: emits no session_id or role_id.
         result = reviewer.stub_review(spec.owned_paths, diff, req.tests_passed, req.head_sha)
     else:
         raise ApplicationError(f"unknown reviewer {spec.reviewer!r}", non_retryable=True)
@@ -313,4 +343,4 @@ async def cleanup_worktree(spec: TaskSpec) -> bool:
 
 ALL = [pin_snapshot, build_context, resolve_model_routing, collect_evidence, agent_step,
        run_tests, review, open_pr, reconcile_dry_run, record_step, finalize_receipt,
-       cleanup_worktree]
+       cleanup_worktree, load_role_policy_activity]

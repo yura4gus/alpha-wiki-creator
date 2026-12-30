@@ -12,6 +12,7 @@ used. The test exercises the same HTTP API the browser console uses.
 
 from __future__ import annotations
 
+import asyncio
 import dataclasses
 import json
 import os
@@ -67,6 +68,17 @@ def handler_output(events: list[dict]) -> dict | None:
     return outputs[-1] if outputs else None
 
 
+def reviewed_candidate(address: str, task_id: str) -> str:
+    async def _query() -> str:
+        from agent_factory.connection import connect
+        from agent_factory.workflows import TaskWorkflow
+        client = await connect(address)
+        handle = client.get_workflow_handle(f"task-{task_id}")
+        context = await handle.query(TaskWorkflow.approval_context)
+        return str(context.get("candidate_sha") or "")
+    return asyncio.run(_query())
+
+
 def test_console_submit_observe_and_approve(origin, dirs, tmp_path):
     work, state = dirs
     temporal_port, console_port = free_port(), free_port()
@@ -80,7 +92,8 @@ def test_console_submit_observe_and_approve(origin, dirs, tmp_path):
         env.pop(name, None)
     spec = make_spec(origin, "factory", f"console-{uuid.uuid4().hex[:8]}", "src/a",
                      [[sys.executable, str(Path(__file__).parent / "fake_agent.py"),
-                       "write", "src/a/one.txt", "console"]], require_approval=True)
+                       "write", "src/a/one.txt", "console"]], require_approval=True,
+                     agent_id="console-impl-agent", session_id="console-impl-session")
     launcher = subprocess.Popen(
         [sys.executable, "-m", "agent_factory.launcher", "--address", address, "up",
          "--harness", "--harness-port", str(console_port), "--no-follow"],
@@ -131,9 +144,12 @@ def test_console_submit_observe_and_approve(origin, dirs, tmp_path):
                 time.sleep(0.5)
             assert status and status["state"] == "AWAITING_APPROVAL", status
 
+            candidate_sha = reviewed_candidate(address, spec.task_id)
+            assert len(candidate_sha) == 40
             approved = chat(http, base, session, "approve_task", {
                 "task_id": spec.task_id, "verdict": "approve",
-                "by": "console-operator", "note": "AH-04 console cycle"})
+                "by": "console-operator", "note": "AH-04 console cycle",
+                "candidate_sha": candidate_sha})
             assert "tool_start" in event_types(approved) and "tool_end" in event_types(approved)
             assert handler_output(approved)["approval"] == (
                 "approve by console-operator (AH-04 console cycle)")

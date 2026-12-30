@@ -43,7 +43,7 @@ import sys
 import tempfile
 import time
 import uuid
-from dataclasses import dataclass, field
+from dataclasses import dataclass, field, replace
 from datetime import datetime, timedelta, timezone
 from pathlib import Path
 from typing import Any, Awaitable, Callable, Iterable, Mapping
@@ -57,7 +57,7 @@ from agent_factory import gitops, receipts
 from agent_factory.client import decide, start_task
 from agent_factory.config import Config
 from agent_factory.connection import connect, is_loopback, resolve_connect_config
-from agent_factory.models import TaskSpec
+from agent_factory.models import TaskSpec, is_valid_sha40
 from agent_factory.workflows import TaskWorkflow
 
 SCHEMA = "agent-factory.remote-acceptance/1"
@@ -196,6 +196,7 @@ class Settings:
     source_branch: str = ""
     source_sha: str = ""
     source_dirty: bool = False
+    approver_role_id: str = ""
 
 
 @dataclass
@@ -432,6 +433,7 @@ def settings_from_env(env: Mapping[str, str] | None = None,
         source_branch=branch,
         source_sha=sha,
         source_dirty=dirty,
+        approver_role_id=_value(current, "FACTORY_ACCEPTANCE_APPROVER_ROLE_ID", ""),
     )
 
 
@@ -1210,7 +1212,8 @@ async def gate_task(ctx: Context) -> tuple[list[dict], dict]:
         owned_paths=["app"], task_queue=s.task_queue, base_ref=base_branch,
         reviewer="opencode", review_model=s.review_model, require_approval=True,
         max_step_seconds=300, max_attempts=2, heartbeat_timeout_seconds=15,
-        test_timeout_seconds=180, approval_timeout_seconds=3600, pr_backend="local")
+        test_timeout_seconds=180, approval_timeout_seconds=3600, pr_backend="local",
+        agent_id=f"acc-impl-{s.run_id}")
     client = await ctx.ensure_client()
     services_before = {}
     with contextlib.suppress(Exception):
@@ -1230,8 +1233,15 @@ async def gate_task(ctx: Context) -> tuple[list[dict], dict]:
         state, s)
     if not all(assertion_result(item) for item in awaiting_assertions[2:7]):
         raise AcceptanceFailed("review did not meet the acceptance contract before approval")
+    approval_context = await handle.query(TaskWorkflow.approval_context)
+    reviewed_sha = (str(approval_context.get("candidate_sha") or "").strip()
+                    if isinstance(approval_context, dict) else "")
+    if not is_valid_sha40(reviewed_sha):
+        raise AcceptanceFailed(
+            f"approval_context candidate_sha is not an exact 40-hex SHA: {reviewed_sha!r}")
     approval = await decide(client, task_id, "approve", s.approver,
-                            f"remote acceptance {s.run_id}")
+                            f"remote acceptance {s.run_id}",
+                            candidate_sha=reviewed_sha, role_id=s.approver_role_id)
     try:
         result = await asyncio.wait_for(handle.result(), timeout=s.timeout_seconds)
     except WorkflowFailureError as exc:
@@ -1990,6 +2000,9 @@ def main(argv: list[str] | None = None) -> int:
                         help="print the gate plan; no network calls")
     parser.add_argument("--json", action="store_true", help="print the report as JSON")
     parser.add_argument("--report", default="", help="evidence path override")
+    parser.add_argument("--approver-role-id", default="",
+                        help="optional approver role id from agents/roles.json "
+                             "(overrides FACTORY_ACCEPTANCE_APPROVER_ROLE_ID)")
     args = parser.parse_args(argv)
     if args.list_gates:
         for name, spec in GATES.items():
@@ -2002,6 +2015,8 @@ def main(argv: list[str] | None = None) -> int:
     except ValueError as exc:
         print(f"invalid acceptance environment: {exc}", file=sys.stderr)
         return 2
+    if args.approver_role_id.strip():
+        settings = replace(settings, approver_role_id=args.approver_role_id.strip())
     selected = _selected_gates(args)
     unknown = [name for name in selected if name not in GATES]
     if unknown:

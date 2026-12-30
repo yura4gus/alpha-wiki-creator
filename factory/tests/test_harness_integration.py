@@ -125,12 +125,15 @@ async def test_coordinator_is_a_durable_typed_surface_over_task_workflow(
     wf_id = f"FactoryCoordinatorAgent-{uuid.uuid4().hex[:8]}"
     client = AgentClient(harness, wf_id)
 
-    ok = make_spec(origin, queue, "hx-ok", "src/a", [agent("write", "src/a/one.txt", "1")])
+    ok = make_spec(origin, queue, "hx-ok", "src/a", [agent("write", "src/a/one.txt", "1")],
+                   session_id="impl-ses-hx-ok", agent_id="impl-agent-hx-ok")
     gated = make_spec(origin, queue, "hx-gated", "src/b",
-                      [agent("write", "src/b/one.txt", "1")], require_approval=True)
+                      [agent("write", "src/b/one.txt", "1")], require_approval=True,
+                      session_id="impl-ses-hx-gated", agent_id="impl-agent-hx-gated")
     doomed = make_spec(origin, queue, "hx-cancel", "src/c",
                        [agent("slow-write", "src/c/one.txt", "1", "30")],
-                       max_step_seconds=60)
+                       max_step_seconds=60,
+                       session_id="impl-ses-hx-cancel", agent_id="impl-agent-hx-cancel")
 
     observed: list[AgentEvent] = []
     async with worker(env, queue):  # the normal TaskWorkflow worker, unchanged
@@ -189,9 +192,24 @@ async def test_coordinator_is_a_durable_typed_surface_over_task_workflow(
             assert agent_status.approval_policy.dangerously_skip_all_approvals is True
             assert await client.get_pending_approvals() == []
 
+            gated_handle = env.client.get_workflow_handle("task-hx-gated")
+            gated_ctx = await gated_handle.query(TaskWorkflow.approval_context)
+            reviewed_sha = str(gated_ctx.get("candidate_sha") or "")
+            assert len(reviewed_sha) == 40
+
+            # Negative control: a decision not bound to the reviewed candidate is
+            # rejected by TaskWorkflow and surfaced in TaskStatus.error.
+            stale, _events = await ask(client, "approve_task", {
+                "task_id": "hx-gated", "verdict": "approve",
+                "by": "console-operator", "note": "wrong sha",
+                "candidate_sha": "0" * 40})
+            assert stale.error != "", stale
+            assert (await gated_handle.query(TaskWorkflow.state)) == "AWAITING_APPROVAL"
+
             approved, events = await ask(client, "approve_task", {
                 "task_id": "hx-gated", "verdict": "approve",
-                "by": "console-operator", "note": "ship it"})
+                "by": "console-operator", "note": "ship it",
+                "candidate_sha": reviewed_sha})
             observed += events
             assert approved.error == "", approved.error
             assert approved.approval == "approve by console-operator (ship it)"

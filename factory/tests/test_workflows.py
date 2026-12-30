@@ -81,7 +81,8 @@ async def test_external_evidence_receipts_are_read_and_recorded(env, origin, dir
 async def test_approval_pauses_without_worker_and_resumes(env, origin, dirs, queue):
     _, state = dirs
     spec = make_spec(origin, queue, "appr", "src/a", [agent("write", "src/a/one.txt", "1")],
-                     require_approval=True)
+                     require_approval=True, session_id="impl-session-appr",
+                     agent_id="impl-agent-appr")
     handle = None
     async with worker(env, queue):
         handle = await start_task(env.client, spec)
@@ -115,7 +116,8 @@ async def test_approval_pauses_without_worker_and_resumes(env, origin, dirs, que
 
 async def test_rejection_opens_no_pr(env, origin, dirs, queue):
     _, state = dirs
-    spec = make_spec(origin, queue, "rej", "src/a", [agent("write", "src/a/one.txt", "1")])
+    spec = make_spec(origin, queue, "rej", "src/a", [agent("write", "src/a/one.txt", "1")],
+                     session_id="impl-session-rej")
     spec.require_approval = True
     async with worker(env, queue):
         handle = await start_task(env.client, spec)
@@ -276,16 +278,38 @@ def fake_opencode(tmp_path, body: str, code: int = 0) -> str:
     return str(path)
 
 
+def fake_opencode_json(tmp_path, session_id: str, verdict: dict, code: int = 0) -> str:
+    events = [
+        {"type": "text", "timestamp": 1000, "sessionID": session_id,
+         "part": {"type": "text", "text": json.dumps(verdict)}},
+        {"type": "step_finish", "timestamp": 2000, "sessionID": session_id,
+         "part": {"type": "step-finish", "cost": 0.001,
+                  "tokens": {"input": 10, "output": 5, "reasoning": 0,
+                             "cache": {"read": 0, "write": 0}}}},
+    ]
+    lines = "\n".join(json.dumps(e) for e in events)
+    path = tmp_path / f"fake-opencode-json-{session_id or 'none'}"
+    path.write_text(f"#!/bin/sh\ncat <<'EOF'\n{lines}\nEOF\nexit {code}\n")
+    path.chmod(0o755)
+    return str(path)
+
+
 async def test_opencode_review_approves_and_is_recorded(env, origin, dirs, queue, tmp_path, monkeypatch):
     _, state = dirs
-    monkeypatch.setenv("FACTORY_OPENCODE_BIN", fake_opencode(
-        tmp_path, '\x1b[1mreview\x1b[0m {"verdict": "APPROVE", "findings": "scoped and tested"}'))
+    monkeypatch.setenv("FACTORY_OPENCODE_BIN", fake_opencode_json(
+        tmp_path, "ses-reviewer-ocr",
+        {"verdict": "APPROVE", "findings": "scoped and tested"}))
     spec = make_spec(origin, queue, "ocr", "src/a", [agent("write", "src/a/one.txt", "1")],
-                     reviewer="opencode", review_model="opencode-go/deepseek-v4.1-flash")
+                     reviewer="opencode", review_model="opencode-go/deepseek-v4.1-flash",
+                     session_id="impl-session-ocr")
     async with worker(env, queue):
         result = await (await start_task(env.client, spec)).result()
     assert result.status == "PR_OPEN"
     assert result.review["reviewer"] == "opencode:opencode-go/deepseek-v4.1-flash"
+    assert result.review["session_id"] == "ses-reviewer-ocr"
+    audit = receipt(state, "ocr")["entries"]["review_audit"]
+    assert audit["reviewer_identity_source"] == "structured"
+    assert audit["reviewer_identity_verified"] is True
     assert receipt(state, "ocr")["entries"]["review"]["verdict"] == "APPROVE"
 
 
@@ -329,7 +353,8 @@ async def test_live_opencode_deepseek_review(env, origin, dirs, queue):
 
 async def test_empty_change_requests_changes(env, origin, dirs, queue):
     _, state = dirs
-    spec = make_spec(origin, queue, "emp", "src/a", [agent("noop")], test_command=["true"])
+    spec = make_spec(origin, queue, "emp", "src/a", [agent("noop")], test_command=["true"],
+                     session_id="impl-session-emp")
     async with worker(env, queue):
         result = await (await start_task(env.client, spec)).result()
     assert result.status == "CHANGES_REQUESTED" and prs(state) == {}

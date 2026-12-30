@@ -76,6 +76,7 @@ class FactoryTaskSpec(BaseModel):
     delegation_depth: int = 0
     max_delegation_depth: int = 2
     result_destination: str | None = None
+    reviewer_role_id: str | None = None
 
 
 class SubmitTask(BaseModel):
@@ -97,6 +98,15 @@ class TaskApproval(BaseModel):
     verdict: Literal["approve", "reject"]
     by: str = Field(description="Identified approver, recorded in the receipt.")
     note: str = ""
+    candidate_sha: str = Field(
+        default="",
+        description="Exact 40-hex candidate SHA the caller reviewed (recommended explicit "
+                    "input). When empty, approve_task falls back to querying the workflow's "
+                    "current approval_context/receipt candidate SHA.")
+    role_id: str = Field(default="", description="Approver role id from agents/roles.json.")
+    agent_id: str = Field(default="", description="Approver AgentID, when applicable.")
+    session_id: str = Field(default="", description="Approver session id, when applicable.")
+    run_id: str = Field(default="", description="Approver run id, when applicable.")
 
 
 class TaskCancellation(BaseModel):

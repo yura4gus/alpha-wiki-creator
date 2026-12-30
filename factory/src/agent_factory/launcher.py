@@ -31,8 +31,9 @@ from datetime import datetime, timezone
 from pathlib import Path
 
 from temporalio.client import Client
-from temporalio.client import WorkflowFailureError
+from temporalio.client import WorkflowFailureError, WorkflowUpdateFailedError
 from temporalio.common import WorkflowIDConflictPolicy, WorkflowIDReusePolicy
+from temporalio.service import RPCError
 from temporalio.worker import Worker
 
 from . import receipts
@@ -40,7 +41,7 @@ from .activities import ALL
 from .client import validate_batch, workflow_id
 from .config import Config
 from .connection import (DEFAULT_ADDRESS, connect, is_loopback, resolve_connect_config)
-from .models import Decision, TaskSpec
+from .models import Decision, TaskSpec, is_adapter_actor, is_valid_sha40
 from .workflows import TaskWorkflow
 
 TERMINAL = receipts.TERMINAL
@@ -460,10 +461,53 @@ def _receipt_summary(path: Path) -> dict:
             "entries": len(doc.get("entries", {}))}
 
 
+def _approval_failure_reason(exc: BaseException) -> str:
+    cause = getattr(exc, "cause", None)
+    detail = ""
+    if isinstance(cause, BaseException):
+        detail = str(cause).strip() or type(cause).__name__
+    if not detail:
+        detail = str(exc).strip() or type(exc).__name__
+    return " ".join(detail.split())[:300]
+
+
+async def _try_auto_approve(handle, auto_approve: str, approved: set[str],
+                           failed_approval: dict[str, str]) -> None:
+    """One SoD-bound approval attempt; rejections are recorded, never raised or looped."""
+    try:
+        context = await handle.query(TaskWorkflow.approval_context)
+        candidate_sha = (str(context.get("candidate_sha") or "").strip()
+                         if isinstance(context, dict) else "")
+        if not is_valid_sha40(candidate_sha):
+            raise ValueError(
+                f"approval_context lacks exact 40-hex candidate_sha ({candidate_sha or '<empty>'})")
+        await handle.execute_update(
+            TaskWorkflow.decide,
+            Decision("approve", auto_approve, "launcher operator approval",
+                     candidate_sha=candidate_sha))
+    except (WorkflowUpdateFailedError, RPCError, ValueError, TimeoutError) as exc:
+        reason = _approval_failure_reason(exc)
+        if failed_approval.get(handle.id) != reason:
+            print(f"{handle.id} auto-approve rejected for {auto_approve!r}: {reason}", flush=True)
+        failed_approval[handle.id] = reason
+        return
+    approved.add(handle.id)
+    failed_approval.pop(handle.id, None)
+
+
 async def _follow(client: Client, handles: list, auto_approve: str, state_dir: Path) -> int:
-    """Poll until every workflow closes; print state and any approval request."""
+    """Poll until every workflow closes; print state and any approval request.
+
+    Auto-approval binds to approval_context.candidate_sha. SoD/policy rejections
+    stop further auto-approve attempts for that handle (recorded in failed_approval)
+    while the workflow is still followed to its normal terminal state.
+    """
+    if auto_approve and is_adapter_actor(auto_approve):
+        raise ValueError(
+            f"--approve-by {auto_approve!r} is an adapter/model label, not an operator")
     pending = list(handles)
     approved: set[str] = set()
+    failed_approval: dict[str, str] = {}
     last: dict[str, str] = {}
     print(f"{'WORKFLOW':<28} {'STATE':<18}")
     while pending:
@@ -475,10 +519,9 @@ async def _follow(client: Client, handles: list, auto_approve: str, state_dir: P
             if last.get(handle.id) != state:
                 print(_status_line(handle, state))
                 last[handle.id] = state
-            if state == "AWAITING_APPROVAL" and auto_approve and handle.id not in approved:
-                await handle.execute_update(TaskWorkflow.decide,
-                                            Decision("approve", auto_approve, "launcher auto-approve"))
-                approved.add(handle.id)
+            if (state == "AWAITING_APPROVAL" and auto_approve
+                    and handle.id not in approved and handle.id not in failed_approval):
+                await _try_auto_approve(handle, auto_approve, approved, failed_approval)
             described = await handle.describe()
             if described.status.name in {"COMPLETED", "FAILED", "CANCELED", "TERMINATED",
                                          "TIMED_OUT", "CONTINUED_AS_NEW"}:
@@ -505,6 +548,11 @@ async def _follow(client: Client, handles: list, auto_approve: str, state_dir: P
 
 
 async def up(args) -> int:
+    approve_by = getattr(args, "approve_by", "") or ""
+    if approve_by and is_adapter_actor(approve_by):
+        print(f"error: --approve-by {approve_by!r} is an adapter/model label; "
+              "pass an identified human operator", file=sys.stderr)
+        return 2
     cfg = Config.from_env()
     specs = load_specs(args.task or [])
     if not specs and not args.harness:
@@ -552,7 +600,7 @@ async def up(args) -> int:
             if args.no_follow or not handles:
                 await asyncio.Event().wait()
                 return 0
-            return await _follow(client, handles, args.approve_by, cfg.state_dir)
+            return await _follow(client, handles, approve_by, cfg.state_dir)
     finally:
         if harness:
             harness.stop()
@@ -638,6 +686,10 @@ def _parser() -> argparse.ArgumentParser:
 
 def main() -> None:
     args = _parser().parse_args()
+    if args.cmd == "up" and args.approve_by and is_adapter_actor(args.approve_by):
+        print(f"error: --approve-by {args.approve_by!r} is an adapter/model label; "
+              "pass an identified human operator", file=sys.stderr)
+        sys.exit(2)
     try:
         if args.cmd == "up":
             code = asyncio.run(up(args))

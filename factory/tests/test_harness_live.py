@@ -121,7 +121,8 @@ async def test_three_real_open_code_tasks_through_harness(env, origin, dirs, que
     client = AgentClient(harness, agent_id)
     specs = [make_spec(origin, queue, f"hx-live-{x}-{uuid.uuid4().hex[:6]}", f"src/{x}",
                        [cli_step(prompt(x))], reviewer="opencode", review_model=MODEL,
-                       max_step_seconds=240, heartbeat_timeout_seconds=10)
+                       max_step_seconds=240, heartbeat_timeout_seconds=10,
+                       agent_id=f"impl-agent-hx-live-{x}")
              for x in "abc"]
     specs[0].require_approval = True
 
@@ -139,9 +140,14 @@ async def test_three_real_open_code_tasks_through_harness(env, origin, dirs, que
             waiting = await wait_state(client, gated.task_id,
                                        lambda s: s.state == "AWAITING_APPROVAL")
             assert waiting.review_verdict == "APPROVE"
+            gated_handle = env.client.get_workflow_handle(f"task-{gated.task_id}")
+            approval_ctx = await gated_handle.query(TaskWorkflow.approval_context)
+            candidate_sha = str(approval_ctx.get("candidate_sha") or "")
+            assert len(candidate_sha) == 40, approval_ctx
             approved, _ = await ask(client, "approve_task", {
                 "task_id": gated.task_id, "verdict": "approve",
-                "by": "harness-operator", "note": "AH-07 acceptance"})
+                "by": "harness-operator", "note": "AH-07 acceptance",
+                "candidate_sha": candidate_sha})
             assert approved.error == "", approved.error
             assert approved.approval == "approve by harness-operator (AH-07 acceptance)"
 

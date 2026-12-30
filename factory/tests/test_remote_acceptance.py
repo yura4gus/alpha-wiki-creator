@@ -245,3 +245,119 @@ def test_live_remote_acceptance(tmp_path):
     for name, value in os.environ.items():
         if value and len(value) >= 8 and ar.SENSITIVE_NAME.search(name):
             assert value not in text
+
+
+def test_approver_role_id_setting_defaults_and_env(monkeypatch, tmp_path):
+    monkeypatch.delenv("FACTORY_ACCEPTANCE_APPROVER_ROLE_ID", raising=False)
+    assert ar.settings_from_env(env={}).approver_role_id == ""
+    s = ar.settings_from_env(
+        env={"FACTORY_ACCEPTANCE_APPROVER_ROLE_ID": "independent-reviewer"})
+    assert s.approver_role_id == "independent-reviewer"
+    assert ar.main(["--dry-run", "--gate", "task",
+                    "--approver-role-id", "product-owner"]) == 0
+
+
+def _patch_gate_task_io(monkeypatch, tmp_path: Path, approval_context: dict,
+                        run_id: str):
+    from types import SimpleNamespace
+    from agent_factory import receipts
+    from agent_factory.models import TaskResult
+    from agent_factory.workflows import TaskWorkflow
+
+    sha = "d" * 40
+    task_id = f"acc-code-{run_id}"
+    wf_id = f"task-{task_id}"
+    rdir = tmp_path / "receipts"
+    receipts.record(rdir, wf_id, task_id, "tests", {"passed": True, "exit_code": 0})
+    receipts.record(rdir, wf_id, task_id, "review", {
+        "verdict": "APPROVE", "reviewer": "opencode:test/model",
+        "diff_sha256": "f" * 64, "prompt_sha256": "0" * 64})
+    receipts.record(rdir, wf_id, task_id, "approval", {
+        "verdict": "approve", "by": "approver-human", "note": "remote acceptance"})
+    receipt_doc = receipts.finalize(rdir, wf_id, task_id, "PR_OPEN")
+    captured: dict = {}
+
+    class FakeHandle:
+        id = wf_id
+
+        async def describe(self):
+            return SimpleNamespace(run_id="wf-run-123")
+
+        async def query(self, query):
+            if query is TaskWorkflow.state:
+                return "PR_OPEN"
+            assert query is TaskWorkflow.approval_context
+            return approval_context
+
+        async def result(self):
+            return TaskResult(status="PR_OPEN", head_sha=sha,
+                              receipt_digest=receipt_doc["digest"])
+
+    async def fake_start_task(_client, spec):
+        captured["spec"] = spec
+        return FakeHandle()
+
+    async def fake_service_snapshot(_ctx):
+        return {}, None
+
+    async def fake_wait_state(_ctx, _handle, _predicate, _timeout):
+        return "AWAITING_APPROVAL"
+
+    async def fake_read_receipt(_ctx, _wf_id):
+        return receipt_doc
+
+    def fake_task_assertions(*_args):
+        return [{"name": f"pre{i}", "pass": True} for i in range(10)]
+
+    async def fake_decide(_client, task_id, verdict, by, note="", **kwargs):
+        captured["decide"] = (task_id, verdict, by, note, kwargs)
+        return "approve recorded"
+
+    async def fake_read_prs(_ctx):
+        task_id = captured["spec"].task_id
+        return {"1": {"head": f"factory/{task_id}", "head_sha": sha}}
+
+    monkeypatch.setattr(ar, "seed_origin",
+                        lambda *_a: ("main", "b" * 40, tmp_path / "clone"))
+    monkeypatch.setattr(ar, "start_task", fake_start_task)
+    monkeypatch.setattr(ar, "service_snapshot", fake_service_snapshot)
+    monkeypatch.setattr(ar, "wait_task_state", fake_wait_state)
+    monkeypatch.setattr(ar, "read_receipt", fake_read_receipt)
+    monkeypatch.setattr(ar, "task_assertions", fake_task_assertions)
+    monkeypatch.setattr(ar, "decide", fake_decide)
+    monkeypatch.setattr(ar, "branch_digest",
+                        lambda *_a: ("f" * 64, ["app/calc.py"], 2))
+    monkeypatch.setattr(ar, "read_prs", fake_read_prs)
+    return captured
+
+
+@pytest.mark.parametrize("context_sha", ["d" * 40])
+def test_gate_task_binds_approval_to_approval_context_candidate_sha(
+        tmp_path, monkeypatch, context_sha):
+    s = settings(tmp_path, allow_paid=True, approver="approver-human",
+                 approver_role_id="independent-reviewer", run_id="rununit1")
+    captured = _patch_gate_task_io(
+        monkeypatch, tmp_path, {"state": "AWAITING_APPROVAL", "candidate_sha": context_sha},
+        s.run_id)
+    ctx = ar.Context(settings=s, env={}, temp_dir=tmp_path, client=object())
+    assertions, evidence = asyncio.run(ar.gate_task(ctx))
+    assert all(item["pass"] for item in assertions), [
+        item for item in assertions if not item["pass"]]
+    assert captured["spec"].agent_id == "acc-impl-rununit1"
+    _task_id, verdict, by, _note, kwargs = captured["decide"]
+    assert (verdict, by) == ("approve", "approver-human")
+    assert kwargs == {"candidate_sha": context_sha,
+                      "role_id": "independent-reviewer"}
+    assert evidence["approval_by"] == "approver-human"
+
+
+@pytest.mark.parametrize("bad_sha", ["", "abc", "D" * 40, None])
+def test_gate_task_refuses_missing_or_non_40hex_context_sha(tmp_path, monkeypatch, bad_sha):
+    s = settings(tmp_path, allow_paid=True, approver="approver-human", run_id="rununit2")
+    captured = _patch_gate_task_io(
+        monkeypatch, tmp_path,
+        {"state": "AWAITING_APPROVAL", "candidate_sha": bad_sha}, s.run_id)
+    ctx = ar.Context(settings=s, env={}, temp_dir=tmp_path, client=object())
+    with pytest.raises(ar.AcceptanceFailed, match="candidate_sha"):
+        asyncio.run(ar.gate_task(ctx))
+    assert "decide" not in captured

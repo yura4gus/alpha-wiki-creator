@@ -243,13 +243,21 @@ async def approve_task(request: TaskApproval) -> TaskStatus:
 
     No second approval queue exists here: the workflow's own Update validator decides
     whether the task is actually awaiting a decision and requires the exact reviewed
-    candidate SHA. The harness obtains that SHA from the workflow and never invents one.
+    candidate SHA. Callers should pass the candidate_sha they reviewed explicitly;
+    only when request.candidate_sha is empty does the tool fall back to querying the
+    workflow's current approval_context/receipt SHA (which the workflow validator
+    still checks for staleness). role_id/agent_id/session_id/run_id are forwarded
+    verbatim so V8 role-bound approvers keep their structured identity.
     """
     try:
         client = await _temporal_client()
-        candidate_sha = await _reviewed_candidate(client, request.task_id)
+        candidate_sha = request.candidate_sha
+        if not candidate_sha:
+            candidate_sha = await _reviewed_candidate(client, request.task_id)
         await decide(client, request.task_id, request.verdict, request.by, request.note,
-                     candidate_sha)
+                     candidate_sha=candidate_sha, role_id=request.role_id,
+                     agent_id=request.agent_id, session_id=request.session_id,
+                     run_id=request.run_id)
     except Exception as exc:  # noqa: BLE001
         try:
             return await _status(await _temporal_client(), request.task_id, _error_message(exc))

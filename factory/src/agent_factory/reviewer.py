@@ -98,10 +98,15 @@ def opencode_review(model: str, context: str, tests_summary: str, diff: str, hea
                 argv, cwd=cwd, capture_output=True, text=True, timeout=timeout,
                 env=review_env)
         elapsed = time.monotonic() - started
+        session_id = ""
         if telemetry_out is not None:
             telemetry_out.update(telemetry.parse_run(
                 proc.stdout, model=model, wall_seconds=elapsed, exit_code=proc.returncode,
                 stage="review"))
+            parsed_session = telemetry_out.get("session_id")
+            if (isinstance(parsed_session, str) and parsed_session.strip()
+                    and parsed_session.strip() != telemetry.UNAVAILABLE):
+                session_id = parsed_session.strip()
         if proc.returncode != 0:
             raise RuntimeError((proc.stdout + proc.stderr).strip()[-300:] or f"exit {proc.returncode}")
         reply = (telemetry.final_text(proc.stdout) or telemetry.extract_text(proc.stdout)
@@ -112,6 +117,13 @@ def opencode_review(model: str, context: str, tests_summary: str, diff: str, hea
             raise ValueError("APPROVE without findings")
         return {"verdict": parsed["verdict"], "findings": findings,
                 "reviewer": reviewer, "head_sha": head_sha, "diff_sha256": diff_sha,
-                "prompt_sha256": prompt_sha}
+                "prompt_sha256": prompt_sha, "session_id": session_id}
     except Exception as exc:  # a failed or unparseable review must never approve
-        return {**blocked, "findings": f"review failed: {type(exc).__name__}: {exc}"[:400]}
+        session_id = ""
+        if isinstance(telemetry_out, dict):
+            parsed_session = telemetry_out.get("session_id")
+            if (isinstance(parsed_session, str) and parsed_session.strip()
+                    and parsed_session.strip() != telemetry.UNAVAILABLE):
+                session_id = parsed_session.strip()
+        return {**blocked, "findings": f"review failed: {type(exc).__name__}: {exc}"[:400],
+                "session_id": session_id}

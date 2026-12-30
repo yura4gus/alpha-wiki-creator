@@ -259,6 +259,9 @@ class TaskSpec:
     delegation_depth: int = 0
     max_delegation_depth: int = 2
     result_destination: Optional[str] = None
+    # Optional role id expected of an independent reviewer (agents/roles.json).
+    # Appended with a default so pre-existing TaskSpec payloads deserialize.
+    reviewer_role_id: Optional[str] = None
 
 
 @dataclass

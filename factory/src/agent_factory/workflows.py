@@ -19,8 +19,9 @@ from temporalio.exceptions import ActivityError, is_cancelled_exception
 
 with workflow.unsafe.imports_passed_through():
     from . import activities as act
+    from . import telemetry
     from .models import (Decision, PRRequest, ReviewRequest, ReviewResult, TaskResult, TaskSpec,
-                         is_adapter_actor, is_valid_sha40, load_role_policy, normalize_actor,
+                         is_adapter_actor, is_valid_sha40, normalize_actor,
                          validate_role_assignment)
 
 SHORT = dict(
@@ -36,18 +37,64 @@ SHORT = dict(
 SOD_PATCH_ID = "ad04b-sod-enforcement-v1"
 
 
+_ACTOR_IDENTITY_FIELDS = ("agent_id", "session_id", "run_id")
+
+
+def _clean_str(value: object) -> str:
+    return value.strip() if isinstance(value, str) and value.strip() else ""
+
+
 def _author_identities(spec: TaskSpec) -> dict[str, str]:
-    """Implementer/author identity fields from the existing TaskSpec contract."""
+    """Implementer/author actor identities (never role membership labels)."""
     identities: dict[str, str] = {}
-    for field_name in ("agent_id", "role_id", "session_id", "run_id"):
-        value = getattr(spec, field_name, None)
-        if isinstance(value, str) and value.strip():
-            identities[field_name] = value.strip()
+    for field_name in _ACTOR_IDENTITY_FIELDS:
+        value = _clean_str(getattr(spec, field_name, None))
+        if value:
+            identities[field_name] = value
     return identities
 
 
 def _author_keys(identities: dict[str, str]) -> set[str]:
-    return {normalize_actor(value) for value in identities.values() if normalize_actor(value)}
+    """Normalized author actor keys; role_id is never an actor identity."""
+    if not isinstance(identities, dict):
+        return set()
+    return {normalize_actor(identities[name]) for name in _ACTOR_IDENTITY_FIELDS
+            if _clean_str(identities.get(name))}
+
+
+def _review_session_id(verdict: ReviewResult) -> str:
+    value = _clean_str(verdict.session_id)
+    return value if value and value != telemetry.UNAVAILABLE else ""
+
+
+def _primary_reviewer(verdict: ReviewResult) -> str:
+    for value in (verdict.actor_id, verdict.agent_id, _review_session_id(verdict),
+                  verdict.reviewer):
+        cleaned = _clean_str(value)
+        if cleaned and cleaned != telemetry.UNAVAILABLE:
+            return cleaned
+    return ""
+
+
+def _review_actor_keys(verdict: ReviewResult, policy: dict) -> set[str]:
+    """Reviewer actor identifiers for self-review comparison (never role_id)."""
+    keys = {normalize_actor(value) for value in (
+        verdict.actor_id, verdict.agent_id, _review_session_id(verdict), verdict.run_id)
+        if _clean_str(value)}
+    label = _clean_str(verdict.reviewer)
+    roles = policy.get("roles") if isinstance(policy, dict) else {}
+    known_roles = roles if isinstance(roles, dict) else {}
+    if (label and not is_adapter_actor(label) and label not in known_roles
+            and normalize_actor(label) != normalize_actor(verdict.role_id)):
+        keys.add(normalize_actor(label))
+    return keys
+
+
+def _decision_actor_keys(decision: Decision) -> set[str]:
+    """Approver actor identifiers for self-approval comparison (never role_id)."""
+    return {normalize_actor(value) for value in (
+        decision.by, decision.agent_id, decision.session_id, decision.run_id)
+        if _clean_str(value)}
 
 
 def _role_mode(spec: TaskSpec) -> bool:
@@ -93,15 +140,17 @@ class TaskWorkflow:
     def _review_problem(self, spec: TaskSpec, verdict: ReviewResult,
                         checkpoint: str) -> str:
         """Return why a review verdict is not independent/exact-SHA bound, or ''."""
-        policy = self._role_policy
+        policy = self._role_policy if isinstance(self._role_policy, dict) else {}
         author_keys = _author_keys(self._author_identities)
-        if self._v8_role_mode:
-            if not isinstance(spec.agent_id, str) or not spec.agent_id.strip():
-                return "implementer identity missing agent_id"
-            ok, reason, _role = validate_role_assignment(
-                policy, str(spec.role_id), "source_write", require_independent=False)
-            if not ok:
-                return f"implementer role invalid: {reason}"
+        role_review_required = self._v8_role_mode or bool(_clean_str(spec.reviewer_role_id))
+        if role_review_required:
+            if not author_keys:
+                return "implementer identity missing (need agent_id, session_id, or run_id)"
+            if self._v8_role_mode:
+                ok, reason, _role = validate_role_assignment(
+                    policy, str(spec.role_id or ""), "source_write", require_independent=False)
+                if not ok:
+                    return f"implementer role invalid: {reason}"
         if not is_valid_sha40(checkpoint):
             return "missing exact candidate SHA"
         if spec.candidate_sha is not None:
@@ -115,43 +164,50 @@ class TaskWorkflow:
         if verdict.head_sha != checkpoint:
             return (f"CANDIDATE_SHA_MISMATCH: review head_sha {verdict.head_sha} "
                     f"!= current candidate {checkpoint}")
-        primary_actor = ""
-        for candidate_actor in (verdict.actor_id, verdict.agent_id, verdict.reviewer):
-            if isinstance(candidate_actor, str) and candidate_actor.strip():
-                primary_actor = candidate_actor.strip()
-                break
+        primary_actor = _primary_reviewer(verdict)
         if not primary_actor:
             return "review missing reviewer identity"
-        structured_actor = any(
-            isinstance(value, str) and value.strip()
-            for value in (verdict.actor_id, verdict.agent_id, verdict.session_id,
-                          verdict.run_id, verdict.role_id))
-        review_actors = [primary_actor]
-        for value in (verdict.session_id, verdict.run_id, verdict.reviewer):
-            if isinstance(value, str) and value.strip():
-                review_actors.append(value.strip())
-        for actor in review_actors:
-            if normalize_actor(actor) in author_keys:
-                return f"self-review: reviewer {actor!r} is the implementation author"
-        if self._v8_role_mode:
-            role_candidate = (verdict.role_id.strip()
-                              if isinstance(verdict.role_id, str) else "")
+        for actor_field in (verdict.actor_id, verdict.agent_id):
+            if _clean_str(actor_field) and is_adapter_actor(actor_field):
+                return (f"reviewer actor identity {actor_field.strip()!r} is an "
+                        "adapter/model label, not a structured actor")
+        overlap = _review_actor_keys(verdict, policy) & author_keys
+        if overlap:
+            return f"self-review: reviewer {sorted(overlap)[0]!r} is the implementation author"
+        session_id = _review_session_id(verdict)
+        non_adapter_actor = any(
+            _clean_str(value) and not is_adapter_actor(value)
+            for value in (verdict.actor_id, verdict.agent_id))
+        has_structured_actor = bool(session_id or non_adapter_actor)
+        role_candidate = _clean_str(verdict.role_id)
+        if role_review_required:
+            if (not has_structured_actor
+                    or normalize_actor(verdict.reviewer) in {"stub", "stub-rule-based"}):
+                return ("reviewer structured identity missing: role review requires a real "
+                        "session_id or non-adapter actor_id/agent_id; stub-rule-based and "
+                        "adapter-label-only reviews are not independent")
             if not role_candidate:
-                for actor_value in (verdict.actor_id, verdict.agent_id):
-                    roles = policy.get("roles") or {}
-                    if isinstance(actor_value, str) and actor_value.strip() in roles:
-                        role_candidate = actor_value.strip()
-                        break
-            if role_candidate:
-                ok, reason, _role = validate_role_assignment(
-                    policy, role_candidate, "review", require_independent=True)
-                if not ok:
-                    return f"reviewer role invalid: {reason}"
-            elif structured_actor:
-                # A structured actor was supplied without a mappable role.
-                # Fail closed rather than guessing a role.
-                return "reviewer role unmapped"
-        return ""
+                return "reviewer role missing"
+            ok, reason, _role = validate_role_assignment(
+                policy, role_candidate, "review", require_independent=True)
+            if not ok:
+                return f"reviewer role invalid: {reason}"
+            return ""
+        if role_candidate:
+            ok, reason, _role = validate_role_assignment(
+                policy, role_candidate, "review", require_independent=True)
+            if not ok:
+                return f"reviewer role invalid: {reason}"
+        if spec.reviewer == "stub":
+            # Offline rule-based test reviewer in non-role mode only; audit fields
+            # record deterministic_test_stub with reviewer_identity_verified=False.
+            return ""
+        if spec.reviewer == "opencode":
+            if not session_id:
+                return ("opencode reviewer session identity missing: structured session_id "
+                        "is required to verify independence from the implementer")
+            return ""
+        return f"unsupported reviewer {spec.reviewer!r}"
 
     def _decision_problem(self, decision: Decision, expected_sha: str) -> str:
         """Return why a decision violates independence/exact-SHA binding, or ''."""
@@ -160,6 +216,12 @@ class TaskWorkflow:
             return "decision needs an identified approver"
         if is_adapter_actor(decision.by):
             return "adapter/model label cannot act as approver"
+        if _clean_str(decision.agent_id) and is_adapter_actor(decision.agent_id):
+            return "approver agent_id cannot be an adapter/model label"
+        author_keys = _author_keys(self._author_identities)
+        if not author_keys:
+            return ("implementer identity missing: an implementer agent_id, session_id, "
+                    "or run_id is required before approval")
         if not is_valid_sha40(expected_sha) or self._reviewed_candidate != expected_sha:
             return (f"stale decision: reviewed candidate "
                     f"{self._reviewed_candidate or '<missing>'} != current candidate "
@@ -171,12 +233,9 @@ class TaskWorkflow:
         if decision.candidate_sha != expected_sha:
             return (f"CANDIDATE_SHA_MISMATCH: decision candidate_sha "
                     f"{decision.candidate_sha} != current candidate {expected_sha}")
-        author_keys = _author_keys(self._author_identities)
-        for value in (decision.by, decision.role_id, decision.agent_id,
-                      decision.session_id, decision.run_id):
-            key = normalize_actor(value)
-            if key and key in author_keys:
-                return f"self-approval: {value!r} is the implementation author"
+        overlap = _decision_actor_keys(decision) & author_keys
+        if overlap:
+            return f"self-approval: {sorted(overlap)[0]!r} is the implementation author"
         if self._v8_role_mode:
             roles = self._role_policy.get("roles") or {}
             actor_role = (decision.role_id.strip()
@@ -201,15 +260,24 @@ class TaskWorkflow:
 
     def _review_audit_data(self, spec: TaskSpec, verdict: ReviewResult,
                            checkpoint: str, problem: str) -> dict:
+        policy = self._role_policy if isinstance(self._role_policy, dict) else {}
         author_keys = _author_keys(self._author_identities)
-        primary_value = verdict.actor_id or verdict.agent_id or verdict.reviewer or ""
-        primary = primary_value.strip() if isinstance(primary_value, str) else ""
-        structured = any(isinstance(value, str) and value.strip() for value in (
-            verdict.actor_id, verdict.agent_id, verdict.session_id, verdict.run_id,
-            verdict.role_id))
-        actor_keys = {normalize_actor(value) for value in (
-            primary, verdict.actor_id, verdict.agent_id, verdict.session_id,
-            verdict.run_id) if normalize_actor(value)}
+        primary = _primary_reviewer(verdict)
+        session_id = _review_session_id(verdict)
+        adapter_actor_field = any(
+            _clean_str(value) and is_adapter_actor(value)
+            for value in (verdict.actor_id, verdict.agent_id))
+        non_adapter_actor = any(
+            _clean_str(value) and not is_adapter_actor(value)
+            for value in (verdict.actor_id, verdict.agent_id))
+        structured = bool(session_id or non_adapter_actor) and not adapter_actor_field
+        if structured:
+            source, basis = "structured", "structured_identity"
+        elif spec.reviewer == "stub":
+            source, basis = "deterministic_test_stub", "deterministic_test_stub"
+        else:
+            source, basis = "adapter_label", "adapter_label_only"
+        actor_keys = _review_actor_keys(verdict, policy)
         data = {
             "task_id": spec.task_id,
             "workflow_id": workflow.info().workflow_id,
@@ -220,10 +288,9 @@ class TaskWorkflow:
             "session_id": verdict.session_id if isinstance(verdict.session_id, str) else "",
             "run_id": verdict.run_id if isinstance(verdict.run_id, str) else "",
             "reviewer_label": verdict.reviewer if isinstance(verdict.reviewer, str) else "",
-            "reviewer_identity_source": "structured" if structured else "adapter_label",
+            "reviewer_identity_source": source,
             "reviewer_identity_verified": structured,
-            "independence_basis": ("structured_identity" if structured
-                                   else "adapter_label_only"),
+            "independence_basis": basis,
             "candidate_sha": verdict.head_sha,
             "expected_candidate_sha": checkpoint,
             "task_candidate_sha": (spec.candidate_sha
@@ -234,7 +301,7 @@ class TaskWorkflow:
             "implementer_agent_id": spec.agent_id or "",
             "implementer_role_id": spec.role_id or "",
             "author_identities": sorted(author_keys),
-            "independent": bool(primary) and not (actor_keys & author_keys),
+            "independent": bool(structured and primary and not (actor_keys & author_keys)),
             "status": "REJECTED" if problem else "ACCEPTED",
             "reason": problem,
         }
@@ -245,14 +312,13 @@ class TaskWorkflow:
                              checkpoint: str, verdict: ReviewResult,
                              problem: str, *, status: str = "") -> dict:
         author_keys = _author_keys(self._author_identities)
-        roles = self._role_policy.get("roles") or {}
+        policy = self._role_policy if isinstance(self._role_policy, dict) else {}
+        roles = policy.get("roles") or {}
         actor_role = (decision.role_id.strip()
                       if isinstance(decision.role_id, str) else "")
         if not actor_role and isinstance(decision.by, str) and decision.by.strip() in roles:
             actor_role = decision.by.strip()
-        decision_keys = {normalize_actor(value) for value in (
-            decision.by, decision.agent_id, decision.session_id, decision.run_id,
-            decision.role_id) if normalize_actor(value)}
+        decision_keys = _decision_actor_keys(decision)
         workflow_id = workflow.info().workflow_id
         data = {
             "task_id": spec.task_id,
@@ -274,6 +340,7 @@ class TaskWorkflow:
             "implementer_role_id": spec.role_id or "",
             "author_identities": sorted(author_keys),
             "independent": (bool(normalize_actor(decision.by))
+                            and not is_adapter_actor(decision.by)
                             and not (decision_keys & author_keys)),
             "approval_key": {
                 "task_id": spec.task_id,
@@ -349,7 +416,12 @@ class TaskWorkflow:
         self._sod_enforced = workflow.patched(SOD_PATCH_ID)
         self._author_identities = _author_identities(spec)
         self._v8_role_mode = _role_mode(spec)
-        self._role_policy = load_role_policy(spec) if self._sod_enforced else {}
+        self._role_policy = {}
+        if self._sod_enforced:
+            # Role policy is loaded inside a Temporal activity and recorded in
+            # history; workflow code never reads agents/roles.json from disk.
+            self._role_policy = await workflow.execute_activity(
+                act.load_role_policy_activity, spec, **SHORT)
         if (self._sod_enforced and spec.candidate_sha is not None
                 and not is_valid_sha40(spec.candidate_sha)):
             result.error = "TaskSpec.candidate_sha must be exact 40-hex SHA"
@@ -439,9 +511,7 @@ class TaskWorkflow:
                 result.error = f"review rejected: {review_problem}"[:500]
                 return await self._finish(spec, "BLOCKED_REVIEW", result)
         self._reviewed_candidate = checkpoint
-        review_primary = verdict.actor_id or verdict.agent_id or verdict.reviewer or ""
-        self._review_actor = (review_primary.strip()
-                              if isinstance(review_primary, str) else "")
+        self._review_actor = _primary_reviewer(verdict)
         self._review_role = verdict.role_id if isinstance(verdict.role_id, str) else ""
         self._review_verdict = verdict.verdict
         evidence_refs = [f"receipt:{workflow.info().workflow_id}", f"commit:{checkpoint}",
