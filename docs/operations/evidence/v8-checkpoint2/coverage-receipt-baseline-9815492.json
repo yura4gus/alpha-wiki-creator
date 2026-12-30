@@ -1,0 +1,209 @@
+{
+  "artifact_ref": "coverage-baseline-9815492.json",
+  "artifact_sha256": "de305d8db730b106e77a54bffa5dbbe97f87985c0b94e08d525dd1beafc5c0af",
+  "baseline_delta": {
+    "baseline_percentage": null,
+    "baseline_source_sha": null,
+    "candidate_percentage": 83.48,
+    "comparable": false,
+    "delta_percentage_points": null,
+    "reason": "no baseline receipt or baseline SHA supplied",
+    "status": "NOT_RUN"
+  },
+  "baseline_sha": null,
+  "breakouts": {
+    "branch": {
+      "covered": 1578,
+      "denominator": 2128,
+      "numerator": 1578,
+      "percentage": 74.15,
+      "status": "VALUE",
+      "total": 2128
+    },
+    "function": {
+      "covered": null,
+      "denominator": null,
+      "numerator": null,
+      "percentage": null,
+      "status": "UNKNOWN",
+      "total": null
+    },
+    "line": {
+      "covered": 4673,
+      "denominator": 5598,
+      "numerator": 4673,
+      "percentage": 83.48,
+      "status": "VALUE",
+      "total": 5598
+    }
+  },
+  "changed_lines": {
+    "changed_files": null,
+    "covered": null,
+    "denominator": null,
+    "files": [],
+    "numerator": null,
+    "percentage": null,
+    "reason": "no baseline diff or unified diff supplied",
+    "source": "none",
+    "status": "NOT_RUN",
+    "total": null,
+    "unknown_files": []
+  },
+  "critical_modules": [],
+  "diagnostics": [
+    "report has no embedded source SHA; bound by explicit source_sha argument",
+    "report timestamp is after observed_at; age clamped to 0"
+  ],
+  "duplicates": [],
+  "evidence_ref": "coverage-receipt-baseline-9815492.json",
+  "exclusions": {
+    "approvals": [],
+    "count": 2,
+    "files": [
+      {
+        "approval_refs": [],
+        "count": 2,
+        "lines": [
+          304,
+          305
+        ],
+        "matched_pattern": null,
+        "path": "tools/doctor.py",
+        "status": "UNAUTHORIZED"
+      }
+    ],
+    "patterns": [],
+    "policy_authorized": false,
+    "violations": [
+      {
+        "count": 2,
+        "lines": [
+          304,
+          305
+        ],
+        "path": "tools/doctor.py",
+        "reason": "excluded_lines_not_matched_by_allowed_pattern_or_approval"
+      }
+    ]
+  },
+  "freshness": {
+    "age_seconds": 0,
+    "max_age_seconds": 86400,
+    "observed_at_utc": "2026-12-30T15:52:21Z",
+    "report_timestamp_utc": "2026-12-30T18:51:48Z",
+    "status": "FRESH",
+    "timestamp_source": "report_metadata"
+  },
+  "gate_checks": [
+    {
+      "actual": null,
+      "detail": "report bound to candidate 98154928b8f6517ec06f4a8732bbb41a4850919a by explicit source_sha argument",
+      "id": "exact_sha_verification",
+      "status": "PASS",
+      "threshold": "98154928b8f6517ec06f4a8732bbb41a4850919a"
+    },
+    {
+      "actual": 0,
+      "detail": "report age 0s within max 86400s",
+      "id": "report_freshness",
+      "status": "PASS",
+      "threshold": 86400
+    },
+    {
+      "actual": 83.48,
+      "detail": "line coverage: 83.48% meets required minimum 80%",
+      "id": "line_threshold",
+      "status": "PASS",
+      "threshold": 80
+    },
+    {
+      "actual": 74.15,
+      "detail": "branch coverage: 74.15% is below required minimum 75%",
+      "id": "branch_threshold",
+      "status": "FAIL",
+      "threshold": 75
+    },
+    {
+      "actual": null,
+      "detail": "changed-lines coverage not requested (no baseline diff or unified diff supplied)",
+      "id": "changed_lines_threshold",
+      "status": "NOT_APPLICABLE",
+      "threshold": 90
+    },
+    {
+      "actual": null,
+      "detail": "no baseline declared: no baseline receipt or baseline SHA supplied",
+      "id": "coverage_regression",
+      "status": "NOT_APPLICABLE",
+      "threshold": null
+    },
+    {
+      "actual": 2,
+      "detail": "unauthorized exclusion(s) detected in 1 file(s): tools/doctor.py",
+      "id": "exclusion_policy",
+      "status": "FAIL",
+      "threshold": 0
+    }
+  ],
+  "gate_status": "FAIL",
+  "observed_at_utc": "2026-12-30T15:52:21Z",
+  "pipeline_id": "local-ad03a-baseline-9815492",
+  "policy": {
+    "critical": {
+      "patterns": [
+        "**/critical/**",
+        "**/security/**",
+        "**/financial/**"
+      ],
+      "thresholds": {
+        "branch_minimum": 85,
+        "changed_lines_minimum": 95,
+        "line_minimum": 90,
+        "regression_allowed": false
+      }
+    },
+    "exclusions": {
+      "allowed_patterns": [],
+      "approved": []
+    },
+    "freshness": {
+      "max_age_seconds": 86400
+    },
+    "profile_id": "alphadev-utility-default",
+    "thresholds": {
+      "branch_minimum": 75,
+      "changed_lines_minimum": 90,
+      "line_minimum": 80,
+      "regression_allowed": false
+    }
+  },
+  "project_id": "alpha-wiki-creator",
+  "receipt_id": "cr-3bd8ee4dd5571781",
+  "regression_flag": false,
+  "repository_id": "alpha-wiki-creator",
+  "schema": "alphadev.coverage-receipt/1",
+  "source_sha": "98154928b8f6517ec06f4a8732bbb41a4850919a",
+  "status": "FAIL",
+  "summary": {
+    "covered": 4673,
+    "denominator": 5598,
+    "numerator": 4673,
+    "percentage": 83.48,
+    "status": "VALUE",
+    "total": 5598,
+    "unit": "lines"
+  },
+  "test_suite": "pytest-full",
+  "tool": {
+    "format": "coverage.py-json",
+    "name": "coverage.py",
+    "version": "7.13.5"
+  },
+  "verification": {
+    "basis": "explicit_argument",
+    "candidate_source_sha": "98154928b8f6517ec06f4a8732bbb41a4850919a",
+    "report_source_sha": null,
+    "status": "VERIFIED"
+  }
+}

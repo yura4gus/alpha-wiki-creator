@@ -1,0 +1,1441 @@
+{
+  "baseline_receipt": {
+    "artifact": {
+      "artifact_ref": "coverage-baseline-9815492.json",
+      "artifact_sha256": "de305d8db730b106e77a54bffa5dbbe97f87985c0b94e08d525dd1beafc5c0af",
+      "committed_receipt_path": "docs/operations/evidence/v8-checkpoint2/coverage-receipt-baseline-9815492.json",
+      "raw_coverage_data_sha256_observed": "eeea72737454838c5fb3c86b869ea071c6a2890a84599055e7756e8d2e17bdb0",
+      "raw_coverage_json_path_note": "raw coverage.json and .coverage remain in temp evidence dir; receipt embeds artifact_sha256; temp paths not required for receipt validity",
+      "raw_coverage_json_preserved_in_worktree": false,
+      "raw_coverage_json_sha256_observed": "de305d8db730b106e77a54bffa5dbbe97f87985c0b94e08d525dd1beafc5c0af",
+      "receipt_id": "cr-3bd8ee4dd5571781",
+      "receipt_sha256": "4c7afde17c811e256db2fad15e644d117aff3392f7e1e5e7659c8b6da39d0e06",
+      "receipt_status": "FAIL"
+    },
+    "breakouts": {
+      "branch": {
+        "covered": 1578,
+        "denominator": 2128,
+        "numerator": 1578,
+        "percentage": 74.15,
+        "status": "VALUE",
+        "total": 2128
+      },
+      "changed_lines": {
+        "changed_files": null,
+        "covered": null,
+        "denominator": null,
+        "files": [],
+        "numerator": null,
+        "percentage": null,
+        "reason": "no baseline diff or unified diff supplied",
+        "source": "none",
+        "status": "NOT_RUN",
+        "total": null,
+        "unknown_files": []
+      },
+      "line": {
+        "covered": 4673,
+        "denominator": 5598,
+        "numerator": 4673,
+        "percentage": 83.48,
+        "status": "VALUE",
+        "total": 5598
+      }
+    },
+    "diagnostics": [
+      "report has no embedded source SHA; bound by explicit source_sha argument",
+      "report timestamp is after observed_at; age clamped to 0"
+    ],
+    "exclusions": {
+      "approvals": [],
+      "count": 2,
+      "files": [
+        {
+          "approval_refs": [],
+          "count": 2,
+          "lines": [
+            304,
+            305
+          ],
+          "matched_pattern": null,
+          "path": "tools/doctor.py",
+          "status": "UNAUTHORIZED"
+        }
+      ],
+      "patterns": [],
+      "policy_authorized": false,
+      "violations": [
+        {
+          "count": 2,
+          "lines": [
+            304,
+            305
+          ],
+          "path": "tools/doctor.py",
+          "reason": "excluded_lines_not_matched_by_allowed_pattern_or_approval"
+        }
+      ]
+    },
+    "freshness": {
+      "age_seconds": 0,
+      "max_age_seconds": 86400,
+      "observed_at_utc": "2026-12-30T15:52:21Z",
+      "report_timestamp_utc": "2026-12-30T18:51:48Z",
+      "status": "FRESH",
+      "timestamp_source": "report_metadata"
+    },
+    "gate_checks": [
+      {
+        "actual": null,
+        "detail": "report bound to candidate 98154928b8f6517ec06f4a8732bbb41a4850919a by explicit source_sha argument",
+        "id": "exact_sha_verification",
+        "status": "PASS",
+        "threshold": "98154928b8f6517ec06f4a8732bbb41a4850919a"
+      },
+      {
+        "actual": 0,
+        "detail": "report age 0s within max 86400s",
+        "id": "report_freshness",
+        "status": "PASS",
+        "threshold": 86400
+      },
+      {
+        "actual": 83.48,
+        "detail": "line coverage: 83.48% meets required minimum 80%",
+        "id": "line_threshold",
+        "status": "PASS",
+        "threshold": 80
+      },
+      {
+        "actual": 74.15,
+        "detail": "branch coverage: 74.15% is below required minimum 75%",
+        "id": "branch_threshold",
+        "status": "FAIL",
+        "threshold": 75
+      },
+      {
+        "actual": null,
+        "detail": "changed-lines coverage not requested (no baseline diff or unified diff supplied)",
+        "id": "changed_lines_threshold",
+        "status": "NOT_APPLICABLE",
+        "threshold": 90
+      },
+      {
+        "actual": null,
+        "detail": "no baseline declared: no baseline receipt or baseline SHA supplied",
+        "id": "coverage_regression",
+        "status": "NOT_APPLICABLE",
+        "threshold": null
+      },
+      {
+        "actual": 2,
+        "detail": "unauthorized exclusion(s) detected in 1 file(s): tools/doctor.py",
+        "id": "exclusion_policy",
+        "status": "FAIL",
+        "threshold": 0
+      }
+    ],
+    "gate_status": "FAIL",
+    "isolation": "detached git worktree outside repository at /private/var/folders/.../T/opencode/ad03a-baseline-9815492; repository tests/coverage run using existing root venv and lockfile dependencies; no fabrications",
+    "notes": [
+      "Baseline commit 9815492 predates tools/coverage_governance.py and quality/coverage-policy.json; baseline native coverage was collected with the repository baseline tree and receipt normalized with the current branch tools.coverage_governance + approved existing policy profile alphadev-utility-default (no new platform, no policy change).",
+      "Baseline tests ran from the baseline worktree with the existing root venv; sys.path resolution confirmed baseline tools/scripts were imported from baseline worktree, not candidate worktree.",
+      "changed_lines is NOT_RUN because no baseline diff was supplied (baseline receipt is intended as comparison baseline, not candidate changed-line gate).",
+      "Baseline receipt status FAIL is honest: branch 74.15% < 75% and 2 historical unauthorized exclusion lines in tools/doctor.py (304,305); current candidate receipt reports exclusions=0 after M1 remediation.",
+      "Timestamp diagnostic matches candidate receipt convention (coverage.py report timestamp vs observed_at clamped age 0); source SHA bound by explicit --source-sha argument."
+    ],
+    "receipt_exit_code": 1,
+    "receipt_exit_code_note": "coverage_governance exits 1 for FAIL gate result (expected, not a collection failure); receipt JSON was written intact.",
+    "reproducible_commands": [
+      "git -C \"$WT\" worktree add --detach \"$BASE\" 98154928b8f6517ec06f4a8732bbb41a4850919a",
+      "cd \"$BASE\" && TZ=UTC PYTHONDONTWRITEBYTECODE=1 COVERAGE_FILE=\"$OUT/.coverage\" \"$PY\" -m coverage run --branch --source=tools,scripts --omit='tests/*' -m pytest -q -p no:cacheprovider > \"$OUT/pytest.log\" 2>&1; echo $? > \"$OUT/test-exit-code.txt\"",
+      "COVERAGE_FILE=\"$OUT/.coverage\" \"$PY\" -m coverage json -o \"$OUT/coverage.json\"",
+      "cd \"$WT\" && PYTHONPATH=\"$WT\" \"$PY\" -m tools.coverage_governance --report \"$OUT/coverage.json\" --project-id alpha-wiki-creator --repository-id alpha-wiki-creator --source-sha 98154928b8f6517ec06f4a8732bbb41a4850919a --pipeline-id local-ad03a-baseline-9815492 --test-suite pytest-full --observed-at 2026-12-30T15:52:21Z --policy quality/coverage-policy.json --artifact-ref coverage-baseline-9815492.json --evidence-ref coverage-receipt-baseline-9815492.json --output \"$OUT/coverage-receipt-baseline-9815492.json\"",
+      "cp \"$OUT/coverage-receipt-baseline-9815492.json\" \"$WT/docs/operations/evidence/v8-checkpoint2/coverage-receipt-baseline-9815492.json\""
+    ],
+    "source_sha": "98154928b8f6517ec06f4a8732bbb41a4850919a",
+    "status": "PRODUCED",
+    "technically_supported": true,
+    "test_execution": {
+      "command": "cd \"$BASE\" && TZ=UTC PYTHONDONTWRITEBYTECODE=1 COVERAGE_FILE=\"$OUT/.coverage\" \"$PY\" -m coverage run --branch --source=tools,scripts --omit='tests/*' -m pytest -q -p no:cacheprovider",
+      "coverage_json_exit_code": 0,
+      "pytest_log_contains_failures": false,
+      "test_exit_code": 0,
+      "tests_passed_observed_from_dot_progress": 411
+    },
+    "tool": {
+      "format": "coverage.py-json",
+      "name": "coverage.py",
+      "version": "7.13.5"
+    },
+    "verification": {
+      "basis": "explicit_argument",
+      "candidate_source_sha": "98154928b8f6517ec06f4a8732bbb41a4850919a",
+      "report_source_sha": null,
+      "status": "VERIFIED"
+    }
+  },
+  "baseline_vs_candidate": {
+    "baseline_files_covered_in_json": 41,
+    "baseline_receipt_path": "docs/operations/evidence/v8-checkpoint2/coverage-receipt-baseline-9815492.json",
+    "baseline_source_sha": "98154928b8f6517ec06f4a8732bbb41a4850919a",
+    "branch": {
+      "baseline_covered": 1578,
+      "baseline_percentage": 74.15,
+      "baseline_total": 2128,
+      "candidate_covered": 13867,
+      "candidate_percentage": 63.46,
+      "candidate_total": 21852,
+      "delta_percentage_points": -10.69
+    },
+    "candidate_changed_lines_covered": 27980,
+    "candidate_changed_lines_percentage": 68.85,
+    "candidate_changed_lines_total": 40639,
+    "candidate_files_covered_in_json": 75,
+    "candidate_receipt_path": "docs/operations/evidence/v8-closure-20261230/coverage-receipt-a2b4bd7.json",
+    "candidate_source_sha": "a2b4bd76afaad8ec89bbd7a6a0efa62f797c80ac",
+    "line": {
+      "baseline_covered": 4673,
+      "baseline_percentage": 83.48,
+      "baseline_total": 5598,
+      "candidate_covered": 32155,
+      "candidate_percentage": 70.56,
+      "candidate_total": 45574,
+      "delta_percentage_points": -12.92
+    },
+    "regression_interpretation": "Measured local baseline->candidate delta is negative for line (-12.92 pp) and branch (-10.69 pp). Candidate receipt was originally recorded with baseline_delta NOT_RUN (no baseline receipt supplied); this report does not rewrite that receipt. With baseline receipt now available, regression evaluation can be rerun under the existing policy (regression_allowed=false), but thresholds independently fail on candidate (line 70.56<80, branch 63.46<75, changed 68.85<90). No regression PASS or fabricated claim is made here.",
+    "same_local_python_environment": true,
+    "same_policy_profile": true,
+    "same_tool_version": true,
+    "scope_difference_note": "Baseline tools/scripts has 41 covered JSON files and 5,598 statements; candidate a2b4bd7 has 75 files and 45,574 statements because the long-lived branch added 35 tools/scripts files and modified 9. Global percentage drop is driven by large newly added less-covered modules; changed-lines coverage is 68.85%."
+  },
+  "claims": {
+    "added_scripts": [],
+    "added_tests": [],
+    "baseline_fabricated": false,
+    "baseline_receipt_produced": true,
+    "baseline_tests_passed_exit_code": 0,
+    "committed_files": [
+      "docs/operations/evidence/v8-checkpoint2/coverage-receipt-baseline-9815492.json",
+      "docs/operations/evidence/v8-checkpoint2/ad03a-coverage-measurement.json"
+    ],
+    "exclusions_modified": false,
+    "new_coverage_platform_added": false,
+    "production_code_modified": false,
+    "subprocess_experiment_temp_only": true,
+    "thresholds_or_policy_modified": false
+  },
+  "environment": {
+    "coverage_py_version": "7.13.5",
+    "note": "Workflow hosted CI uses Python 3.12; this measurement uses the existing root venv Python 3.14.4 per AD-03A authorization. Same environment used for baseline and candidate local receipts.",
+    "platform": "macOS arm64 (darwin local)",
+    "pytest_version": "9.0.3",
+    "python_interpreter": "/Users/yuragus/Documents/GitLab/alpha-wiki-creator/.venv/bin/python",
+    "python_version": "3.14.4"
+  },
+  "generated_at_utc": "2026-12-30T16:05:34Z",
+  "inputs": {
+    "baseline_receipt_9815492_committed": {
+      "path": "docs/operations/evidence/v8-checkpoint2/coverage-receipt-baseline-9815492.json",
+      "sha256": "4c7afde17c811e256db2fad15e644d117aff3392f7e1e5e7659c8b6da39d0e06"
+    },
+    "candidate_receipt_a2b4bd7": {
+      "path": "docs/operations/evidence/v8-closure-20261230/coverage-receipt-a2b4bd7.json",
+      "sha256": "fa0c2f3920499370caf332d06fb39c2bbc992a0b3cc1e7d49ba387ec43d63f41"
+    },
+    "coverage_measurement_integrity": {
+      "path": "docs/operations/evidence/v8-closure-20261230/coverage-measurement-integrity.json",
+      "sha256": "fd2447d92e4cee882813dcca9d1cefffcac9eea2858b759c5b3ceb1f0262c10d"
+    },
+    "coverage_remediation_matrix": {
+      "path": "docs/operations/evidence/v8-closure-20261230/coverage-remediation-matrix-20261230.json",
+      "sha256": "c63aeb9ed41265100df64372bd388cb02fe3faee3f69cb460bd161469dcbd48c"
+    }
+  },
+  "measured_gaps_before_expansion": {
+    "branch": {
+      "additional_covered_units_needed": 2522,
+      "covered": 13867,
+      "covered_needed_for_minimum": 16389,
+      "gap_percentage_points": 11.54,
+      "minimum_percent": 75,
+      "percentage": 63.46,
+      "total": 21852
+    },
+    "changed_lines": {
+      "additional_covered_units_needed": 8596,
+      "covered": 27980,
+      "covered_needed_for_minimum": 36576,
+      "gap_percentage_points": 21.15,
+      "minimum_percent": 90,
+      "percentage": 68.85,
+      "total": 40639
+    },
+    "exclusions": {
+      "authorized_count": 0,
+      "gate_status": "PASS"
+    },
+    "line": {
+      "additional_covered_units_needed": 4305,
+      "covered": 32155,
+      "covered_needed_for_minimum": 36460,
+      "gap_percentage_points": 9.44,
+      "minimum_percent": 80,
+      "percentage": 70.56,
+      "total": 45574
+    },
+    "receipt_status": "FAIL",
+    "regression_gate_as_recorded_in_candidate_receipt": {
+      "baseline_percentage": null,
+      "baseline_source_sha": null,
+      "candidate_percentage": 70.56,
+      "comparable": false,
+      "delta_percentage_points": null,
+      "reason": "no baseline receipt or baseline SHA supplied",
+      "status": "NOT_RUN"
+    },
+    "source_receipt": "docs/operations/evidence/v8-closure-20261230/coverage-receipt-a2b4bd7.json",
+    "source_sha": "a2b4bd76afaad8ec89bbd7a6a0efa62f797c80ac"
+  },
+  "preserved_prior_finding": {
+    "integrity_report": "docs/operations/evidence/v8-closure-20261230/coverage-measurement-integrity.json",
+    "remediation_matrix": "docs/operations/evidence/v8-closure-20261230/coverage-remediation-matrix-20261230.json",
+    "summary": "Legitimate long-branch changed scope preserved; baseline discovery not redone; existing historical diagnosis remains historical and was not overwritten.",
+    "verdict": "LEGITIMATE_LONG_BRANCH_CHANGED_SCOPE; BASELINE RECEIPT ABSENT; FRESH CANDIDATE RUN REQUIRED"
+  },
+  "recommendations": {
+    "guardrails": [
+      "No production code, thresholds, policy, exclusions, or coverage platform were changed in this task.",
+      "No baseline number was fabricated; baseline receipt is backed by executed tests exit 0 and raw coverage artifact digest.",
+      "Keep reports/evidence in docs/operations/evidence/v8-checkpoint2 only; no main branch edits, push, or deploy performed."
+    ],
+    "measurement_integrity": [
+      "Treat baseline receipt cr-3bd8ee4dd5571781 (9815492) and fresh candidate receipt cr-d1abee54a83899a5 (a2b4bd7) as comparable local same-tool same-policy receipts; baseline receipt is now present, but do not rewrite historical receipts in place.",
+      "Before using regression gate, explicitly rerun coverage_governance candidate evaluation with --baseline-receipt (or approved workflow equivalent) under existing policy quality/coverage-policy.json; record that baseline branch 74.15% fails 75% and candidate line/branch/changed all fail their thresholds independently.",
+      "Keep the long-branch changed-scope finding intact: 89.08% changed executable scope is legitimate; do not add exclusions or weaken thresholds to make gates pass.",
+      "Keep baseline and candidate environment matched (Python/coverage/pytest) when citing deltas; hosted Python 3.12 vs local 3.14 difference remains a separate qualification gap."
+    ],
+    "subprocess_coverage_measurement": [
+      "Decide at AD-03/measurement-owner level whether to adopt COVERAGE_PROCESS_START + coverage.process_startup() + parallel=True + coverage combine in the existing test/coverage invocation; this uses standard coverage.py only and requires no new platform.",
+      "If adopted, rerun full-suite collection with the same policy/thresholds and preserve exact source SHA, artifact digest, and equivalent test-execution checks; do not mix controlled single-test results into full-suite receipt.",
+      "Until measurement instrumentation decision is made, avoid assigning subprocess-CLI-only test expansion as primary coverage remediation for modules whose coverage is dominated by child execution: CASE-C shows 0 parent-only measured lines in tools/ci_governance.py vs 412 combined lines for the same passing test.",
+      "For subprocess-heavy modules (tools/ci_governance.py, scripts/operator_dashboard.py, tools/tool_decisions.py), pair any test expansion with the process-startup measurement decision so tests are counted; verify path normalization and duplicate-data handling."
+    ],
+    "test_expansion_prioritization": [
+      "Prioritize by fresh candidate receipt uncovered changed lines and matrix risk, not stale matrix numbers alone: top current gaps are scripts/alphadev_console.py (1475 fresh), tools/governance_qualification.py (1174), tools/ci_governance.py (1118 fresh / 1105 matrix; subprocess-heavy), tools/database_governance.py (1059), tools/canon_registry.py (926 fresh / 827 matrix).",
+      "Top-5 matrix modules contain 5,761 uncovered changed lines (67% of the fresh 8,596 changed-line gap), so closing the 90% changed-line threshold requires broad expansion across most top modules, not a single-file fix; simultaneously line coverage needs +4,305 lines to 80% and branch coverage needs +2,522 branches to 75%.",
+      "Use fresh reconciliation to avoid over/under-prioritizing: tools/data_boundaries.py improved from 525 matrix uncovered to 299 fresh (80.66%), tools/governance_store.py from 343 to 147 fresh (75.66%); tools/canon_registry.py worsened to 926 fresh uncovered and remains high priority.",
+      "For modules with 11% changed coverage (tools/governance_qualification.py, tools/ci_governance.py) assign focused multi-wave tests after measurement mechanism decision; for moderate/high-percentage modules near threshold (service_topology 381 fresh, context_continuity 317, solid_governance 270, architecture_governance 248) branch/edge-case tests can close gaps efficiently."
+    ]
+  },
+  "schema": "alphadev.v8-checkpoint2.ad03a-coverage-measurement/1",
+  "subprocess_coverage_experiment": {
+    "cases": [
+      {
+        "case_id": "CASE-A",
+        "child_cli_invocations_in_test": 2,
+        "cli_target": "tools/tool_decisions.py",
+        "combined_parent_plus_child": {
+          "combine_log_merged_entries": 2,
+          "combine_log_skipped_duplicate_entries": 1,
+          "combined_data_file_present": true,
+          "coverage_json_sha256": "227fd9eaecf58984f9a7cd334b2e3a3d985ac6f7d43cc2e0973db41a75a61172",
+          "nonzero_files": [
+            [
+              "tools/tool_decisions.py",
+              406
+            ]
+          ],
+          "raw_data_files_before_combine": 3,
+          "repo_totals": {
+            "covered_branches": 214,
+            "covered_lines": 406,
+            "excluded_lines": 0,
+            "missing_branches": 21638,
+            "missing_lines": 45168,
+            "num_branches": 21852,
+            "num_statements": 45574
+          },
+          "target_file": {
+            "covered_branches": 214,
+            "covered_lines": 406,
+            "missing_lines": 166,
+            "num_branches": 348,
+            "num_statements": 572,
+            "percent_branches_covered": 61.49,
+            "percent_statements_covered": 70.98
+          }
+        },
+        "delta_combined_minus_parent_only": {
+          "gained_covered_branches_total": 213,
+          "gained_covered_lines_total": 366,
+          "target_branch_percentage_delta_pp": 61.2,
+          "target_covered_branches_delta": 213,
+          "target_covered_lines_delta": 366,
+          "target_statement_percentage_delta_pp": 63.99
+        },
+        "equivalent_test_execution": {
+          "combined_pytest_exit_code": 0,
+          "combined_pytest_log": ".                                                                        [100%]",
+          "parent_only_pytest_exit_code": 0,
+          "parent_only_pytest_log": ".                                                                        [100%]",
+          "same_test_node": true,
+          "same_worktree_and_env": true
+        },
+        "label": "tools.tool_decisions CLI (python -m tools.tool_decisions)",
+        "parent_only": {
+          "coverage_json_sha256": "5fd9079fee1b5a22e732b8d3408684de0d9fcabb19a401638301f1359c2786bc",
+          "nonzero_files": [
+            [
+              "tools/tool_decisions.py",
+              40
+            ]
+          ],
+          "raw_data_files": 1,
+          "repo_totals": {
+            "covered_branches": 1,
+            "covered_lines": 40,
+            "excluded_lines": 0,
+            "missing_branches": 21851,
+            "missing_lines": 45534,
+            "num_branches": 21852,
+            "num_statements": 45574
+          },
+          "target_file": {
+            "covered_branches": 1,
+            "covered_lines": 40,
+            "missing_lines": 532,
+            "num_branches": 348,
+            "num_statements": 572,
+            "percent_branches_covered": 0.29,
+            "percent_statements_covered": 6.99
+          }
+        },
+        "path_normalization": {
+          "all_keys_relative_tools_or_scripts": true,
+          "file_count": 75,
+          "no_absolute_worktree_or_user_path_in_combined_json": true,
+          "same_file_set_parent_vs_combined": true,
+          "tests_excluded_from_keys": true
+        },
+        "test_node": "tests/unit/test_tool_decisions.py::ToolDecisionCliTests::test_validate_cli_exit_zero_and_deterministic_json"
+      },
+      {
+        "case_id": "CASE-B",
+        "child_cli_invocations_in_test": 4,
+        "cli_target": "scripts/operator_dashboard.py",
+        "combined_parent_plus_child": {
+          "combine_log_merged_entries": 4,
+          "combine_log_skipped_duplicate_entries": 1,
+          "combined_data_file_present": true,
+          "coverage_json_sha256": "15a7b7f1a77e6ca963d82a65eb2ab3498472e948d55113138a7248724427145a",
+          "nonzero_files": [
+            [
+              "scripts/operator_dashboard.py",
+              903
+            ]
+          ],
+          "raw_data_files_before_combine": 5,
+          "repo_totals": {
+            "covered_branches": 278,
+            "covered_lines": 903,
+            "excluded_lines": 0,
+            "missing_branches": 21574,
+            "missing_lines": 44671,
+            "num_branches": 21852,
+            "num_statements": 45574
+          },
+          "target_file": {
+            "covered_branches": 278,
+            "covered_lines": 903,
+            "missing_lines": 1468,
+            "num_branches": 1176,
+            "num_statements": 2371,
+            "percent_branches_covered": 23.64,
+            "percent_statements_covered": 38.09
+          }
+        },
+        "delta_combined_minus_parent_only": {
+          "gained_covered_branches_total": 277,
+          "gained_covered_lines_total": 790,
+          "target_branch_percentage_delta_pp": 23.55,
+          "target_covered_branches_delta": 277,
+          "target_covered_lines_delta": 790,
+          "target_statement_percentage_delta_pp": 33.32
+        },
+        "equivalent_test_execution": {
+          "combined_pytest_exit_code": 0,
+          "combined_pytest_log": ".                                                                        [100%]",
+          "parent_only_pytest_exit_code": 0,
+          "parent_only_pytest_log": ".                                                                        [100%]",
+          "same_test_node": true,
+          "same_worktree_and_env": true
+        },
+        "label": "scripts/operator_dashboard.py CLI",
+        "parent_only": {
+          "coverage_json_sha256": "f450f2b8ba7fee481986e5c302698c276b133e30bc9868356c9d1bae6fbfa65b",
+          "nonzero_files": [
+            [
+              "scripts/operator_dashboard.py",
+              113
+            ]
+          ],
+          "raw_data_files": 1,
+          "repo_totals": {
+            "covered_branches": 1,
+            "covered_lines": 113,
+            "excluded_lines": 0,
+            "missing_branches": 21851,
+            "missing_lines": 45461,
+            "num_branches": 21852,
+            "num_statements": 45574
+          },
+          "target_file": {
+            "covered_branches": 1,
+            "covered_lines": 113,
+            "missing_lines": 2258,
+            "num_branches": 1176,
+            "num_statements": 2371,
+            "percent_branches_covered": 0.09,
+            "percent_statements_covered": 4.77
+          }
+        },
+        "path_normalization": {
+          "all_keys_relative_tools_or_scripts": true,
+          "file_count": 75,
+          "no_absolute_worktree_or_user_path_in_combined_json": true,
+          "same_file_set_parent_vs_combined": true,
+          "tests_excluded_from_keys": true
+        },
+        "test_node": "tests/unit/test_operator_dashboard.py::OperatorDashboardTests::test_cli_json_deterministic_filter_and_missing_evidence"
+      },
+      {
+        "case_id": "CASE-C",
+        "child_cli_invocations_in_test": 1,
+        "cli_target": "tools/ci_governance.py",
+        "combined_parent_plus_child": {
+          "combine_log_merged_entries": 2,
+          "combine_log_skipped_duplicate_entries": 1,
+          "combined_data_file_present": true,
+          "coverage_json_sha256": "597364dd4c11da2ca742c1e29127cf95beee775fbf35210dbf579e327d11f94e",
+          "nonzero_files": [
+            [
+              "tools/ci_governance.py",
+              412
+            ]
+          ],
+          "raw_data_files_before_combine": 3,
+          "repo_totals": {
+            "covered_branches": 89,
+            "covered_lines": 412,
+            "excluded_lines": 0,
+            "missing_branches": 21763,
+            "missing_lines": 45162,
+            "num_branches": 21852,
+            "num_statements": 45574
+          },
+          "target_file": {
+            "covered_branches": 89,
+            "covered_lines": 412,
+            "missing_lines": 850,
+            "num_branches": 584,
+            "num_statements": 1262,
+            "percent_branches_covered": 15.24,
+            "percent_statements_covered": 32.65
+          }
+        },
+        "delta_combined_minus_parent_only": {
+          "gained_covered_branches_total": 89,
+          "gained_covered_lines_total": 412,
+          "target_branch_percentage_delta_pp": 15.24,
+          "target_covered_branches_delta": 89,
+          "target_covered_lines_delta": 412,
+          "target_statement_percentage_delta_pp": 32.65
+        },
+        "equivalent_test_execution": {
+          "combined_pytest_exit_code": 0,
+          "combined_pytest_log": ".                                                                        [100%]",
+          "parent_only_pytest_exit_code": 0,
+          "parent_only_pytest_log": ".                                                                        [100%]",
+          "same_test_node": true,
+          "same_worktree_and_env": true
+        },
+        "label": "bash wrapper scripts/run_governance_local.sh -> python -m tools.ci_governance evaluate",
+        "parent_only": {
+          "coverage_json_sha256": "3a8f2d24733ebff257f4ba82422b670ed54adfdf98a3f7699626e516aa4f0f3a",
+          "nonzero_files": [],
+          "raw_data_files": 1,
+          "repo_totals": {
+            "covered_branches": 0,
+            "covered_lines": 0,
+            "excluded_lines": 0,
+            "missing_branches": 0,
+            "missing_lines": 45574,
+            "num_branches": 0,
+            "num_statements": 45574
+          },
+          "target_file": {
+            "covered_branches": null,
+            "covered_lines": 0,
+            "missing_lines": 1262,
+            "num_branches": null,
+            "num_statements": 1262,
+            "percent_branches_covered": null,
+            "percent_statements_covered": 0.0
+          }
+        },
+        "path_normalization": {
+          "all_keys_relative_tools_or_scripts": true,
+          "file_count": 75,
+          "no_absolute_worktree_or_user_path_in_combined_json": true,
+          "same_file_set_parent_vs_combined": true,
+          "tests_excluded_from_keys": true
+        },
+        "test_node": "tests/unit/test_v7_a04_coverage_ci.py::LocalWrapperTests::test_wrapper_evaluate_fails_closed_with_missing_evidence"
+      }
+    ],
+    "findings": [
+      "Standard coverage.py process startup mechanism captures real CLI child execution with no new platform and no source edits.",
+      "Combined parent+child coverage is a strict union: same 75 repository files, same relative path keys, no absolute paths or duplicate aliases; child lines appear under the correct tools/scripts module keys.",
+      "On real tool tests, parent-only coverage misses nearly all subprocess-executed CLI code: +366 lines/+213 branches on tool_decisions, +790 lines/+277 branches on operator_dashboard, +412 lines/+89 branches on ci_governance from one test each.",
+      "Equivalent test execution was preserved: identical test nodes, same worktree/source identity, same exit code 0 in parent-only and combined runs.",
+      "Combined data execution shows duplicate data from repeated identical child CLI runs is skipped by coverage combine without affecting union metrics."
+    ],
+    "limitations": [
+      "Experiments are single-test controlled measurements, not a full-suite combined-coverage receipt.",
+      "Full-suite adoption would require an explicit measurement/CI design decision and owner approval; tests that launch Python with sanitized environment or non-sys.executable interpreters would need review.",
+      "CASE-C parent-only no-data warning is expected because that wrapper test imports no repository modules in the pytest parent process."
+    ],
+    "mechanism": {
+      "hook_sitecustomize_contents": "import coverage\ncoverage.process_startup()",
+      "no_new_platform": true,
+      "parent_plugin_note": "A tiny temp pytest plugin imported with -p coverage_subprocess_plugin sets COVERAGE_PROCESS_START and prepends the temp hook dir to PYTHONPATH inside the pytest parent process before test collection, so spawned CLI children inherit them without starting coverage twice in the coverage CLI parent.",
+      "rcfile_template": "[run]\nbranch = True\nsource =\n    tools\n    scripts\nomit =\n    tests/*\nparallel = True\ndata_file = $EXP/<mode>/.coverage",
+      "standard": "coverage.py COVERAGE_PROCESS_START + sitecustomize.py calling coverage.process_startup() in child Python processes + [run] parallel=True + coverage combine"
+    },
+    "real_lines_gained_summary": {
+      "CASE_A": "tools/tool_decisions.py: 40 -> 406 covered lines (+366), 1 -> 214 covered branches (+213) from one real CLI test (2 child invocations)",
+      "CASE_B": "scripts/operator_dashboard.py: 113 -> 903 covered lines (+790), 1 -> 278 covered branches (+277) from one real CLI test (4 child invocations)",
+      "CASE_C": "tools/ci_governance.py: 0 -> 412 covered lines (+412), 0 -> 89 covered branches (+89) from one bash-wrapper test invoking tools.ci_governance evaluate"
+    },
+    "reproducible_commands": [
+      "EXP=/private/var/folders/.../T/opencode/ad03a-subprocess-coverage-exp; mkdir -p \"$EXP/hook\" \"$EXP/plugin\" \"$EXP/parent\" \"$EXP/combined\"; printf 'import coverage\\ncoverage.process_startup()\\n' > \"$EXP/hook/sitecustomize.py\"",
+      "Write $EXP/plugin/coverage_subprocess_plugin.py: top-level code sets os.environ[\"COVERAGE_PROCESS_START\"]=os.environ[\"AD03A_COVERAGE_RC\"] and prepends os.environ[\"AD03A_COVERAGE_HOOK\"] to PYTHONPATH",
+      "Write $EXP/<mode>-rc with [run] branch=True, source=tools,scripts, omit=tests/*, parallel=True, data_file=$EXP/<mode>/.coverage",
+      "Parent-only: cd \"$WT\" && TZ=UTC PYTHONDONTWRITEBYTECODE=1 PYTHONPATH=\"$WT\" \"$PY\" -m coverage run --rcfile=\"$EXP/parent-rc\" -m pytest -q -p no:cacheprovider \"$NODE\"",
+      "Combined: cd \"$WT\" && AD03A_COVERAGE_RC=\"$EXP/combined-rc\" AD03A_COVERAGE_HOOK=\"$EXP/hook\" TZ=UTC PYTHONDONTWRITEBYTECODE=1 PYTHONPATH=\"$EXP/plugin:$WT\" \"$PY\" -m coverage run --rcfile=\"$EXP/combined-rc\" -m pytest -q -p no:cacheprovider -p coverage_subprocess_plugin \"$NODE\"",
+      "For each mode: \"$PY\" -m coverage combine --rcfile=\"$EXP/$mode-rc\" && \"$PY\" -m coverage json --rcfile=\"$EXP/$mode-rc\" --data-file=\"$EXP/$mode/.coverage\" -o \"$EXP/$mode/coverage.json\""
+    ],
+    "scope": "Controlled experiment only in temp directories; no production code, policy, thresholds, coverage platform, or committed test harness changed.",
+    "source_identity": {
+      "all_worktree_files_clean_before_report": true,
+      "files": [
+        {
+          "git_blob_sha1_at_worktree_head": "e6b99b57f626f38294fbdf81a931006c46e745a5",
+          "path": "tools/tool_decisions.py",
+          "sha256_worktree_file": "a8924711178d8583f4d00fa53562c4331fc39840abb67a92fc04b661ee5e8c80",
+          "worktree_clean_for_file": true
+        },
+        {
+          "git_blob_sha1_at_worktree_head": "36d5a96abbb75937c7599ebbfdd7496c09e43471",
+          "path": "tests/unit/test_tool_decisions.py",
+          "sha256_worktree_file": "a051ca090cd69e224c1585761f154e8ea52344736a38406cbfafa91d0af7fa5e",
+          "worktree_clean_for_file": true
+        },
+        {
+          "git_blob_sha1_at_worktree_head": "29180c406f65833282089513bf7220215bc84362",
+          "path": "scripts/operator_dashboard.py",
+          "sha256_worktree_file": "4296a1eaa6dfb458e6a569d9f67ac3fad66f8d268b85dee8438da625a2df7e6b",
+          "worktree_clean_for_file": true
+        },
+        {
+          "git_blob_sha1_at_worktree_head": "4cb4dc39b93931e32133dbdcb4b13c77c1b684bf",
+          "path": "tests/unit/test_operator_dashboard.py",
+          "sha256_worktree_file": "c59d74f46eb75a8a34408fa1f39e3a212d9de6cf76380dc7e07614537bc11fb7",
+          "worktree_clean_for_file": true
+        },
+        {
+          "git_blob_sha1_at_worktree_head": "5cbf284c47b42a1eca232aeb2932b630f7ab3d6c",
+          "path": "tools/ci_governance.py",
+          "sha256_worktree_file": "408f2472eb0c49a5a6af0e3118bb9b59371757ba09eec44124f3dc7fdd643be8",
+          "worktree_clean_for_file": true
+        },
+        {
+          "git_blob_sha1_at_worktree_head": "3af0974701ddfb022226a55347610312da5d42d9",
+          "path": "tests/unit/test_v7_a04_coverage_ci.py",
+          "sha256_worktree_file": "8e878ed9d37310a5798067903f7352263bb4a56a06c445af379e73f8f2bbce68",
+          "worktree_clean_for_file": true
+        }
+      ],
+      "note": "All three experiment cases executed from the same clean isolated worktree; coverage JSON keys were relative tools/scripts paths and no absolute worktree/user path was embedded.",
+      "worktree_head_sha": "2d94ce064b3f5f3fef48493a1ed96112dd07e4bf"
+    },
+    "status": "COMPLETED",
+    "verification_checks": {
+      "data_file_merging": {
+        "all_cases_combined_data_file_present": true,
+        "combine_merged_entries": {
+          "CASE-A": 2,
+          "CASE-B": 4,
+          "CASE-C": 2
+        },
+        "combine_skipped_duplicate_entries": {
+          "CASE-A": 1,
+          "CASE-B": 1,
+          "CASE-C": 1
+        },
+        "note": "Child invocations that execute identical code produce identical line/branch data; coverage combine reports \"Skipping duplicate data\" for the duplicate file while still merging genuinely new child data. No data loss for union coverage.",
+        "raw_parallel_data_files_observed": {
+          "CASE-A": 3,
+          "CASE-B": 5,
+          "CASE-C": 3
+        }
+      },
+      "equivalent_test_execution": {
+        "all_combined_exit_codes_zero": true,
+        "all_parent_exit_codes_match_combined": true,
+        "all_parent_exit_codes_zero": true,
+        "case_c_parent_note": "CASE-C parent-only had no repository imports in the pytest process, so coverage.py emitted \"No data was collected\" for the parent-only run (0 covered lines); combined still executed the same test and measured the child tool.",
+        "same_nodes_and_env": true
+      },
+      "path_normalization": {
+        "all_cases_no_absolute_paths_in_json": true,
+        "all_cases_relative_tools_or_scripts_keys": true,
+        "all_cases_same_file_set_parent_vs_combined": true,
+        "file_count": 75,
+        "tests_excluded_from_keys": true
+      },
+      "source_identity_verified": true
+    }
+  },
+  "task_id": "AD-03A",
+  "title": "L2 coverage measurement: baseline receipt, subprocess coverage experiment, and uncovered-module extraction",
+  "top_uncovered_modules": {
+    "branches_availability": "Committed remediation matrix has no per-file branch breakdown; branch fields are null and marked unavailable. Global branch data from fresh candidate receipt: 13867/21852 = 63.46%.",
+    "cumulative_impact": {
+      "fresh_changed_lines_additional_needed_for_90pct": 8596,
+      "note": "Top-15 cumulative counts are matrix historical uncovered_changed_lines, compared against fresh candidate changed-lines gap as a planning upper bound; closing line (4305 lines) and branch (2522 branches) gaps also requires branch/line work beyond changed-line arithmetic.",
+      "top10": {
+        "multiple_of_fresh_changed_gap": 1.03,
+        "share_of_matrix_uncovered_percent": 66.95,
+        "uncovered_changed_lines_sum": 8818
+      },
+      "top15": {
+        "multiple_of_fresh_changed_gap": 1.26,
+        "share_of_matrix_uncovered_percent": 82.24,
+        "uncovered_changed_lines_sum": 10832
+      },
+      "top5": {
+        "multiple_of_fresh_changed_gap": 0.67,
+        "share_of_matrix_uncovered_percent": 43.74,
+        "uncovered_changed_lines_sum": 5761
+      }
+    },
+    "extraction_command": "python - <<'PY' ... load remediation matrix per_file_coverage_matrix; sort key=(-uncovered_changed_lines, path); print top ... PY",
+    "extraction_method": "Filter rows with uncovered_changed_lines not null and > 0; sort by uncovered_changed_lines descending, then path; take top 15; enrich with risk from priority_class and fresh candidate receipt reconciliation.",
+    "fresh_candidate_receipt_top_15_ranking": [
+      {
+        "covered": 2727,
+        "denominator": 4202,
+        "path": "scripts/alphadev_console.py",
+        "percentage": 64.9,
+        "rank": 1,
+        "uncovered_changed_lines": 1475
+      },
+      {
+        "covered": 152,
+        "denominator": 1326,
+        "path": "tools/governance_qualification.py",
+        "percentage": 11.46,
+        "rank": 2,
+        "uncovered_changed_lines": 1174
+      },
+      {
+        "covered": 144,
+        "denominator": 1262,
+        "path": "tools/ci_governance.py",
+        "percentage": 11.41,
+        "rank": 3,
+        "uncovered_changed_lines": 1118
+      },
+      {
+        "covered": 2096,
+        "denominator": 3155,
+        "path": "tools/database_governance.py",
+        "percentage": 66.43,
+        "rank": 4,
+        "uncovered_changed_lines": 1059
+      },
+      {
+        "covered": 2291,
+        "denominator": 3217,
+        "path": "tools/canon_registry.py",
+        "percentage": 71.22,
+        "rank": 5,
+        "uncovered_changed_lines": 926
+      },
+      {
+        "covered": 2170,
+        "denominator": 2833,
+        "path": "scripts/alphadev_analytics.py",
+        "percentage": 76.6,
+        "rank": 6,
+        "uncovered_changed_lines": 663
+      },
+      {
+        "covered": 242,
+        "denominator": 875,
+        "path": "tools/architecture_qualification.py",
+        "percentage": 27.66,
+        "rank": 7,
+        "uncovered_changed_lines": 633
+      },
+      {
+        "covered": 1747,
+        "denominator": 2371,
+        "path": "scripts/operator_dashboard.py",
+        "percentage": 73.68,
+        "rank": 8,
+        "uncovered_changed_lines": 624
+      },
+      {
+        "covered": 1514,
+        "denominator": 2076,
+        "path": "tools/project_standard.py",
+        "percentage": 72.93,
+        "rank": 9,
+        "uncovered_changed_lines": 562
+      },
+      {
+        "covered": 1458,
+        "denominator": 2016,
+        "path": "tools/governance_data.py",
+        "percentage": 72.32,
+        "rank": 10,
+        "uncovered_changed_lines": 558
+      },
+      {
+        "covered": 208,
+        "denominator": 632,
+        "path": "tools/platform_assemble.py",
+        "percentage": 32.91,
+        "rank": 11,
+        "uncovered_changed_lines": 424
+      },
+      {
+        "covered": 1619,
+        "denominator": 2000,
+        "path": "tools/service_topology.py",
+        "percentage": 80.95,
+        "rank": 12,
+        "uncovered_changed_lines": 381
+      },
+      {
+        "covered": 826,
+        "denominator": 1143,
+        "path": "tools/context_continuity.py",
+        "percentage": 72.27,
+        "rank": 13,
+        "uncovered_changed_lines": 317
+      },
+      {
+        "covered": 1247,
+        "denominator": 1546,
+        "path": "tools/data_boundaries.py",
+        "percentage": 80.66,
+        "rank": 14,
+        "uncovered_changed_lines": 299
+      },
+      {
+        "covered": 990,
+        "denominator": 1260,
+        "path": "tools/solid_governance.py",
+        "percentage": 78.57,
+        "rank": 15,
+        "uncovered_changed_lines": 270
+      }
+    ],
+    "matrix_basis": {
+      "discrepancy_note": "Per-file matrix sums 27053/40224 and matches the historical measurement block (27053/40224, 67.26%) in coverage-measurement-integrity.json; fresh candidate receipt a2b4bd7 summary is 27980/40639 (68.85%). 21 per-file entries differ between matrix and fresh receipt (e.g., canon_registry 827->926 uncovered, data_boundaries 525->299, governance_store 343->147). Ranking below is extracted from committed matrix as requested; fresh candidate reconciliation is included per row and a fresh-per-file ranking supplement is provided so test expansion does not rely only on stale per-file numbers.",
+      "fresh_candidate_changed_lines": {
+        "covered": 27980,
+        "percentage": 68.85,
+        "total": 40639,
+        "uncovered_derived": 12659
+      },
+      "per_file_matrix_rows_total": 44,
+      "rows_with_uncovered_changed_lines": 34,
+      "sum_changed_covered": 27053,
+      "sum_changed_denominator": 40224,
+      "sum_uncovered_changed_lines": 13171
+    },
+    "risk_method": "Risk level is derived transparently from matrix priority_class: HIGH if MAJOR in priority_class; MEDIUM if MODERATE or QUICK_WIN; LOW otherwise. No tools/scripts path matches policy critical patterns, so critical policy thresholds were not triggered per integrity report.",
+    "source": "docs/operations/evidence/v8-closure-20261230/coverage-remediation-matrix-20261230.json#per_file_coverage_matrix",
+    "top_15_modules_by_matrix_uncovered_changed_lines": [
+      {
+        "branches": {
+          "available": false,
+          "covered": null,
+          "percentage": null,
+          "reason": "committed remediation matrix provides no per-file branch data; only global branch metric available (13867/21852=63.46% fresh candidate)",
+          "total": null
+        },
+        "changed_covered": 2598,
+        "changed_denominator": 4194,
+        "changed_percentage": 61.95,
+        "expected_coverage_contribution": {
+          "basis": "matrix uncovered_changed_lines divided by fresh candidate a2b4bd7 denominators (changed 40639, line 45574); upper bound assuming only this module changes",
+          "changed_lines_gap_points_closed_if_all_uncovered_covered": 3.93,
+          "line_gap_points_closed_if_all_uncovered_covered": 3.5
+        },
+        "fresh_candidate_receipt_reconciliation": {
+          "changed_lines": 9085,
+          "covered": 2727,
+          "denominator": 4202,
+          "expected_changed_lines_pp_if_covered": 3.63,
+          "expected_line_pp_if_covered": 3.24,
+          "percentage": 64.9,
+          "uncovered_changed_lines": 1475
+        },
+        "impact_rank": 1,
+        "matrix_changed_executable_lines_field": 9085,
+        "matrix_status": "VALUE",
+        "path": "scripts/alphadev_console.py",
+        "risk": {
+          "basis": "matrix priority_class; policy critical patterns **/critical/**, **/security/**, **/financial/** matched no tools/scripts paths (integrity report critical_path_matches=[])",
+          "critical_policy_match": false,
+          "level": "HIGH",
+          "priority_class": "MAJOR"
+        },
+        "uncovered_changed_lines": 1596
+      },
+      {
+        "branches": {
+          "available": false,
+          "covered": null,
+          "percentage": null,
+          "reason": "committed remediation matrix provides no per-file branch data; only global branch metric available (13867/21852=63.46% fresh candidate)",
+          "total": null
+        },
+        "changed_covered": 152,
+        "changed_denominator": 1326,
+        "changed_percentage": 11.46,
+        "expected_coverage_contribution": {
+          "basis": "matrix uncovered_changed_lines divided by fresh candidate a2b4bd7 denominators (changed 40639, line 45574); upper bound assuming only this module changes",
+          "changed_lines_gap_points_closed_if_all_uncovered_covered": 2.89,
+          "line_gap_points_closed_if_all_uncovered_covered": 2.58
+        },
+        "fresh_candidate_receipt_reconciliation": {
+          "changed_lines": 5199,
+          "covered": 152,
+          "denominator": 1326,
+          "expected_changed_lines_pp_if_covered": 2.89,
+          "expected_line_pp_if_covered": 2.58,
+          "percentage": 11.46,
+          "uncovered_changed_lines": 1174
+        },
+        "impact_rank": 2,
+        "matrix_changed_executable_lines_field": 5199,
+        "matrix_status": "VALUE",
+        "path": "tools/governance_qualification.py",
+        "risk": {
+          "basis": "matrix priority_class; policy critical patterns **/critical/**, **/security/**, **/financial/** matched no tools/scripts paths (integrity report critical_path_matches=[])",
+          "critical_policy_match": false,
+          "level": "HIGH",
+          "priority_class": "MAJOR"
+        },
+        "uncovered_changed_lines": 1174
+      },
+      {
+        "branches": {
+          "available": false,
+          "covered": null,
+          "percentage": null,
+          "reason": "committed remediation matrix provides no per-file branch data; only global branch metric available (13867/21852=63.46% fresh candidate)",
+          "total": null
+        },
+        "changed_covered": 144,
+        "changed_denominator": 1249,
+        "changed_percentage": 11.53,
+        "expected_coverage_contribution": {
+          "basis": "matrix uncovered_changed_lines divided by fresh candidate a2b4bd7 denominators (changed 40639, line 45574); upper bound assuming only this module changes",
+          "changed_lines_gap_points_closed_if_all_uncovered_covered": 2.72,
+          "line_gap_points_closed_if_all_uncovered_covered": 2.42
+        },
+        "fresh_candidate_receipt_reconciliation": {
+          "changed_lines": 2710,
+          "covered": 144,
+          "denominator": 1262,
+          "expected_changed_lines_pp_if_covered": 2.75,
+          "expected_line_pp_if_covered": 2.45,
+          "percentage": 11.41,
+          "uncovered_changed_lines": 1118
+        },
+        "impact_rank": 3,
+        "matrix_changed_executable_lines_field": 2697,
+        "matrix_status": "VALUE",
+        "path": "tools/ci_governance.py",
+        "risk": {
+          "basis": "matrix priority_class; policy critical patterns **/critical/**, **/security/**, **/financial/** matched no tools/scripts paths (integrity report critical_path_matches=[])",
+          "critical_policy_match": false,
+          "level": "HIGH",
+          "priority_class": "MAJOR/SUBPROCESS"
+        },
+        "uncovered_changed_lines": 1105
+      },
+      {
+        "branches": {
+          "available": false,
+          "covered": null,
+          "percentage": null,
+          "reason": "committed remediation matrix provides no per-file branch data; only global branch metric available (13867/21852=63.46% fresh candidate)",
+          "total": null
+        },
+        "changed_covered": 2096,
+        "changed_denominator": 3155,
+        "changed_percentage": 66.43,
+        "expected_coverage_contribution": {
+          "basis": "matrix uncovered_changed_lines divided by fresh candidate a2b4bd7 denominators (changed 40639, line 45574); upper bound assuming only this module changes",
+          "changed_lines_gap_points_closed_if_all_uncovered_covered": 2.61,
+          "line_gap_points_closed_if_all_uncovered_covered": 2.32
+        },
+        "fresh_candidate_receipt_reconciliation": {
+          "changed_lines": 5222,
+          "covered": 2096,
+          "denominator": 3155,
+          "expected_changed_lines_pp_if_covered": 2.61,
+          "expected_line_pp_if_covered": 2.32,
+          "percentage": 66.43,
+          "uncovered_changed_lines": 1059
+        },
+        "impact_rank": 4,
+        "matrix_changed_executable_lines_field": 5222,
+        "matrix_status": "VALUE",
+        "path": "tools/database_governance.py",
+        "risk": {
+          "basis": "matrix priority_class; policy critical patterns **/critical/**, **/security/**, **/financial/** matched no tools/scripts paths (integrity report critical_path_matches=[])",
+          "critical_policy_match": false,
+          "level": "HIGH",
+          "priority_class": "MAJOR"
+        },
+        "uncovered_changed_lines": 1059
+      },
+      {
+        "branches": {
+          "available": false,
+          "covered": null,
+          "percentage": null,
+          "reason": "committed remediation matrix provides no per-file branch data; only global branch metric available (13867/21852=63.46% fresh candidate)",
+          "total": null
+        },
+        "changed_covered": 2042,
+        "changed_denominator": 2869,
+        "changed_percentage": 71.17,
+        "expected_coverage_contribution": {
+          "basis": "matrix uncovered_changed_lines divided by fresh candidate a2b4bd7 denominators (changed 40639, line 45574); upper bound assuming only this module changes",
+          "changed_lines_gap_points_closed_if_all_uncovered_covered": 2.03,
+          "line_gap_points_closed_if_all_uncovered_covered": 1.81
+        },
+        "fresh_candidate_receipt_reconciliation": {
+          "changed_lines": 7355,
+          "covered": 2291,
+          "denominator": 3217,
+          "expected_changed_lines_pp_if_covered": 2.28,
+          "expected_line_pp_if_covered": 2.03,
+          "percentage": 71.22,
+          "uncovered_changed_lines": 926
+        },
+        "impact_rank": 5,
+        "matrix_changed_executable_lines_field": 6340,
+        "matrix_status": "VALUE",
+        "path": "tools/canon_registry.py",
+        "risk": {
+          "basis": "matrix priority_class; policy critical patterns **/critical/**, **/security/**, **/financial/** matched no tools/scripts paths (integrity report critical_path_matches=[])",
+          "critical_policy_match": false,
+          "level": "HIGH",
+          "priority_class": "MAJOR"
+        },
+        "uncovered_changed_lines": 827
+      },
+      {
+        "branches": {
+          "available": false,
+          "covered": null,
+          "percentage": null,
+          "reason": "committed remediation matrix provides no per-file branch data; only global branch metric available (13867/21852=63.46% fresh candidate)",
+          "total": null
+        },
+        "changed_covered": 2160,
+        "changed_denominator": 2830,
+        "changed_percentage": 76.33,
+        "expected_coverage_contribution": {
+          "basis": "matrix uncovered_changed_lines divided by fresh candidate a2b4bd7 denominators (changed 40639, line 45574); upper bound assuming only this module changes",
+          "changed_lines_gap_points_closed_if_all_uncovered_covered": 1.65,
+          "line_gap_points_closed_if_all_uncovered_covered": 1.47
+        },
+        "fresh_candidate_receipt_reconciliation": {
+          "changed_lines": 5511,
+          "covered": 2170,
+          "denominator": 2833,
+          "expected_changed_lines_pp_if_covered": 1.63,
+          "expected_line_pp_if_covered": 1.45,
+          "percentage": 76.6,
+          "uncovered_changed_lines": 663
+        },
+        "impact_rank": 6,
+        "matrix_changed_executable_lines_field": 5511,
+        "matrix_status": "VALUE",
+        "path": "scripts/alphadev_analytics.py",
+        "risk": {
+          "basis": "matrix priority_class; policy critical patterns **/critical/**, **/security/**, **/financial/** matched no tools/scripts paths (integrity report critical_path_matches=[])",
+          "critical_policy_match": false,
+          "level": "MEDIUM",
+          "priority_class": "MODERATE"
+        },
+        "uncovered_changed_lines": 670
+      },
+      {
+        "branches": {
+          "available": false,
+          "covered": null,
+          "percentage": null,
+          "reason": "committed remediation matrix provides no per-file branch data; only global branch metric available (13867/21852=63.46% fresh candidate)",
+          "total": null
+        },
+        "changed_covered": 239,
+        "changed_denominator": 875,
+        "changed_percentage": 27.31,
+        "expected_coverage_contribution": {
+          "basis": "matrix uncovered_changed_lines divided by fresh candidate a2b4bd7 denominators (changed 40639, line 45574); upper bound assuming only this module changes",
+          "changed_lines_gap_points_closed_if_all_uncovered_covered": 1.56,
+          "line_gap_points_closed_if_all_uncovered_covered": 1.4
+        },
+        "fresh_candidate_receipt_reconciliation": {
+          "changed_lines": 3271,
+          "covered": 242,
+          "denominator": 875,
+          "expected_changed_lines_pp_if_covered": 1.56,
+          "expected_line_pp_if_covered": 1.39,
+          "percentage": 27.66,
+          "uncovered_changed_lines": 633
+        },
+        "impact_rank": 7,
+        "matrix_changed_executable_lines_field": 3271,
+        "matrix_status": "VALUE",
+        "path": "tools/architecture_qualification.py",
+        "risk": {
+          "basis": "matrix priority_class; policy critical patterns **/critical/**, **/security/**, **/financial/** matched no tools/scripts paths (integrity report critical_path_matches=[])",
+          "critical_policy_match": false,
+          "level": "HIGH",
+          "priority_class": "MAJOR"
+        },
+        "uncovered_changed_lines": 636
+      },
+      {
+        "branches": {
+          "available": false,
+          "covered": null,
+          "percentage": null,
+          "reason": "committed remediation matrix provides no per-file branch data; only global branch metric available (13867/21852=63.46% fresh candidate)",
+          "total": null
+        },
+        "changed_covered": 1743,
+        "changed_denominator": 2367,
+        "changed_percentage": 73.64,
+        "expected_coverage_contribution": {
+          "basis": "matrix uncovered_changed_lines divided by fresh candidate a2b4bd7 denominators (changed 40639, line 45574); upper bound assuming only this module changes",
+          "changed_lines_gap_points_closed_if_all_uncovered_covered": 1.54,
+          "line_gap_points_closed_if_all_uncovered_covered": 1.37
+        },
+        "fresh_candidate_receipt_reconciliation": {
+          "changed_lines": 4226,
+          "covered": 1747,
+          "denominator": 2371,
+          "expected_changed_lines_pp_if_covered": 1.54,
+          "expected_line_pp_if_covered": 1.37,
+          "percentage": 73.68,
+          "uncovered_changed_lines": 624
+        },
+        "impact_rank": 8,
+        "matrix_changed_executable_lines_field": 4226,
+        "matrix_status": "VALUE",
+        "path": "scripts/operator_dashboard.py",
+        "risk": {
+          "basis": "matrix priority_class; policy critical patterns **/critical/**, **/security/**, **/financial/** matched no tools/scripts paths (integrity report critical_path_matches=[])",
+          "critical_policy_match": false,
+          "level": "MEDIUM",
+          "priority_class": "MODERATE"
+        },
+        "uncovered_changed_lines": 624
+      },
+      {
+        "branches": {
+          "available": false,
+          "covered": null,
+          "percentage": null,
+          "reason": "committed remediation matrix provides no per-file branch data; only global branch metric available (13867/21852=63.46% fresh candidate)",
+          "total": null
+        },
+        "changed_covered": 1451,
+        "changed_denominator": 2016,
+        "changed_percentage": 71.97,
+        "expected_coverage_contribution": {
+          "basis": "matrix uncovered_changed_lines divided by fresh candidate a2b4bd7 denominators (changed 40639, line 45574); upper bound assuming only this module changes",
+          "changed_lines_gap_points_closed_if_all_uncovered_covered": 1.39,
+          "line_gap_points_closed_if_all_uncovered_covered": 1.24
+        },
+        "fresh_candidate_receipt_reconciliation": {
+          "changed_lines": 4180,
+          "covered": 1458,
+          "denominator": 2016,
+          "expected_changed_lines_pp_if_covered": 1.37,
+          "expected_line_pp_if_covered": 1.22,
+          "percentage": 72.32,
+          "uncovered_changed_lines": 558
+        },
+        "impact_rank": 9,
+        "matrix_changed_executable_lines_field": 4180,
+        "matrix_status": "VALUE",
+        "path": "tools/governance_data.py",
+        "risk": {
+          "basis": "matrix priority_class; policy critical patterns **/critical/**, **/security/**, **/financial/** matched no tools/scripts paths (integrity report critical_path_matches=[])",
+          "critical_policy_match": false,
+          "level": "HIGH",
+          "priority_class": "MODERATE/MAJOR"
+        },
+        "uncovered_changed_lines": 565
+      },
+      {
+        "branches": {
+          "available": false,
+          "covered": null,
+          "percentage": null,
+          "reason": "committed remediation matrix provides no per-file branch data; only global branch metric available (13867/21852=63.46% fresh candidate)",
+          "total": null
+        },
+        "changed_covered": 1514,
+        "changed_denominator": 2076,
+        "changed_percentage": 72.93,
+        "expected_coverage_contribution": {
+          "basis": "matrix uncovered_changed_lines divided by fresh candidate a2b4bd7 denominators (changed 40639, line 45574); upper bound assuming only this module changes",
+          "changed_lines_gap_points_closed_if_all_uncovered_covered": 1.38,
+          "line_gap_points_closed_if_all_uncovered_covered": 1.23
+        },
+        "fresh_candidate_receipt_reconciliation": {
+          "changed_lines": 4559,
+          "covered": 1514,
+          "denominator": 2076,
+          "expected_changed_lines_pp_if_covered": 1.38,
+          "expected_line_pp_if_covered": 1.23,
+          "percentage": 72.93,
+          "uncovered_changed_lines": 562
+        },
+        "impact_rank": 10,
+        "matrix_changed_executable_lines_field": 4559,
+        "matrix_status": "VALUE",
+        "path": "tools/project_standard.py",
+        "risk": {
+          "basis": "matrix priority_class; policy critical patterns **/critical/**, **/security/**, **/financial/** matched no tools/scripts paths (integrity report critical_path_matches=[])",
+          "critical_policy_match": false,
+          "level": "HIGH",
+          "priority_class": "MODERATE/MAJOR"
+        },
+        "uncovered_changed_lines": 562
+      },
+      {
+        "branches": {
+          "available": false,
+          "covered": null,
+          "percentage": null,
+          "reason": "committed remediation matrix provides no per-file branch data; only global branch metric available (13867/21852=63.46% fresh candidate)",
+          "total": null
+        },
+        "changed_covered": 1019,
+        "changed_denominator": 1544,
+        "changed_percentage": 66.0,
+        "expected_coverage_contribution": {
+          "basis": "matrix uncovered_changed_lines divided by fresh candidate a2b4bd7 denominators (changed 40639, line 45574); upper bound assuming only this module changes",
+          "changed_lines_gap_points_closed_if_all_uncovered_covered": 1.29,
+          "line_gap_points_closed_if_all_uncovered_covered": 1.15
+        },
+        "fresh_candidate_receipt_reconciliation": {
+          "changed_lines": 2613,
+          "covered": 1247,
+          "denominator": 1546,
+          "expected_changed_lines_pp_if_covered": 0.74,
+          "expected_line_pp_if_covered": 0.66,
+          "percentage": 80.66,
+          "uncovered_changed_lines": 299
+        },
+        "impact_rank": 11,
+        "matrix_changed_executable_lines_field": 2613,
+        "matrix_status": "VALUE",
+        "path": "tools/data_boundaries.py",
+        "risk": {
+          "basis": "matrix priority_class; policy critical patterns **/critical/**, **/security/**, **/financial/** matched no tools/scripts paths (integrity report critical_path_matches=[])",
+          "critical_policy_match": false,
+          "level": "MEDIUM",
+          "priority_class": "QUICK_WIN_PORTABLE_TESTS"
+        },
+        "uncovered_changed_lines": 525
+      },
+      {
+        "branches": {
+          "available": false,
+          "covered": null,
+          "percentage": null,
+          "reason": "committed remediation matrix provides no per-file branch data; only global branch metric available (13867/21852=63.46% fresh candidate)",
+          "total": null
+        },
+        "changed_covered": 203,
+        "changed_denominator": 627,
+        "changed_percentage": 32.38,
+        "expected_coverage_contribution": {
+          "basis": "matrix uncovered_changed_lines divided by fresh candidate a2b4bd7 denominators (changed 40639, line 45574); upper bound assuming only this module changes",
+          "changed_lines_gap_points_closed_if_all_uncovered_covered": 1.04,
+          "line_gap_points_closed_if_all_uncovered_covered": 0.93
+        },
+        "fresh_candidate_receipt_reconciliation": {
+          "changed_lines": 1225,
+          "covered": 208,
+          "denominator": 632,
+          "expected_changed_lines_pp_if_covered": 1.04,
+          "expected_line_pp_if_covered": 0.93,
+          "percentage": 32.91,
+          "uncovered_changed_lines": 424
+        },
+        "impact_rank": 12,
+        "matrix_changed_executable_lines_field": 1225,
+        "matrix_status": "VALUE",
+        "path": "tools/platform_assemble.py",
+        "risk": {
+          "basis": "matrix priority_class; policy critical patterns **/critical/**, **/security/**, **/financial/** matched no tools/scripts paths (integrity report critical_path_matches=[])",
+          "critical_policy_match": false,
+          "level": "MEDIUM",
+          "priority_class": "MODERATE"
+        },
+        "uncovered_changed_lines": 424
+      },
+      {
+        "branches": {
+          "available": false,
+          "covered": null,
+          "percentage": null,
+          "reason": "committed remediation matrix provides no per-file branch data; only global branch metric available (13867/21852=63.46% fresh candidate)",
+          "total": null
+        },
+        "changed_covered": 1591,
+        "changed_denominator": 1996,
+        "changed_percentage": 79.71,
+        "expected_coverage_contribution": {
+          "basis": "matrix uncovered_changed_lines divided by fresh candidate a2b4bd7 denominators (changed 40639, line 45574); upper bound assuming only this module changes",
+          "changed_lines_gap_points_closed_if_all_uncovered_covered": 1.0,
+          "line_gap_points_closed_if_all_uncovered_covered": 0.89
+        },
+        "fresh_candidate_receipt_reconciliation": {
+          "changed_lines": 3422,
+          "covered": 1619,
+          "denominator": 2000,
+          "expected_changed_lines_pp_if_covered": 0.94,
+          "expected_line_pp_if_covered": 0.84,
+          "percentage": 80.95,
+          "uncovered_changed_lines": 381
+        },
+        "impact_rank": 13,
+        "matrix_changed_executable_lines_field": 3422,
+        "matrix_status": "VALUE",
+        "path": "tools/service_topology.py",
+        "risk": {
+          "basis": "matrix priority_class; policy critical patterns **/critical/**, **/security/**, **/financial/** matched no tools/scripts paths (integrity report critical_path_matches=[])",
+          "critical_policy_match": false,
+          "level": "MEDIUM",
+          "priority_class": "MODERATE/EASY"
+        },
+        "uncovered_changed_lines": 405
+      },
+      {
+        "branches": {
+          "available": false,
+          "covered": null,
+          "percentage": null,
+          "reason": "committed remediation matrix provides no per-file branch data; only global branch metric available (13867/21852=63.46% fresh candidate)",
+          "total": null
+        },
+        "changed_covered": 255,
+        "changed_denominator": 598,
+        "changed_percentage": 42.64,
+        "expected_coverage_contribution": {
+          "basis": "matrix uncovered_changed_lines divided by fresh candidate a2b4bd7 denominators (changed 40639, line 45574); upper bound assuming only this module changes",
+          "changed_lines_gap_points_closed_if_all_uncovered_covered": 0.84,
+          "line_gap_points_closed_if_all_uncovered_covered": 0.75
+        },
+        "fresh_candidate_receipt_reconciliation": {
+          "changed_lines": 1336,
+          "covered": 457,
+          "denominator": 604,
+          "expected_changed_lines_pp_if_covered": 0.36,
+          "expected_line_pp_if_covered": 0.32,
+          "percentage": 75.66,
+          "uncovered_changed_lines": 147
+        },
+        "impact_rank": 14,
+        "matrix_changed_executable_lines_field": 1336,
+        "matrix_status": "VALUE",
+        "path": "tools/governance_store.py",
+        "risk": {
+          "basis": "matrix priority_class; policy critical patterns **/critical/**, **/security/**, **/financial/** matched no tools/scripts paths (integrity report critical_path_matches=[])",
+          "critical_policy_match": false,
+          "level": "MEDIUM",
+          "priority_class": "QUICK_WIN_PORTABLE_TESTS"
+        },
+        "uncovered_changed_lines": 343
+      },
+      {
+        "branches": {
+          "available": false,
+          "covered": null,
+          "percentage": null,
+          "reason": "committed remediation matrix provides no per-file branch data; only global branch metric available (13867/21852=63.46% fresh candidate)",
+          "total": null
+        },
+        "changed_covered": 826,
+        "changed_denominator": 1143,
+        "changed_percentage": 72.27,
+        "expected_coverage_contribution": {
+          "basis": "matrix uncovered_changed_lines divided by fresh candidate a2b4bd7 denominators (changed 40639, line 45574); upper bound assuming only this module changes",
+          "changed_lines_gap_points_closed_if_all_uncovered_covered": 0.78,
+          "line_gap_points_closed_if_all_uncovered_covered": 0.7
+        },
+        "fresh_candidate_receipt_reconciliation": {
+          "changed_lines": 2137,
+          "covered": 826,
+          "denominator": 1143,
+          "expected_changed_lines_pp_if_covered": 0.78,
+          "expected_line_pp_if_covered": 0.7,
+          "percentage": 72.27,
+          "uncovered_changed_lines": 317
+        },
+        "impact_rank": 15,
+        "matrix_changed_executable_lines_field": 2137,
+        "matrix_status": "VALUE",
+        "path": "tools/context_continuity.py",
+        "risk": {
+          "basis": "matrix priority_class; policy critical patterns **/critical/**, **/security/**, **/financial/** matched no tools/scripts paths (integrity report critical_path_matches=[])",
+          "critical_policy_match": false,
+          "level": "MEDIUM",
+          "priority_class": "MODERATE"
+        },
+        "uncovered_changed_lines": 317
+      }
+    ]
+  },
+  "worktree": {
+    "base_sha": "2d94ce064b3f5f3fef48493a1ed96112dd07e4bf",
+    "branch": "codex/ad03a-coverage-measurement-20261230",
+    "head_sha_before_evidence_commit": "2d94ce064b3f5f3fef48493a1ed96112dd07e4bf",
+    "isolated": true,
+    "main_edits": false,
+    "path": "/private/var/folders/y8/615f29r920b7rjkmk6lz6lfh0000gn/T/opencode/v8-checkpoint2-worktrees/ad03a-coverage-measurement"
+  }
+}
