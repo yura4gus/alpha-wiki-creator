@@ -1347,7 +1347,7 @@
         "factory/tests/test_harness_units.py"
       ],
       "consumers_status": "EXPLICIT",
-      "content_sha256": "7c10b9c9d88e4cdb2bde84e6c3b7587f8abea8b600cbbdf524dd1c5ba7f1b18b",
+      "content_sha256": "4c6bdc05da96bac18e039ed6f6629666c509076ccb8e359aa4d01621eb1822b1",
       "evidence_refs": [
         "architecture/module-boundaries.json#bounded_contexts.agent_factory.owned_paths",
         "factory/src/agent_factory/harness/coordinator.py",

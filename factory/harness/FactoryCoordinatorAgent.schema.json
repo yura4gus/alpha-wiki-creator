@@ -659,6 +659,18 @@
           ],
           "default": null,
           "title": "Result Destination"
+        },
+        "reviewer_role_id": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Reviewer Role Id"
         }
       },
       "required": [
@@ -722,6 +734,36 @@
         "note": {
           "default": "",
           "title": "Note",
+          "type": "string"
+        },
+        "candidate_sha": {
+          "default": "",
+          "description": "Exact 40-hex candidate SHA the caller reviewed (recommended explicit input). When empty, approve_task falls back to querying the workflow's current approval_context/receipt candidate SHA.",
+          "title": "Candidate Sha",
+          "type": "string"
+        },
+        "role_id": {
+          "default": "",
+          "description": "Approver role id from agents/roles.json.",
+          "title": "Role Id",
+          "type": "string"
+        },
+        "agent_id": {
+          "default": "",
+          "description": "Approver AgentID, when applicable.",
+          "title": "Agent Id",
+          "type": "string"
+        },
+        "session_id": {
+          "default": "",
+          "description": "Approver session id, when applicable.",
+          "title": "Session Id",
+          "type": "string"
+        },
+        "run_id": {
+          "default": "",
+          "description": "Approver run id, when applicable.",
+          "title": "Run Id",
           "type": "string"
         }
       },

@@ -53,7 +53,8 @@ def test_one_command_up_starts_temporal_worker_and_approval(origin, dirs, tmp_pa
     port = free_port()
     task_id = f"up-{uuid.uuid4().hex[:8]}"
     spec = make_spec(origin, f"up-{port}", task_id, "src/a",
-                     [agent("write", "src/a/one.txt", "1")], require_approval=True)
+                     [agent("write", "src/a/one.txt", "1")], require_approval=True,
+                     agent_id=f"impl-agent-{task_id}", session_id=f"impl-session-{task_id}")
     task_path = tmp_path / "task.json"
     task_path.write_text(json.dumps(asdict(spec)))
 
@@ -68,7 +69,7 @@ def test_one_command_up_starts_temporal_worker_and_approval(origin, dirs, tmp_pa
     doc = json.loads(receipts.receipt_path(state, f"task-{task_id}").read_text())
     assert doc["status"] == "PR_OPEN" and receipts.validate(doc) == []
     assert doc["entries"]["approval"] == {"verdict": "approve", "by": "owner",
-                                          "note": "launcher auto-approve"}
+                                          "note": "launcher operator approval"}
     assert doc["entries"]["review"]["verdict"] == "APPROVE"
     assert not (work / task_id / "wt").exists()
 

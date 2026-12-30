@@ -259,7 +259,9 @@ def ensure_temporalio_stub() -> bool:
     workflow.update = getattr(workflow, "update", update)
     workflow.run = getattr(workflow, "run", lambda fn: fn)
     workflow.unsafe = types.SimpleNamespace(
-        imports_passed_through=lambda: contextlib.nullcontext())
+        imports_passed_through=lambda: contextlib.nullcontext(),
+        is_replaying=lambda: False)
+    workflow.patched = getattr(workflow, "patched", lambda _patch_id: True)
     workflow.ActivityCancellationType = types.SimpleNamespace(
         WAIT_CANCELLATION_COMPLETED="WAIT_CANCELLATION_COMPLETED")
     workflow.info = lambda: types.SimpleNamespace(workflow_id=info_state["workflow_id"])
@@ -293,16 +295,26 @@ class FakeWorkflowRuntime:
     """Deterministic in-process stand-in for Temporal workflow primitives."""
 
     def __init__(self, test: unittest.TestCase, *, base_sha: str, task_id: str,
-                 captured_contexts: list[ContextResult]):
+                 captured_contexts: list[ContextResult],
+                 patched_ids: dict[str, bool] | None = None,
+                 review_session_id: str = "", review_role_id: str = "",
+                 review_label: str = "stub-rule-based"):
         self.test = test
         self.base_sha = base_sha
         self.task_id = task_id
         self.captured_contexts = captured_contexts
+        self.patched_ids = dict(patched_ids or {})
+        self.review_session_id = review_session_id
+        self.review_role_id = review_role_id
+        self.review_label = review_label
         self.records: list[tuple[str, dict]] = []
         self._activity_info_state = sys.modules["temporalio"].activity._v6_a08_info_state
 
     def info(self):
         return types.SimpleNamespace(workflow_id=f"task-{self.task_id}")
+
+    def patched(self, patch_id: str) -> bool:
+        return self.patched_ids.get(patch_id, True)
 
     async def wait_condition(self, predicate, timeout=None):
         return True
@@ -311,6 +323,8 @@ class FakeWorkflowRuntime:
         from agent_factory import activities
         name = getattr(activity_fn, "__name__", "")
         call_args = list(kwargs.pop("args", args))
+        if name == "load_role_policy_activity":
+            return await activities.load_role_policy_activity(*call_args)
         if name == "pin_snapshot":
             return self.base_sha
         if name == "build_context":
@@ -327,8 +341,10 @@ class FakeWorkflowRuntime:
             return await activities.collect_evidence(*call_args)
         if name == "review":
             request = call_args[1]
-            return ReviewResult("APPROVE", "scoped and tested", "stub-rule-based",
-                                request.head_sha, diff_sha256="d" * 64)
+            return ReviewResult("APPROVE", "scoped and tested", self.review_label,
+                                request.head_sha, diff_sha256="d" * 64,
+                                role_id=self.review_role_id,
+                                session_id=self.review_session_id)
         if name == "open_pr":
             request = call_args[1]
             return {"number": 1, "head": f"factory/{self.task_id}",
@@ -786,9 +802,14 @@ class FactoryContextIntegrationTests(unittest.TestCase):
                 plugin_root=str(ROOT),
                 require_approval=False,
             )
+            # (a) Pre-SoD legacy history (no SOD_PATCH_ID marker): a historical
+            # non-library role label ("role-engineer") is not re-validated against
+            # the current role library during replay; context receipt preserved.
             captured: list[ContextResult] = []
-            fake = FakeWorkflowRuntime(self, base_sha=base_sha,
-                                       task_id=spec.task_id, captured_contexts=captured)
+            fake = FakeWorkflowRuntime(
+                self, base_sha=base_sha, task_id=spec.task_id,
+                captured_contexts=captured,
+                patched_ids={workflows.SOD_PATCH_ID: False})
             original_workflow = workflows.workflow
             workflows.workflow = fake
             try:
@@ -815,6 +836,39 @@ class FactoryContextIntegrationTests(unittest.TestCase):
             self.assertEqual(context_entry["sources"], captured[0].sources)
             self.assertTrue(captured[0].sources)
 
+            # (b) Same context inputs on a NEW SoD-enforced workflow history:
+            # map implementer to a real role_library role and supply structured
+            # reviewer session + independent reviewer role from roles.json.
+            sod_spec = dataclasses.replace(
+                spec, task_id="v6-wf-sod-enriched", role_id="backend-engineer")
+            sod_captured: list[ContextResult] = []
+            sod_fake = FakeWorkflowRuntime(
+                self, base_sha=base_sha, task_id=sod_spec.task_id,
+                captured_contexts=sod_captured,
+                patched_ids={workflows.SOD_PATCH_ID: True},
+                review_session_id="reviewer-session-sod-1",
+                review_role_id="independent-reviewer",
+                review_label="independent-reviewer-runtime")
+            workflows.workflow = sod_fake
+            try:
+                sod_result = asyncio.run(
+                    workflows.TaskWorkflow()._run(sod_spec, TaskResult(status="RUNNING")))
+            finally:
+                workflows.workflow = original_workflow
+            self.assertEqual(sod_result.status, "PR_OPEN", sod_result.error)
+            self.assertEqual(len(sod_captured), 1)
+            self.assertEqual(sod_result.context_binding, sod_captured[0].binding_receipt)
+            sod_receipt = json.loads(
+                Path(sod_result.receipt_path).read_text(encoding="utf-8"))
+            self.assertEqual(receipts.validate(sod_receipt), [])
+            self.assertEqual(
+                sod_receipt["entries"]["context"]["binding"]["identity"]["agent_id"],
+                "agent-wf-1")
+            self.assertIn("review_audit", sod_receipt["entries"])
+            self.assertEqual(
+                sod_receipt["entries"]["review_audit"]["reviewer_identity_verified"],
+                True)
+
             # Legacy TaskSpec: no optional context inputs => legacy minimal entry.
             legacy = TaskSpec(
                 task_id="v6-wf-legacy",
@@ -826,16 +880,19 @@ class FactoryContextIntegrationTests(unittest.TestCase):
                 require_approval=False,
             )
             legacy_captured: list[ContextResult] = []
-            fake_legacy = FakeWorkflowRuntime(self, base_sha=base_sha,
-                                              task_id=legacy.task_id,
-                                              captured_contexts=legacy_captured)
+            # Legacy TaskSpec shape (no context role/policy inputs) on a new
+            # SoD-patched history: minimal context entry keys stay {sources}.
+            fake_legacy = FakeWorkflowRuntime(
+                self, base_sha=base_sha, task_id=legacy.task_id,
+                captured_contexts=legacy_captured,
+                patched_ids={workflows.SOD_PATCH_ID: True})
             workflows.workflow = fake_legacy
             try:
                 legacy_result = asyncio.run(
                     workflows.TaskWorkflow()._run(legacy, TaskResult(status="RUNNING")))
             finally:
                 workflows.workflow = original_workflow
-            self.assertEqual(legacy_result.status, "PR_OPEN")
+            self.assertEqual(legacy_result.status, "PR_OPEN", legacy_result.error)
             self.assertIsNone(legacy_result.context_binding)
             self.assertIsNone(legacy_captured[0].binding)
             self.assertIsNone(legacy_captured[0].binding_receipt)
