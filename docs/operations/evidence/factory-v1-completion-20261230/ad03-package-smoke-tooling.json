@@ -1,0 +1,492 @@
+{
+  "schema": "alphadev.ad03-package-smoke-tooling/1",
+  "task_id": "AD-03-PKG-RELEASE",
+  "backlog_refs": [
+    "AD-03-RELEASE"
+  ],
+  "branch": "codex/ad03-pkg-release-smoke-20261230",
+  "base_sha": "1a238e5a97a38d44bc80bdd462cfa25db99ff2c0",
+  "verified_code_commit_sha": "c30bc031ec43c4aa2a9b00732b5b4d60f5ef8e6d",
+  "version_policy": "reads versions dynamically from pyproject.toml and factory/pyproject.toml; no hardcoded target version",
+  "files_changed": [
+    "tools/release_audit.py",
+    "tools/release_smoke.py",
+    "tests/unit/test_release_audit.py",
+    "tests/unit/test_release_smoke.py",
+    "factory/RELEASE.md",
+    "docs/operations/evidence/factory-v1-completion-20261230/ad03-package-smoke-tooling.json"
+  ],
+  "commits": {
+    "code_commit_sha": "c30bc031ec43c4aa2a9b00732b5b4d60f5ef8e6d",
+    "evidence_commit_message": "docs(evidence): AD-03 package smoke tooling verification receipt (committed separately on top of code commit)",
+    "note": "All real post-commit smokes and checks above ran on verified_code_commit_sha with clean git status --porcelain before the evidence commit was added as its child."
+  },
+  "verification": [
+    {
+      "command": "/Users/yuragus/Documents/GitLab/alpha-wiki-creator/.venv/bin/python -m pytest -p no:cacheprovider -o addopts= -q --tb=short tests/unit/test_release_audit.py tests/unit/test_release_smoke.py tests/unit/test_audit_docs.py tests/unit/test_release_guardrails.py tests/unit/test_platform_release.py",
+      "exit_code": 0,
+      "summary": "67 passed (test_release_audit.py, test_release_smoke.py, test_audit_docs.py, test_release_guardrails.py, test_platform_release.py) on clean post-commit worktree",
+      "duration_seconds": 3.479
+    },
+    {
+      "command": "/Users/yuragus/Documents/GitLab/alpha-wiki-creator/.venv/bin/python -m tools.release_smoke --output-md /private/var/folders/y8/615f29r920b7rjkmk6lz6lfh0000gn/T/opencode/ad03-verify-c30bc03/smoke.md --json-output /private/var/folders/y8/615f29r920b7rjkmk6lz6lfh0000gn/T/opencode/ad03-verify-c30bc03/smoke.json --strict-clean-source",
+      "exit_code": 0,
+      "summary": "Real lifecycle smoke PASS with --strict-clean-source: version=0.8.2, source_sha=c30bc031ec43c4aa2a9b00732b5b4d60f5ef8e6d, worktree_dirty=false",
+      "duration_seconds": 1.298
+    },
+    {
+      "command": "/Users/yuragus/Documents/GitLab/alpha-wiki-creator/.venv/bin/python -m tools.release_smoke artifacts --work-dir /private/var/folders/y8/615f29r920b7rjkmk6lz6lfh0000gn/T/opencode/ad03-verify-c30bc03/artifact-work --json-output /private/var/folders/y8/615f29r920b7rjkmk6lz6lfh0000gn/T/opencode/ad03-verify-c30bc03/artifact-receipt.json",
+      "exit_code": 0,
+      "summary": "Real unmocked artifact smoke PASS (17/17 checks): plugin+factory wheel/sdist built outside repo via uv build, 3 clean venvs verified (plugin wheel isolated imports, factory base wheel without temporal_agent_kit + client/launcher --help, factory[harness] wheel with temporal-agent-kit==0.17.0). offline_requested=true; offline_fallback_used=true because all 3 uv pip install steps missed offline cache on Python 3.14 and succeeded once retried online (recorded in offline_attempts).",
+      "duration_seconds": 60.545
+    },
+    {
+      "command": "/Users/yuragus/Documents/GitLab/alpha-wiki-creator/.venv/bin/python -m tools.module_architecture check --root . --policy architecture/module-boundaries.json --baseline architecture/dependency-baseline.json --json",
+      "exit_code": 0,
+      "summary": "status=PASS, new_violation_count=0, violation_count=0, module_edge_count=199 (unchanged vs base 199), cycles=0",
+      "duration_seconds": 3.256
+    },
+    {
+      "command": "/Users/yuragus/Documents/GitLab/alpha-wiki-creator/.venv/bin/python -m tools.release_audit",
+      "exit_code": 1,
+      "summary": "Verdict: BLOCKED (7 PASS, 0 WARN, 1 FAIL). Expected pre-bump fail-closed proof: fresh-install-smoke FAIL on docs/release-smoke-2026-09-10.md (stale Version 0.6.0 != pyproject 0.8.2; Source SHA also absent in that stale doc). version-metadata and all other gates PASS. Controller regenerates smoke after OD-2 bump.",
+      "duration_seconds": 0.053
+    },
+    {
+      "command": "claude plugin validate .",
+      "exit_code": 0,
+      "summary": "claude binary at /opt/homebrew/bin/claude: PASS (exit 0), 'Validation passed', 1 non-blocking plugin-directory warning ICON_MISSING (.claude-plugin/icon.png). Re-run fresh after quota interruption at code commit c30bc03.",
+      "duration_seconds": 0.86
+    },
+    {
+      "command": "git diff --check 1a238e5a97a38d44bc80bdd462cfa25db99ff2c0 c30bc031ec43c4aa2a9b00732b5b4d60f5ef8e6d",
+      "exit_code": 0,
+      "summary": "No whitespace errors in code commit diff",
+      "duration_seconds": 0.01
+    }
+  ],
+  "real_lifecycle_smoke": {
+    "command": "/Users/yuragus/Documents/GitLab/alpha-wiki-creator/.venv/bin/python -m tools.release_smoke --output-md /private/var/folders/y8/615f29r920b7rjkmk6lz6lfh0000gn/T/opencode/ad03-verify-c30bc03/smoke.md --json-output /private/var/folders/y8/615f29r920b7rjkmk6lz6lfh0000gn/T/opencode/ad03-verify-c30bc03/smoke.json --strict-clean-source",
+    "exit_code": 0,
+    "duration_seconds": 1.298,
+    "worktree_clean_after_run": true,
+    "temp_markdown_path": "/private/var/folders/y8/615f29r920b7rjkmk6lz6lfh0000gn/T/opencode/ad03-verify-c30bc03/smoke.md",
+    "temp_json_path": "/private/var/folders/y8/615f29r920b7rjkmk6lz6lfh0000gn/T/opencode/ad03-verify-c30bc03/smoke.json",
+    "temp_markdown_sha256": "0b029438782aaf6b090b3a1242cdc9d3cc6a959d3d6a5a7710f052b9e1313c73",
+    "temp_json_sha256": "5e1c9122589e481e14453d2b2b3b3328b19c009eeee9169a7850d924c40adbb8",
+    "temp_file_provenance_note": "Temp markdown/JSON are ephemeral verification artifacts under /private/var/folders/.../T/opencode/ and intentionally NOT committed into docs/ (markdown contains ephemeral Project/Codex home paths). Controller regenerates canonical docs/release-smoke-YYYY-MM-DD.md after OD-2 bump.",
+    "receipt": {
+      "schema": "alphadev.release-lifecycle-smoke/1",
+      "version": "0.8.2",
+      "source_sha": "c30bc031ec43c4aa2a9b00732b5b4d60f5ef8e6d",
+      "worktree_dirty": false,
+      "observed_at": "2026-12-30T20:13:34Z",
+      "status": "PASS",
+      "checks": [
+        {
+          "name": "Claude/Codex doctor",
+          "status": "PASS",
+          "message": "26 pass, 2 warn, 0 fail"
+        },
+        {
+          "name": "Ingest/query/status/review",
+          "status": "PASS",
+          "message": "1 ingested page(s), 3 query hit(s)"
+        },
+        {
+          "name": "Canonical document worker",
+          "status": "PASS",
+          "message": "document edits and wiki/log.md are synchronized"
+        },
+        {
+          "name": "Render exports",
+          "status": "PASS",
+          "message": "Mermaid, DOT, and static HTML exports exist"
+        }
+      ]
+    },
+    "markdown_header_lines": [
+      "# Alpha-Wiki Release Smoke",
+      "",
+      "- Date: 2026-12-30",
+      "- Version: `0.8.2`",
+      "- Source SHA: `c30bc031ec43c4aa2a9b00732b5b4d60f5ef8e6d`",
+      "- Worktree dirty: `false`",
+      "- Smoke verdict: PASS",
+      "- Project: `/var/folders/y8/615f29r920b7rjkmk6lz6lfh0000gn/T/alpha-wiki-release-smoke-09krwgsq/project`",
+      "- Codex home: `/var/folders/y8/615f29r920b7rjkmk6lz6lfh0000gn/T/alpha-wiki-release-smoke-09krwgsq/.codex`",
+      ""
+    ]
+  },
+  "real_artifact_smoke": {
+    "command": "/Users/yuragus/Documents/GitLab/alpha-wiki-creator/.venv/bin/python -m tools.release_smoke artifacts --work-dir /private/var/folders/y8/615f29r920b7rjkmk6lz6lfh0000gn/T/opencode/ad03-verify-c30bc03/artifact-work --json-output /private/var/folders/y8/615f29r920b7rjkmk6lz6lfh0000gn/T/opencode/ad03-verify-c30bc03/artifact-receipt.json",
+    "cli_exit_code": 0,
+    "cli_duration_seconds": 60.545,
+    "independent_sha256_reverified_after_run": true,
+    "offline_fallback_explanation": {
+      "builds_offline_succeeded_without_fallback": [
+        "build-plugin",
+        "build-factory"
+      ],
+      "installs_offline_cache_miss_then_online_success": [
+        "venv-plugin-install-wheel-offline-attempt",
+        "venv-factory-base-install-wheel-offline-attempt",
+        "venv-factory-harness-install-wheel-extra-offline-attempt"
+      ],
+      "details": [
+        "venv-plugin-install-wheel --offline: pyyaml resolution unavailable in uv cache for Python 3.14.4 (pre-release hint); online retry PASS.",
+        "venv-factory-base-install-wheel --offline: agent-factory/temporalio dependency resolution unavailable in uv cache for Python 3.14.4 (factory/.venv is Python 3.12); online retry PASS.",
+        "venv-factory-harness-install-wheel-extra --offline: temporal-agent-kit[ui]==0.17.0 resolution unavailable in uv cache for Python 3.14.4; online retry PASS and exact temporal-agent-kit==0.17.0 asserted in venv3."
+      ]
+    },
+    "receipt": {
+      "schema": "alphadev.package-artifact-smoke/1",
+      "repo_root": "/private/var/folders/y8/615f29r920b7rjkmk6lz6lfh0000gn/T/opencode/v8-checkpoint2-worktrees/ad03-pkg-release-smoke",
+      "work_dir": "/private/var/folders/y8/615f29r920b7rjkmk6lz6lfh0000gn/T/opencode/ad03-verify-c30bc03/artifact-work",
+      "source_sha": "c30bc031ec43c4aa2a9b00732b5b4d60f5ef8e6d",
+      "worktree_dirty": false,
+      "plugin_version": "0.8.2",
+      "factory_version": "0.1.0",
+      "offline_requested": true,
+      "offline_fallback_used": true,
+      "include_factory_harness_extra": true,
+      "python_executable": "/Users/yuragus/Documents/GitLab/alpha-wiki-creator/.venv/bin/python",
+      "artifacts": [
+        {
+          "kind": "plugin_wheel",
+          "filename": "alpha_wiki-0.8.2-py3-none-any.whl",
+          "sha256": "0de9b73cd3604736683b0cd65ecc36c0507acbbea6b283110b2bce4aeb42e5ca",
+          "size_bytes": 903514
+        },
+        {
+          "kind": "plugin_sdist",
+          "filename": "alpha_wiki-0.8.2.tar.gz",
+          "sha256": "99a9f0aac9e4ad34e902cf087862c0f0339459becb2bb2ffdcce5fc0a3d29d07",
+          "size_bytes": 2938488
+        },
+        {
+          "kind": "factory_wheel",
+          "filename": "agent_factory-0.1.0-py3-none-any.whl",
+          "sha256": "b7f0697beed06e4050fa60cdaaf992a2aa868445cdf08057fff336d7b4163f9f",
+          "size_bytes": 147030
+        },
+        {
+          "kind": "factory_sdist",
+          "filename": "agent_factory-0.1.0.tar.gz",
+          "sha256": "4ac8871665f84b4bcaf4358586a3109b4920cb1ac06ba68743a6daca57fe9d88",
+          "size_bytes": 355143
+        }
+      ],
+      "checks": [
+        {
+          "name": "version-expectation-plugin",
+          "command": "pyproject.toml [project].version (0.8.2) == expected_plugin_version (0.8.2)",
+          "exit_code": 0,
+          "status": "PASS",
+          "duration_seconds": 0.0,
+          "stdout_tail": "pyproject plugin version=0.8.2, override=None"
+        },
+        {
+          "name": "version-expectation-factory",
+          "command": "factory/pyproject.toml [project].version (0.1.0) == expected_factory_version (0.1.0)",
+          "exit_code": 0,
+          "status": "PASS",
+          "duration_seconds": 0.0,
+          "stdout_tail": "pyproject factory version=0.1.0, override=None"
+        },
+        {
+          "name": "build-plugin",
+          "command": "/Users/yuragus/.local/bin/uv build --wheel --sdist --out-dir /private/var/folders/y8/615f29r920b7rjkmk6lz6lfh0000gn/T/opencode/ad03-verify-c30bc03/artifact-work/dist-plugin --offline /private/var/folders/y8/615f29r920b7rjkmk6lz6lfh0000gn/T/opencode/v8-checkpoint2-worktrees/ad03-pkg-release-smoke",
+          "exit_code": 0,
+          "status": "PASS",
+          "duration_seconds": 1.9461,
+          "stdout_tail": ""
+        },
+        {
+          "name": "build-factory",
+          "command": "/Users/yuragus/.local/bin/uv build --wheel --sdist --out-dir /private/var/folders/y8/615f29r920b7rjkmk6lz6lfh0000gn/T/opencode/ad03-verify-c30bc03/artifact-work/dist-factory --offline /private/var/folders/y8/615f29r920b7rjkmk6lz6lfh0000gn/T/opencode/v8-checkpoint2-worktrees/ad03-pkg-release-smoke/factory",
+          "exit_code": 0,
+          "status": "PASS",
+          "duration_seconds": 0.6998,
+          "stdout_tail": ""
+        },
+        {
+          "name": "verify-artifacts-plugin",
+          "command": "sha256+metadata verification in /private/var/folders/y8/615f29r920b7rjkmk6lz6lfh0000gn/T/opencode/ad03-verify-c30bc03/artifact-work/dist-plugin",
+          "exit_code": 0,
+          "status": "PASS",
+          "duration_seconds": 0.0,
+          "stdout_tail": "alpha_wiki-0.8.2-py3-none-any.whl: METADATA Name='alpha-wiki' Version='0.8.2' (expected 'alpha-wiki' '0.8.2')\nalpha_wiki-0.8.2.tar.gz: sdist pyproject=[('alpha-wiki', '0.8.2')] PKG-INFO versions=['0.8.2'] (expected 'alpha-wiki' '0.8.2')"
+        },
+        {
+          "name": "verify-artifacts-factory",
+          "command": "sha256+metadata verification in /private/var/folders/y8/615f29r920b7rjkmk6lz6lfh0000gn/T/opencode/ad03-verify-c30bc03/artifact-work/dist-factory",
+          "exit_code": 0,
+          "status": "PASS",
+          "duration_seconds": 0.0,
+          "stdout_tail": "agent_factory-0.1.0-py3-none-any.whl: METADATA Name='agent-factory' Version='0.1.0' (expected 'agent-factory' '0.1.0')\nagent_factory-0.1.0.tar.gz: sdist pyproject=[('agent-factory', '0.1.0')] PKG-INFO versions=['0.1.0'] (expected 'agent-factory' '0.1.0')"
+        },
+        {
+          "name": "venv-plugin-create",
+          "command": "/Users/yuragus/.local/bin/uv venv /private/var/folders/y8/615f29r920b7rjkmk6lz6lfh0000gn/T/opencode/ad03-verify-c30bc03/artifact-work/venv-plugin --python /Users/yuragus/Documents/GitLab/alpha-wiki-creator/.venv/bin/python",
+          "exit_code": 0,
+          "status": "PASS",
+          "duration_seconds": 0.0168,
+          "stdout_tail": ""
+        },
+        {
+          "name": "venv-plugin-install-wheel",
+          "command": "/Users/yuragus/.local/bin/uv pip install --python /private/var/folders/y8/615f29r920b7rjkmk6lz6lfh0000gn/T/opencode/ad03-verify-c30bc03/artifact-work/venv-plugin/bin/python /private/var/folders/y8/615f29r920b7rjkmk6lz6lfh0000gn/T/opencode/ad03-verify-c30bc03/artifact-work/dist-plugin/alpha_wiki-0.8.2-py3-none-any.whl",
+          "exit_code": 0,
+          "status": "PASS",
+          "duration_seconds": 1.4034,
+          "stdout_tail": "[offline attempt failed rc=1; online fallback used] "
+        },
+        {
+          "name": "venv-plugin-import-and-version",
+          "command": "/private/var/folders/y8/615f29r920b7rjkmk6lz6lfh0000gn/T/opencode/ad03-verify-c30bc03/artifact-work/venv-plugin/bin/python -c 'import importlib.metadata as md, sys\nfrom pathlib import Path\nexpected, venv_root_s = sys.argv[1], sys.argv[2]\nimport tools.doctor, tools.lint, tools.status, tools.release_audit\nvenv_root = Path(venv_root_s).resolve()\nactual = md.version(\"alpha-wiki\")\nassert actual == expected, f\"alpha-wiki version {actual!r} != {expected!r}\"\nfor m in (tools, tools.doctor, tools.lint, tools.status, tools.release_audit):\n    p = Path(m.__file__).resolve()\n    assert p.is_relative_to(venv_root), f\"{m.__name__} loaded from {p} outside {venv_root}\"\nprint(f\"PLUGIN_VENV_OK alpha-wiki={actual} venv={venv_root}\")' 0.8.2 /private/var/folders/y8/615f29r920b7rjkmk6lz6lfh0000gn/T/opencode/ad03-verify-c30bc03/artifact-work/venv-plugin",
+          "exit_code": 0,
+          "status": "PASS",
+          "duration_seconds": 0.4974,
+          "stdout_tail": "PLUGIN_VENV_OK alpha-wiki=0.8.2 venv=/private/var/folders/y8/615f29r920b7rjkmk6lz6lfh0000gn/T/opencode/ad03-verify-c30bc03/artifact-work/venv-plugin\n"
+        },
+        {
+          "name": "venv-factory-base-create",
+          "command": "/Users/yuragus/.local/bin/uv venv /private/var/folders/y8/615f29r920b7rjkmk6lz6lfh0000gn/T/opencode/ad03-verify-c30bc03/artifact-work/venv-factory-base --python /Users/yuragus/Documents/GitLab/alpha-wiki-creator/.venv/bin/python",
+          "exit_code": 0,
+          "status": "PASS",
+          "duration_seconds": 0.0131,
+          "stdout_tail": ""
+        },
+        {
+          "name": "venv-factory-base-install-wheel",
+          "command": "/Users/yuragus/.local/bin/uv pip install --python /private/var/folders/y8/615f29r920b7rjkmk6lz6lfh0000gn/T/opencode/ad03-verify-c30bc03/artifact-work/venv-factory-base/bin/python /private/var/folders/y8/615f29r920b7rjkmk6lz6lfh0000gn/T/opencode/ad03-verify-c30bc03/artifact-work/dist-factory/agent_factory-0.1.0-py3-none-any.whl",
+          "exit_code": 0,
+          "status": "PASS",
+          "duration_seconds": 15.2607,
+          "stdout_tail": "[offline attempt failed rc=1; online fallback used] "
+        },
+        {
+          "name": "venv-factory-base-import-and-version",
+          "command": "/private/var/folders/y8/615f29r920b7rjkmk6lz6lfh0000gn/T/opencode/ad03-verify-c30bc03/artifact-work/venv-factory-base/bin/python -c 'import importlib.metadata as md, importlib.util, sys\nfrom pathlib import Path\nexpected, venv_root_s = sys.argv[1], sys.argv[2]\nimport agent_factory\nimport agent_factory.models, agent_factory.workflows, agent_factory.client, agent_factory.launcher\nvenv_root = Path(venv_root_s).resolve()\nactual = md.version(\"agent-factory\")\nassert actual == expected, f\"agent-factory version {actual!r} != {expected!r}\"\nassert importlib.util.find_spec(\"temporal_agent_kit\") is None, \"temporal_agent_kit present in base install\"\nfor m in (agent_factory, agent_factory.models, agent_factory.workflows, agent_factory.client, agent_factory.launcher):\n    p = Path(m.__file__).resolve()\n    assert p.is_relative_to(venv_root), f\"{m.__name__} loaded from {p} outside {venv_root}\"\nprint(f\"FACTORY_BASE_OK agent-factory={actual} temporal_agent_kit=absent venv={venv_root}\")' 0.1.0 /private/var/folders/y8/615f29r920b7rjkmk6lz6lfh0000gn/T/opencode/ad03-verify-c30bc03/artifact-work/venv-factory-base",
+          "exit_code": 0,
+          "status": "PASS",
+          "duration_seconds": 2.9391,
+          "stdout_tail": "FACTORY_BASE_OK agent-factory=0.1.0 temporal_agent_kit=absent venv=/private/var/folders/y8/615f29r920b7rjkmk6lz6lfh0000gn/T/opencode/ad03-verify-c30bc03/artifact-work/venv-factory-base\n"
+        },
+        {
+          "name": "venv-factory-base-client-help",
+          "command": "/private/var/folders/y8/615f29r920b7rjkmk6lz6lfh0000gn/T/opencode/ad03-verify-c30bc03/artifact-work/venv-factory-base/bin/python -m agent_factory.client --help",
+          "exit_code": 0,
+          "status": "PASS",
+          "duration_seconds": 0.5236,
+          "stdout_tail": "usage: agent-factory [-h] [--address ADDRESS] {start,decide,status,cancel} ...\n\npositional arguments:\n  {start,decide,status,cancel}\n\noptions:\n  -h, --help            show this help message and exit\n  --address ADDRESS     Temporal address override (default:\n                        FACTORY_TEMPORAL_ADDRESS, TEMPORAL_* env config, then\n                        localhost:7233)\n"
+        },
+        {
+          "name": "venv-factory-base-launcher-help",
+          "command": "/private/var/folders/y8/615f29r920b7rjkmk6lz6lfh0000gn/T/opencode/ad03-verify-c30bc03/artifact-work/venv-factory-base/bin/python -m agent_factory.launcher --help",
+          "exit_code": 0,
+          "status": "PASS",
+          "duration_seconds": 0.5989,
+          "stdout_tail": "usage: agent-factory [-h] [--address ADDRESS] {up,status,receipt} ...\n\npositional arguments:\n  {up,status,receipt}\n    up                 start Temporal if needed, run a worker, admit tasks\n    status             show harness liveness, state and receipt for a task\n    receipt            validate and summarize a terminal receipt\n\noptions:\n  -h, --help           show this help message and exit\n  --address ADDRESS    Temporal address (default localhost:7233)\n"
+        },
+        {
+          "name": "venv-factory-harness-create",
+          "command": "/Users/yuragus/.local/bin/uv venv /private/var/folders/y8/615f29r920b7rjkmk6lz6lfh0000gn/T/opencode/ad03-verify-c30bc03/artifact-work/venv-factory-harness --python /Users/yuragus/Documents/GitLab/alpha-wiki-creator/.venv/bin/python",
+          "exit_code": 0,
+          "status": "PASS",
+          "duration_seconds": 0.012,
+          "stdout_tail": ""
+        },
+        {
+          "name": "venv-factory-harness-install-wheel-extra",
+          "command": "/Users/yuragus/.local/bin/uv pip install --python /private/var/folders/y8/615f29r920b7rjkmk6lz6lfh0000gn/T/opencode/ad03-verify-c30bc03/artifact-work/venv-factory-harness/bin/python '/private/var/folders/y8/615f29r920b7rjkmk6lz6lfh0000gn/T/opencode/ad03-verify-c30bc03/artifact-work/dist-factory/agent_factory-0.1.0-py3-none-any.whl[harness]'",
+          "exit_code": 0,
+          "status": "PASS",
+          "duration_seconds": 32.9782,
+          "stdout_tail": "[offline attempt failed rc=1; online fallback used] "
+        },
+        {
+          "name": "venv-factory-harness-import-and-version",
+          "command": "/private/var/folders/y8/615f29r920b7rjkmk6lz6lfh0000gn/T/opencode/ad03-verify-c30bc03/artifact-work/venv-factory-harness/bin/python -c 'import importlib.metadata as md, sys\nfrom pathlib import Path\nexpected, venv_root_s = sys.argv[1], sys.argv[2]\nimport agent_factory.harness\nimport agent_factory.harness.tools as harness_tools\nvenv_root = Path(venv_root_s).resolve()\nactual_f = md.version(\"agent-factory\")\nactual_tak = md.version(\"temporal-agent-kit\")\nassert actual_f == expected, f\"agent-factory version {actual_f!r} != {expected!r}\"\nassert actual_tak == \"0.17.0\", f\"temporal-agent-kit {actual_tak!r} != '\"'\"'0.17.0'\"'\"'\"\nassert Path(agent_factory.harness.__file__).resolve().is_relative_to(venv_root)\nassert Path(harness_tools.__file__).resolve().is_relative_to(venv_root)\nprint(f\"FACTORY_HARNESS_OK agent-factory={actual_f} temporal-agent-kit={actual_tak} venv={venv_root}\")' 0.1.0 /private/var/folders/y8/615f29r920b7rjkmk6lz6lfh0000gn/T/opencode/ad03-verify-c30bc03/artifact-work/venv-factory-harness",
+          "exit_code": 0,
+          "status": "PASS",
+          "duration_seconds": 3.3699,
+          "stdout_tail": "FACTORY_HARNESS_OK agent-factory=0.1.0 temporal-agent-kit=0.17.0 venv=/private/var/folders/y8/615f29r920b7rjkmk6lz6lfh0000gn/T/opencode/ad03-verify-c30bc03/artifact-work/venv-factory-harness\n"
+        }
+      ],
+      "status": "PASS",
+      "not_run": [
+        "Railway deployment/runtime smoke",
+        "live Temporal Cloud workflow execution",
+        "paid model calls"
+      ],
+      "offline_attempts": [
+        {
+          "name": "venv-plugin-install-wheel-offline-attempt",
+          "command": "/Users/yuragus/.local/bin/uv pip install --python /private/var/folders/y8/615f29r920b7rjkmk6lz6lfh0000gn/T/opencode/ad03-verify-c30bc03/artifact-work/venv-plugin/bin/python --offline /private/var/folders/y8/615f29r920b7rjkmk6lz6lfh0000gn/T/opencode/ad03-verify-c30bc03/artifact-work/dist-plugin/alpha_wiki-0.8.2-py3-none-any.whl",
+          "exit_code": 1,
+          "status": "FAIL",
+          "duration_seconds": 0.0674,
+          "stdout_tail": "[stderr]\nUsing Python 3.14.4 environment at: venv-plugin\n  \u00d7 No solution found when resolving dependencies:\n  \u2570\u2500\u25b6 Because only the following versions of pyyaml are available:\n          pyyaml<=6.0\n          pyyaml==6.0.1\n          pyyaml==6.0.2\n          pyyaml==6.0.3\n          pyyaml==6.0.4\n          pyyaml==6.0.5\n      and pyyaml>=6.0 needs to be downloaded from a registry, we can conclude\n      that pyyaml>=6.0 cannot be used.\n      And because alpha-wiki==0.8.2 depends on pyyaml>=6.0, we can conclude\n      that alpha-wiki==0.8.2 cannot be used.\n      And because only alpha-wiki==0.8.2 is available and you require\n      alpha-wiki, we can conclude that your requirements are unsatisfiable.\n\nhint: Pre-releases are available for `pyyaml` in the requested range (e.g., 6.0.2rc1), but pre-releases weren't enabled (try: `--prerelease=allow`)\nhint: Packages were unavailable because the network was disabled. When the network is disabled, registry packages may only be read from the cache."
+        },
+        {
+          "name": "venv-factory-base-install-wheel-offline-attempt",
+          "command": "/Users/yuragus/.local/bin/uv pip install --python /private/var/folders/y8/615f29r920b7rjkmk6lz6lfh0000gn/T/opencode/ad03-verify-c30bc03/artifact-work/venv-factory-base/bin/python --offline /private/var/folders/y8/615f29r920b7rjkmk6lz6lfh0000gn/T/opencode/ad03-verify-c30bc03/artifact-work/dist-factory/agent_factory-0.1.0-py3-none-any.whl",
+          "exit_code": 1,
+          "status": "FAIL",
+          "duration_seconds": 0.052,
+          "stdout_tail": "[stderr]\nUsing Python 3.14.4 environment at: venv-factory-base\n  \u00d7 No solution found when resolving dependencies:\n  \u2570\u2500\u25b6 Because temporalio was not found in the cache and agent-factory==0.1.0\n      depends on temporalio>=1.9, we can conclude that agent-factory==0.1.0\n      cannot be used.\n      And because only agent-factory==0.1.0 is available and you require\n      agent-factory, we can conclude that your requirements are unsatisfiable.\n\nhint: Packages were unavailable because the network was disabled. When the network is disabled, registry packages may only be read from the cache."
+        },
+        {
+          "name": "venv-factory-harness-install-wheel-extra-offline-attempt",
+          "command": "/Users/yuragus/.local/bin/uv pip install --python /private/var/folders/y8/615f29r920b7rjkmk6lz6lfh0000gn/T/opencode/ad03-verify-c30bc03/artifact-work/venv-factory-harness/bin/python --offline '/private/var/folders/y8/615f29r920b7rjkmk6lz6lfh0000gn/T/opencode/ad03-verify-c30bc03/artifact-work/dist-factory/agent_factory-0.1.0-py3-none-any.whl[harness]'",
+          "exit_code": 1,
+          "status": "FAIL",
+          "duration_seconds": 0.0508,
+          "stdout_tail": "[stderr]\nUsing Python 3.14.4 environment at: venv-factory-harness\n  \u00d7 No solution found when resolving dependencies:\n  \u2570\u2500\u25b6 Because there is no version of temporal-agent-kit[ui]==0.17.0 and\n      agent-factory[harness]==0.1.0 depends on temporal-agent-kit[ui]==0.17.0,\n      we can conclude that agent-factory[harness]==0.1.0 cannot be used.\n      And because only agent-factory[harness]==0.1.0 is available and you\n      require agent-factory[harness], we can conclude that your requirements\n      are unsatisfiable."
+        }
+      ]
+    }
+  },
+  "release_audit_pre_bump": {
+    "command": "/Users/yuragus/Documents/GitLab/alpha-wiki-creator/.venv/bin/python -m tools.release_audit",
+    "exit_code": 1,
+    "duration_seconds": 0.053,
+    "verdict": "BLOCKED",
+    "pass_count": 7,
+    "warn_count": 0,
+    "fail_count": 1,
+    "failing_gate_codes": [
+      "fresh-install-smoke"
+    ],
+    "failing_gate_message": "docs/release-smoke-2026-09-10.md smoke Version mismatch: expected 0.8.2, found ['0.6.0']",
+    "also_enforced_on_stale_doc": "docs/release-smoke-2026-09-10.md also lacks a '- Source SHA: <40hex>' line and would fail the Source SHA check as well once Version matches.",
+    "expected_pre_bump_state": "Expected and intentional fail-closed behavior on pre-OD-2 branch: committed smoke doc is stale (0.6.0 era). Not 'fixed' by editing docs/release-smoke-*.md; unit tests and clean post-commit smoke to temp prove the positive path. Controller runs final smoke after OD-2 version bump.",
+    "output_markdown": "# Alpha-Wiki Release Audit\n\n- Verdict: BLOCKED\n- Pass: 7\n- Warn: 0\n- Fail: 1\n\n## Gates\n\n- PASS `skill-command-surface`: 16 skills and commands present\n- PASS `deterministic-tools`: 25 release-critical tools present\n- PASS `release-docs`: core release docs and compatibility matrix exist\n- PASS `packaging`: quickstart and changelog exist\n- FAIL `fresh-install-smoke`: docs/release-smoke-2026-09-10.md smoke Version mismatch: expected 0.8.2, found ['0.6.0']\n  Action: Regenerate smoke evidence with tools/release_smoke.py on the release commit after version bump.\n- PASS `version-metadata`: version 0.8.2 metadata and changelog are aligned\n- PASS `trust-depth`: claim/contract/contradiction tools exist as deterministic sanity checks\n- PASS `platform`: Claude and Codex plugin, instructions, native subagent hooks, installer, and docs are packaged\n\n"
+  },
+  "claude_plugin_validate": {
+    "status": "PASS",
+    "exit_code": 0,
+    "binary_path": "/opt/homebrew/bin/claude",
+    "command": "claude plugin validate .",
+    "duration_seconds": 0.86,
+    "warnings_non_blocking": [
+      "ICON_MISSING (.claude-plugin/plugin.json icon / .claude-plugin/icon.png not present)"
+    ],
+    "output_tail": "Validating marketplace manifest: /private/var/folders/y8/615f29r920b7rjkmk6lz6lfh0000gn/T/opencode/v8-checkpoint2-worktrees/ad03-pkg-release-smoke/.claude-plugin/marketplace.json\n\nPlugin directory checks for /private/var/folders/y8/615f29r920b7rjkmk6lz6lfh0000gn/T/opencode/v8-checkpoint2-worktrees/ad03-pkg-release-smoke. The plugin directory is the catalog that plugins are submitted to; this is a subset of what it runs.\n\n\u26a0 Found 1 plugin directory warning:\n\n  \u276f .claude-plugin/plugin.json icon: No icon (ICON_MISSING). No icon found in the plugin. The validator looked for `icon` in plugin.json and for a file at .claude-plugin/icon.png or .svg, assets/icon.png or .svg, or a similar path.\n    Fix: Add a square PNG to the plugin folder at .claude-plugin/icon.png, or set `icon` in plugin.json to the path of a square PNG or JPEG in the plugin: 512 to 2048 px on each side, under 2 MB. SVG and WebP are not accepted. That file may become the listing icon only once: the first time the plugin is saved or submitted in the developer portal. Adding or changing it later does not change the icon.\n\nAbout these checks:\n\n  \u276f This folder also holds a marketplace manifest. The plugin directory treats such a folder as a plugin, so these checks cover only the plugin in this folder. To check another plugin that the marketplace lists, run validate on that plugin's folder.\n\nThese plugin directory checks do not change the result below.\n\nThe directory also runs a safety scan and a policy review that this command does not.\n\n\u2714 Validation passed\n"
+  },
+  "module_architecture": {
+    "command": "/Users/yuragus/Documents/GitLab/alpha-wiki-creator/.venv/bin/python -m tools.module_architecture check --root . --policy architecture/module-boundaries.json --baseline architecture/dependency-baseline.json --json",
+    "exit_code": 0,
+    "status": "PASS",
+    "new_violation_count": 0,
+    "violation_count": 0,
+    "module_edge_count": 199,
+    "base_module_edge_count": 199,
+    "module_cycle_count": 0,
+    "context_cycle_count": 0
+  },
+  "readme_version_lines_for_controller": {
+    "note": "README.md still references 0.8.1 at these lines. Kept out of release_audit hard FAIL per brief; controller should update README during OD-2 bump.",
+    "lines": [
+      {
+        "line": 13,
+        "text": "Version 0.8.1 repairs known stale Codex adapters without replacing custom hooks."
+      },
+      {
+        "line": 41,
+        "text": "- Release version: [`v0.8.1`](https://github.com/yura4gus/alpha-wiki-creator/releases/tag/v0.8.1) (Codex Hook Repair And OpenCode Installation)"
+      }
+    ]
+  },
+  "worktree_cleanliness": {
+    "after_post_commit_runs_porcelain": "",
+    "after_post_commit_runs_ignored_short": "",
+    "repo_dist_or_egg_info_created": false
+  },
+  "packaging_findings": {
+    "bugs_found": 0,
+    "summary": "No packaging bugs discovered on base 1a238e5: alpha-wiki wheel ships tools+scripts with working imports in isolated venv; agent-factory base wheel works with temporalio>=1.9 without temporal_agent_kit and client/launcher --help exit 0; agent-factory[harness] wheel resolves temporal-agent-kit==0.17.0 and imports agent_factory.harness and agent_factory.harness.tools cleanly.",
+    "non_blocking_observations": [
+      "Strict offline clean-venv pip resolution from uv cache did not succeed on Python 3.14.4 (pyyaml / temporalio / temporal-agent-kit[ui]==0.17.0 not fully cached for cp314); online resolution succeeded on first retry and is recorded honestly via offline_fallback_used=true and offline_attempts.",
+      "Historical sections of factory/RELEASE.md still describe the 2026-11-16 temporal-agent-harness[ui]==0.11.0 pin; added a dated AD-03 section documenting current temporal-agent-kit[ui]==0.17.0 pin and the new clean-artifact smoke gate without rewriting historical receipts."
+    ]
+  },
+  "not_run": [
+    "version bump commit (OD-2 owner/controller-gated: pyproject.toml and factory/pyproject.toml untouched)",
+    "canonical README.md / CHANGELOG.md version edits (controller-owned)",
+    "docs/release-smoke-*.md regeneration or edit in repo (controller post-bump step)",
+    "release tag creation, git push, package publish, GitHub Release creation",
+    "X-Plan writes or task state transitions",
+    "Railway deployment/runtime smoke",
+    "live Temporal Cloud workflow execution",
+    "paid model calls"
+  ],
+  "controller_followups": {
+    "owner_gate": "Obtain OD-2 decision before editing pyproject.toml or factory/pyproject.toml versions. Do not cherry-pick or rebase other agent branches into this branch; cherry-pick AD-03 commits into controller integration branch as planned.",
+    "version_surfaces_to_bump": [
+      "pyproject.toml -> [project].version (e.g. <PLUGIN_VERSION>, currently 0.8.2)",
+      ".claude-plugin/plugin.json -> version",
+      ".codex-plugin/plugin.json -> version",
+      ".claude-plugin/marketplace.json -> metadata.version",
+      ".claude-plugin/marketplace.json -> plugins[].version (all entries, i.e. plugins[0].version)",
+      "factory/pyproject.toml -> [project].version (if OD-2 bumps Factory version from 0.1.0)",
+      "CHANGELOG.md -> add new '## [<PLUGIN_VERSION>]' section (keep all historical sections; test_audit_docs.py and test_release_guardrails.py require them)",
+      "README.md -> update 0.8.1 version lines (line 13 'Version 0.8.1 repairs...' and line 41 '- Release version: [v0.8.1](...)' plus current release notes references)",
+      "Confirm .claude-plugin/marketplace.json listed description still contains '16 skills' or '16 slash commands' (release_audit _version_check requirement)."
+    ],
+    "steps": [
+      {
+        "step": 1,
+        "description": "Bump all version surfaces above to target <PLUGIN_VERSION> (and Factory version if OD-2 changes it), update CHANGELOG.md and README.md, then COMMIT version bump so worktree is completely clean.",
+        "commands": [
+          "# after editing all 8 version surfaces + CHANGELOG/README:",
+          "git status --porcelain   # verify only intended version/changelog/readme files modified, then commit them",
+          "git add pyproject.toml factory/pyproject.toml .claude-plugin/plugin.json .codex-plugin/plugin.json .claude-plugin/marketplace.json CHANGELOG.md README.md",
+          "git commit -m 'release: bump version metadata for v<PLUGIN_VERSION>'",
+          "export BUMP_SHA=$(git rev-parse HEAD)",
+          "test -z \"$(git status --porcelain)\"   # must be empty before smoke run"
+        ]
+      },
+      {
+        "step": 2,
+        "description": "Run lifecycle smoke on the clean version-bump commit with --strict-clean-source. Important: --output-md path MUST be docs/release-smoke-YYYY-MM-DD.md whose filename sorts lexicographically AFTER existing docs/release-smoke-2026-09-10.md (use $(date +%F) on/after 2026-12-30, or an explicit date > 2026-09-10). run_release_smoke captures source_sha=BUMP_SHA and worktree_dirty=false at start BEFORE cli writes --output-md.",
+        "commands": [
+          "export PYTHONDONTWRITEBYTECODE=1",
+          "PY=/Users/yuragus/Documents/GitLab/alpha-wiki-creator/.venv/bin/python   # or repo-prepared .venv/bin/python on the integration branch",
+          "export PYTHONPATH=\"$PWD\"",
+          "SMOKE_DOC=\"docs/release-smoke-$(date +%F).md\"",
+          "$PY -m tools.release_smoke --output-md \"$SMOKE_DOC\" --json-output docs/operations/evidence/factory-v1-completion-20261230/release-lifecycle-smoke.json --strict-clean-source",
+          "# Verify JSON fields: status=='PASS', version=='<PLUGIN_VERSION>', source_sha==$BUMP_SHA, worktree_dirty is False",
+          "$PY -c 'import json,os; d=json.load(open(\"docs/operations/evidence/factory-v1-completion-20261230/release-lifecycle-smoke.json\")); assert d[\"status\"]==\"PASS\" and d[\"source_sha\"]==os.environ[\"BUMP_SHA\"] and d[\"worktree_dirty\"] is False, d; print(\"lifecycle receipt OK\", d[\"version\"], d[\"source_sha\"])'"
+        ]
+      },
+      {
+        "step": 3,
+        "description": "Commit the newly generated smoke doc (and smoke JSON receipt) in a child commit so BUMP_SHA is an ancestor of (or equal before this commit to) HEAD. release_audit checks git cat-file -e <sha>^{commit} and git merge-base --is-ancestor <sha> HEAD.",
+        "commands": [
+          "git add \"$SMOKE_DOC\" docs/operations/evidence/factory-v1-completion-20261230/release-lifecycle-smoke.json",
+          "git commit -m 'docs(release): record fresh lifecycle smoke on version-bump commit'",
+          "test -z \"$(git status --porcelain)\""
+        ]
+      },
+      {
+        "step": 4,
+        "description": "Run post-bump release gates (release_audit must now report Verdict: READY with fresh-install-smoke PASS and version-metadata PASS, exit 0). Optionally also re-run clean-artifact smoke against bumped versions with work_dir outside the repo.",
+        "commands": [
+          "$PY -m tools.release_audit --root .   # expect Verdict: READY, exit 0",
+          "claude plugin validate .              # expect exit 0",
+          "$PY -m pytest -p no:cacheprovider -o addopts='' -q tests/unit/test_release_audit.py tests/unit/test_release_smoke.py tests/unit/test_audit_docs.py tests/unit/test_release_guardrails.py",
+          "# Optional post-bump clean wheel/sdist smoke (work-dir MUST stay outside the repository):",
+          "# $PY -m tools.release_smoke artifacts --work-dir /private/var/folders/y8/615f29r920b7rjkmk6lz6lfh0000gn/T/opencode/post-od2-artifact-smoke --json-output docs/operations/evidence/factory-v1-completion-20261230/post-bump-artifact-smoke.json"
+        ]
+      },
+      {
+        "step": 5,
+        "description": "Only after independent acceptance and owner authorization, proceed with tag/push/publish per docs/docs-publishing.md Release Checklist (never performed by AD-03 subagent).",
+        "commands": []
+      }
+    ]
+  }
+}
