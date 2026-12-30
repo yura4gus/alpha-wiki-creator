@@ -1,0 +1,243 @@
+{
+  "schema": "alphadev.ad04b2-sod-hardening/1",
+  "task_id": "AD-04B-2",
+  "parent_backlog": [
+    "AD-04B-SOD-ENFORCEMENT",
+    "AD-04-ESC"
+  ],
+  "branch": "codex/ad04b2-sod-hardening-20261230",
+  "base_sha": "d32e4982ed840a9a1787e493ef17296c9ea359b0",
+  "verified_code_commit_sha": "c891b0e5a7a190ac9c88eff7d1135304f4bd4e94",
+  "code_commit_subject": "fix(factory): harden SoD actor identity, role policy replay, and approval binding",
+  "patch_id": "ad04b-sod-enforcement-v1",
+  "patch_id_reused": true,
+  "patch_id_reuse_rationale": "AD-04B is unmerged and has no production workflow histories with SOD_PATCH_ID; workflow.patched(SOD_PATCH_ID) returns False for all pre-SoD histories (verified by Replayer over a recorded pre-SoD legacy history).",
+  "environment": {
+    "python": "/Users/yuragus/Documents/GitLab/alpha-wiki-creator/factory/.venv/bin/python",
+    "temporalio_version": "1.36.1",
+    "temporal_agent_kit_version": "0.17.0",
+    "pytest_version": "9.2.0",
+    "live_env_flags_set": [],
+    "platform": "darwin arm64 (local host)"
+  },
+  "findings_fixed": [
+    {
+      "id": 1,
+      "title": "Role membership confused with actor identity in self-review/self-approval",
+      "root_cause": "_author_identities included role_id and _author_keys / _decision_problem compared decision.role_id and verdict.role_id against implementer keys, so an approver or reviewer whose role string equaled spec.role_id was falsely flagged as the implementation author while _review_audit_data actor_keys excluded role_id.",
+      "fix": "_author_identities now collects ONLY agent_id/session_id/run_id; _author_keys filters to those three keys even if a caller dict contains role_id. _review_actor_keys (verdict.actor_id/agent_id/session_id/run_id plus non-adapter non-role reviewer label only) and _decision_actor_keys (decision.by/agent_id/session_id/run_id, never role_id) are shared by _review_problem/_decision_problem and _review_audit_data/_approval_audit_data so audit and enforcement cannot disagree. implementer_role_id and actor_role remain separate audit fields and author_identities never contains a role id.",
+      "tests": [
+        "tests/test_sod_enforcement.py::test_role_membership_is_never_actor_identity (pure: same role label / role_id on distinct session/agent/run not rejected; same agent_id/session_id/run_id rejected)",
+        "tests/test_sod_enforcement.py::test_role_bound_review_approval_records_audit_and_replays (workflow: author_identities == ['impl-agent-1', 'run-impl-1', 'ses-impl-1'] without 'backend-engineer'; actor overlap via session_id/agent_id/run_id rejected; distinct-session role approver accepted)",
+        "tests/test_sod_enforcement.py::test_review_and_approval_validation_pure_controls"
+      ]
+    },
+    {
+      "id": 2,
+      "title": "V8 role-mode review failed open on adapter-label-only review and activities.review emitted no structured reviewer fields",
+      "root_cause": "reviewer.opencode_review and activities.review returned ReviewResult with role_id/session_id/actor_id/agent_id all empty, and _review_problem fell through to return '' (ACCEPTED) for label-only verdicts in V8 role mode and never checked is_adapter_actor on reviewer identity.",
+      "fix": "Added optional TaskSpec.reviewer_role_id: Optional[str] = None appended at end (and mirrored on FactoryTaskSpec). reviewer.opencode_review extracts session_id from telemetry.parse_run via telemetry_out only when it is a non-empty string != telemetry.UNAVAILABLE and returns it on the result dict without touching stub_review. activities.review populates session_id (real observed session only, '' otherwise, never 'UNAVAILABLE') and role_id (spec.reviewer_role_id if non-empty, else 'independent-reviewer' when spec.role_id set, else '') for opencode reviews, never inventing actor_id/agent_id from model labels; stub reviews get no session_id or role_id. _review_problem now rejects adapter labels in actor_id/agent_id via is_adapter_actor, checks structured self-review before adapter handling, and for _v8_role_mode OR explicit spec.reviewer_role_id requires (a) structured reviewer identity (real session_id or non-adapter actor_id/agent_id), rejecting stub-rule-based/adapter-label-only/opencode:*-only reviews, (b) non-empty verdict.role_id ('reviewer role missing' when absent), and (c) validate_role_assignment(policy, role_id, 'review', require_independent=True). Non-role patched workflows allow spec.reviewer == 'stub' for offline unit tests with honest audit (reviewer_identity_source='deterministic_test_stub', independence_basis='deterministic_test_stub', reviewer_identity_verified=False, independent=False), require real verdict.session_id for spec.reviewer == 'opencode', and never claim verified independence for adapter-label-only review. Updated the V8 label-only assertion in test_sod_enforcement.py from == '' to asserting rejection (strengthening).",
+      "tests": [
+        "tests/test_sod_enforcement.py::test_review_and_approval_validation_pure_controls (strengthened label-only rejection + real session cases)",
+        "tests/test_sod_enforcement.py::test_activities_review_populates_real_opencode_session_and_role (real subprocess fake OpenCode through reviewer.opencode_review + activities.review: single session, explicit reviewer_role_id, ambiguous multi-session -> '', plain non-JSON -> '', stub untouched)",
+        "tests/test_sod_enforcement.py::test_explicit_reviewer_role_id_requires_structured_role_bound_review",
+        "tests/test_sod_enforcement.py::test_v8_role_stub_review_blocked_with_deterministic_stub_audit",
+        "tests/test_sod_enforcement.py::test_v8_role_opencode_label_only_review_blocked",
+        "tests/test_sod_enforcement.py::test_opencode_non_role_requires_real_session_for_review",
+        "tests/test_workflows.py::test_opencode_review_approves_and_is_recorded (real fake OpenCode JSON session_id verified in result and audit)"
+      ]
+    },
+    {
+      "id": 3,
+      "title": "Self-review/self-approval trivially passing when implementer identity is entirely absent",
+      "root_cause": "When spec agent_id/session_id/run_id were all empty, author_keys was empty so overlap checks passed for any reviewer/approver; V8 mode also only accepted agent_id (not session_id/run_id).",
+      "fix": "On patched V8 role workflows (and explicit reviewer_role_id strict review), _review_problem requires non-empty author_keys (spec.agent_id OR session_id OR run_id). _decision_problem (called only on SoD-enforced patched workflows) requires non-empty author_keys before any decision/approval with reason 'implementer identity missing ... before approval', for both role and non-role modes. Owned test specs in test_workflows.py, test_sod_enforcement.py, test_harness_integration.py, test_harness_live.py, test_harness_console_live.py and acceptance_remote.py now supply explicit session_id/agent_id; conftest.py and unowned test files were not edited. Non-role require_approval=False offline stub workflows (test_generated_caches.py, test_model_routing.py) continue to pass unchanged.",
+      "tests": [
+        "tests/test_sod_enforcement.py::test_missing_implementer_identity_pure_controls",
+        "tests/test_sod_enforcement.py::test_non_role_approval_requires_implementer_identity (workflow reaches AWAITING_APPROVAL, approve rejected with implementer identity reason, state stays AWAITING_APPROVAL)",
+        "tests/test_sod_enforcement.py::test_structured_self_review_session_blocked_in_workflow",
+        "Full offline Factory suite exit 0 (264 passed) proves unowned require_approval=False specs (test_generated_caches.py, test_model_routing.py) still pass without disabling SoD"
+      ]
+    },
+    {
+      "id": 4,
+      "title": "Workflow determinism hazard: load_role_policy(spec) read mutable agents/roles.json inside workflow code",
+      "root_cause": "_run called load_role_policy(spec) directly in workflow code, reading worker filesystem and env inside the sandbox on every execution/replay.",
+      "fix": "Added @activity.defn load_role_policy_activity(spec: TaskSpec) -> dict in activities.py (runs load_role_policy via asyncio.to_thread and is registered in ALL). workflows.py no longer imports or calls load_role_policy; inside if self._sod_enforced (workflow.patched(SOD_PATCH_ID)) it executes act.load_role_policy_activity and caches the returned plain dict in self._role_policy, used for all review/approval checks and policy receipts. Reused SOD_PATCH_ID as explicitly allowed (AD-04B unmerged/unreleased, no production history) and kept all activity scheduling and SoD receipt steps inside that marker branch. telemetry import added inside workflow.unsafe.imports_passed_through(); no clock/random/IO added to workflow code.",
+      "tests": [
+        "tests/test_sod_enforcement.py::test_pre_sod_legacy_history_replays_without_new_activities (records a real history with workflow.patched patched to return False for SOD_PATCH_ID and a legacy Decision without candidate_sha, restores workflow.patched, asserts SOD_PATCH_ID marker absent and load_role_policy_activity not scheduled and no review_audit/approval_audit entries, then Replayer replay passes)",
+        "tests/test_sod_enforcement.py::test_role_bound_review_approval_records_audit_and_replays (asserts load_role_policy_activity IS scheduled and SOD_PATCH_ID marker IS present, policy sha256 in review/approval audit, Replayer passes)",
+        "tests/test_sod_enforcement.py::test_stale_decision_rejected_after_worker_restart (workflow replayed by a fresh worker across load_role_policy_activity + review + audit history and Replayer passes)",
+        "Assertion not hasattr(workflows_module, 'load_role_policy') proves workflow module does not import filesystem role loader"
+      ]
+    },
+    {
+      "id": 5,
+      "title": "launcher.py --approve-by auto-approve regression (missing candidate_sha crash and retry suppression)",
+      "root_cause": "_follow sent Decision('approve', auto_approve, 'launcher auto-approve') without candidate_sha, raising uncaught WorkflowUpdateFailedError on SoD workflows, and marked approved unconditionally.",
+      "fix": "Adapter auto_approve rejected fail-fast in main() (exit 2 on stderr), up() (returns 2 before config/spec loading) and guarded in _follow (raises ValueError). Added _try_auto_approve: queries TaskWorkflow.approval_context, validates candidate_sha with is_valid_sha40, sends Decision('approve', auto_approve, 'launcher operator approval', candidate_sha=candidate_sha). Catches (WorkflowUpdateFailedError, RPCError, ValueError, TimeoutError), extracts bounded cause message via _approval_failure_reason, records failed_approval[handle.id] and prints once per distinct reason, never adding to approved on failure and never retrying that handle while continuing to query/describe it to normal terminal/timeout state. approved.add only on success.",
+      "tests": [
+        "NEW tests/test_launcher_sod.py (15 unit tests): exact candidate_sha passed on success; WorkflowUpdateFailedError (self-approval, role unmapped) and RPCError never raise out of _follow, attempt execute_update exactly once over 8 polls, print rejection once, and still poll handle to completion; invalid context SHA never sends Decision; adapter labels rejected in _follow, up() and main(); independent handles tracked separately; FAILED terminal returns failure code 1",
+        "tests/test_launcher.py (unowned) passes in full offline suite"
+      ]
+    },
+    {
+      "id": 6,
+      "title": "Harness/API approval propagation lacked candidate_sha and structured approver fields",
+      "root_cause": "TaskApproval only carried task_id/verdict/by/note; approve_task always auto-queried current candidate_sha and sent role_id='' etc., so V8 role approvals via harness could only pass by abusing by as a role name and caller never stated reviewed SHA.",
+      "fix": "TaskApproval adds candidate_sha (str='', Field description documents it is recommended explicit input and fallback behavior), role_id, agent_id, session_id, run_id (all str=''), purely additive. FactoryTaskSpec adds reviewer_role_id: str | None = None to mirror TaskSpec. coordinator.py handler annotations already reference TaskApproval/SubmitTask models directly so no coordinator.py edit was needed. approve_task uses request.candidate_sha when non-empty and only calls _reviewed_candidate fallback when empty, forwarding candidate_sha/role_id/agent_id/session_id/run_id as keyword args to client.decide (whose signature was already backward-compatible optional kwargs at end; client.py unchanged). acceptance_remote.py gate_task adds implementer agent_id=f'acc-impl-{s.run_id}' to spec, queries handle.query(TaskWorkflow.approval_context), requires is_valid_sha40(candidate_sha) else raises AcceptanceFailed (never hardcodes SHA), and calls decide(..., candidate_sha=reviewed_sha, role_id=s.approver_role_id); adds Settings.approver_role_id='' from FACTORY_ACCEPTANCE_APPROVER_ROLE_ID and optional --approver-role-id CLI override. Updated test_harness_integration.py and live payload builders test_harness_live.py / test_harness_console_live.py (still skipped offline) to pass reviewed candidate_sha from approval_context.",
+      "tests": [
+        "tests/test_harness_units.py::test_task_approval_optional_sod_fields_default_and_roundtrip, test_approve_task_forwards_explicit_sod_fields_without_requery, test_approve_task_falls_back_to_reviewed_candidate_only_when_empty",
+        "tests/test_harness_integration.py (offline Temporal integration through FactoryCoordinatorAgent): wrong candidate_sha '0'*40 via approve_task returns TaskStatus.error and stays AWAITING_APPROVAL, then explicit reviewed_sha approves to PR_OPEN",
+        "tests/test_remote_acceptance.py: test_approver_role_id_setting_defaults_and_env, test_gate_task_binds_approval_to_approval_context_candidate_sha, test_gate_task_refuses_missing_or_non_40hex_context_sha ('', 'abc', 'D'*40, None all refuse before calling decide)"
+      ]
+    }
+  ],
+  "determinism_and_replay": {
+    "workflow_fs_reads_removed": "load_role_policy removed from workflows.py imports; only act.load_role_policy_activity executes inside `if self._sod_enforced:` (`workflow.patched(SOD_PATCH_ID)`) and its recorded dict result is cached in `self._role_policy`.",
+    "sandbox_imports": "telemetry imported inside `with workflow.unsafe.imports_passed_through():`; no non-deterministic clock/random/IO added in workflow code.",
+    "legacy_history_proof": "test_pre_sod_legacy_history_replays_without_new_activities recorded a real workflow run with workflow.patched returning False for SOD_PATCH_ID (marker bytes absent from history, load_role_policy_activity absent from ActivityTaskScheduled events, legacy Decision without candidate_sha accepted, no review_audit/approval_audit entries), restored real workflow.patched, and passed `Replayer(workflows=[TaskWorkflow]).replay_workflow(history)`.",
+    "sod_history_proof": "test_role_bound_review_approval_records_audit_and_replays and test_stale_decision_rejected_after_worker_restart verified SOD_PATCH_ID marker bytes present, load_role_policy_activity scheduled and executed, fresh-worker replay from history and Replayer replay both pass."
+  },
+  "verification": [
+    {
+      "command": "cd /private/var/folders/y8/615f29r920b7rjkmk6lz6lfh0000gn/T/opencode/v8-checkpoint2-worktrees/ad04b2-sod-hardening/factory && PYTHONDONTWRITEBYTECODE=1 PYTHONPATH=\"/private/var/folders/y8/615f29r920b7rjkmk6lz6lfh0000gn/T/opencode/v8-checkpoint2-worktrees/ad04b2-sod-hardening/factory/src\" /Users/yuragus/Documents/GitLab/alpha-wiki-creator/factory/.venv/bin/python -m pytest -o addopts='' -p no:cacheprovider -q tests/test_sod_enforcement.py tests/test_launcher_sod.py tests/test_harness_units.py tests/test_units.py tests/test_contracts.py tests/test_model_routing.py tests/test_acceptance.py tests/test_remote_acceptance.py",
+      "exit_code": 0,
+      "summary": "109 passed, 1 skipped in 50.12s (wall 51.16s, clean tree at c891b0e5a7a190ac9c88eff7d1135304f4bd4e94)",
+      "duration_seconds": 51.16
+    },
+    {
+      "command": "cd /private/var/folders/y8/615f29r920b7rjkmk6lz6lfh0000gn/T/opencode/v8-checkpoint2-worktrees/ad04b2-sod-hardening/factory && PYTHONDONTWRITEBYTECODE=1 PYTHONPATH=\"/private/var/folders/y8/615f29r920b7rjkmk6lz6lfh0000gn/T/opencode/v8-checkpoint2-worktrees/ad04b2-sod-hardening/factory/src\" /Users/yuragus/Documents/GitLab/alpha-wiki-creator/factory/.venv/bin/python -m pytest -o addopts='' -p no:cacheprovider -q tests/test_workflows.py tests/test_harness_integration.py tests/test_sod_enforcement.py tests/test_batch_cancel_regression.py tests/test_batch_harness.py",
+      "exit_code": 0,
+      "summary": "50 passed, 1 skipped in 131.89s (0:02:11) (wall 132.68s; test_three_concurrent_tasks_with_disjoint_ownership passed within unmodified <9.0s bound; clean tree at c891b0e5a7a190ac9c88eff7d1135304f4bd4e94)",
+      "duration_seconds": 132.68
+    },
+    {
+      "command": "cd /private/var/folders/y8/615f29r920b7rjkmk6lz6lfh0000gn/T/opencode/v8-checkpoint2-worktrees/ad04b2-sod-hardening/factory && PYTHONDONTWRITEBYTECODE=1 PYTHONPATH=\"/private/var/folders/y8/615f29r920b7rjkmk6lz6lfh0000gn/T/opencode/v8-checkpoint2-worktrees/ad04b2-sod-hardening/factory/src\" /Users/yuragus/Documents/GitLab/alpha-wiki-creator/factory/.venv/bin/python -m pytest -o addopts='' -p no:cacheprovider -v tests/test_sod_enforcement.py tests/test_workflows.py -k \"pre_sod_legacy or role_bound_review_approval_records_audit or stale_decision_rejected_after_worker_restart or replay_has_no_duplicate_side_effects\"",
+      "exit_code": 0,
+      "summary": "4 passed, 37 deselected in 13.10s: test_pre_sod_legacy_history_replays_without_new_activities, test_role_bound_review_approval_records_audit_and_replays, test_stale_decision_rejected_after_worker_restart, test_replay_has_no_duplicate_side_effects all PASSED",
+      "duration_seconds": 13.96
+    },
+    {
+      "command": "cd /private/var/folders/y8/615f29r920b7rjkmk6lz6lfh0000gn/T/opencode/v8-checkpoint2-worktrees/ad04b2-sod-hardening/factory && PYTHONDONTWRITEBYTECODE=1 PYTHONPATH=\"/private/var/folders/y8/615f29r920b7rjkmk6lz6lfh0000gn/T/opencode/v8-checkpoint2-worktrees/ad04b2-sod-hardening/factory/src\" /Users/yuragus/Documents/GitLab/alpha-wiki-creator/factory/.venv/bin/python -m pytest -o addopts='' -q -p no:cacheprovider",
+      "exit_code": 0,
+      "summary": "264 passed, 16 skipped in 214.53s (0:03:34) (wall 215.5s, clean tree at c891b0e5a7a190ac9c88eff7d1135304f4bd4e94; all 16 skips are live/opt-in gated tests NOT_RUN)",
+      "duration_seconds": 215.5
+    },
+    {
+      "command": "cd /private/var/folders/y8/615f29r920b7rjkmk6lz6lfh0000gn/T/opencode/v8-checkpoint2-worktrees/ad04b2-sod-hardening && python3 -B tools/module_architecture.py check --root . --json",
+      "exit_code": 0,
+      "summary": "status PASS; module_graph_parsed/module_ownership/internal_imports_resolved/baseline_present/policy_digest_matches_baseline/dependency_ratchet all PASS; 117 modules, 200 internal edges, 0 violations, 0 cycles, 0 new violations, policy_digest_match true",
+      "duration_seconds": 7.64
+    },
+    {
+      "command": "cd /private/var/folders/y8/615f29r920b7rjkmk6lz6lfh0000gn/T/opencode/v8-checkpoint2-worktrees/ad04b2-sod-hardening && python3 -B tools/architecture_governance.py validate --repo . --profile architecture/profile.json --format json",
+      "exit_code": 0,
+      "summary": "status PASS; source_state clean; 117 files, 245 edges, 0 violations, 0 cycles, unmapped_modules [], layer_counts unmapped 0",
+      "duration_seconds": 1.33
+    },
+    {
+      "command": "cd /private/var/folders/y8/615f29r920b7rjkmk6lz6lfh0000gn/T/opencode/v8-checkpoint2-worktrees/ad04b2-sod-hardening && python3 -B .alpha-wiki/run.py -m tools.canon_registry validate --repo .",
+      "exit_code": 0,
+      "summary": "status PASS, ok true; records_checked 104, errors 0, violations_total 0; ownership_overlay applied 96, stale 0, conflicts 0, unknown_paths 0",
+      "duration_seconds": 1.13
+    }
+  ],
+  "full_offline_suite": {
+    "command": "cd /private/var/folders/y8/615f29r920b7rjkmk6lz6lfh0000gn/T/opencode/v8-checkpoint2-worktrees/ad04b2-sod-hardening/factory && PYTHONDONTWRITEBYTECODE=1 PYTHONPATH=\"/private/var/folders/y8/615f29r920b7rjkmk6lz6lfh0000gn/T/opencode/v8-checkpoint2-worktrees/ad04b2-sod-hardening/factory/src\" /Users/yuragus/Documents/GitLab/alpha-wiki-creator/factory/.venv/bin/python -m pytest -o addopts='' -q -p no:cacheprovider",
+    "cwd": "/private/var/folders/y8/615f29r920b7rjkmk6lz6lfh0000gn/T/opencode/v8-checkpoint2-worktrees/ad04b2-sod-hardening/factory",
+    "verified_at_commit": "c891b0e5a7a190ac9c88eff7d1135304f4bd4e94",
+    "exit_code": 0,
+    "passed": 264,
+    "failed": 0,
+    "skipped": 16,
+    "wall_seconds": 215.5,
+    "pytest_summary": "264 passed, 16 skipped in 214.53s (0:03:34)",
+    "failures": [],
+    "skip_breakdown_all_live_opt_in": {
+      "tests/test_harness_live.py (FACTORY_LIVE_HARNESS)": 1,
+      "tests/test_live_cli.py (FACTORY_LIVE_CLI)": 5,
+      "tests/test_cloud_connection.py (FACTORY_LIVE_CLOUD)": 1,
+      "tests/test_remote_acceptance.py::test_live_remote_acceptance (FACTORY_REMOTE_ACCEPTANCE + FACTORY_ACCEPTANCE_LIVE_TEST)": 1,
+      "tests/test_review_live.py (FACTORY_LIVE_REVIEW)": 4,
+      "tests/test_launcher_e2e.py (FACTORY_LIVE_LAUNCHER / FACTORY_LIVE_HARNESS_STACK)": 2,
+      "tests/test_harness_console_live.py (FACTORY_LIVE_HARNESS_CONSOLE)": 1,
+      "tests/test_workflows.py::test_live_opencode_deepseek_review (FACTORY_LIVE_OPENCODE)": 1
+    }
+  },
+  "not_run": {
+    "live_tests": "NOT_RUN — all FACTORY_LIVE_* and remote-acceptance opt-in flags remained unset; all 16 skips in full offline suite and the 1 skip in targeted unit suite are live/opt-in tests (16 named above plus test_remote_acceptance.py::test_live_remote_acceptance).",
+    "live_tests_updated_payloads_only": [
+      "factory/tests/test_harness_live.py",
+      "factory/tests/test_harness_console_live.py",
+      "factory/tests/acceptance_remote.py (gate_task)"
+    ],
+    "hosted_ci": "NOT_RUN",
+    "deployment": "NOT_RUN",
+    "harness2_live": "NOT_RUN (Harness² receipts are read-only inputs; factory never executes Harness²)",
+    "xplan_writes": "NOT_RUN (xplan dry-run only; no X-Plan access or writes)",
+    "temporal_cloud": "NOT_RUN",
+    "push": "NOT_RUN"
+  },
+  "assertion_and_test_integrity_notes": {
+    "strengthened_assertions": [
+      "test_sod_enforcement.py V8 label-only review changed from asserting acceptance (`== ''`, fail-open bug) to asserting rejection (`reviewer structured identity missing`).",
+      "Added adapter-label-only stub/opencode variants, UNAVAILABLE session rejection, adapter labels in actor_id, role missing vs invalid role, actor overlap by session_id/agent_id/run_id with different role_id."
+    ],
+    "spec_fixtures_not_sod_weakening": "Where Finding 3 requires implementer identity before approval on non-role patched workflows, owned test specs were given explicit session_id/agent_id rather than disabling or exempting SoD; conftest.py was not edited.",
+    "harness_static_schema_test_temporary_reconciliation": "test_harness_units.py static schema test tolerates ONLY the exact additive optional fields in PENDING_SCHEMA_REGEN_DEFAULTS pending controller regeneration of unowned factory/harness/FactoryCoordinatorAgent.schema.json, verifying model defaults/types and unchanged required lists and strict full-document equality after substituting those two $defs. Controller must revert to direct equality after regenerating schema (tracked in controller_followups).",
+    "timing_bound_untouched": "tests/test_workflows.py::test_three_concurrent_tasks_with_disjoint_ownership `elapsed < 3 * 2 * 1.5` (9.0s) assertion untouched and passing in every run (no wall-clock flake observed)."
+  },
+  "no_threshold_or_exclusion_changes": true,
+  "controller_followups": [
+    {
+      "id": "regenerate-coordinator-schema-json",
+      "owner": "controller (owner of factory/harness/FactoryCoordinatorAgent.schema.json and governance/canon-ownership.json)",
+      "reason": "TaskSpec and FactoryTaskSpec gained reviewer_role_id and TaskApproval gained candidate_sha/role_id/agent_id/session_id/run_id, so agent_schema(FactoryCoordinatorAgent) now differs from the committed generated JSON only in those additive optional fields. The schema JSON is outside AD-04B-2 file ownership.",
+      "commands": [
+        "cd factory && uv run --extra harness temporal-agent-kit schema agent_factory.harness.coordinator:FactoryCoordinatorAgent -o harness/FactoryCoordinatorAgent.schema.json"
+      ],
+      "after_steps": [
+        "Update schema sha256 digest in factory/harness/README.md (line ~72) and content_sha256 for factory/harness/FactoryCoordinatorAgent.schema.json in governance/canon-ownership.json (owner: agent_factory, currently sha256 7c10b9c9d88e4cdb2bde84e6c3b7587f8abea8b600cbbdf524dd1c5ba7f1b18b).",
+        "In factory/tests/test_harness_units.py remove PENDING_SCHEMA_REGEN_DEFAULTS / reconciled allowance and assert document == agent_schema(FactoryCoordinatorAgent) and set(document['$defs']['FactoryTaskSpec']['properties']) == set(FactoryTaskSpec.model_fields) directly.",
+        "This also resolves tests/unit/test_factory_context_integration.py:872 (test_harness_model_and_coordinator_schema_mirror_taskspec_fields) which asserts list(spec_schema['properties']) == TASKSPEC_FIELDS."
+      ],
+      "diagnostic_run": {
+        "command": "PYTHONDONTWRITEBYTECODE=1 python -m unittest tests.unit.test_factory_context_integration (run with factory/.venv/bin/python from worktree root, exit_code=1 before this follow-up)",
+        "exit_code": 1,
+        "summary": "Ran 5 tests: 1 failure (test_harness_model_and_coordinator_schema_mirror_taskspec_fields line 872 list diff: extra 'reviewer_role_id') and 1 error (see pre-existing FakeWorkflowRuntime item below); 3 other tests passed. Not part of factory/ offline pytest (testpaths=['tests'])."
+      }
+    },
+    {
+      "id": "pre-existing-fake-workflow-runtime-in-root-unit-test",
+      "owner": "controller (owner of tests/unit/**)",
+      "reason": "tests/unit/test_factory_context_integration.py::test_workflow_records_binding_receipt_and_preserves_legacy_mode ALREADY failed at exact base d32e498 BEFORE AD-04B-2: AD-04B added workflow.patched(SOD_PATCH_ID) and FakeWorkflowRuntime lacks patched(). Verified by extracting git archive d32e498 to an external temp directory and running that test with cwd=base extract: FAILED (errors=1) AttributeError: 'FakeWorkflowRuntime' object has no attribute 'patched' at base factory/src/agent_factory/workflows.py line 349. After adding patched(), FakeWorkflowRuntime would next need: (a) execute_activity branch for load_role_policy_activity (or patched() returning False for SOD_PATCH_ID if testing legacy non-SoD mode, noting test asserts workflow-pinned behavior), and (b) a structured independent review verdict with non-adapter session_id and a real role from agents/roles.json ('role-engineer' on the test spec is not a role_library id, and FakeWorkflowRuntime.review returns unstructured 'stub-rule-based' which V8 role mode now intentionally rejects). Per stop conditions and file ownership, AD-04B-2 did not weaken SoD to satisfy this stub and did not edit tests/unit/**.",
+      "base_d32e498_verification": {
+        "command": "git archive d32e4982ed840a9a1787e493ef17296c9ea359b0 | tar -x -C <tempdir> && (cd <tempdir> && PYTHONDONTWRITEBYTECODE=1 PYTHONPATH=<tempdir>/factory/src <venv-python> -m unittest tests.unit.test_factory_context_integration.FactoryContextIntegrationTests.test_workflow_records_binding_receipt_and_preserves_legacy_mode tests.unit.test_factory_context_integration.FactoryContextIntegrationTests.test_harness_model_and_coordinator_schema_mirror_taskspec_fields)",
+        "exit_code": 1,
+        "summary": "At base d32e498: schema mirror test PASSED; FakeWorkflowRuntime test ERRORED with AttributeError 'FakeWorkflowRuntime' object has no attribute 'patched' (pre-existing AD-04B base breakage, confirmed from extracted base files). Temp extract removed afterwards."
+      }
+    },
+    {
+      "id": "unowned-live-launcher-e2e-payload-and-note",
+      "owner": "controller / live-test owner (factory/tests/test_launcher_e2e.py is unowned and NOT_RUN offline)",
+      "reason": "tests/test_launcher_e2e.py (gated by FACTORY_LIVE_LAUNCHER=1, skipped in all offline runs) line 71 asserts approval note 'launcher auto-approve' while Finding 5 specifies note 'launcher operator approval'; and line 55 builds a require_approval=True non-role spec without session_id/agent_id/run_id, which non-role patched workflows now reject at approval time per Finding 3 (implementer identity required before approving). Suggest controller update make_spec(..., session_id='launcher-impl-session', agent_id='launcher-impl-agent') and expected note 'launcher operator approval' when next maintaining live e2e tests."
+    },
+    {
+      "id": "roles-json-approve-permission-key-schema-gap",
+      "owner": "controller (decision on agents/roles.json schema, not changed here)",
+      "reason": "In agents/roles.json role_library, approver/reviewer roles use permissions key 'review' (there is no 'approve' permission key). Per brief, validate_role_assignment and _decision_problem keep checking 'review' rather than changing roles.json schema. If a distinct 'approve' permission is ever desired, it requires an explicit schema change and policy update by roles.json owner."
+    },
+    {
+      "id": "canon-ownership-and-architecture-mapping-check",
+      "owner": "controller",
+      "status_at_code_commit": "PASS: canon_registry validate (via .alpha-wiki/run.py runtime with PyYAML) exit 0, violations_total 0, ownership_overlay stale 0 / conflicts 0 / unknown_paths 0; module_architecture check exit 0 PASS, ratchet_ok true; architecture_governance validate exit 0 PASS.",
+      "notes": [
+        "No UNMAPPED_MODULE reported: new file factory/tests/test_launcher_sod.py is under factory/tests (outside module_architecture/architecture_governance source_roots ['tools','scripts','factory/src']) and evidence JSON is under docs/operations/evidence/v8-checkpoint2/.",
+        "New evidence path docs/operations/evidence/v8-checkpoint2/ad04b2-sod-hardening.json: canon_registry discover/validate reported unknown_paths 0 and stale 0 on c891b0e; if controller's canon overlay policy explicitly enumerates v8-checkpoint2 evidence JSON files, register/refresh after integration commit SHA is known.",
+        "module_architecture measured module_edge_count 200 (was 199 at base d32e498) due to one added internal import edge workflows.py -> telemetry; ratchet and policy digest checks PASS with 0 violations. architecture/dependency-baseline.json left untouched for controller's single integration baseline refresh (alongside AD-04A edge count shift).",
+        "Running canon_registry validate with bare system python3 failed with 41 DEPENDENCY_MISSING PyYAML errors (environment-only); running via `python3 -B .alpha-wiki/run.py -m tools.canon_registry validate --repo .` with the Alpha-Wiki runtime venv PASSED exit 0 with 0 violations."
+      ]
+    }
+  ]
+}
