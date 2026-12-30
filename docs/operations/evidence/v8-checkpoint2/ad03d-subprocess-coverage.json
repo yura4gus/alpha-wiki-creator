@@ -1,0 +1,1213 @@
+{
+  "claims": {
+    "before_after_same_sha": true,
+    "exact_tests_and_full_suite_executed": true,
+    "hosted_ci_run": "NOT_RUN (no push/deploy; workflow validated structurally and equivalent local wrapper collect executed end-to-end)",
+    "implementation_commit_sha": "c3e6fc1b558055f52148e0d0ad0627c8200890b0",
+    "implementation_committed": true,
+    "main_edits": false,
+    "new_coverage_platform_added": false,
+    "new_dependencies_added": false,
+    "no_fabricated_metrics": true,
+    "production_tools_or_scripts_modified": false,
+    "push_or_deploy": false,
+    "raw_coverage_artifacts_preserved_in_temp_evidence_dir": true,
+    "raw_coverage_json_preserved_in_worktree": false,
+    "tests_or_assertions_weakened": false,
+    "thresholds_policy_exclusions_modified": false
+  },
+  "generated_at_utc": "2026-12-30T18:54:17Z",
+  "implementation": {
+    "cleanup_hygiene": {
+      "combine_failure_behavior": "If coverage combine exits non-zero, coverage json is skipped and coverage-json.exit records the combine failure; combine/json exit codes are written to coverage-combine.exit and coverage-json.exit.",
+      "explicit_trap": "trap cleanup_cov_tmp EXIT",
+      "persisted_evidence": [
+        "coverage.json",
+        ".coverage (combined)",
+        "coverage-combine.log",
+        "coverage-combine.exit",
+        "coverage-json.exit",
+        "coverage-json.stdout",
+        "coverage-json.stderr"
+      ],
+      "residual_parallel_files_removed_after_combine": true,
+      "stale_coverage_data_removed_before_collection": true,
+      "stale_patterns_removed": [
+        "$EVIDENCE_DIR/.coverage",
+        "$EVIDENCE_DIR/.coverage.*"
+      ],
+      "temp_sitecustomize_and_coveragerc": "Created under mktemp -d (${RUNNER_TEMP:-/tmp}/ad03d-coverage.XXXXXX in workflow; ${TMPDIR:-/tmp}/ad03d-coverage.XXXXXX in wrapper); removed by explicit cleanup and EXIT trap."
+    },
+    "files_changed": [
+      {
+        "path": ".github/workflows/governance.yml",
+        "role": "Hosted collect-evidence now runs standard subprocess coverage, combine, json and writes combine/json exit files.",
+        "sha256": "13d379d5d302b1025f19d269532fd93f4f7aeb674f5039f817ba576c06785adc"
+      },
+      {
+        "path": "scripts/run_governance_local.sh",
+        "role": "Local collect path uses the same subprocess coverage mechanism, cleanup and exit-file recording; validate checks the new contract markers.",
+        "sha256": "cbfc2d12674a8067981fb8b7296154dae3b52e5c19351d7d0bfa8384a49d7608"
+      },
+      {
+        "path": "tests/unit/test_v7_a04_coverage_ci.py",
+        "role": "Adjusted workflow contract assertions and added workflow/wrapper subprocess contract test plus real CLI subprocess merge test.",
+        "sha256": "4c5e6cf27aa4bcdea2027e8a0be683bd24630606e3a4f4e9c568016fd4e4f599"
+      },
+      {
+        "path": "ci/README.md",
+        "role": "Documents subprocess coverage mechanism and cleanup; no claim of thresholds/policy changes.",
+        "sha256": "c396d75db778742ac837d74c8d9ea359fcff6348c3efed9a95cea86ad9497f6e"
+      },
+      {
+        "path": "governance/canon-ownership.json",
+        "role": "Updated content_sha256 for .github/workflows/governance.yml entry.",
+        "sha256": "1062f045727e01d586f20008d5da55c26003eb5fbfcfc6fa7dbdab7db4f86e03"
+      }
+    ],
+    "mechanism": {
+      "coveragerc": "[run]\nbranch = True\nsource =\n    tools\n    scripts\nomit =\n    tests/*\nparallel = True\nrelative_files = True\ndata_file = $EVIDENCE_DIR/.coverage",
+      "local_wrapper_path": "scripts/run_governance_local.sh",
+      "parent_plugin": "Temporary pytest plugin coverage_subprocess_plugin (loaded with -p in the coverage-run pytest process) sets COVERAGE_PROCESS_START from COVERAGE_SUBPROCESS_RC and prepends the temp hook dir (with sitecustomize.py) to PYTHONPATH before test collection, so child Python processes inherit subprocess coverage without starting coverage twice in the parent.",
+      "standard": "coverage.py COVERAGE_PROCESS_START + temporary sitecustomize.py calling coverage.process_startup() + [run] parallel=True + relative_files=True + coverage combine",
+      "workflow_path": ".github/workflows/governance.yml"
+    },
+    "policy_and_scope_constraints": {
+      "coverage_policy_sha256": "eea3ab78c073a1fabca2181d8109c446f347a991f44265bb87fb77128aebca6b",
+      "exclusions_modified": false,
+      "new_coverage_platform_added": false,
+      "new_dependencies_added": false,
+      "policy_diff_from_6f4b269_to_c3e6fc1": "empty",
+      "production_tools_or_scripts_modified": false,
+      "tests_or_assertions_weakened": false,
+      "thresholds_or_policy_modified": false
+    }
+  },
+  "measurement": {
+    "after": {
+      "branch": {
+        "covered": 15188,
+        "denominator": 21858,
+        "gate_status": "FAIL",
+        "percentage": 69.48,
+        "threshold_minimum": 75,
+        "total": 21858
+      },
+      "changed_lines": {
+        "changed_files": 43,
+        "covered": 32548,
+        "denominator": 40647,
+        "gate_status": "FAIL",
+        "percentage": 80.07,
+        "source": "unified_diff",
+        "status": "VALUE",
+        "threshold_minimum": 90,
+        "total": 40647
+      },
+      "combine": {
+        "combine_log_merged_entries": 361,
+        "combine_log_non_merge_lines": [],
+        "combine_log_sha256": "9c49be59a1c43d6c895e7eb7236a6f130e9020c25b4366bd7ec0de25705b0fab",
+        "combine_log_skipped_duplicate_entries": 304,
+        "combined_data_file_bytes": 2985984,
+        "combined_data_file_present": true,
+        "raw_parallel_data_files_before_combine": 665,
+        "residual_parallel_data_files_after_combine": 0
+      },
+      "combine_exit_code": 0,
+      "command": "env -u COVERAGE_PROCESS_START -u COVERAGE_RCFILE -u COVERAGE_SUBPROCESS_RC -u COVERAGE_SUBPROCESS_HOOK -u PYTHONPATH ./scripts/run_governance_local.sh collect --repo-root \"$WT\" --evidence-dir \"$OUT\" --candidate-sha c3e6fc1b558055f52148e0d0ad0627c8200890b0 --baseline-sha 98154928b8f6517ec06f4a8732bbb41a4850919a --observed-at 2026-12-30T21:40:00Z --pipeline-id local-ad03d-after-c3e6fc1-full --python \"$PY\"",
+      "coverage_json_exit_code": 0,
+      "coverage_receipt_exit_code": 1,
+      "coverage_receipt_exit_code_note": "coverage_governance exits 1 for FAIL gate result (branch and changed-lines below threshold; line PASS); receipt JSON was written intact.",
+      "excluded_lines": 0,
+      "exclusion_gate_status": "PASS",
+      "exclusion_policy_authorized": true,
+      "flow": "scripts/run_governance_local.sh collect on the same clean tree at c3e6fc1 using standard coverage.py subprocess collection.",
+      "line": {
+        "covered": 36753,
+        "denominator": 45582,
+        "gate_status": "PASS",
+        "percentage": 80.63,
+        "threshold_minimum": 80,
+        "total": 45582
+      },
+      "receipt": {
+        "artifact_ref": "coverage.json",
+        "artifact_sha256": "9d6c2f88a02f236ad950aa900706341f8265d515d1517af8d03a875356f28b61",
+        "coverage_json_sha256": "9d6c2f88a02f236ad950aa900706341f8265d515d1517af8d03a875356f28b61",
+        "diagnostics": [
+          "report has no embedded source SHA; bound by explicit source_sha argument",
+          "report timestamp is after observed_at; age clamped to 0"
+        ],
+        "evidence_ref": "coverage-receipt.json",
+        "gate_status": "FAIL",
+        "observed_at_utc": "2026-12-30T21:40:00Z",
+        "pipeline_id": "local-ad03d-after-c3e6fc1-full",
+        "policy_profile": "alphadev-utility-default",
+        "receipt_id": "cr-f208d7ba4394beb6",
+        "receipt_sha256": "4adad3d004b0309eae3845529f63da5d7efac9e650801bd4ad9a595d820715f4",
+        "schema": "alphadev.coverage-receipt/1",
+        "status": "FAIL",
+        "test_suite": "pytest-full",
+        "tool": {
+          "format": "coverage.py-json",
+          "name": "coverage.py",
+          "version": "7.13.5"
+        },
+        "verification": {
+          "basis": "explicit_argument",
+          "candidate_source_sha": "c3e6fc1b558055f52148e0d0ad0627c8200890b0",
+          "report_source_sha": null,
+          "status": "VERIFIED"
+        }
+      },
+      "receipt_path_committed": "docs/operations/evidence/v8-checkpoint2/coverage-receipt-ad03d-c3e6fc1.json",
+      "receipt_path_in_temp_before_copy": "/private/var/folders/y8/615f29r920b7rjkmk6lz6lfh0000gn/T/opencode/ad03d-after-c3e6fc1/coverage-receipt.json",
+      "source_identity": {
+        "absolute_path_keys": [],
+        "all_keys_relative_tools_or_scripts": true,
+        "file_count": 75,
+        "same_file_set_as_before": true,
+        "scripts_file_count": 15,
+        "test_keys_present": false,
+        "tools_file_count": 60
+      },
+      "test_execution": {
+        "collected": 966,
+        "failed": 0,
+        "log_sha256": "b954c6c8a4315b997b4a3dc2d7ba8cfedfe64c1faae39ed75d4e4d8a1af1a63f",
+        "passed": 964,
+        "skipped": 2
+      },
+      "test_exit_code": 0,
+      "wrapper_collect_exit_code": 0,
+      "wrapper_validators": {
+        "exit_codes": {
+          "architecture": {
+            "exit_code": 0,
+            "output_sha256": "719e8acd97a4297254ed24a3e4cc29c475fa39e6f4f433dc8525fc12956d1573",
+            "receipt_artifact": "architecture.json"
+          },
+          "canon": {
+            "exit_code": 0,
+            "output_sha256": "1edeb7ae7bde55d0908ff0a799d6216c8a9ad4dacf417bdcdc5dd4d86cb94462",
+            "receipt_artifact": "canon.json"
+          },
+          "contract-compatibility": {
+            "exit_code": 0,
+            "output_sha256": "ce6e55a4824e7182786020ef1549f1b4bc79222ab06abbab67ce52100fe0086a",
+            "receipt_artifact": "contract-compatibility.json"
+          },
+          "data-boundaries": {
+            "exit_code": 0,
+            "output_sha256": "0ba9b713ab493a71f31cd25a598fe06b7efd691891a3e088427137cd10d8bd7a",
+            "receipt_artifact": "data-boundaries.json"
+          },
+          "module": {
+            "exit_code": 0,
+            "output_sha256": "fc77d565866ca1cc8771177e1657f4a2af3d72279de8dfe18fa89b304736dd90",
+            "receipt_artifact": "module.json"
+          }
+        },
+        "targeted_tests_evidence": {
+          "baseline_sha": "98154928b8f6517ec06f4a8732bbb41a4850919a",
+          "checks": [
+            {
+              "exit_code": 0,
+              "id": "pytest-full",
+              "status": "PASS"
+            }
+          ],
+          "environment": "ci",
+          "evidence_refs": [
+            "coverage-receipt.json"
+          ],
+          "gate_id": "targeted-tests",
+          "observed_at_utc": "2026-12-30T21:40:00Z",
+          "schema": "alphadev.ci-evidence/1",
+          "source_sha": "c3e6fc1b558055f52148e0d0ad0627c8200890b0",
+          "status": "PASS"
+        }
+      }
+    },
+    "before": {
+      "branch": {
+        "covered": 13880,
+        "denominator": 21858,
+        "gate_status": "FAIL",
+        "percentage": 63.5,
+        "threshold_minimum": 75,
+        "total": 21858
+      },
+      "changed_lines": {
+        "changed_files": 43,
+        "covered": 27993,
+        "denominator": 40647,
+        "gate_status": "FAIL",
+        "percentage": 68.87,
+        "source": "unified_diff",
+        "status": "VALUE",
+        "threshold_minimum": 90,
+        "total": 40647
+      },
+      "command": "env -u COVERAGE_PROCESS_START -u COVERAGE_RCFILE -u COVERAGE_SUBPROCESS_RC -u COVERAGE_SUBPROCESS_HOOK -u PYTHONPATH TZ=UTC PYTHONDONTWRITEBYTECODE=1 COVERAGE_FILE=\"$OUT/.coverage\" \"$PY\" -m coverage run --branch --source=tools,scripts --omit='tests/*' -m pytest -q -p no:cacheprovider",
+      "coverage_json_exit_code": 0,
+      "coverage_receipt_exit_code": 1,
+      "coverage_receipt_exit_code_note": "coverage_governance exits 1 for FAIL gate result; receipt JSON was written intact.",
+      "excluded_lines": 0,
+      "exclusion_gate_status": "PASS",
+      "exclusion_policy_authorized": true,
+      "flow": "Pre-change parent-only coverage invocation replicated on the same clean tree at c3e6fc1: coverage run --branch --source=tools,scripts --omit='tests/*' -m pytest -q -p no:cacheprovider then coverage json (no subprocess collection).",
+      "line": {
+        "covered": 32169,
+        "denominator": 45582,
+        "gate_status": "FAIL",
+        "percentage": 70.57,
+        "threshold_minimum": 80,
+        "total": 45582
+      },
+      "receipt": {
+        "artifact_ref": "coverage-before-c3e6fc1.json",
+        "artifact_sha256": "bf5377a000ceb4a7670d117afa22cf60c14d9c40d3ea3f0defa53548f5427896",
+        "coverage_json_sha256": "bf5377a000ceb4a7670d117afa22cf60c14d9c40d3ea3f0defa53548f5427896",
+        "diagnostics": [
+          "report has no embedded source SHA; bound by explicit source_sha argument"
+        ],
+        "evidence_ref": "coverage-receipt-before-c3e6fc1.json",
+        "gate_status": "FAIL",
+        "observed_at_utc": "2026-12-30T21:36:00Z",
+        "pipeline_id": "local-ad03d-before-c3e6fc1-full",
+        "policy_profile": "alphadev-utility-default",
+        "receipt_id": "cr-28c263ceac045226",
+        "receipt_sha256": "e52818b3138cde5d53cfdf8e1acb2f3bd05cc24c58d20927e8ddde9aa506a1f2",
+        "schema": "alphadev.coverage-receipt/1",
+        "status": "FAIL",
+        "test_suite": "pytest-full",
+        "tool": {
+          "format": "coverage.py-json",
+          "name": "coverage.py",
+          "version": "7.13.5"
+        },
+        "verification": {
+          "basis": "explicit_argument",
+          "candidate_source_sha": "c3e6fc1b558055f52148e0d0ad0627c8200890b0",
+          "report_source_sha": null,
+          "status": "VERIFIED"
+        }
+      },
+      "receipt_path_committed": "docs/operations/evidence/v8-checkpoint2/coverage-receipt-ad03d-before-c3e6fc1.json",
+      "receipt_path_in_temp_before_copy": "/private/var/folders/y8/615f29r920b7rjkmk6lz6lfh0000gn/T/opencode/ad03d-before-c3e6fc1/coverage-receipt-before.json",
+      "test_execution": {
+        "collected": 966,
+        "failed": 0,
+        "log_sha256": "b954c6c8a4315b997b4a3dc2d7ba8cfedfe64c1faae39ed75d4e4d8a1af1a63f",
+        "passed": 964,
+        "skipped": 2
+      },
+      "test_exit_code": 0
+    },
+    "changed_source_diff": {
+      "baseline_sha": "98154928b8f6517ec06f4a8732bbb41a4850919a",
+      "candidate_sha": "c3e6fc1b558055f52148e0d0ad0627c8200890b0",
+      "changed_files": 43,
+      "command": "git diff --unified=0 --no-color --no-ext-diff --no-renames 98154928b8f6517ec06f4a8732bbb41a4850919a c3e6fc1b558055f52148e0d0ad0627c8200890b0 -- ':(glob)tools/**/*.py' ':(glob)scripts/**/*.py'",
+      "diff_lines": 85933,
+      "diff_sha256": "8d4a3ef4e066b75668ffeb2c0390d4bc726732558daecd9adc644cad4c27f95c",
+      "path_scope": [
+        "tools/**/*.py",
+        "scripts/**/*.py"
+      ],
+      "temp_diff_sha256": "8d4a3ef4e066b75668ffeb2c0390d4bc726732558daecd9adc644cad4c27f95c"
+    },
+    "comparison_to_prior_a2b4bd7_and_2d94ce0_scope": {
+      "after_minus_prior_a2b4bd7_parent_only": {
+        "branch_covered_delta": 1321,
+        "branch_percentage_point_delta": 6.02,
+        "changed_lines_covered_delta": 4568,
+        "changed_lines_percentage_point_delta": 11.22,
+        "line_covered_delta": 4598,
+        "line_percentage_point_delta": 10.07
+      },
+      "prior_candidate_receipt_path": "docs/operations/evidence/v8-closure-20261230/coverage-receipt-a2b4bd7.json",
+      "prior_candidate_source_sha": "a2b4bd76afaad8ec89bbd7a6a0efa62f797c80ac",
+      "prior_parent_only": {
+        "branch": {
+          "covered": 13867,
+          "percentage": 63.46,
+          "total": 21852
+        },
+        "changed_lines": {
+          "covered": 27980,
+          "percentage": 68.85,
+          "total": 40639
+        },
+        "line": {
+          "covered": 32155,
+          "percentage": 70.56,
+          "total": 45574
+        }
+      },
+      "same_sha_after_c3e6fc1": {
+        "branch": {
+          "covered": 15188,
+          "denominator": 21858,
+          "gate_status": "FAIL",
+          "percentage": 69.48,
+          "threshold_minimum": 75,
+          "total": 21858
+        },
+        "changed_lines": {
+          "changed_files": 43,
+          "covered": 32548,
+          "denominator": 40647,
+          "gate_status": "FAIL",
+          "percentage": 80.07,
+          "source": "unified_diff",
+          "status": "VALUE",
+          "threshold_minimum": 90,
+          "total": 40647
+        },
+        "excluded_lines": 0,
+        "exclusion_gate_status": "PASS",
+        "exclusion_policy_authorized": true,
+        "line": {
+          "covered": 36753,
+          "denominator": 45582,
+          "gate_status": "PASS",
+          "percentage": 80.63,
+          "threshold_minimum": 80,
+          "total": 45582
+        },
+        "receipt": {
+          "artifact_ref": "coverage.json",
+          "artifact_sha256": "9d6c2f88a02f236ad950aa900706341f8265d515d1517af8d03a875356f28b61",
+          "coverage_json_sha256": "9d6c2f88a02f236ad950aa900706341f8265d515d1517af8d03a875356f28b61",
+          "diagnostics": [
+            "report has no embedded source SHA; bound by explicit source_sha argument",
+            "report timestamp is after observed_at; age clamped to 0"
+          ],
+          "evidence_ref": "coverage-receipt.json",
+          "gate_status": "FAIL",
+          "observed_at_utc": "2026-12-30T21:40:00Z",
+          "pipeline_id": "local-ad03d-after-c3e6fc1-full",
+          "policy_profile": "alphadev-utility-default",
+          "receipt_id": "cr-f208d7ba4394beb6",
+          "receipt_sha256": "4adad3d004b0309eae3845529f63da5d7efac9e650801bd4ad9a595d820715f4",
+          "schema": "alphadev.coverage-receipt/1",
+          "status": "FAIL",
+          "test_suite": "pytest-full",
+          "tool": {
+            "format": "coverage.py-json",
+            "name": "coverage.py",
+            "version": "7.13.5"
+          },
+          "verification": {
+            "basis": "explicit_argument",
+            "candidate_source_sha": "c3e6fc1b558055f52148e0d0ad0627c8200890b0",
+            "report_source_sha": null,
+            "status": "VERIFIED"
+          }
+        }
+      },
+      "same_sha_before_c3e6fc1": {
+        "branch": {
+          "covered": 13880,
+          "denominator": 21858,
+          "gate_status": "FAIL",
+          "percentage": 63.5,
+          "threshold_minimum": 75,
+          "total": 21858
+        },
+        "changed_lines": {
+          "changed_files": 43,
+          "covered": 27993,
+          "denominator": 40647,
+          "gate_status": "FAIL",
+          "percentage": 68.87,
+          "source": "unified_diff",
+          "status": "VALUE",
+          "threshold_minimum": 90,
+          "total": 40647
+        },
+        "excluded_lines": 0,
+        "exclusion_gate_status": "PASS",
+        "exclusion_policy_authorized": true,
+        "line": {
+          "covered": 32169,
+          "denominator": 45582,
+          "gate_status": "FAIL",
+          "percentage": 70.57,
+          "threshold_minimum": 80,
+          "total": 45582
+        },
+        "receipt": {
+          "artifact_ref": "coverage-before-c3e6fc1.json",
+          "artifact_sha256": "bf5377a000ceb4a7670d117afa22cf60c14d9c40d3ea3f0defa53548f5427896",
+          "coverage_json_sha256": "bf5377a000ceb4a7670d117afa22cf60c14d9c40d3ea3f0defa53548f5427896",
+          "diagnostics": [
+            "report has no embedded source SHA; bound by explicit source_sha argument"
+          ],
+          "evidence_ref": "coverage-receipt-before-c3e6fc1.json",
+          "gate_status": "FAIL",
+          "observed_at_utc": "2026-12-30T21:36:00Z",
+          "pipeline_id": "local-ad03d-before-c3e6fc1-full",
+          "policy_profile": "alphadev-utility-default",
+          "receipt_id": "cr-28c263ceac045226",
+          "receipt_sha256": "e52818b3138cde5d53cfdf8e1acb2f3bd05cc24c58d20927e8ddde9aa506a1f2",
+          "schema": "alphadev.coverage-receipt/1",
+          "status": "FAIL",
+          "test_suite": "pytest-full",
+          "tool": {
+            "format": "coverage.py-json",
+            "name": "coverage.py",
+            "version": "7.13.5"
+          },
+          "verification": {
+            "basis": "explicit_argument",
+            "candidate_source_sha": "c3e6fc1b558055f52148e0d0ad0627c8200890b0",
+            "report_source_sha": null,
+            "status": "VERIFIED"
+          }
+        }
+      },
+      "scope_note": "a2b4bd7 parent-only receipt: 75 files, 45574 statements, 21852 branches, 43 changed files / 40639 changed denominator. c3e6fc1 adds post-a2b4bd7 canon_registry changes (624cfbe) and AD-03D tests: 75 files, 45582 statements, 21858 branches, 43 changed files / 40647 changed denominator. Totals are pinned in the same-SHA before/after rows above; after-vs-prior-a2b4bd7 deltas mix +8 statements/+6 branches scope growth with instrumentation gain and are recorded without hiding that qualification."
+    },
+    "delta_after_minus_before": {
+      "branch": {
+        "covered_delta": 1308,
+        "gate_transition": "FAIL -> FAIL",
+        "percentage_point_delta": 5.98,
+        "total_delta": 0
+      },
+      "changed_lines": {
+        "covered_delta": 4555,
+        "gate_transition": "FAIL -> FAIL",
+        "percentage_point_delta": 11.2,
+        "total_delta": 0
+      },
+      "line": {
+        "covered_delta": 4584,
+        "gate_transition": "FAIL -> PASS",
+        "percentage_point_delta": 10.06,
+        "total_delta": 0
+      }
+    },
+    "environment": {
+      "coverage_py_version": "7.13.5",
+      "note": "Hosted GitHub Actions uses Python 3.12; this local measurement uses the existing root venv Python 3.14.4 as authorized. Hosted CI execution is NOT_RUN.",
+      "platform": "macOS arm64 (darwin local)",
+      "pytest_version": "9.0.3",
+      "python_interpreter": "/Users/yuragus/Documents/GitLab/alpha-wiki-creator/.venv/bin/python",
+      "python_version": "3.14.4"
+    },
+    "gate_transition_summary": {
+      "branch_threshold": "FAIL after (69.48% < 75%); was FAIL before (63.50%)",
+      "changed_lines_threshold": "FAIL after (80.07% < 90%); was FAIL before (68.87%)",
+      "exclusion_policy": "PASS after and before (0 excluded lines)",
+      "line_threshold": "PASS after (80.63% >= 80%); was FAIL before (70.57%)",
+      "overall_receipt_status_after": "FAIL",
+      "overall_receipt_status_before": "FAIL"
+    },
+    "measured_gaps_after": {
+      "branch": {
+        "additional_covered_units_needed": 1206,
+        "covered": 15188,
+        "covered_needed_for_minimum": 16394,
+        "gap_percentage_points": 5.52,
+        "minimum_percent": 75,
+        "total": 21858
+      },
+      "changed_lines": {
+        "additional_covered_units_needed": 4035,
+        "covered": 32548,
+        "covered_needed_for_minimum": 36583,
+        "gap_percentage_points": 9.93,
+        "minimum_percent": 90,
+        "total": 40647
+      },
+      "line": {
+        "additional_covered_units_needed": 0,
+        "covered": 36753,
+        "covered_needed_for_minimum": 36466,
+        "gap_percentage_points": 0.0,
+        "minimum_percent": 80,
+        "total": 45582
+      }
+    },
+    "per_file_line_and_branch_deltas_top": [
+      {
+        "branch_percentage_after": 69.23,
+        "branch_percentage_before": 7.69,
+        "covered_branches_after": 144,
+        "covered_branches_before": 16,
+        "covered_branches_delta": 128,
+        "covered_lines_after": 1232,
+        "covered_lines_before": 152,
+        "covered_lines_delta": 1080,
+        "num_branches": 208,
+        "num_statements": 1326,
+        "path": "tools/governance_qualification.py",
+        "statement_percentage_after": 92.91,
+        "statement_percentage_before": 11.46
+      },
+      {
+        "branch_percentage_after": 75.31,
+        "branch_percentage_before": 56.95,
+        "covered_branches_after": 1592,
+        "covered_branches_before": 1204,
+        "covered_branches_delta": 388,
+        "covered_lines_after": 3672,
+        "covered_lines_before": 2727,
+        "covered_lines_delta": 945,
+        "num_branches": 2114,
+        "num_statements": 4202,
+        "path": "scripts/alphadev_console.py",
+        "statement_percentage_after": 87.39,
+        "statement_percentage_before": 64.9
+      },
+      {
+        "branch_percentage_after": 68.15,
+        "branch_percentage_before": 0.17,
+        "covered_branches_after": 398,
+        "covered_branches_before": 1,
+        "covered_branches_delta": 397,
+        "covered_lines_after": 1012,
+        "covered_lines_before": 144,
+        "covered_lines_delta": 868,
+        "num_branches": 584,
+        "num_statements": 1262,
+        "path": "tools/ci_governance.py",
+        "statement_percentage_after": 80.19,
+        "statement_percentage_before": 11.41
+      },
+      {
+        "branch_percentage_after": 63.98,
+        "branch_percentage_before": 14.52,
+        "covered_branches_after": 119,
+        "covered_branches_before": 27,
+        "covered_branches_delta": 92,
+        "covered_lines_after": 772,
+        "covered_lines_before": 242,
+        "covered_lines_delta": 530,
+        "num_branches": 186,
+        "num_statements": 875,
+        "path": "tools/architecture_qualification.py",
+        "statement_percentage_after": 88.23,
+        "statement_percentage_before": 27.66
+      },
+      {
+        "branch_percentage_after": 66.03,
+        "branch_percentage_before": 63.02,
+        "covered_branches_after": 1182,
+        "covered_branches_before": 1128,
+        "covered_branches_delta": 54,
+        "covered_lines_after": 2473,
+        "covered_lines_before": 2299,
+        "covered_lines_delta": 174,
+        "num_branches": 1790,
+        "num_statements": 3225,
+        "path": "tools/canon_registry.py",
+        "statement_percentage_after": 76.68,
+        "statement_percentage_before": 71.29
+      },
+      {
+        "branch_percentage_after": 75.95,
+        "branch_percentage_before": 73.51,
+        "covered_branches_after": 281,
+        "covered_branches_before": 272,
+        "covered_branches_delta": 9,
+        "covered_lines_after": 680,
+        "covered_lines_before": 602,
+        "covered_lines_delta": 78,
+        "num_branches": 370,
+        "num_statements": 834,
+        "path": "tools/release_bom.py",
+        "statement_percentage_after": 81.53,
+        "statement_percentage_before": 72.18
+      },
+      {
+        "branch_percentage_after": 77.0,
+        "branch_percentage_before": 73.63,
+        "covered_branches_after": 733,
+        "covered_branches_before": 701,
+        "covered_branches_delta": 32,
+        "covered_lines_after": 1694,
+        "covered_lines_before": 1619,
+        "covered_lines_delta": 75,
+        "num_branches": 952,
+        "num_statements": 2000,
+        "path": "tools/service_topology.py",
+        "statement_percentage_after": 84.7,
+        "statement_percentage_before": 80.95
+      },
+      {
+        "branch_percentage_after": 63.1,
+        "branch_percentage_before": 60.63,
+        "covered_branches_after": 742,
+        "covered_branches_before": 713,
+        "covered_branches_delta": 29,
+        "covered_lines_after": 1815,
+        "covered_lines_before": 1747,
+        "covered_lines_delta": 68,
+        "num_branches": 1176,
+        "num_statements": 2371,
+        "path": "scripts/operator_dashboard.py",
+        "statement_percentage_after": 76.55,
+        "statement_percentage_before": 73.68
+      },
+      {
+        "branch_percentage_after": 67.58,
+        "branch_percentage_before": 66.02,
+        "covered_branches_after": 173,
+        "covered_branches_before": 169,
+        "covered_branches_delta": 4,
+        "covered_lines_after": 614,
+        "covered_lines_before": 547,
+        "covered_lines_delta": 67,
+        "num_branches": 256,
+        "num_statements": 774,
+        "path": "tools/repo_extraction.py",
+        "statement_percentage_after": 79.33,
+        "statement_percentage_before": 70.67
+      },
+      {
+        "branch_percentage_after": 61.54,
+        "branch_percentage_before": 59.36,
+        "covered_branches_after": 368,
+        "covered_branches_before": 355,
+        "covered_branches_delta": 13,
+        "covered_lines_after": 892,
+        "covered_lines_before": 826,
+        "covered_lines_delta": 66,
+        "num_branches": 598,
+        "num_statements": 1143,
+        "path": "tools/context_continuity.py",
+        "statement_percentage_after": 78.04,
+        "statement_percentage_before": 72.27
+      },
+      {
+        "branch_percentage_after": 62.06,
+        "branch_percentage_before": 60.6,
+        "covered_branches_after": 767,
+        "covered_branches_before": 749,
+        "covered_branches_delta": 18,
+        "covered_lines_after": 1523,
+        "covered_lines_before": 1458,
+        "covered_lines_delta": 65,
+        "num_branches": 1236,
+        "num_statements": 2016,
+        "path": "tools/governance_data.py",
+        "statement_percentage_after": 75.55,
+        "statement_percentage_before": 72.32
+      },
+      {
+        "branch_percentage_after": 55.18,
+        "branch_percentage_before": 54.18,
+        "covered_branches_after": 937,
+        "covered_branches_before": 920,
+        "covered_branches_delta": 17,
+        "covered_lines_after": 2160,
+        "covered_lines_before": 2096,
+        "covered_lines_delta": 64,
+        "num_branches": 1698,
+        "num_statements": 3155,
+        "path": "tools/database_governance.py",
+        "statement_percentage_after": 68.46,
+        "statement_percentage_before": 66.43
+      },
+      {
+        "branch_percentage_after": 67.38,
+        "branch_percentage_before": 66.35,
+        "covered_branches_after": 981,
+        "covered_branches_before": 966,
+        "covered_branches_delta": 15,
+        "covered_lines_after": 2233,
+        "covered_lines_before": 2170,
+        "covered_lines_delta": 63,
+        "num_branches": 1456,
+        "num_statements": 2833,
+        "path": "scripts/alphadev_analytics.py",
+        "statement_percentage_after": 78.82,
+        "statement_percentage_before": 76.6
+      },
+      {
+        "branch_percentage_after": 71.84,
+        "branch_percentage_before": 68.97,
+        "covered_branches_after": 250,
+        "covered_branches_before": 240,
+        "covered_branches_delta": 10,
+        "covered_lines_after": 468,
+        "covered_lines_before": 407,
+        "covered_lines_delta": 61,
+        "num_branches": 348,
+        "num_statements": 572,
+        "path": "tools/tool_decisions.py",
+        "statement_percentage_after": 81.82,
+        "statement_percentage_before": 71.15
+      },
+      {
+        "branch_percentage_after": 63.55,
+        "branch_percentage_before": 62.57,
+        "covered_branches_after": 652,
+        "covered_branches_before": 642,
+        "covered_branches_delta": 10,
+        "covered_lines_after": 1567,
+        "covered_lines_before": 1514,
+        "covered_lines_delta": 53,
+        "num_branches": 1026,
+        "num_statements": 2076,
+        "path": "tools/project_standard.py",
+        "statement_percentage_after": 75.48,
+        "statement_percentage_before": 72.93
+      },
+      {
+        "branch_percentage_after": 74.15,
+        "branch_percentage_before": 71.94,
+        "covered_branches_after": 436,
+        "covered_branches_before": 423,
+        "covered_branches_delta": 13,
+        "covered_lines_after": 896,
+        "covered_lines_before": 849,
+        "covered_lines_delta": 47,
+        "num_branches": 588,
+        "num_statements": 1096,
+        "path": "tools/architecture_governance.py",
+        "statement_percentage_after": 81.75,
+        "statement_percentage_before": 77.46
+      },
+      {
+        "branch_percentage_after": 80.19,
+        "branch_percentage_before": 75.97,
+        "covered_branches_after": 247,
+        "covered_branches_before": 234,
+        "covered_branches_delta": 13,
+        "covered_lines_after": 607,
+        "covered_lines_before": 560,
+        "covered_lines_delta": 47,
+        "num_branches": 308,
+        "num_statements": 681,
+        "path": "tools/module_architecture.py",
+        "statement_percentage_after": 89.13,
+        "statement_percentage_before": 82.23
+      },
+      {
+        "branch_percentage_after": 65.68,
+        "branch_percentage_before": 64.55,
+        "covered_branches_after": 289,
+        "covered_branches_before": 284,
+        "covered_branches_delta": 5,
+        "covered_lines_after": 612,
+        "covered_lines_before": 566,
+        "covered_lines_delta": 46,
+        "num_branches": 440,
+        "num_statements": 768,
+        "path": "tools/xplan_reconcile.py",
+        "statement_percentage_after": 79.69,
+        "statement_percentage_before": 73.7
+      },
+      {
+        "branch_percentage_after": 65.7,
+        "branch_percentage_before": 63.37,
+        "covered_branches_after": 226,
+        "covered_branches_before": 218,
+        "covered_branches_delta": 8,
+        "covered_lines_after": 609,
+        "covered_lines_before": 568,
+        "covered_lines_delta": 41,
+        "num_branches": 344,
+        "num_statements": 742,
+        "path": "scripts/scip_lookup.py",
+        "statement_percentage_after": 82.08,
+        "statement_percentage_before": 76.55
+      },
+      {
+        "branch_percentage_after": 95.55,
+        "branch_percentage_before": 94.44,
+        "covered_branches_after": 1202,
+        "covered_branches_before": 1188,
+        "covered_branches_delta": 14,
+        "covered_lines_after": 2138,
+        "covered_lines_before": 2102,
+        "covered_lines_delta": 36,
+        "num_branches": 1258,
+        "num_statements": 2182,
+        "path": "tools/coverage_governance.py",
+        "statement_percentage_after": 97.98,
+        "statement_percentage_before": 96.33
+      }
+    ],
+    "same_sha": {
+      "after_source_sha": "c3e6fc1b558055f52148e0d0ad0627c8200890b0",
+      "before_source_sha": "c3e6fc1b558055f52148e0d0ad0627c8200890b0",
+      "pytest_logs_byte_identical": true,
+      "same_clean_worktree": true,
+      "same_test_invocation": "pytest -q -p no:cacheprovider (before) vs pytest -q -p no:cacheprovider -p coverage_subprocess_plugin (after); same node tree and args",
+      "test_exit_code_after": 0,
+      "test_exit_code_before": 0
+    },
+    "subprocess_heavy_module_deltas": [
+      {
+        "branch_percentage_after": 69.23,
+        "branch_percentage_before": 7.69,
+        "covered_branches_after": 144,
+        "covered_branches_before": 16,
+        "covered_branches_delta": 128,
+        "covered_lines_after": 1232,
+        "covered_lines_before": 152,
+        "covered_lines_delta": 1080,
+        "num_branches": 208,
+        "num_statements": 1326,
+        "path": "tools/governance_qualification.py",
+        "statement_percentage_after": 92.91,
+        "statement_percentage_before": 11.46
+      },
+      {
+        "branch_percentage_after": 75.31,
+        "branch_percentage_before": 56.95,
+        "covered_branches_after": 1592,
+        "covered_branches_before": 1204,
+        "covered_branches_delta": 388,
+        "covered_lines_after": 3672,
+        "covered_lines_before": 2727,
+        "covered_lines_delta": 945,
+        "num_branches": 2114,
+        "num_statements": 4202,
+        "path": "scripts/alphadev_console.py",
+        "statement_percentage_after": 87.39,
+        "statement_percentage_before": 64.9
+      },
+      {
+        "branch_percentage_after": 68.15,
+        "branch_percentage_before": 0.17,
+        "covered_branches_after": 398,
+        "covered_branches_before": 1,
+        "covered_branches_delta": 397,
+        "covered_lines_after": 1012,
+        "covered_lines_before": 144,
+        "covered_lines_delta": 868,
+        "num_branches": 584,
+        "num_statements": 1262,
+        "path": "tools/ci_governance.py",
+        "statement_percentage_after": 80.19,
+        "statement_percentage_before": 11.41
+      },
+      {
+        "branch_percentage_after": 63.98,
+        "branch_percentage_before": 14.52,
+        "covered_branches_after": 119,
+        "covered_branches_before": 27,
+        "covered_branches_delta": 92,
+        "covered_lines_after": 772,
+        "covered_lines_before": 242,
+        "covered_lines_delta": 530,
+        "num_branches": 186,
+        "num_statements": 875,
+        "path": "tools/architecture_qualification.py",
+        "statement_percentage_after": 88.23,
+        "statement_percentage_before": 27.66
+      },
+      {
+        "branch_percentage_after": 66.03,
+        "branch_percentage_before": 63.02,
+        "covered_branches_after": 1182,
+        "covered_branches_before": 1128,
+        "covered_branches_delta": 54,
+        "covered_lines_after": 2473,
+        "covered_lines_before": 2299,
+        "covered_lines_delta": 174,
+        "num_branches": 1790,
+        "num_statements": 3225,
+        "path": "tools/canon_registry.py",
+        "statement_percentage_after": 76.68,
+        "statement_percentage_before": 71.29
+      },
+      {
+        "branch_percentage_after": 63.1,
+        "branch_percentage_before": 60.63,
+        "covered_branches_after": 742,
+        "covered_branches_before": 713,
+        "covered_branches_delta": 29,
+        "covered_lines_after": 1815,
+        "covered_lines_before": 1747,
+        "covered_lines_delta": 68,
+        "num_branches": 1176,
+        "num_statements": 2371,
+        "path": "scripts/operator_dashboard.py",
+        "statement_percentage_after": 76.55,
+        "statement_percentage_before": 73.68
+      },
+      {
+        "branch_percentage_after": 71.84,
+        "branch_percentage_before": 68.97,
+        "covered_branches_after": 250,
+        "covered_branches_before": 240,
+        "covered_branches_delta": 10,
+        "covered_lines_after": 468,
+        "covered_lines_before": 407,
+        "covered_lines_delta": 61,
+        "num_branches": 348,
+        "num_statements": 572,
+        "path": "tools/tool_decisions.py",
+        "statement_percentage_after": 81.82,
+        "statement_percentage_before": 71.15
+      }
+    ],
+    "top_changed_line_deltas": [
+      {
+        "changed_lines_covered_after": 1232,
+        "changed_lines_covered_before": 152,
+        "changed_lines_delta": 1080,
+        "changed_lines_percentage_after": 92.91,
+        "changed_lines_percentage_before": 11.46,
+        "denominator": 1326,
+        "path": "tools/governance_qualification.py"
+      },
+      {
+        "changed_lines_covered_after": 3672,
+        "changed_lines_covered_before": 2727,
+        "changed_lines_delta": 945,
+        "changed_lines_percentage_after": 87.39,
+        "changed_lines_percentage_before": 64.9,
+        "denominator": 4202,
+        "path": "scripts/alphadev_console.py"
+      },
+      {
+        "changed_lines_covered_after": 1012,
+        "changed_lines_covered_before": 144,
+        "changed_lines_delta": 868,
+        "changed_lines_percentage_after": 80.19,
+        "changed_lines_percentage_before": 11.41,
+        "denominator": 1262,
+        "path": "tools/ci_governance.py"
+      },
+      {
+        "changed_lines_covered_after": 772,
+        "changed_lines_covered_before": 242,
+        "changed_lines_delta": 530,
+        "changed_lines_percentage_after": 88.23,
+        "changed_lines_percentage_before": 27.66,
+        "denominator": 875,
+        "path": "tools/architecture_qualification.py"
+      },
+      {
+        "changed_lines_covered_after": 2473,
+        "changed_lines_covered_before": 2299,
+        "changed_lines_delta": 174,
+        "changed_lines_percentage_after": 76.68,
+        "changed_lines_percentage_before": 71.29,
+        "denominator": 3225,
+        "path": "tools/canon_registry.py"
+      },
+      {
+        "changed_lines_covered_after": 680,
+        "changed_lines_covered_before": 602,
+        "changed_lines_delta": 78,
+        "changed_lines_percentage_after": 81.53,
+        "changed_lines_percentage_before": 72.18,
+        "denominator": 834,
+        "path": "tools/release_bom.py"
+      },
+      {
+        "changed_lines_covered_after": 1694,
+        "changed_lines_covered_before": 1619,
+        "changed_lines_delta": 75,
+        "changed_lines_percentage_after": 84.7,
+        "changed_lines_percentage_before": 80.95,
+        "denominator": 2000,
+        "path": "tools/service_topology.py"
+      },
+      {
+        "changed_lines_covered_after": 1815,
+        "changed_lines_covered_before": 1747,
+        "changed_lines_delta": 68,
+        "changed_lines_percentage_after": 76.55,
+        "changed_lines_percentage_before": 73.68,
+        "denominator": 2371,
+        "path": "scripts/operator_dashboard.py"
+      },
+      {
+        "changed_lines_covered_after": 614,
+        "changed_lines_covered_before": 547,
+        "changed_lines_delta": 67,
+        "changed_lines_percentage_after": 79.33,
+        "changed_lines_percentage_before": 70.67,
+        "denominator": 774,
+        "path": "tools/repo_extraction.py"
+      },
+      {
+        "changed_lines_covered_after": 892,
+        "changed_lines_covered_before": 826,
+        "changed_lines_delta": 66,
+        "changed_lines_percentage_after": 78.04,
+        "changed_lines_percentage_before": 72.27,
+        "denominator": 1143,
+        "path": "tools/context_continuity.py"
+      },
+      {
+        "changed_lines_covered_after": 1523,
+        "changed_lines_covered_before": 1458,
+        "changed_lines_delta": 65,
+        "changed_lines_percentage_after": 75.55,
+        "changed_lines_percentage_before": 72.32,
+        "denominator": 2016,
+        "path": "tools/governance_data.py"
+      },
+      {
+        "changed_lines_covered_after": 2160,
+        "changed_lines_covered_before": 2096,
+        "changed_lines_delta": 64,
+        "changed_lines_percentage_after": 68.46,
+        "changed_lines_percentage_before": 66.43,
+        "denominator": 3155,
+        "path": "tools/database_governance.py"
+      },
+      {
+        "changed_lines_covered_after": 2233,
+        "changed_lines_covered_before": 2170,
+        "changed_lines_delta": 63,
+        "changed_lines_percentage_after": 78.82,
+        "changed_lines_percentage_before": 76.6,
+        "denominator": 2833,
+        "path": "scripts/alphadev_analytics.py"
+      },
+      {
+        "changed_lines_covered_after": 468,
+        "changed_lines_covered_before": 407,
+        "changed_lines_delta": 61,
+        "changed_lines_percentage_after": 81.82,
+        "changed_lines_percentage_before": 71.15,
+        "denominator": 572,
+        "path": "tools/tool_decisions.py"
+      },
+      {
+        "changed_lines_covered_after": 1567,
+        "changed_lines_covered_before": 1514,
+        "changed_lines_delta": 53,
+        "changed_lines_percentage_after": 75.48,
+        "changed_lines_percentage_before": 72.93,
+        "denominator": 2076,
+        "path": "tools/project_standard.py"
+      }
+    ]
+  },
+  "next_actions": [
+    "AD-03 coverage remediation owner: prioritize focused test expansion using the new combined-coverage baseline; branch gap is 1,206 branches and changed-lines gap is 4,035 lines. Largest remaining uncovered changed-line modules after instrumentation: inspect receipt per-file files list (top gains were tools/governance_qualification.py +1080, scripts/alphadev_console.py +945, tools/ci_governance.py +868, tools/architecture_qualification.py +530; tools/ci_governance.py and qualifiers still have branch gaps 68-69%).",
+    "Run hosted governance workflow on a pushed branch/PR under owner approval and confirm Python 3.12 CI artifact coverage-combine.exit=0, coverage-json.exit=0, no leftover .coverage.*, and coverage.json relative keys; hosted execution is not yet verified.",
+    "Keep quality/coverage-policy.json thresholds/exclusions unchanged; do not treat subprocess instrumentation as gates PASS or independent acceptance.",
+    "When evaluating coverage regression against the committed AD-03A baseline receipt docs/operations/evidence/v8-checkpoint2/coverage-receipt-baseline-9815492.json (which itself fails branch/exclusions), explicitly pass --baseline-receipt under existing policy rather than rewriting historical receipts."
+  ],
+  "reproducible_commands": [
+    "git -C \"$WT\" rev-parse HEAD  # c3e6fc1b558055f52148e0d0ad0627c8200890b0 clean",
+    "BEFORE: cd \"$WT\" && env -u COVERAGE_PROCESS_START -u COVERAGE_RCFILE -u COVERAGE_SUBPROCESS_RC -u COVERAGE_SUBPROCESS_HOOK -u PYTHONPATH TZ=UTC PYTHONDONTWRITEBYTECODE=1 COVERAGE_FILE=\"$B/.coverage\" \"$PY\" -m coverage run --branch --source=tools,scripts --omit='tests/*' -m pytest -q -p no:cacheprovider > \"$B/pytest.log\" 2>&1; echo $? > \"$B/test-exit-code.txt\"; COVERAGE_FILE=\"$B/.coverage\" \"$PY\" -m coverage json -o \"$B/coverage.json\"",
+    "BEFORE RECEIPT: cd \"$WT\" && PYTHONPATH=\"$WT\" \"$PY\" -m tools.coverage_governance --report \"$B/coverage.json\" --project-id alpha-wiki-creator --repository-id alpha-wiki-creator --source-sha c3e6fc1b558055f52148e0d0ad0627c8200890b0 --baseline-sha 98154928b8f6517ec06f4a8732bbb41a4850919a --pipeline-id local-ad03d-before-c3e6fc1-full --test-suite pytest-full --observed-at 2026-12-30T21:36:00Z --policy quality/coverage-policy.json --unified-diff \"$DIFF\" --artifact-ref coverage-before-c3e6fc1.json --evidence-ref coverage-receipt-before-c3e6fc1.json --output \"$B/coverage-receipt-before.json\"",
+    "AFTER: cd \"$WT\" && env -u COVERAGE_PROCESS_START -u COVERAGE_RCFILE -u COVERAGE_SUBPROCESS_RC -u COVERAGE_SUBPROCESS_HOOK -u PYTHONPATH ./scripts/run_governance_local.sh collect --repo-root \"$WT\" --evidence-dir \"$A\" --candidate-sha c3e6fc1b558055f52148e0d0ad0627c8200890b0 --baseline-sha 98154928b8f6517ec06f4a8732bbb41a4850919a --observed-at 2026-12-30T21:40:00Z --pipeline-id local-ad03d-after-c3e6fc1-full --python \"$PY\"",
+    "DIFF: git -C \"$WT\" diff --unified=0 --no-color --no-ext-diff --no-renames 98154928b8f6517ec06f4a8732bbb41a4850919a c3e6fc1b558055f52148e0d0ad0627c8200890b0 -- ':(glob)tools/**/*.py' ':(glob)scripts/**/*.py' > \"$DIFF\"",
+    "FOCUSED TESTS: env -u COVERAGE_PROCESS_START -u COVERAGE_RCFILE -u COVERAGE_SUBPROCESS_RC -u COVERAGE_SUBPROCESS_HOOK -u PYTHONPATH \"$PY\" -m pytest -p no:cacheprovider tests/unit/test_v7_a04_coverage_ci.py tests/unit/test_ci_governance.py tests/unit/test_coverage_governance.py tests/unit/test_coverage_governance_v6.py tests/unit/test_canon_registry.py",
+    "VALIDATE: ./scripts/run_governance_local.sh validate --python \"$PY\"",
+    "CANON: TZ=UTC \"$PY\" -m tools.canon_registry validate --repo . --project-id alpha-wiki-creator --repository-id alpha-wiki-creator --observed-at 2026-12-30T00:00:00Z"
+  ],
+  "residual_gaps": [
+    "Branch coverage after subprocess combination is 69.48% (15188/21858), still 5.52 pp / 1,206 covered branches below the unchanged 75% policy minimum.",
+    "Changed-lines coverage after subprocess combination is 80.07% (32548/40647), still 9.93 pp / 4,035 covered changed executable lines below the unchanged 90% policy minimum.",
+    "Full-suite coverage receipt overall gate status remains FAIL honestly because branch and changed-lines gates fail; line coverage now PASSES (80.63% >= 80%) and exclusion policy PASSES (0 excluded lines).",
+    "Hosted GitHub Actions execution is NOT_RUN because this task performed no push/deploy; workflow was validated structurally (bash -n, embedded Python AST parse, marker checks) and its equivalent local wrapper collect path ran end-to-end successfully.",
+    "Local measurement uses existing root venv Python 3.14.4 / coverage.py 7.13.5 / pytest 9.0.3 (same as AD-03A); hosted CI Python 3.12 environment coverage may differ slightly and was not executed.",
+    "Raw coverage.json/.coverage/combine log remain in temp evidence directories and are not committed; receipts and digests bind the artifacts. Re-running the full suite (~14 minutes local) is required to regenerate raw reports.",
+    "coverage.py does not provide function coverage; function metric remains unknown. Regression baseline gate remains NOT_RUN in receipts because no --baseline-receipt was supplied (same convention as prior receipts)."
+  ],
+  "schema": "alphadev.v8-checkpoint2.ad03d-subprocess-coverage/1",
+  "task_id": "AD-03D",
+  "tests_and_validation": {
+    "canon_validate_and_overlay": {
+      "command": "TZ=UTC \"$PY\" -m tools.canon_registry validate --repo . --project-id alpha-wiki-creator --repository-id alpha-wiki-creator --observed-at 2026-12-30T00:00:00Z",
+      "ok": true,
+      "ownership_overlay": {
+        "applied": 96,
+        "blob_sha": "d5ab1fd0ab0cc3e4b9cac6fd27e43f5668154dc8",
+        "conflicts": 0,
+        "entries_total": 96,
+        "path": "governance/canon-ownership.json",
+        "schema": "alphadev.canon-ownership/1",
+        "sha256": "1062f045727e01d586f20008d5da55c26003eb5fbfcfc6fa7dbdab7db4f86e03",
+        "stale": 0,
+        "unknown_paths": 0
+      },
+      "records_checked": 107,
+      "records_checked_before_evidence_files": 104,
+      "status": "PASS",
+      "validation_run_scope_note": "Validation PASS with 104 records on the clean implementation tree and PASS with 107 records after adding these three evidence JSON/receipt files; overlay stale=0, conflicts=0, unknown_paths=0, violations_total=0 in both runs.",
+      "violations_total": 0,
+      "workflow_entry_sha256_after": "13d379d5d302b1025f19d269532fd93f4f7aeb674f5039f817ba576c06785adc",
+      "workflow_entry_sha256_before": "35167a514a920aebff90040bff7f3d3e8934306fd872e5f5ad063cb6db39e0eb"
+    },
+    "focused_tests": {
+      "adjusted_tests": [
+        "tests/unit/test_v7_a04_coverage_ci.py::WorkflowStructureTests::test_workflow_invokes_real_commands_and_profiles"
+      ],
+      "command": "env -u COVERAGE_PROCESS_START -u COVERAGE_RCFILE -u COVERAGE_SUBPROCESS_RC -u COVERAGE_SUBPROCESS_HOOK -u PYTHONPATH \"$PY\" -m pytest -p no:cacheprovider tests/unit/test_v7_a04_coverage_ci.py tests/unit/test_ci_governance.py tests/unit/test_coverage_governance.py tests/unit/test_coverage_governance_v6.py tests/unit/test_canon_registry.py",
+      "log_sha256": "b2ae367063f27e8b580430b171ebe6ed3c2ede1856a75e015066e0da2b269ef6",
+      "new_tests": [
+        "tests/unit/test_v7_a04_coverage_ci.py::SubprocessCoverageIntegrationTests::test_workflow_and_wrapper_share_subprocess_coverage_contract",
+        "tests/unit/test_v7_a04_coverage_ci.py::SubprocessCoverageIntegrationTests::test_real_cli_subprocess_coverage_merges_with_relative_paths"
+      ],
+      "result": "129 passed in 88.33s (exit 0)",
+      "test_v7_a04_collected": 13
+    },
+    "full_suite_via_wrapper_collect": {
+      "collect_exit_code": 0,
+      "command": "scripts/run_governance_local.sh collect --repo-root \"$WT\" --evidence-dir \"$A\" --candidate-sha c3e6fc1... --baseline-sha 9815492... --observed-at 2026-12-30T21:40:00Z --pipeline-id local-ad03d-after-c3e6fc1-full --python \"$PY\"",
+      "skipped_reason": "real benchmark evidence root is ephemeral (tests/unit/test_tool_decisions.py:93 and :380)",
+      "test_exit_code": 0,
+      "tests_failed": 0,
+      "tests_passed": 964,
+      "tests_skipped": 2,
+      "wrapper_validator_exit_codes": {
+        "architecture": 0,
+        "canon": 0,
+        "contract-compatibility": 0,
+        "data-boundaries": 0,
+        "module": 0
+      }
+    },
+    "wrapper_validate": {
+      "checks_count": 67,
+      "command": "./scripts/run_governance_local.sh validate --python \"$PY\"",
+      "errors": [],
+      "failed_checks": [],
+      "hosted_ci_run": "NOT_RUN (structural/local validation only)",
+      "policy_sha256": "eea3ab78c073a1fabca2181d8109c446f347a991f44265bb87fb77128aebca6b",
+      "run_blocks": 5,
+      "script_sha256": "cbfc2d12674a8067981fb8b7296154dae3b52e5c19351d7d0bfa8384a49d7608",
+      "subprocess_checks": {
+        "script_subprocess_coverage:COVERAGE_PROCESS_START": true,
+        "script_subprocess_coverage:coverage combine": true,
+        "script_subprocess_coverage:coverage.process_startup()": true,
+        "script_subprocess_coverage:parallel = True": true,
+        "script_subprocess_coverage:relative_files = True": true,
+        "script_subprocess_coverage:sitecustomize.py": true,
+        "script_subprocess_coverage:trap cleanup_cov_tmp EXIT": true,
+        "workflow_subprocess_coverage:COVERAGE_PROCESS_START": true,
+        "workflow_subprocess_coverage:coverage combine": true,
+        "workflow_subprocess_coverage:coverage.process_startup()": true,
+        "workflow_subprocess_coverage:parallel = True": true,
+        "workflow_subprocess_coverage:relative_files = True": true,
+        "workflow_subprocess_coverage:sitecustomize.py": true,
+        "workflow_subprocess_coverage:trap cleanup_cov_tmp EXIT": true
+      },
+      "valid": true,
+      "workflow_sha256": "13d379d5d302b1025f19d269532fd93f4f7aeb674f5039f817ba576c06785adc"
+    }
+  },
+  "title": "L2 coverage measurement implementation: standard coverage.py subprocess coverage in hosted workflow and local governance collection",
+  "worktree": {
+    "base_sha": "6f4b2691016abbee8a63ff2dffe527e28d35ecff",
+    "branch": "codex/ad03d-subprocess-coverage-20261230",
+    "evidence_commit_note": "Before/after full-suite measurements ran on a clean tree at implementation commit c3e6fc1; evidence files are added in a docs-only follow-up commit.",
+    "implementation_commit_sha": "c3e6fc1b558055f52148e0d0ad0627c8200890b0",
+    "isolated": true,
+    "main_edits": false,
+    "measured_source_sha": "c3e6fc1b558055f52148e0d0ad0627c8200890b0",
+    "path": "/private/var/folders/y8/615f29r920b7rjkmk6lz6lfh0000gn/T/opencode/v8-checkpoint2-worktrees/ad03d-subprocess-coverage",
+    "push_or_deploy": false
+  }
+}
