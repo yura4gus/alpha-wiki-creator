@@ -102,10 +102,11 @@ jobs:
             --pipeline-id "$PIPELINE_ID"
             --test-suite pytest-full
             --observed-at "$OBSERVED_AT"
+            --policy quality/coverage-policy.json
             --output "$EVIDENCE_DIR/coverage-receipt.json"
           )
           if [ -n "${BASELINE_SHA:-}" ] && git cat-file -e "${BASELINE_SHA}^{commit}" 2>/dev/null; then
-            git diff "$BASELINE_SHA" "$CANDIDATE_SHA" -- tools scripts > "$EVIDENCE_DIR/changed-source.diff" || true
+            git diff --unified=0 --no-color --no-ext-diff --no-renames "$BASELINE_SHA" "$CANDIDATE_SHA" -- ':(glob)tools/**/*.py' ':(glob)scripts/**/*.py' > "$EVIDENCE_DIR/changed-source.diff" || true
             if [ -s "$EVIDENCE_DIR/changed-source.diff" ]; then
               COVERAGE_ARGS+=(--unified-diff "$EVIDENCE_DIR/changed-source.diff")
             fi

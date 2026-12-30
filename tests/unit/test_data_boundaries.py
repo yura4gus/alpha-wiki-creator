@@ -18,7 +18,7 @@ from tools import data_boundaries
 
 ROOT = Path(__file__).resolve().parents[2]
 FIXTURES = ROOT / "tests" / "fixtures" / "data_boundaries"
-APPROVED_TMP = Path("/private/var/folders/y8/615f29r920b7rjkmk6lz6lfh0000gn/T/opencode")
+APPROVED_TMP = Path(tempfile.gettempdir()).resolve()
 SHA40_RE = re.compile(r"^[0-9a-f]{40}$")
 UTC_RE = re.compile(r"^\d{4}-\d{2}-\d{2}T\d{2}:\d{2}:\d{2}Z$")
 

@@ -29,7 +29,7 @@
     },
     {
       "source_path": ".github/workflows/governance.yml",
-      "content_sha256": "ed652ba0459631df3ac37b2bc5a323d675008a113bf7f95a4423f63cd8a8f230",
+      "content_sha256": "35167a514a920aebff90040bff7f3d3e8934306fd872e5f5ad063cb6db39e0eb",
       "owner": "platform_composition",
       "owner_status": "EXPLICIT",
       "consumers": [],

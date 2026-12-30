@@ -16,7 +16,7 @@ from tools import governance_store as gs
 
 REPO_ROOT = Path(__file__).resolve().parents[2]
 FIXTURE_DIR = REPO_ROOT / "tests" / "fixtures" / "governance_telemetry"
-APPROVED_TMP = Path("/private/var/folders/y8/615f29r920b7rjkmk6lz6lfh0000gn/T/opencode")
+APPROVED_TMP = Path(tempfile.gettempdir()).resolve()
 PG_BINARIES = ("initdb", "pg_ctl", "psql")
 
 

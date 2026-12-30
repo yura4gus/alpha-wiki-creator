@@ -330,7 +330,7 @@ collect_evidence() {
     )
     if [ -n "$BASELINE_SHA" ] && git -C "$TARGET_ROOT" cat-file -e "${BASELINE_SHA}^{commit}" 2>/dev/null; then
       : > "$EVIDENCE_DIR/changed-source.diff"
-      git -C "$TARGET_ROOT" diff "$BASELINE_SHA" "$CANDIDATE_SHA" -- tools scripts > "$EVIDENCE_DIR/changed-source.diff" || true
+      git -C "$TARGET_ROOT" diff --unified=0 --no-color --no-ext-diff --no-renames "$BASELINE_SHA" "$CANDIDATE_SHA" -- ':(glob)tools/**/*.py' ':(glob)scripts/**/*.py' > "$EVIDENCE_DIR/changed-source.diff" || true
       cov_args+=(--unified-diff changed-source.diff)
     fi
     set +e
