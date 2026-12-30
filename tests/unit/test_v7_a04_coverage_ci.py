@@ -925,3 +925,36 @@ class FullQaProducerWiringTests(unittest.TestCase):
 
 if __name__ == "__main__":
     unittest.main()
+
+
+def test_optional_producer_arg_arrays_are_nounset_safe_on_bash32() -> None:
+    """Bash 3.2 (macOS /bin/bash) treats bare "${arr[@]}" on empty arrays as unbound under set -u."""
+    import subprocess
+
+    script_text = (Path(__file__).resolve().parents[2] / "scripts" / "run_governance_local.sh").read_text(encoding="utf-8")
+    unsafe_patterns = (
+        r'(?<![+])"\$\{producer_ts_args\[@\]\}"',
+        r'(?<![+])"\$\{impl_args\[@\]\}"',
+        r'(?<![+])"\$\{IMPLEMENTER_IDS\[@\]\}"',
+        r'(?<![+])"\$\{PROTECTION_EVIDENCE_FILES\[@\]\}"',
+    )
+    for pattern in unsafe_patterns:
+        assert not re.search(pattern, script_text), f"unsafe nounset array expansion remains: {pattern}"
+
+    snippet = (
+        'set -u\n'
+        'producer_ts_args=()\n'
+        'IMPLEMENTER_IDS=()\n'
+        'PROTECTION_EVIDENCE_FILES=()\n'
+        'impl_args=()\n'
+        'set -- ${producer_ts_args[@]+"${producer_ts_args[@]}"} '
+        '${impl_args[@]+"${impl_args[@]}"}\n'
+        'test "$#" -eq 0\n'
+        'for iid in ${IMPLEMENTER_IDS[@]+"${IMPLEMENTER_IDS[@]}"}; do exit 9; done\n'
+        'for pe in ${PROTECTION_EVIDENCE_FILES[@]+"${PROTECTION_EVIDENCE_FILES[@]}"}; do exit 10; done\n'
+        'producer_ts_args=(--observed-at "2026-12-30T22:00:00Z")\n'
+        'set -- ${producer_ts_args[@]+"${producer_ts_args[@]}"}\n'
+        'test "$#" -eq 2 && test "$1" = "--observed-at" && test "$2" = "2026-12-30T22:00:00Z"\n'
+    )
+    proc = subprocess.run(["/bin/bash", "-u", "-c", snippet], capture_output=True, text=True, timeout=10)
+    assert proc.returncode == 0, proc.stderr

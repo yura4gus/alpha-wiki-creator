@@ -515,13 +515,13 @@ EOF
   set +e
   ( cd "$CODE_ROOT" && PYTHONPATH="$py_path" "${PY_CMD[@]}" -m tools.release_evidence invariants \
       --repo-root "$TARGET_ROOT" --source-sha "$CANDIDATE_SHA" --candidate-sha "$CANDIDATE_SHA" \
-      --python "$PYTHON_CMD" "${producer_ts_args[@]}" \
+      --python "$PYTHON_CMD" ${producer_ts_args[@]+"${producer_ts_args[@]}"} \
       --output "$EVIDENCE_DIR/critical-invariants.json" ) \
     > "$EVIDENCE_DIR/critical-invariants.stdout" 2> "$EVIDENCE_DIR/critical-invariants.stderr"
   printf '%s\n' "$?" > "$EVIDENCE_DIR/critical-invariants.exit"
   ( cd "$CODE_ROOT" && PYTHONPATH="$py_path" "${PY_CMD[@]}" -m tools.release_evidence contract-tests \
       --repo-root "$TARGET_ROOT" --source-sha "$CANDIDATE_SHA" --candidate-sha "$CANDIDATE_SHA" \
-      --python "$PYTHON_CMD" "${producer_ts_args[@]}" \
+      --python "$PYTHON_CMD" ${producer_ts_args[@]+"${producer_ts_args[@]}"} \
       --output "$EVIDENCE_DIR/contract-tests.json" ) \
     > "$EVIDENCE_DIR/contract-tests.stdout" 2> "$EVIDENCE_DIR/contract-tests.stderr"
   printf '%s\n' "$?" > "$EVIDENCE_DIR/contract-tests.exit"
@@ -530,12 +530,12 @@ EOF
   if [ -n "$REVIEW_BUNDLE_DIR" ]; then
     local -a impl_args=()
     local iid
-    for iid in "${IMPLEMENTER_IDS[@]}"; do impl_args+=(--implementer-id "$iid"); done
+    for iid in ${IMPLEMENTER_IDS[@]+"${IMPLEMENTER_IDS[@]}"}; do impl_args+=(--implementer-id "$iid"); done
     ( cd "$CODE_ROOT" && PYTHONPATH="$py_path" "${PY_CMD[@]}" -m tools.release_evidence import-review \
         --bundle-dir "$REVIEW_BUNDLE_DIR" --repo-root "$TARGET_ROOT" --candidate-sha "$CANDIDATE_SHA" \
         --dest-dir "$EVIDENCE_DIR/imported-review" \
         --rejection-report "$LEDGER_DIR/review-import-rejection.json" \
-        "${impl_args[@]}" "${producer_ts_args[@]}" ) \
+        ${impl_args[@]+"${impl_args[@]}"} ${producer_ts_args[@]+"${producer_ts_args[@]}"} ) \
       > "$LEDGER_DIR/import-review.stdout" 2> "$LEDGER_DIR/import-review.stderr"
     local import_rc=$?
     printf '%s\n' "$import_rc" > "$LEDGER_DIR/import-review.exit"
@@ -571,7 +571,7 @@ EOF
     )
     if [ -n "$API_REPO" ]; then route_args+=(--api-repo "$API_REPO"); fi
     local pe
-    for pe in "${PROTECTION_EVIDENCE_FILES[@]}"; do route_args+=(--protection-evidence "$pe"); done
+    for pe in ${PROTECTION_EVIDENCE_FILES[@]+"${PROTECTION_EVIDENCE_FILES[@]}"}; do route_args+=(--protection-evidence "$pe"); done
     ( cd "$CODE_ROOT" && PYTHONPATH="$py_path" "${PY_CMD[@]}" -m tools.release_evidence release-route "${route_args[@]}" ) \
       > "$EVIDENCE_DIR/release-route.stdout" 2> "$EVIDENCE_DIR/release-route.stderr"
     printf '%s\n' "$?" > "$EVIDENCE_DIR/release-route.exit"
