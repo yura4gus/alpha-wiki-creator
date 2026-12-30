@@ -1,0 +1,29 @@
+{
+  "critical": {
+    "patterns": [
+      "**/critical/**",
+      "**/security/**",
+      "**/financial/**"
+    ],
+    "thresholds": {
+      "branch_minimum": 85,
+      "changed_lines_minimum": 95,
+      "line_minimum": 90,
+      "regression_allowed": false
+    }
+  },
+  "exclusions": {
+    "allowed_patterns": [],
+    "approved": []
+  },
+  "freshness": {
+    "max_age_seconds": 86400
+  },
+  "profile_id": "alphadev-utility-default",
+  "thresholds": {
+    "branch_minimum": 75,
+    "changed_lines_minimum": 90,
+    "line_minimum": 80,
+    "regression_allowed": false
+  }
+}

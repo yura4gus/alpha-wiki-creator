@@ -1,0 +1,154 @@
+# Reusable AlphaDev CI engineering governance gates (AD-03-CI V4).
+#
+# Include additively from a connected GitLab project's .gitlab-ci.yml, e.g.:
+#   include:
+#     - project: alphadev/alphadev-platform
+#       ref: <pinned-release-tag>
+#       file: ci/governance-gates.gitlab-ci.yml
+#
+# Scope and preservation rules:
+# - This template evaluates gates only (Fast MR / Full QA / Release) using
+#   `python3 -m tools.ci_governance` over existing artifacts/receipts and/or
+#   configured lightweight commands. It does not replace or disable existing
+#   X2B/4Prime CI, secret scanning, source security, financial or architecture
+#   gates; those remain authoritative and must still run in the project pipeline.
+# - No deployment job, environment, service or alternate deployment route is
+#   added here. Release gates only emit a ledger; deployment remains on the
+#   project's existing protected manual route and must consume the ledger.
+# - No credentials, tokens, secrets or remote calls are defined below. The
+#   template needs a Python 3 runner with repository/tooling available and
+#   `GIT_DEPTH: "0"` for exact baseline/candidate diff evidence.
+# - `x2b-railway-ci` is the existing X2B runner tag. Projects with a different
+#   existing runner should override `tags` in `.governance-gates-base`; do not
+#   create a new runner for this template. Existing project stages must remain
+#   intact when merging `stages` with local pipeline definitions.
+
+stages:
+  - validate
+  - test
+  - build
+  - verify
+
+variables:
+  ALPHADEV_CI_GOVERNANCE_CONFIG: "ci/governance-gates.json"
+  ALPHADEV_CI_GOVERNANCE_EVIDENCE_DIR: "governance-evidence"
+  ALPHADEV_CI_GOVERNANCE_LEDGER_DIR: "governance-ledgers"
+  GIT_DEPTH: "0"
+
+.governance-gates-base:
+  image: python:3.12-slim-bookworm
+  tags:
+    - x2b-railway-ci
+  variables:
+    GIT_DEPTH: "0"
+    PYTHONDONTWRITEBYTECODE: "1"
+  before_script:
+    - python3 --version
+    - git --version
+
+governance:fast-mr:
+  extends: .governance-gates-base
+  stage: validate
+  rules:
+    - if: '$CI_PIPELINE_SOURCE == "merge_request_event"'
+  script:
+    - |
+      set -eu
+      mkdir -p "$ALPHADEV_CI_GOVERNANCE_LEDGER_DIR"
+      set -- \
+        --repo-root . \
+        --profile fast-mr \
+        --environment ci \
+        --baseline-sha "${CI_MERGE_REQUEST_DIFF_BASE_SHA:?CI_MERGE_REQUEST_DIFF_BASE_SHA is required}" \
+        --candidate-sha "$CI_COMMIT_SHA" \
+        --output "$ALPHADEV_CI_GOVERNANCE_LEDGER_DIR/fast-mr-ledger.json"
+      if [ -f "$ALPHADEV_CI_GOVERNANCE_CONFIG" ]; then
+        set -- "$@" --config "$ALPHADEV_CI_GOVERNANCE_CONFIG"
+      fi
+      if [ -d "$ALPHADEV_CI_GOVERNANCE_EVIDENCE_DIR" ]; then
+        set -- "$@" --evidence "$ALPHADEV_CI_GOVERNANCE_EVIDENCE_DIR"
+      fi
+      python3 -m tools.ci_governance evaluate "$@"
+  artifacts:
+    when: always
+    paths:
+      - governance-ledgers/fast-mr-ledger.json
+    expire_in: 30 days
+
+governance:full-qa:
+  extends: .governance-gates-base
+  stage: verify
+  rules:
+    - if: '$CI_COMMIT_TAG'
+    - if: '$CI_COMMIT_BRANCH == $CI_DEFAULT_BRANCH'
+    - if: '$CI_PIPELINE_SOURCE == "schedule"'
+  script:
+    - |
+      set -eu
+      mkdir -p "$ALPHADEV_CI_GOVERNANCE_LEDGER_DIR"
+      set -- \
+        --repo-root . \
+        --profile full-qa \
+        --environment ci \
+        --candidate-sha "$CI_COMMIT_SHA" \
+        --output "$ALPHADEV_CI_GOVERNANCE_LEDGER_DIR/full-qa-ledger.json"
+      if [ -n "${ALPHADEV_CI_GOVERNANCE_BASELINE_SHA:-}" ]; then
+        set -- "$@" --baseline-sha "$ALPHADEV_CI_GOVERNANCE_BASELINE_SHA"
+      fi
+      if [ -f "$ALPHADEV_CI_GOVERNANCE_CONFIG" ]; then
+        set -- "$@" --config "$ALPHADEV_CI_GOVERNANCE_CONFIG"
+      fi
+      if [ -d "$ALPHADEV_CI_GOVERNANCE_EVIDENCE_DIR" ]; then
+        set -- "$@" --evidence "$ALPHADEV_CI_GOVERNANCE_EVIDENCE_DIR"
+      fi
+      python3 -m tools.ci_governance evaluate "$@"
+  artifacts:
+    when: always
+    paths:
+      - governance-ledgers/full-qa-ledger.json
+    expire_in: 30 days
+
+governance:release:
+  extends: .governance-gates-base
+  stage: verify
+  rules:
+    - if: '$CI_COMMIT_TAG =~ /^v/'
+    - if: '$CI_COMMIT_TAG =~ /^alphadev-release-/'
+  needs:
+    - job: governance:full-qa
+      artifacts: true
+      optional: true
+  script:
+    - |
+      set -eu
+      mkdir -p "$ALPHADEV_CI_GOVERNANCE_LEDGER_DIR"
+      set -- \
+        --repo-root . \
+        --profile release \
+        --environment ci \
+        --candidate-sha "$CI_COMMIT_SHA" \
+        --output "$ALPHADEV_CI_GOVERNANCE_LEDGER_DIR/release-ledger.json"
+      if [ -n "${ALPHADEV_CI_GOVERNANCE_BASELINE_SHA:-}" ]; then
+        set -- "$@" --baseline-sha "$ALPHADEV_CI_GOVERNANCE_BASELINE_SHA"
+      fi
+      if [ -f "$ALPHADEV_CI_GOVERNANCE_CONFIG" ]; then
+        set -- "$@" --config "$ALPHADEV_CI_GOVERNANCE_CONFIG"
+      fi
+      if [ -d "$ALPHADEV_CI_GOVERNANCE_EVIDENCE_DIR" ]; then
+        set -- "$@" --evidence "$ALPHADEV_CI_GOVERNANCE_EVIDENCE_DIR"
+      fi
+      # Reuse valid earlier same-SHA evidence when inputs/environment match;
+      # changed inputs or mismatched/stale evidence fail closed or require rerun.
+      for ledger in \
+        "$ALPHADEV_CI_GOVERNANCE_LEDGER_DIR/fast-mr-ledger.json" \
+        "$ALPHADEV_CI_GOVERNANCE_LEDGER_DIR/full-qa-ledger.json"; do
+        if [ -f "$ledger" ]; then
+          set -- "$@" --prior-ledger "$ledger"
+        fi
+      done
+      python3 -m tools.ci_governance evaluate "$@"
+  artifacts:
+    when: always
+    paths:
+      - governance-ledgers/release-ledger.json
+    expire_in: 30 days

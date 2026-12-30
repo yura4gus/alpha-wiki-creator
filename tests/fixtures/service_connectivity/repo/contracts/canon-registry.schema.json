@@ -1,0 +1,8 @@
+{
+  "$id": "https://alpha-wiki.local/contracts/canon-registry.schema.json",
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "Fixture canon-registry.schema.json",
+  "x-schema-ids": [
+    "alphadev.canon-registry/1"
+  ]
+}

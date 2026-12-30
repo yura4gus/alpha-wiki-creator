@@ -1,0 +1,30 @@
+{
+  "schema": "alphadev.independent-evidence-manifest/1",
+  "manifest_id": "fixture-missing-evidence",
+  "source_sha": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+  "observed_at": "2026-12-24T00:00:00Z",
+  "evidence": [
+    {
+      "id": "ev-missing",
+      "path": "architecture/does-not-exist.json",
+      "kind": "local_tool_output",
+      "sha256": "0000000000000000000000000000000000000000000000000000000000000000",
+      "source_sha": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+      "observed_at": "2026-12-24T00:00:00Z",
+      "status": "PASS",
+      "independent": true,
+      "verification": "independent_local_tool"
+    }
+  ],
+  "claims": [
+    {
+      "id": "claim-missing-evidence",
+      "statement": "Claim depends on missing evidence file.",
+      "scope": "component",
+      "claimed_verdict": "PASS",
+      "basis": ["local_tool_run", "exact_sha_evidence"],
+      "evidence_ids": ["ev-missing"],
+      "mode": "independent"
+    }
+  ]
+}

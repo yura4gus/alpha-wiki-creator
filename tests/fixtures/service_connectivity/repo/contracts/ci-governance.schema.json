@@ -1,0 +1,11 @@
+{
+  "$id": "https://alpha-wiki.local/contracts/ci-governance.schema.json",
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "Fixture ci-governance.schema.json",
+  "x-schema-ids": [
+    "alphadev.ci-governance-config/1",
+    "alphadev.ci-governance-plan/1",
+    "alphadev.ci-governance-ledger/1",
+    "alphadev.ci-evidence/1"
+  ]
+}

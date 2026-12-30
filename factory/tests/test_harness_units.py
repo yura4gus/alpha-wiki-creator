@@ -14,18 +14,18 @@ from pathlib import Path
 
 import pytest
 
-pytest.importorskip("temporal_agent_harness")
+pytest.importorskip("temporal_agent_kit")
 
 from pydantic import ValidationError
-from temporal_agent_harness.harness.agent_protocol import MidTurn
-from temporal_agent_harness.harness.agent_schema import agent_schema
-from temporal_agent_harness.harness.agent_workflow import (
+from temporal_agent_kit.agent_protocol import MidTurn
+from temporal_agent_kit.agent_schema import agent_schema
+from temporal_agent_kit.agent_workflow import (
     agent_handlers,
     agent_init_data,
     tool_activity,
 )
-from temporal_agent_harness.utils.task_queue import task_queue_name
-from temporal_agent_harness.web.registry import load_agent_registry
+from temporal_agent_kit.utils.task_queue import task_queue_name
+from temporal_agent_kit.web.registry import load_agent_registry
 from temporalio import workflow
 
 from agent_factory.harness import (

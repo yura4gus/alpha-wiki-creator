@@ -1,0 +1,12 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://fixture.local/contracts/architecture",
+  "title": "Fixture Architecture Profile",
+  "version": "1",
+  "type": "object",
+  "properties": {
+    "schema_version": {
+      "const": "fixture.architecture/1"
+    }
+  }
+}

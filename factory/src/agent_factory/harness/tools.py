@@ -24,7 +24,7 @@ from temporalio.client import WorkflowFailureError
 from temporalio.common import RetryPolicy
 from temporalio.exceptions import WorkflowAlreadyStartedError
 
-from temporal_agent_harness.harness import agent
+from temporal_agent_kit import agent
 from temporalio.workflow import ActivityConfig
 
 from .. import receipts

@@ -1,0 +1,241 @@
+{
+  "ad_qual_mapping": [
+    {
+      "local_id": "AD-01",
+      "mapping_status": "NO_DIRECT_MATCH",
+      "note": "No dedicated AlphaDev project; no write/create permitted; owner mapping needed",
+      "xplan_candidate": null
+    },
+    {
+      "local_id": "AD-02",
+      "mapping_status": "NO_DIRECT_MATCH",
+      "note": "No dedicated AlphaDev project; owner mapping needed",
+      "xplan_candidate": null
+    },
+    {
+      "local_id": "AD-03",
+      "mapping_status": "PROPOSED_NEEDS_OWNER",
+      "note": "X2B-134 Engineering & AgentOps/CI/CD SLO/canonical governance overlaps; not auto-bound",
+      "xplan_candidate": "X2B-134"
+    },
+    {
+      "local_id": "AD-04",
+      "mapping_status": "PROPOSED_NEEDS_OWNER",
+      "note": "AgentOps/runtime overlap only; not auto-bound",
+      "xplan_candidate": "X2B-134"
+    },
+    {
+      "local_id": "AD-05",
+      "mapping_status": "NO_DIRECT_MATCH",
+      "note": "No dedicated knowledge issue; 4Prime absent",
+      "xplan_candidate": null
+    },
+    {
+      "local_id": "AD-06",
+      "mapping_status": "NO_DIRECT_MATCH",
+      "note": "4Prime has no X-Plan project; owner mapping needed",
+      "xplan_candidate": null
+    },
+    {
+      "local_id": "AD-07",
+      "mapping_status": "NO_DIRECT_MATCH",
+      "note": "Analytics/telemetry has no dedicated X-Plan issue",
+      "xplan_candidate": null
+    },
+    {
+      "local_id": "AD-08",
+      "mapping_status": "NO_DIRECT_MATCH",
+      "note": "Independent QA/acceptance has no dedicated X-Plan issue",
+      "xplan_candidate": null
+    },
+    {
+      "local_id": "QUAL-01..09",
+      "mapping_status": "NO_DIRECT_MATCH",
+      "note": "Local canonical definitions/tasks; no X-Plan duplicates created",
+      "xplan_candidate": null
+    },
+    {
+      "local_id": "QUAL-10",
+      "mapping_status": "PROPOSED_NEEDS_OWNER",
+      "note": "X2B engineering/release chain overlap; needs owner confirmation",
+      "xplan_candidate": "X2B-134 / X2B-126"
+    },
+    {
+      "local_id": "QUAL-11",
+      "mapping_status": "NO_DIRECT_MATCH",
+      "note": "4Prime X-Plan project absent; no duplicate created",
+      "xplan_candidate": null
+    },
+    {
+      "local_id": "QUAL-12",
+      "mapping_status": "NO_DIRECT_MATCH",
+      "note": "Analytics/control-center integration pending owner mapping",
+      "xplan_candidate": null
+    },
+    {
+      "local_id": "QUAL-13",
+      "mapping_status": "NO_DIRECT_MATCH",
+      "note": "Final acceptance external to X-Plan board",
+      "xplan_candidate": null
+    }
+  ],
+  "api_version": "2.2.0",
+  "board_rev": "1580",
+  "claims": {
+    "4prime_project_created": false,
+    "deduplicated_no_duplicate_issue_or_mr": true,
+    "x2b_snapshot_complete_64": true,
+    "xplan_read_authenticated": true,
+    "xplan_writes_performed": false
+  },
+  "columns": [
+    {
+      "id": 6,
+      "name": "Backlog",
+      "stateType": "backlog"
+    },
+    {
+      "id": 7,
+      "name": "Todo",
+      "stateType": "unstarted"
+    },
+    {
+      "id": 8,
+      "name": "In Progress",
+      "stateType": "started"
+    },
+    {
+      "id": 9,
+      "name": "Done",
+      "stateType": "completed"
+    }
+  ],
+  "completeness": {
+    "board_endpoint_issues": 64,
+    "cursor_scan_limit_25_pages": 3,
+    "cursor_scan_matches_board": true,
+    "cursor_scan_returned": 64,
+    "default_limit_50_returned": 50,
+    "default_missing_count": 14,
+    "documented": {
+      "limit": "1-500, default 50",
+      "startingAfter": "last issue id from previous page; use sort=created for full scan"
+    },
+    "duplicates": [],
+    "limit_500_matches_board": true,
+    "limit_500_returned": 64,
+    "unique_ids": 64,
+    "verified_complete": true
+  },
+  "dedup": {
+    "archived_issues": 0,
+    "duplicate_identifiers": [],
+    "duplicate_ids": [],
+    "duplicate_titles": [],
+    "unique_identifiers": true,
+    "unique_ids": true
+  },
+  "gitlab_readonly": {
+    "mr449": {
+      "closed_at": "2026-12-25T09:17:48.483Z",
+      "draft": true,
+      "iid": 449,
+      "merged_at": null,
+      "note": "MR !449 is closed (not merged); prior EX-04 open-draft conflict is resolved/obsolete. No duplicate MR created.",
+      "pipeline_id": 3238237214,
+      "pipeline_status": "success",
+      "sha": "0e2d9c5880893287169c7056af706976309dd437",
+      "state": "closed"
+    },
+    "note": "Three open GitLab issues (iids 14,10,2) are not represented 1:1 by title in X-Plan board; no sync/write performed.",
+    "open_issues": [
+      {
+        "iid": 14,
+        "title": "tech-debt(wallet): Slitok org_slitok_wallet_sandbox V46 two-book tenant scope refuses partner_wallet_asset provisioning (WR-01/02)"
+      },
+      {
+        "iid": 10,
+        "title": "Best2Pay sandbox reconciliation: two Scheme3 Register attempts blocking DRAINED"
+      },
+      {
+        "iid": 2,
+        "title": "SELL persisted limit accounting and execution composition (source-only gap)"
+      }
+    ],
+    "open_mrs": [
+      {
+        "draft": false,
+        "iid": 543,
+        "sha": "b5b9938efa24167e5c049645832f3fa50e6243cf",
+        "source_branch": "docs/wiki-v4-closeout-status-20261228",
+        "state": "opened",
+        "title": "docs(wiki): V4 closeout consolidated status on release board (CJ 3/13, M04 in-flight, non-inheritance)"
+      }
+    ]
+  },
+  "observed_at": "2026-12-30T14:33:39Z",
+  "project": {
+    "id": 2,
+    "key": "X2B",
+    "name": "X2B \u2014 LIVE_SUBSET",
+    "ref": "ratexai.X2B",
+    "teamRef": "ratexai",
+    "workspaceSlug": "yura"
+  },
+  "project_mapping": {
+    "4prime_xplan_project": "NOT_PRESENT; proposed owner mapping ratexai.4PRIME needs owner confirmation; no project created",
+    "alpha_dev_local_backlog": "docs/operations/ENGINEERING_BACKLOG.md + roadmap; mapped to X-Plan only where explicit owner-approved mapping exists",
+    "alpha_dev_xplan_project": "NOT_PRESENT (accessible /projects: DB,H2REC,TD,X2B)"
+  },
+  "schema": "alphadev.v8-xplan-reconciliation-report/1",
+  "snapshot_ref": "docs/operations/evidence/v8-closure-20261230/xplan-x2b-snapshot-20261230.json",
+  "source_sha": "a2b4bd76afaad8ec89bbd7a6a0efa62f797c80ac",
+  "state_counts": {
+    "Backlog": 5,
+    "Done": 38,
+    "In Progress": 13,
+    "Todo": 8
+  },
+  "supersedes": [
+    "docs/operations/evidence/v8-recovery/xplan-reconciliation.json"
+  ],
+  "writes_attempted": 0,
+  "writes_performed": 0,
+  "xplan_issue_reconciliation": {
+    "acceptance": "NOT_ACCEPTED",
+    "binding": "X2B-69 -> x2b-69",
+    "board_done_without_acceptance": true,
+    "decision": "GATE_PENDING",
+    "network_used": false,
+    "note": "X2B-69 is in Done column (boardRev 1580) and has no explicit acceptance evidence; Done is not acceptance.",
+    "planned_write_count": 0,
+    "receipt_ref": "docs/operations/evidence/v8-closure-20261230/xplan-x2b-reconciliation-20261230.json",
+    "tool": "tools.xplan_reconcile reconcile",
+    "writes_performed": false,
+    "x2b_69_live": {
+      "archived": false,
+      "column": {
+        "name": "Done",
+        "stateType": "completed"
+      },
+      "columnId": 9,
+      "column_name": "Done",
+      "column_state_type": "completed",
+      "completedAt": "2026-12-25T14:05:31.584Z",
+      "createdAt": "2026-11-20T21:00:00.666Z",
+      "hasAssignee": false,
+      "hasDelegate": false,
+      "id": 637,
+      "identifier": "X2B-69",
+      "labelIds": [],
+      "parentId": null,
+      "priority": null,
+      "sequenceNumber": 69,
+      "statusSince": "2026-12-25T14:05:31.584Z",
+      "subtaskCount": 0,
+      "title": "CI-04 | security:source takes ~20 min in CI vs ~100 s locally: measure on an idle host",
+      "typeId": null,
+      "updatedAt": "2026-12-25T14:09:45.748Z"
+    }
+  }
+}

@@ -1,0 +1,131 @@
+{
+  "candidate_sha": "8f81e15ead7072652f7c932d4c6e446f5be37a8f",
+  "claims": {
+    "note": "Local offline candidate assembly and integration verification only; no network, remote repository, push, registry publication, deployment or production action performed.",
+    "package_published": false,
+    "platform_release_qualified": false,
+    "production_ready": false,
+    "remote_push_performed": false,
+    "remote_repository_created": false
+  },
+  "code_source_sha": "5ce73277286c7ffcd2ca8f742c92832ce67bf248",
+  "compatibility": {
+    "allowed_database_revisions": [
+      2
+    ],
+    "contract_version": "1.0.0",
+    "database_revision": 2,
+    "policy_changed_from": "[44,45] external X2B baseline"
+  },
+  "components": {
+    "agent_factory": {
+      "artifact_digest": "sha256:a732d71ac769f0c1ad49b43765224a0849e62cb21b5383bd32cb64db3a562390",
+      "git_sha": "89e2e3bbe1f9b1b0bcc1a2d613bcbb763e227ea9",
+      "version": "0.1.0"
+    },
+    "analytics": {
+      "artifact_digest": "sha256:8725fa79bc37f5559d8f4762ddb07ec01e9f934aaaa7d2ebbfc52b912665b717",
+      "git_sha": "5ce73277286c7ffcd2ca8f742c92832ce67bf248",
+      "version": "0.8.2"
+    },
+    "console": {
+      "artifact_digest": "sha256:b37d025ae198e8754dcfa7fa88566be61d5d56a5f806623e3af74aa23a893469",
+      "git_sha": "5ce73277286c7ffcd2ca8f742c92832ce67bf248",
+      "version": "0.8.2"
+    },
+    "context": {
+      "artifact_digest": "sha256:7913521626d36beb09861ce19c077ab1dd1f72c3f1196ab932921d743216d6cf",
+      "git_sha": "5ce73277286c7ffcd2ca8f742c92832ce67bf248",
+      "version": "0.8.2"
+    },
+    "contracts": {
+      "artifact_digest": "sha256:35f9b35ddb5fdd7d34a7d0205f0df01070b28e3052cf0c5ed31301a5e85e9698",
+      "git_sha": "509857ec09c009c8e79d789f570e34999f6f5c18",
+      "version": "1.0.0"
+    },
+    "core": {
+      "artifact_digest": "sha256:a1ec281e4b515eedddf3214f7fb9ce6d52b4320f7779a319dd941769253953a5",
+      "git_sha": "5ce73277286c7ffcd2ca8f742c92832ce67bf248",
+      "version": "0.8.2"
+    },
+    "governance": {
+      "artifact_digest": "sha256:91ee98ebe4a06bee123d00a35992a37288df118813525b4d21f9e941ecb30693",
+      "git_sha": "fac67661c5f796b2fa833fc66cba2a5adc51872a",
+      "version": "0.1.0"
+    },
+    "integrations": {
+      "artifact_digest": "sha256:0c546dbab4fb50728c0e6f239c3830638d926e5caa63b8e78037e7d2452335b3",
+      "git_sha": "5ce73277286c7ffcd2ca8f742c92832ce67bf248",
+      "version": "0.8.2"
+    },
+    "knowledge": {
+      "artifact_digest": "sha256:c13523be8eeaee66a7136924edd2a6fe54966f6a25b9cfd0a5f2c0ed971bb617",
+      "git_sha": "5ce73277286c7ffcd2ca8f742c92832ce67bf248",
+      "version": "0.8.2"
+    },
+    "platform": {
+      "artifact_digest": "sha256:ffeea202b9be4fce0e6b70afc57f702d96895d9a3f62083b5d517481eaba8942",
+      "git_sha": "8f81e15ead7072652f7c932d4c6e446f5be37a8f",
+      "version": "0.1.0"
+    },
+    "quality": {
+      "artifact_digest": "sha256:7b38db1d9b1d81be985d952de5a12d27c9d3787b623c45187d2273da27d87144",
+      "git_sha": "5ce73277286c7ffcd2ca8f742c92832ce67bf248",
+      "version": "0.8.2"
+    }
+  },
+  "integration": {
+    "admission_decision": "LOCAL_CANDIDATE_ASSEMBLED / RELEASE_ADMISSION_NOT_GRANTED",
+    "checks_fail": 0,
+    "checks_pass": 15,
+    "failures": [],
+    "not_run_ids": [
+      "component_test.analytics",
+      "component_test.console",
+      "component_test.context",
+      "component_test.core",
+      "component_test.integrations",
+      "component_test.knowledge",
+      "component_test.quality",
+      "factory_full_offline_sync",
+      "full_project_coverage",
+      "independent_acceptance",
+      "live_database_catalog",
+      "remote_publication",
+      "runtime_qualification"
+    ],
+    "status": "PARTIAL",
+    "verdict": "LOCAL_CANDIDATE_ASSEMBLED"
+  },
+  "observed_at": "2026-12-28T16:04:36Z",
+  "release_files_commit": "429bd5611667a0a8843f244538f449574eaf7d46",
+  "release_id": "alphadev-v8-local-candidate-2026.12.28",
+  "reproducibility": {
+    "all_artifacts_identical": true,
+    "artifact_digests": {
+      "agent_factory": "sha256:a732d71ac769f0c1ad49b43765224a0849e62cb21b5383bd32cb64db3a562390",
+      "analytics": "sha256:8725fa79bc37f5559d8f4762ddb07ec01e9f934aaaa7d2ebbfc52b912665b717",
+      "console": "sha256:b37d025ae198e8754dcfa7fa88566be61d5d56a5f806623e3af74aa23a893469",
+      "context": "sha256:7913521626d36beb09861ce19c077ab1dd1f72c3f1196ab932921d743216d6cf",
+      "contracts": "sha256:35f9b35ddb5fdd7d34a7d0205f0df01070b28e3052cf0c5ed31301a5e85e9698",
+      "core": "sha256:a1ec281e4b515eedddf3214f7fb9ce6d52b4320f7779a319dd941769253953a5",
+      "governance": "sha256:91ee98ebe4a06bee123d00a35992a37288df118813525b4d21f9e941ecb30693",
+      "integrations": "sha256:0c546dbab4fb50728c0e6f239c3830638d926e5caa63b8e78037e7d2452335b3",
+      "knowledge": "sha256:c13523be8eeaee66a7136924edd2a6fe54966f6a25b9cfd0a5f2c0ed971bb617",
+      "platform": "sha256:ffeea202b9be4fce0e6b70afc57f702d96895d9a3f62083b5d517481eaba8942",
+      "quality": "sha256:7b38db1d9b1d81be985d952de5a12d27c9d3787b623c45187d2273da27d87144"
+    },
+    "method": "two independent offline rebuilds per component into fresh temporary directories (repo_extraction.build_artifact for extracted candidates; deterministic git archive path slices for co-located components)",
+    "rebuild_count": 2
+  },
+  "schema": "alphadev.v8-release-bom-rebuild/1",
+  "validation": {
+    "artifact_checks_passed": 11,
+    "artifact_checks_total": 11,
+    "artifact_verification": "PASS",
+    "findings": [],
+    "receipt_sha256": "d233c95f96df8f6a1258751157d409d6c824acc1affbe743007345f695991fb1",
+    "status": "PASS",
+    "verdict": "DRAFT_VALID"
+  }
+}

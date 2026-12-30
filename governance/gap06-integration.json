@@ -1,0 +1,85 @@
+{
+  "a05_commands": [
+    "python3 -m tools.project_standard validate --target .",
+    "python3 -m tools.project_standard render-context --target .",
+    "python3 -m tools.canon_registry discover --repo . --ownership-overlay governance/canon-ownership.json --observed-at 2026-12-24T00:00:00Z",
+    "python3 -m tools.canon_registry validate --repo . --ownership-overlay governance/canon-ownership.json --observed-at 2026-12-24T00:00:00Z"
+  ],
+  "a08_commands": [
+    "python3 -m unittest tests.unit.test_canon_registry -q",
+    "python3 -m tools.project_standard validate --target .",
+    "python3 -m tools.canon_registry validate --repo . --ownership-overlay governance/canon-ownership.json --observed-at 2026-12-24T00:00:00Z",
+    "python3 -m tools.canon_registry verify --repo . --registry <path-to-registry.json> --ownership-overlay governance/canon-ownership.json --observed-at 2026-12-24T00:00:00Z"
+  ],
+  "artifacts": [
+    {
+      "path": "alphadev.yaml",
+      "sha256": "89f65b46341373d126da0ad68da62780c7fdcb890b0ad3cc5c3a571a3649d05e"
+    },
+    {
+      "path": ".alphadev/manifest.json",
+      "sha256": "40e303614e23fa4aea2a782286aab1b67333dd6fdacbde923a059f09347ec7ad"
+    },
+    {
+      "path": "architecture/profile.json",
+      "sha256": "29b501261772cc199381ea6569479b28cf6c1b7c7c253d03ce6c32c846fe3b73"
+    },
+    {
+      "path": "quality/coverage-policy.json",
+      "sha256": "eea3ab78c073a1fabca2181d8109c446f347a991f44265bb87fb77128aebca6b"
+    },
+    {
+      "path": "governance/canon-ownership.json",
+      "sha256": "79c928795522f29cb229e8aa9dd1bfff16be0e567d889cbccd3dbcb1323f5f9d"
+    },
+    {
+      "path": "governance/canon-ownership.schema.json",
+      "sha256": "93bebc32a4c0f347c8cebc4fbb15e23a16b5171890188a631d7c2b9017aaaccc"
+    }
+  ],
+  "canonical_refs": {
+    "architecture_ref": {
+      "path": "architecture/profile.json",
+      "profile": "utility",
+      "sha256": "29b501261772cc199381ea6569479b28cf6c1b7c7c253d03ce6c32c846fe3b73"
+    },
+    "coverage_policy_ref": {
+      "path": "quality/coverage-policy.json",
+      "sha256": "eea3ab78c073a1fabca2181d8109c446f347a991f44265bb87fb77128aebca6b"
+    },
+    "manifest_ref": {
+      "path": ".alphadev/manifest.json",
+      "sha256": "40e303614e23fa4aea2a782286aab1b67333dd6fdacbde923a059f09347ec7ad"
+    },
+    "ownership_overlay_ref": {
+      "entries": 84,
+      "path": "governance/canon-ownership.json",
+      "schema": "alphadev.canon-ownership/1",
+      "sha256": "79c928795522f29cb229e8aa9dd1bfff16be0e567d889cbccd3dbcb1323f5f9d"
+    },
+    "profile_ref": {
+      "path": "alphadev.yaml",
+      "sha256": "89f65b46341373d126da0ad68da62780c7fdcb890b0ad3cc5c3a571a3649d05e"
+    }
+  },
+  "factory_files_modified": false,
+  "gap_id": "GAP-06",
+  "limitations": [
+    "GAP-06 remains pending shared prompt-registry integration by its owner; this artifact is metadata-only evidence for A05/A08 consumption.",
+    "Live X-Plan/Factory/Temporal/CI runtime adoption is NOT_RUN; no CI pipeline or external repo was modified.",
+    "A05 must consume alphadev.yaml/render-context or the overlay metadata in its own code/registry update; A08 must treat local checks as component evidence, never platform qualification."
+  ],
+  "registry_entry_modified": false,
+  "runtime_notes": {
+    "network_or_secrets": "No network, secrets, or provider writes are required by these commands.",
+    "pyyaml": "Real YAML policy files require an interpreter with PyYAML. The prepared local runtime Python has PyYAML; system python3 3.15.2 reports BLOCKED/DEPENDENCY_MISSING without PyYAML."
+  },
+  "schema": "alphadev.gap06-integration/1",
+  "scope": "Prompt/context linkage can resolve the project standard/profile and ownership metadata from Git files without editing shared prompt registry or Factory code.",
+  "shared_owners": {
+    "factory_context_code": "factory/src/agent_factory/governance_context.py (not modified; already reads alphadev.yaml/AGENTS.md at pinned SHA)",
+    "prompt_registry": "references/prompts/registry.json (owned by A05/prompt-library owner; not modified)"
+  },
+  "status": "LOCAL_METADATA_READY",
+  "version": 1
+}

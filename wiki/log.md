@@ -95,3 +95,45 @@
 ## [2026-11-25] document-update | Record the remote factory sprint: Railway control plane, paid remote coding, BSC 0029 read-only batch, restart recovery and telemetry | documents=`CHANGELOG.md` | change=9eaa21b5dc47662264db
 
 ## [2026-11-25] document-update | Record final remote deployment 4a7d018 and final Railway coding/BSC/restart/telemetry receipts | documents=`docs/roadmap-execution.md` | change=7f5ab4f7e82e37585d95
+
+## [2026-12-23] document-update | Record revised Code Intelligence qualification roadmap: prioritize X2B and 4Prime real engineering pilots, native OpenFlowKit/SCIP, defer BSC and infrastructure development, and add A1-A6 sprint tasks, execution waves and release gates | documents=`docs/roadmap-execution.md` | change=40898186ab4e369cbbb4
+
+## [2026-12-23] document-update | Record owner revision for Engineering Qualification & Real Delivery: scope freeze, A1-A6 acceptance refinements, task state model, Exception Gate, DoD, G01-G15 gates, KPI, waves, benchmark measurement and final report contract | documents=`docs/roadmap-execution.md` | change=9da9a179aed8c6865022
+
+## [2026-12-23] document-update | Add Operational Readiness canonical entrypoints (startup, runtime registry, active projects, AW/CG backlog, readiness gates, code intelligence, evidence index); link them from AGENTS.md/docs index and record roadmap 34.8 | documents=`AGENTS.md`, `docs/README.md`, `docs/roadmap-execution.md` | change=22d685e49f1c7a690071
+
+## [2026-12-23] document-update | Add real engineering benchmark protocol (BENCH-00..07) and Engineering Control Center operator dashboard plan (CC-01..16); link from AGENTS/docs index and record roadmap 34.9 | documents=`AGENTS.md`, `docs/README.md`, `docs/roadmap-execution.md` | change=6fd471af53790766f6bc
+
+## [2026-12-23] document-update | Record first real engineering benchmark result for X2B-69: native baseline fastest/lowest tokens, B ranked best review but slower, C oracle 8/9 docs wording, SpannerCG D blocked; decision RETAIN_NATIVE_BASELINE for task class; BENCH-07 deferred | documents=`docs/roadmap-execution.md` | change=aea656bd7919eca974c7
+
+## [2026-12-23] document-update | Adopt Quality First methodology: weights 95% quality/context/outcome + 5% speed/resources, Q01-Q15 metrics, critical rejection, longitudinal six-session protocol, quality schema, X2B-69 reassessment separating quality lead B from resource lead A, QUAL-01..13 backlog | documents=`AGENTS.md`, `docs/README.md`, `docs/roadmap-execution.md` | change=337afcc9edc5a1dbbb27
+
+## [2026-12-23] document-update | Adopt AlphaDev V1 correction: X-Plan as Engineering Control Center, AlphaDev Analytics P1 four-screen analytics, unified engineering standard P0, AD-01..08/A07.1..7 backlog, QUAL-12 scope revised, standalone Control Center P2 deferred; record in-progress audits | documents=`AGENTS.md`, `docs/README.md`, `docs/roadmap-execution.md` | change=fab25d21ddd808d3276f
+
+## [2026-12-23] document-update | Adopt final AlphaDev V1 Unified Engineering Platform master specification: X-Plan Operations, AlphaDev Analytics P1, existing stack reuse, engineering flow, AD-01..08/M0-M5, Quality First, lifecycle/reporting; record active AD-01/08 and AD-04 audits and update canonical operations docs | documents=`AGENTS.md`, `docs/roadmap-execution.md` | change=350c8f48e31022ebbf5a
+
+## [2026-12-24] document-update | Register V4/V5 Engineering Governance Core and modular architecture canon, integrated local validators, gates, backlog, evidence and reconciled baseline | documents=`AGENTS.md`, `docs/roadmap-execution.md` | change=338cdd5e624fdad810d0
+
+## [2026-12-24] document-update | Record integrated wave-2 SOLID/standard/CI/context/console/independent architecture qualification results and local regression evidence | documents=`docs/roadmap-execution.md` | change=9f5f52cb5ba636abaec6
+
+## [2026-12-24] document-update | Record final independent governance qualification verdict (NOT_QUALIFIED/INSUFFICIENT_EVIDENCE), integrated harness mapping and 299-test regression | documents=`docs/roadmap-execution.md` | change=515b6aed4286150f8e40
+
+## [2026-12-24] document-update | Record V6 self-governance campaign: zero architecture debt, local extraction candidates, runtime/X-Plan/SQL/coverage/console results, release BOM candidate, independent qualification verdict and post-integration fixes | documents=`AGENTS.md`, `docs/roadmap-execution.md` | change=2d783be617e367f43e95
+
+## [2026-12-25] document-update | Record V7 service connectivity, tool decisions, SOLID remediation, fresh coverage/CI verification, independent quarantine/efficiency verdict, durable evidence and remaining blockers | documents=`AGENTS.md`, `docs/roadmap-execution.md` | change=f0ca0cff7ec9e8b8dae3
+
+## [2026-12-25] document-update | Record V7-A11 authorized remote execution node (iMac) integration using existing Agent Factory/Temporal/OpenCode, live acceptance scenarios 1-7 plus cancellation evidence, and unchanged V7/release verdict | documents=`AGENTS.md`, `docs/roadmap-execution.md` | change=a32d0afac7bd1eb84775
+
+## [2026-12-25] document-update | Record V7-A11 DE-01–DE-08 distributed execution implementation/qualification: scoped permissions backup, execution-node adapter, Git/context sync, bounded delegation contract, Console node monitoring; remote auth/Temporal blocked and NOT_GRANTED | documents=`AGENTS.md`, `docs/roadmap-execution.md` | change=5e7094d3224cdf023fa3
+
+## [2026-12-28] document-update | Record AlphaDev V8 Unified Agentic Engineering Standard: L1/L2/L3 responsibility levels, role library and team profiles, model routing policy with TARGET_UNQUALIFIED registry, lifecycle, separation of duties, backlog alignment and architecture registration | documents=`AGENTS.md`, `docs/roadmap-execution.md`, `docs/README.md` | change=58500b1ffbfcbf515bbb
+
+## [2026-12-28] document-update | Record V8 operational recovery and engineering qualification: Railway harness redeploy/API recovery, Temporal pollers, Harness² Vault blocker, X-Plan 401, Kit 0.17.0 local upgrade, real OpenCode model routing, fresh 11-component BOM rebuild with revision-2 compatibility; admission and operational re | documents=`docs/roadmap-execution.md` | change=070d8029b7cc1ad70596
+
+## [2026-12-28] document-update | Record fresh full-suite local pass and honest coverage threshold failure at clean b89c366 (line 70.1%, branch 63.3%, 60 unauthorized exclusions); hosted CI still pending | documents=`docs/roadmap-execution.md` | change=b80cc00db9b72dfcaa1b
+
+## [2026-12-28] document-update | Record V8 hosted CI results (plugin-ci PASS at 026b773; governance fast-mr FAIL coverage and required evidence gaps), CI portability/timestamp fixes, and honest status of all requested V8 deliverables including blocked Native-vs-AlphaDev, X-Plan reconciliation, live telemetry/knowledge feedback and  | documents=`docs/roadmap-execution.md` | change=21baa14e777db22158c8
+
+## [2026-12-28] document-update | Record final V8 hosted re-run at 5ee86f3: plugin-ci PASS push/PR; governance collect success and fast-mr failure limited to coverage gate plus required contract-compatibility evidence missing, with database-migration timestamp fix verified PASS; update honest deliverable statuses | documents=`docs/roadmap-execution.md` | change=d9cabd10ea1f2f881b90
+
+## [2026-12-30] document-update | Record V8 execution correction first checkpoint: baseline pin, dispatched/actual agent sessions and worktrees, X-Plan x-api-key auth and complete 64-issue X2B snapshot/reconciliation, contract compatibility diff-repo evidence (70 additive/0 breaking local gate PASS), front-loaded coverage integrity/ | documents=`docs/roadmap-execution.md` | change=29daa5c9c10f754d55ab

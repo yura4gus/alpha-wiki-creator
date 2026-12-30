@@ -1,0 +1,739 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://alpha-wiki.local/contracts/independent-qualification.schema.json",
+  "title": "AlphaDev Independent Architecture Qualification Receipt and Evidence Contract",
+  "description": "Fail-closed machine contract for AD-08-ARCH-QA (V5) independent modular architecture qualification: qualification receipts, evidence manifests and evidence verification receipts. A PASS/PASS-like architecture or platform qualification claim is invalid unless backed by exact-SHA fresh independent evidence; local governance checks, pipeline-only results, documentation, folder names and test counts are never architecture or platform qualification.",
+  "oneOf": [
+    {"$ref": "#/$defs/qualification_receipt"},
+    {"$ref": "#/$defs/evidence_manifest"},
+    {"$ref": "#/$defs/evidence_verification_receipt"}
+  ],
+  "$defs": {
+    "sha40": {
+      "type": "string",
+      "pattern": "^[0-9a-f]{40}$",
+      "description": "Exact 40-character lowercase Git commit SHA."
+    },
+    "sha256": {
+      "type": "string",
+      "pattern": "^[0-9a-f]{64}$",
+      "description": "Lowercase SHA-256 hex digest."
+    },
+    "sha256_or_null": {
+      "type": ["string", "null"],
+      "pattern": "^[0-9a-f]{64}$"
+    },
+    "utc_timestamp": {
+      "type": "string",
+      "pattern": "^\\d{4}-\\d{2}-\\d{2}T\\d{2}:\\d{2}:\\d{2}Z$",
+      "description": "UTC timestamp formatted YYYY-MM-DDTHH:MM:SSZ."
+    },
+    "relative_path": {
+      "type": "string",
+      "pattern": "^[A-Za-z0-9._-]+(/[A-Za-z0-9._-]+)*$",
+      "description": "Repository-relative POSIX path; host absolute paths are not allowed."
+    },
+    "evidence_ref": {
+      "type": "string",
+      "minLength": 1,
+      "pattern": "^[A-Za-z0-9_][A-Za-z0-9_.:/-]*$",
+      "description": "Repository-relative path or logical external evidence label; no leading slash."
+    },
+    "non_negative_int": {"type": "integer", "minimum": 0},
+    "string_list": {"type": "array", "items": {"type": "string", "minLength": 1}},
+    "evidence_ref_list": {
+      "type": "array",
+      "items": {"$ref": "#/$defs/evidence_ref"}
+    },
+    "check_status": {
+      "type": "string",
+      "enum": ["PASS", "FAIL", "PARTIAL", "NOT_RUN", "UNKNOWN", "BLOCKED"]
+    },
+    "blocker_status": {
+      "type": "string",
+      "enum": ["FAIL", "BLOCKED", "NOT_RUN", "UNKNOWN"]
+    },
+    "evidence_status": {
+      "type": "string",
+      "enum": ["PASS", "PARTIAL", "FAIL", "NOT_RUN", "UNKNOWN"]
+    },
+    "severity": {
+      "type": "string",
+      "enum": ["low", "medium", "high", "critical"]
+    },
+    "check": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "id",
+        "title",
+        "category",
+        "kind",
+        "status",
+        "required_for_qualification",
+        "detail",
+        "command",
+        "exit_code",
+        "evidence_refs",
+        "details"
+      ],
+      "properties": {
+        "id": {"type": "string", "pattern": "^[a-z0-9][a-z0-9_.-]*$"},
+        "title": {"type": "string", "minLength": 1},
+        "category": {
+          "type": "string",
+          "enum": [
+            "preservation",
+            "historical_baseline",
+            "baseline_tests",
+            "module_architecture",
+            "architecture_governance",
+            "negative_controls",
+            "database",
+            "contracts",
+            "coverage",
+            "release_bom",
+            "external_projects",
+            "solid",
+            "context_continuity",
+            "runtime",
+            "evidence",
+            "harness",
+            "independent_acceptance"
+          ]
+        },
+        "kind": {"type": "string", "enum": ["control", "state", "evidence", "harness"]},
+        "status": {"$ref": "#/$defs/check_status"},
+        "required_for_qualification": {"type": "boolean"},
+        "detail": {"type": "string", "minLength": 1},
+        "command": {"type": ["string", "null"]},
+        "exit_code": {"type": ["integer", "null"]},
+        "evidence_refs": {"$ref": "#/$defs/evidence_ref_list"},
+        "details": {"type": "object"}
+      }
+    },
+    "negative_control": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "id",
+        "tool",
+        "fixture",
+        "expected_outcome",
+        "observed_status",
+        "rejected",
+        "exit_code",
+        "detail",
+        "command"
+      ],
+      "properties": {
+        "id": {"type": "string", "pattern": "^[a-z0-9][a-z0-9_.-]*$"},
+        "tool": {"type": "string", "minLength": 1},
+        "fixture": {"type": "string", "minLength": 1},
+        "expected_outcome": {"type": "string", "enum": ["FAIL", "REJECT", "NOT_ACCEPTED"]},
+        "observed_status": {"type": "string", "minLength": 1},
+        "rejected": {"type": "boolean"},
+        "exit_code": {"type": ["integer", "null"]},
+        "detail": {"type": "string", "minLength": 1},
+        "command": {"type": "string", "minLength": 1}
+      }
+    },
+    "blocker": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "id",
+        "title",
+        "category",
+        "status",
+        "detail",
+        "required_action",
+        "owner",
+        "evidence_refs"
+      ],
+      "properties": {
+        "id": {"type": "string", "pattern": "^[A-Z0-9][A-Z0-9_.-]*$"},
+        "title": {"type": "string", "minLength": 1},
+        "category": {
+          "type": "string",
+          "enum": [
+            "architecture",
+            "runtime",
+            "live_projects",
+            "coverage",
+            "release_bom",
+            "independent_acceptance",
+            "solid",
+            "context_continuity",
+            "integration"
+          ]
+        },
+        "status": {"$ref": "#/$defs/blocker_status"},
+        "detail": {"type": "string", "minLength": 1},
+        "required_action": {"type": "string", "minLength": 1},
+        "owner": {"type": ["string", "null"]},
+        "evidence_refs": {"$ref": "#/$defs/evidence_ref_list"}
+      }
+    },
+    "risk": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["id", "title", "severity", "detail", "evidence_refs"],
+      "properties": {
+        "id": {"type": "string", "pattern": "^[A-Z0-9][A-Z0-9_.-]*$"},
+        "title": {"type": "string", "minLength": 1},
+        "severity": {"$ref": "#/$defs/severity"},
+        "detail": {"type": "string", "minLength": 1},
+        "evidence_refs": {"$ref": "#/$defs/evidence_ref_list"}
+      }
+    },
+    "evidence_entry": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["id", "kind", "ref", "sha256"],
+      "properties": {
+        "id": {"type": "string", "minLength": 1},
+        "kind": {
+          "type": "string",
+          "enum": [
+            "repo_file",
+            "tool_output",
+            "fixture",
+            "prior_evidence",
+            "policy",
+            "contract",
+            "report"
+          ]
+        },
+        "ref": {"$ref": "#/$defs/evidence_ref"},
+        "sha256": {"$ref": "#/$defs/sha256_or_null"}
+      }
+    },
+    "preserved_commit": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["role", "sha", "subject", "object_present", "is_ancestor"],
+      "properties": {
+        "role": {"type": "string", "minLength": 1},
+        "sha": {"$ref": "#/$defs/sha40"},
+        "subject": {"type": "string"},
+        "object_present": {"type": "boolean"},
+        "is_ancestor": {"type": "boolean"}
+      }
+    },
+    "preservation": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "required_commits",
+        "all_required_commits_present_and_ancestors",
+        "base_commit",
+        "integrated_base_commit",
+        "baseline_ancestor",
+        "worktree_clean",
+        "dirty_entry_count",
+        "baseline_test_files_at_base",
+        "baseline_test_files_at_head",
+        "baseline_test_files_missing",
+        "baseline_test_files_changed",
+        "baseline_test_files_preserved",
+        "foundation_test_modules_present",
+        "foundation_test_modules"
+      ],
+      "properties": {
+        "required_commits": {"type": "array", "items": {"$ref": "#/$defs/preserved_commit"}},
+        "all_required_commits_present_and_ancestors": {"type": "boolean"},
+        "base_commit": {"$ref": "#/$defs/sha40"},
+        "integrated_base_commit": {"$ref": "#/$defs/sha40"},
+        "baseline_ancestor": {"type": "boolean"},
+        "worktree_clean": {"type": "boolean"},
+        "dirty_entry_count": {"$ref": "#/$defs/non_negative_int"},
+        "baseline_test_files_at_base": {"$ref": "#/$defs/non_negative_int"},
+        "baseline_test_files_at_head": {"$ref": "#/$defs/non_negative_int"},
+        "baseline_test_files_missing": {"type": "array", "items": {"type": "string"}},
+        "baseline_test_files_changed": {"type": "array", "items": {"type": "string"}},
+        "baseline_test_files_preserved": {"type": "boolean"},
+        "foundation_test_modules_present": {"type": "boolean"},
+        "foundation_test_modules": {"type": "array", "items": {"type": "string"}}
+      }
+    },
+    "historical_baseline": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "status",
+        "search_result",
+        "resolution",
+        "source_document",
+        "documented_value",
+        "interpretation",
+        "commit_with_49_test_files",
+        "commit_subject",
+        "commit_date",
+        "test_files_at_that_commit",
+        "test_files_at_base_dbbcb71",
+        "test_files_at_head",
+        "runnable_49_test_suite_found",
+        "note",
+        "evidence_refs"
+      ],
+      "properties": {
+        "status": {"type": "string", "enum": ["PASS", "PARTIAL", "UNKNOWN", "NOT_RUN"]},
+        "search_result": {"type": "string", "enum": ["FOUND", "NOT_FOUND", "UNKNOWN"]},
+        "resolution": {"type": "string", "minLength": 1},
+        "source_document": {"$ref": "#/$defs/evidence_ref"},
+        "documented_value": {"type": "string", "minLength": 1},
+        "interpretation": {"type": "string", "minLength": 1},
+        "commit_with_49_test_files": {"type": ["string", "null"]},
+        "commit_subject": {"type": ["string", "null"]},
+        "commit_date": {"type": ["string", "null"]},
+        "test_files_at_that_commit": {"type": ["integer", "null"], "minimum": 0},
+        "test_files_at_base_dbbcb71": {"$ref": "#/$defs/non_negative_int"},
+        "test_files_at_head": {"$ref": "#/$defs/non_negative_int"},
+        "runnable_49_test_suite_found": {"type": "boolean"},
+        "note": {"type": "string", "minLength": 1},
+        "evidence_refs": {"$ref": "#/$defs/evidence_ref_list"}
+      }
+    },
+    "dependency_snapshot": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "source",
+        "module_count",
+        "module_edge_count",
+        "violation_count",
+        "module_cycle_count",
+        "context_cycle_count"
+      ],
+      "properties": {
+        "source": {"type": "string", "minLength": 1},
+        "module_count": {"$ref": "#/$defs/non_negative_int"},
+        "module_edge_count": {"$ref": "#/$defs/non_negative_int"},
+        "violation_count": {"$ref": "#/$defs/non_negative_int"},
+        "module_cycle_count": {"$ref": "#/$defs/non_negative_int"},
+        "context_cycle_count": {"$ref": "#/$defs/non_negative_int"},
+        "package_count": {"$ref": "#/$defs/non_negative_int"},
+        "entrypoint_count": {"$ref": "#/$defs/non_negative_int"},
+        "internal_import_occurrences": {"$ref": "#/$defs/non_negative_int"},
+        "external_dependency_count": {"$ref": "#/$defs/non_negative_int"},
+        "unresolved_internal_import_count": {"$ref": "#/$defs/non_negative_int"}
+      }
+    },
+    "dynamic_coupling": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "source_module",
+        "target_module",
+        "path",
+        "line",
+        "mechanism",
+        "registered_static_edge",
+        "severity"
+      ],
+      "properties": {
+        "source_module": {"type": "string", "minLength": 1},
+        "target_module": {"type": "string", "minLength": 1},
+        "path": {"$ref": "#/$defs/relative_path"},
+        "line": {"type": "integer", "minimum": 1},
+        "mechanism": {"type": "string", "minLength": 1},
+        "registered_static_edge": {"type": "boolean"},
+        "severity": {"$ref": "#/$defs/severity"}
+      }
+    },
+    "dependency_analysis": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "before",
+        "after",
+        "delta",
+        "new_violation_keys",
+        "resolved_violation_keys",
+        "dynamic_coupling",
+        "baseline_debt_expected_count",
+        "baseline_debt_observed_count",
+        "baseline_debt_keys",
+        "missing_baseline_debt_keys"
+      ],
+      "properties": {
+        "before": {"$ref": "#/$defs/dependency_snapshot"},
+        "after": {"$ref": "#/$defs/dependency_snapshot"},
+        "delta": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": ["module_count", "module_edge_count", "violation_count"],
+          "properties": {
+            "module_count": {"type": "integer"},
+            "module_edge_count": {"type": "integer"},
+            "violation_count": {"type": "integer"}
+          }
+        },
+        "new_violation_keys": {"$ref": "#/$defs/string_list"},
+        "resolved_violation_keys": {"$ref": "#/$defs/string_list"},
+        "dynamic_coupling": {"type": "array", "items": {"$ref": "#/$defs/dynamic_coupling"}},
+        "baseline_debt_expected_count": {"$ref": "#/$defs/non_negative_int"},
+        "baseline_debt_observed_count": {"$ref": "#/$defs/non_negative_int"},
+        "baseline_debt_keys": {"$ref": "#/$defs/string_list"},
+        "missing_baseline_debt_keys": {"$ref": "#/$defs/string_list"}
+      }
+    },
+    "source_state": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "worktree_clean",
+        "dirty_entry_count",
+        "source_sha_origin",
+        "branch",
+        "head_sha",
+        "expected_base_ancestor"
+      ],
+      "properties": {
+        "worktree_clean": {"type": "boolean"},
+        "dirty_entry_count": {"$ref": "#/$defs/non_negative_int"},
+        "source_sha_origin": {"type": "string", "enum": ["git_head", "explicit_matches_head"]},
+        "branch": {"type": "string", "minLength": 1},
+        "head_sha": {"$ref": "#/$defs/sha40"},
+        "expected_base_ancestor": {"type": "boolean"}
+      }
+    },
+    "claims": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "architecture_compliance_claimed",
+        "platform_qualification_claimed",
+        "runtime_operational_claimed",
+        "solid_compliance_percentage",
+        "note"
+      ],
+      "properties": {
+        "architecture_compliance_claimed": {"type": "boolean"},
+        "platform_qualification_claimed": {"type": "boolean"},
+        "runtime_operational_claimed": {"type": "boolean"},
+        "solid_compliance_percentage": {"type": "null"},
+        "note": {"type": "string", "minLength": 1}
+      }
+    },
+    "local_governance_component": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "status",
+        "scope",
+        "limitations",
+        "negative_controls_total",
+        "negative_controls_rejected",
+        "baseline_test_modules_passed",
+        "baseline_test_modules_total",
+        "replay_status"
+      ],
+      "properties": {
+        "status": {"type": "string", "enum": ["PASS", "PARTIAL", "FAIL", "NOT_RUN"]},
+        "scope": {"type": "string", "minLength": 1},
+        "limitations": {"$ref": "#/$defs/string_list"},
+        "negative_controls_total": {"$ref": "#/$defs/non_negative_int"},
+        "negative_controls_rejected": {"$ref": "#/$defs/non_negative_int"},
+        "baseline_test_modules_passed": {"$ref": "#/$defs/non_negative_int"},
+        "baseline_test_modules_total": {"$ref": "#/$defs/non_negative_int"},
+        "replay_status": {"$ref": "#/$defs/check_status"}
+      }
+    },
+    "summary": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "checks_total",
+        "checks_passed",
+        "checks_failed",
+        "checks_partial",
+        "checks_not_run",
+        "checks_unknown",
+        "checks_blocked",
+        "required_checks_not_pass",
+        "negative_controls_total",
+        "negative_controls_rejected",
+        "blockers_total",
+        "risks_total"
+      ],
+      "properties": {
+        "checks_total": {"$ref": "#/$defs/non_negative_int"},
+        "checks_passed": {"$ref": "#/$defs/non_negative_int"},
+        "checks_failed": {"$ref": "#/$defs/non_negative_int"},
+        "checks_partial": {"$ref": "#/$defs/non_negative_int"},
+        "checks_not_run": {"$ref": "#/$defs/non_negative_int"},
+        "checks_unknown": {"$ref": "#/$defs/non_negative_int"},
+        "checks_blocked": {"$ref": "#/$defs/non_negative_int"},
+        "required_checks_not_pass": {"$ref": "#/$defs/non_negative_int"},
+        "negative_controls_total": {"$ref": "#/$defs/non_negative_int"},
+        "negative_controls_rejected": {"$ref": "#/$defs/non_negative_int"},
+        "blockers_total": {"$ref": "#/$defs/non_negative_int"},
+        "risks_total": {"$ref": "#/$defs/non_negative_int"}
+      }
+    },
+    "environment": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "python_version",
+        "platform",
+        "network_used",
+        "external_writes_performed",
+        "tool_name",
+        "tool_version"
+      ],
+      "properties": {
+        "python_version": {"type": "string", "minLength": 1},
+        "platform": {"type": "string", "minLength": 1},
+        "network_used": {"const": false},
+        "external_writes_performed": {"const": false},
+        "tool_name": {"const": "tools.architecture_qualification"},
+        "tool_version": {"type": "string", "minLength": 1}
+      }
+    },
+    "qualification_receipt": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "schema",
+        "record_type",
+        "task_id",
+        "task_version",
+        "generated_by",
+        "tool_version",
+        "observed_at",
+        "source_sha",
+        "baseline_sha",
+        "branch",
+        "source_state",
+        "status",
+        "verdict",
+        "qualification_state",
+        "verdict_detail",
+        "architecture_qualification_achieved",
+        "platform_qualification_achieved",
+        "local_governance_component",
+        "claims",
+        "summary",
+        "preservation",
+        "historical_baseline",
+        "dependency_analysis",
+        "checks",
+        "negative_controls",
+        "blockers",
+        "risks",
+        "evidence",
+        "commands",
+        "environment"
+      ],
+      "properties": {
+        "schema": {"const": "alphadev.independent-qualification/1"},
+        "record_type": {"const": "qualification_receipt"},
+        "task_id": {"const": "AD-08-ARCH-QA"},
+        "task_version": {"const": "V5"},
+        "generated_by": {"const": "tools.architecture_qualification"},
+        "tool_version": {"type": "string", "minLength": 1},
+        "observed_at": {"$ref": "#/$defs/utc_timestamp"},
+        "source_sha": {"$ref": "#/$defs/sha40"},
+        "baseline_sha": {"$ref": "#/$defs/sha40"},
+        "branch": {"type": "string", "minLength": 1},
+        "source_state": {"$ref": "#/$defs/source_state"},
+        "status": {"type": "string", "enum": ["COMPLETED", "COMPLETED_WITH_FINDINGS", "INPUT_ERROR"]},
+        "verdict": {"type": "string", "enum": ["QUALIFIED", "NOT_QUALIFIED"]},
+        "qualification_state": {
+          "type": "string",
+          "enum": ["QUALIFIED", "ARCHITECTURE_QUALIFICATION_NOT_ACHIEVED", "INSUFFICIENT_EVIDENCE"]
+        },
+        "verdict_detail": {"type": "string", "minLength": 1},
+        "architecture_qualification_achieved": {"type": "boolean"},
+        "platform_qualification_achieved": {"type": "boolean"},
+        "local_governance_component": {"$ref": "#/$defs/local_governance_component"},
+        "claims": {"$ref": "#/$defs/claims"},
+        "summary": {"$ref": "#/$defs/summary"},
+        "preservation": {"$ref": "#/$defs/preservation"},
+        "historical_baseline": {"$ref": "#/$defs/historical_baseline"},
+        "dependency_analysis": {"$ref": "#/$defs/dependency_analysis"},
+        "checks": {"type": "array", "minItems": 1, "items": {"$ref": "#/$defs/check"}},
+        "negative_controls": {"type": "array", "items": {"$ref": "#/$defs/negative_control"}},
+        "blockers": {"type": "array", "items": {"$ref": "#/$defs/blocker"}},
+        "risks": {"type": "array", "items": {"$ref": "#/$defs/risk"}},
+        "evidence": {"type": "array", "items": {"$ref": "#/$defs/evidence_entry"}},
+        "commands": {"$ref": "#/$defs/string_list"},
+        "environment": {"$ref": "#/$defs/environment"},
+        "provided_evidence_verification": {
+          "oneOf": [
+            {"type": "null"},
+            {"$ref": "#/$defs/evidence_verification_receipt"}
+          ]
+        }
+      }
+    },
+    "evidence_item": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "id",
+        "path",
+        "kind",
+        "sha256",
+        "source_sha",
+        "observed_at",
+        "status",
+        "independent",
+        "verification"
+      ],
+      "properties": {
+        "id": {"type": "string", "minLength": 1},
+        "path": {"$ref": "#/$defs/relative_path"},
+        "kind": {"type": "string", "minLength": 1},
+        "sha256": {"$ref": "#/$defs/sha256"},
+        "source_sha": {"$ref": "#/$defs/sha40"},
+        "observed_at": {"$ref": "#/$defs/utc_timestamp"},
+        "status": {"$ref": "#/$defs/evidence_status"},
+        "independent": {"type": "boolean"},
+        "verification": {
+          "type": "string",
+          "enum": [
+            "independent_local_tool",
+            "independent_runtime_probe",
+            "independent_acceptance",
+            "pipeline_only",
+            "docs_only",
+            "folder_only",
+            "unverified"
+          ]
+        }
+      }
+    },
+    "claim": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "id",
+        "statement",
+        "scope",
+        "claimed_verdict",
+        "basis",
+        "evidence_ids",
+        "mode"
+      ],
+      "properties": {
+        "id": {"type": "string", "minLength": 1},
+        "statement": {"type": "string", "minLength": 1},
+        "scope": {
+          "type": "string",
+          "enum": ["component", "architecture", "platform", "runtime", "release", "coverage", "task"]
+        },
+        "claimed_verdict": {"$ref": "#/$defs/evidence_status"},
+        "basis": {
+          "type": "array",
+          "minItems": 1,
+          "items": {
+            "type": "string",
+            "enum": [
+              "pipeline",
+              "ci_pipeline",
+              "docs",
+              "folder_names",
+              "repo_count",
+              "test_counts",
+              "local_tool_run",
+              "exact_sha_evidence",
+              "independent_acceptance",
+              "runtime_probe",
+              "native_artifacts",
+              "independent_review"
+            ]
+          }
+        },
+        "evidence_ids": {"$ref": "#/$defs/string_list"},
+        "mode": {
+          "type": "string",
+          "enum": ["independent", "pipeline_only", "docs_only", "folder_only", "assumed"]
+        }
+      }
+    },
+    "evidence_manifest": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "schema",
+        "manifest_id",
+        "source_sha",
+        "observed_at",
+        "evidence",
+        "claims"
+      ],
+      "properties": {
+        "schema": {"const": "alphadev.independent-evidence-manifest/1"},
+        "manifest_id": {"type": "string", "minLength": 1},
+        "source_sha": {"$ref": "#/$defs/sha40"},
+        "observed_at": {"$ref": "#/$defs/utc_timestamp"},
+        "evidence": {"type": "array", "items": {"$ref": "#/$defs/evidence_item"}},
+        "claims": {"type": "array", "items": {"$ref": "#/$defs/claim"}}
+      }
+    },
+    "verification_finding": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["code", "severity", "message"],
+      "properties": {
+        "code": {"type": "string", "pattern": "^[A-Z0-9_]+$"},
+        "severity": {"type": "string", "enum": ["error", "warning"]},
+        "message": {"type": "string", "minLength": 1},
+        "claim_id": {"type": "string"},
+        "evidence_id": {"type": "string"}
+      }
+    },
+    "evidence_verification_receipt": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "schema",
+        "record_type",
+        "task_id",
+        "observed_at",
+        "expected_source_sha",
+        "max_age_hours",
+        "manifest_label",
+        "manifest_sha256",
+        "manifest_source_sha",
+        "manifest_observed_at",
+        "status",
+        "accepted",
+        "verdict",
+        "findings",
+        "summary"
+      ],
+      "properties": {
+        "schema": {"const": "alphadev.independent-evidence-verification/1"},
+        "record_type": {"const": "evidence_verification_receipt"},
+        "task_id": {"const": "AD-08-ARCH-QA"},
+        "observed_at": {"$ref": "#/$defs/utc_timestamp"},
+        "expected_source_sha": {"$ref": "#/$defs/sha40"},
+        "max_age_hours": {"type": "number", "exclusiveMinimum": 0},
+        "manifest_label": {"type": "string", "minLength": 1},
+        "manifest_sha256": {"$ref": "#/$defs/sha256"},
+        "manifest_source_sha": {"$ref": "#/$defs/sha40"},
+        "manifest_observed_at": {"$ref": "#/$defs/utc_timestamp"},
+        "status": {"type": "string", "enum": ["ACCEPTED", "REJECTED"]},
+        "accepted": {"type": "boolean"},
+        "verdict": {"type": "string", "enum": ["EVIDENCE_VALID", "EVIDENCE_REJECTED"]},
+        "findings": {"type": "array", "items": {"$ref": "#/$defs/verification_finding"}},
+        "summary": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": ["findings_count", "error_count", "evidence_checked", "claims_checked"],
+          "properties": {
+            "findings_count": {"$ref": "#/$defs/non_negative_int"},
+            "error_count": {"$ref": "#/$defs/non_negative_int"},
+            "evidence_checked": {"$ref": "#/$defs/non_negative_int"},
+            "claims_checked": {"$ref": "#/$defs/non_negative_int"}
+          }
+        }
+      }
+    }
+  }
+}

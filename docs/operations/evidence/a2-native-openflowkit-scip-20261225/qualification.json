@@ -1,0 +1,281 @@
+{
+  "schema": "alpha-wiki.scip-qualification/v1",
+  "decision": "NATIVE_SCIP_QUALIFIED",
+  "provenance": "scip",
+  "source_sha": "ec9dbd38a82cf0b0921bc93daef8bcb3e0c410c4",
+  "binding_basis": "sidecar",
+  "artifact": {
+    "path": "/private/var/folders/y8/615f29r920b7rjkmk6lz6lfh0000gn/T/opencode/openflowkit-scip-20261223/evidence/fixture/tiny.scip",
+    "sha256": "11656e5f5b2210a1f4d1ce3691f57183846c2384d43c2cb79a86ef2b0529eb6f",
+    "bytes": 2289
+  },
+  "metadata": {
+    "project_root": "file:///fixture",
+    "tool_name": "scip-typescript",
+    "tool_version": "0.6.2",
+    "documents": 4
+  },
+  "capabilities": {
+    "definitions": {
+      "available": true,
+      "count": 8
+    },
+    "symbol_identity": {
+      "available": true,
+      "count": 8,
+      "detail": "exact SCIP symbol strings are preserved across lookups"
+    },
+    "references": {
+      "available": true,
+      "count": 7
+    },
+    "implementations": {
+      "available": true,
+      "count": 2,
+      "detail": "SCIP SymbolInformation relationships with is_implementation"
+    },
+    "imports": {
+      "available": true,
+      "count": 2,
+      "detail": "SCIP occurrence SymbolRole.Import; artifacts that do not encode import roles report zero and do not qualify for this capability"
+    },
+    "cross_file_navigation": {
+      "available": true,
+      "count": 7,
+      "detail": "references resolve to a definition in a different document"
+    },
+    "canonical_source_paths": {
+      "available": true,
+      "count": 4,
+      "detail": "invalid_paths=0"
+    },
+    "full_call_graph": {
+      "available": false,
+      "count": 0,
+      "detail": "SCIP provides symbol definitions, references, implementations, import occurrences and cross-file navigation; it does not prove a complete runtime or static call graph."
+    }
+  },
+  "limitations": {
+    "full_call_graph": false,
+    "note": "SCIP provides symbol definitions, references, implementations, import occurrences and cross-file navigation; it does not prove a complete runtime or static call graph."
+  },
+  "gates": {
+    "required_capabilities": true,
+    "critical_anchor_recall": true,
+    "critical_anchor_precision": true,
+    "canonical_source_paths": true,
+    "source_sha_binding": true,
+    "no_cloud_graph": true
+  },
+  "metrics": {
+    "schema": "alpha-wiki.scip-critical-anchor-metrics/v1",
+    "queries": [
+      {
+        "id": "widget-render",
+        "expected": [
+          {
+            "path": "src/core.ts",
+            "line": 2
+          },
+          {
+            "path": "src/service.ts",
+            "line": 6
+          }
+        ],
+        "predicted": [
+          {
+            "path": "src/core.ts",
+            "line": 2
+          },
+          {
+            "path": "src/service.ts",
+            "line": 6
+          }
+        ],
+        "matched": [
+          {
+            "path": "src/core.ts",
+            "line": 2
+          },
+          {
+            "path": "src/service.ts",
+            "line": 6
+          }
+        ],
+        "recall": 1.0,
+        "precision": 1.0
+      },
+      {
+        "id": "renderer-render-implementation",
+        "expected": [
+          {
+            "path": "src/contracts.ts",
+            "line": 2
+          },
+          {
+            "path": "src/core.ts",
+            "line": 2
+          }
+        ],
+        "predicted": [
+          {
+            "path": "src/contracts.ts",
+            "line": 2
+          },
+          {
+            "path": "src/core.ts",
+            "line": 2
+          }
+        ],
+        "matched": [
+          {
+            "path": "src/contracts.ts",
+            "line": 2
+          },
+          {
+            "path": "src/core.ts",
+            "line": 2
+          }
+        ],
+        "recall": 1.0,
+        "precision": 1.0
+      },
+      {
+        "id": "widget-import-and-cross-file",
+        "expected": [
+          {
+            "path": "src/core.ts",
+            "line": 1
+          },
+          {
+            "path": "src/index.ts",
+            "line": 4
+          },
+          {
+            "path": "src/service.ts",
+            "line": 1
+          }
+        ],
+        "predicted": [
+          {
+            "path": "src/core.ts",
+            "line": 1
+          },
+          {
+            "path": "src/index.ts",
+            "line": 4
+          },
+          {
+            "path": "src/service.ts",
+            "line": 1
+          }
+        ],
+        "matched": [
+          {
+            "path": "src/core.ts",
+            "line": 1
+          },
+          {
+            "path": "src/index.ts",
+            "line": 4
+          },
+          {
+            "path": "src/service.ts",
+            "line": 1
+          }
+        ],
+        "recall": 1.0,
+        "precision": 1.0
+      },
+      {
+        "id": "service-import-and-definition",
+        "expected": [
+          {
+            "path": "src/index.ts",
+            "line": 1
+          },
+          {
+            "path": "src/service.ts",
+            "line": 3
+          }
+        ],
+        "predicted": [
+          {
+            "path": "src/index.ts",
+            "line": 1
+          },
+          {
+            "path": "src/service.ts",
+            "line": 3
+          }
+        ],
+        "matched": [
+          {
+            "path": "src/index.ts",
+            "line": 1
+          },
+          {
+            "path": "src/service.ts",
+            "line": 3
+          }
+        ],
+        "recall": 1.0,
+        "precision": 1.0
+      },
+      {
+        "id": "service-run",
+        "expected": [
+          {
+            "path": "src/index.ts",
+            "line": 3
+          },
+          {
+            "path": "src/service.ts",
+            "line": 4
+          }
+        ],
+        "predicted": [
+          {
+            "path": "src/index.ts",
+            "line": 3
+          },
+          {
+            "path": "src/service.ts",
+            "line": 4
+          }
+        ],
+        "matched": [
+          {
+            "path": "src/index.ts",
+            "line": 3
+          },
+          {
+            "path": "src/service.ts",
+            "line": 4
+          }
+        ],
+        "recall": 1.0,
+        "precision": 1.0
+      }
+    ],
+    "matched": 11,
+    "expected": 11,
+    "predicted": 11,
+    "recall": 1.0,
+    "precision": 1.0,
+    "thresholds": {
+      "recall": 0.95,
+      "precision": 0.9
+    },
+    "pass": true,
+    "provenance": "scip",
+    "source_sha": "ec9dbd38a82cf0b0921bc93daef8bcb3e0c410c4"
+  },
+  "exception": null,
+  "spannercg": {
+    "required": false,
+    "used": false,
+    "status": "OPTIONAL_NOT_REQUIRED"
+  },
+  "next_action": "admit native SCIP references through existing OpenFlowKit receipts"
+}

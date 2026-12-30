@@ -1,0 +1,3536 @@
+{
+  "architecture_compliance_achieved": false,
+  "baseline_sha": "909fd241c4860baf0364f34d50523df9d7063a92",
+  "blockers": [
+    {
+      "category": "runtime",
+      "detail": "Prior M0/EX-02 evidence: Railway trial expired, services crash-loop, Temporal queues factory-code/factory-coordinator/session-manager/bsc-batch have 0 pollers, Harness /api/agents refused. No live network/runtime probe was permitted or performed.",
+      "evidence_refs": [
+        "docs/operations/READINESS_GATES.md"
+      ],
+      "id": "RUNTIME-01",
+      "owner": "Owner/DevOps",
+      "required_action": "Owner/DevOps: restore Railway runtime and pollers; verify /api/agents 200 and one workflow completion; rerun independent runtime qualification.",
+      "status": "BLOCKED",
+      "title": "Live runtime blocked (EX-02: Railway/Temporal/Factory/Harness\u00b2)"
+    },
+    {
+      "category": "live_projects",
+      "detail": "No live X-Plan/ITSPlan/Harness\u00b2 integration verified; ITSPlan API 401 EX-01, no 4Prime ITSPlan project, X2B-69 already covered by open MR !449 conflict. X2B/4Prime architecture, contract and DB probes are read-only prior evidence only and not re-probed; statuses UNKNOWN/partial.",
+      "evidence_refs": [
+        "docs/operations/READINESS_GATES.md",
+        "docs/operations/ACTIVE_PROJECTS.md"
+      ],
+      "id": "LIVE-PROJECTS-01",
+      "owner": "Owner",
+      "required_action": "Owner: provision scoped read access, resolve X2B-69/MR !449, create 4Prime ITSPlan project/issues, approve profiles; rerun live read-only probes and Harness\u00b2 acceptance.",
+      "status": "BLOCKED",
+      "title": "Live X-Plan/ITSPlan/Harness\u00b2 and real project qualification not verified"
+    },
+    {
+      "category": "coverage",
+      "detail": "No real full AlphaDev/X2B/4Prime native coverage report exists on current exact SHA (NOT_RUN/UNKNOWN). Prior real module-scoped coverage of tools/coverage_governance.py is 70.1% line (1533/2187) and 60.57% branch (762/1258) \u2192 gate FAIL, old SHA 9a7872d, not full coverage.",
+      "evidence_refs": [
+        "docs/operations/QUALITY_METRICS.md",
+        "EXTERNAL-EVIDENCE:v4-ad-06-coverage-evidence-20261223/alpha-wiki-coverage-governance-module.coverage-receipt.json"
+      ],
+      "id": "COVERAGE-01",
+      "owner": "AD-06 Quality",
+      "required_action": "AD-06/CI: run native full coverage with exact SHA and ingest receipts; wire thresholds/regression into existing CI; do not infer from test counts/fixtures.",
+      "status": "FAIL",
+      "title": "Real full-project native coverage absent; module-scoped tool coverage fails gate"
+    },
+    {
+      "category": "database",
+      "detail": "Disposable PostgreSQL replay/static validation pass locally, but no live/reproduced catalog or DSN exists for AlphaDev/X2B/4Prime; X2B static probe only (46 migrations, 82 destructive static findings, no live DB mutation); live schema drift/runtime status UNKNOWN.",
+      "evidence_refs": [
+        "database/alphadev/README.md",
+        "EXTERNAL-EVIDENCE:v4-ad-01-db-evidence-20261223/x2b-database-governance-probe-20261223.json"
+      ],
+      "id": "DB-LIVE-01",
+      "owner": "AD-01 Architecture Lead",
+      "required_action": "Database Lead/AD-01: obtain read-only catalog/DSN under owner approval, run drift/upgrade validation and staged migration replay with backup/recovery; never mutate existing DB from QA.",
+      "status": "NOT_RUN",
+      "title": "Live/reproduced DB catalog and migration application not verified"
+    },
+    {
+      "category": "solid",
+      "detail": "SOLID policy/fixture/adapter-contract controls pass with solid_compliance_percentage=null, but static checks cover only configured rules; qualitative SRP/OCP/LSP/ISP/DIP/DRY/KISS/YAGNI review and real X2B/4Prime SOLID probes remain pending; baseline debt remains.",
+      "evidence_refs": [
+        "architecture/solid-policy.json",
+        "docs/architecture/AD-02-SOLID.md"
+      ],
+      "id": "SOLID-01",
+      "owner": "Architecture Lead",
+      "required_action": "Architecture Lead/AD-08: run qualitative SOLID review on real project changes and approved profiles; never fabricate a compliance percentage.",
+      "status": "NOT_RUN",
+      "title": "SOLID behavioral fixture checks pass; real-project/qualitative SOLID review pending"
+    },
+    {
+      "category": "context_continuity",
+      "detail": "Fixture controls prove revision preservation, changed API/SQL/architecture/coverage invalidation and acceptance-bypass block, but no live X-Plan/Temporal/Harness\u00b2 runtime binding; test_xplan_dry_run/test_worktree_snapshot regressions NOT_RUN because system Python lacks pytest/click; Harness coordinator optional fields mirror pending.",
+      "evidence_refs": [
+        "docs/architecture/AD-04-AD-05-CONTEXT.md",
+        "tests/unit/test_xplan_dry_run.py"
+      ],
+      "id": "CONTEXT-01",
+      "owner": "AD-04/AD-05",
+      "required_action": "AD-04/AD-05 + CI: run regression tests in runtime with pytest/click installed, integrate checkpoint/reconciliation receipts in live workflow, verify cross-agent sync on a real task.",
+      "status": "NOT_RUN",
+      "title": "Context continuity/compaction works in fixtures only; live runtime/regression tests not run"
+    },
+    {
+      "category": "console",
+      "detail": "Four-screen view model renders deterministically from synthetic fixture/read-only sample with provenance/states/weighted coverage/no scoring/loopback-only server, but live X-Plan/GitLab/GitHub/Railway/Temporal/provider APIs are UNKNOWN, mobile QA NOT_RUN, and screenshots/sample view models are not qualification evidence.",
+      "evidence_refs": [
+        "docs/architecture/AD-07-UI.md",
+        "EXTERNAL-EVIDENCE:v5-ad-07-ui-evidence-20261224/notes.md"
+      ],
+      "id": "UI-01",
+      "owner": "AD-07 Product & Data",
+      "required_action": "AD-07: wire approved read-only live adapters/filtering after runtime access; run mobile/responsive visual QA; label fixture vs real datasets; never treat UI as acceptance.",
+      "status": "NOT_RUN",
+      "title": "Console UI/live APIs not qualification evidence; mobile QA and live connections NOT_RUN"
+    },
+    {
+      "category": "release_bom",
+      "detail": "A real 11-component local candidate exists at source 53e20de (release/release-bom.candidate.json, integration-receipt.json): 4 extracted candidates + 7 co-located slices, artifacts 11/11 digest-verified and reproducible. Admission is NOT GRANTED: BOM validator rejects sole INCOMPATIBLE_DATABASE_REVISION (AlphaDev revision 2 vs proposed [44,45]) and 7 components remain co-located; runtime/live DB/acceptance are NOT_RUN.",
+      "evidence_refs": [
+        "release/release-bom.candidate.json",
+        "release/integration-receipt.json",
+        "docs/architecture/V6-A11-RELEASE-BOM.md"
+      ],
+      "id": "RELEASE-01",
+      "owner": "AD-03 DevOps",
+      "required_action": "Owner/AD-03/AD-08: reconcile database compatibility matrix, extract remaining components, rerun real BOM validation/integration and independent acceptance.",
+      "status": "NOT_RUN",
+      "title": "Real local platform candidate assembled but not admitted (validator matrix drift + 7 co-located components)"
+    },
+    {
+      "category": "independent_acceptance",
+      "detail": "Independent final qualification is INSUFFICIENT_EVIDENCE/NOT_QUALIFIED: runtime EX-02 blocked, live projects/X-Plan/Harness\u00b2 unverified, real full coverage absent, no real release candidate, architecture debt/open reviews, QUAL-05..13 not completed. CONTROLLED_OPERATIONAL_READY is NOT ACHIEVED; local component controls are not acceptance.",
+      "evidence_refs": [
+        "docs/operations/READINESS_GATES.md",
+        "docs/operations/ENGINEERING_BACKLOG.md",
+        "docs/operations/QUALITY_METRICS.md"
+      ],
+      "id": "ACCEPTANCE-01",
+      "owner": "AD-08 Independent QA Lead",
+      "required_action": "AD-08/AD-06: clear P0 runtime/live-project/coverage/release/architecture blockers, complete QUAL-05..13 longitudinal evidence, independent review and exact-SHA acceptance.",
+      "status": "NOT_RUN",
+      "title": "QUAL-05..13 and final independent system acceptance NOT_RUN; CONTROLLED_OPERATIONAL_READY NOT ACHIEVED"
+    }
+  ],
+  "branch": "main",
+  "checks": [
+    {
+      "category": "preservation",
+      "command": null,
+      "detail": "25/25 required commits present and ancestors of HEAD",
+      "details": {
+        "missing_or_not_ancestor": [],
+        "required_commits": [
+          {
+            "is_ancestor": true,
+            "object_present": true,
+            "role": "base_dbbcb71",
+            "sha": "dbbcb71822effe3149379c2e00f9b9238343a04a"
+          },
+          {
+            "is_ancestor": true,
+            "object_present": true,
+            "role": "coverage_governance_v4",
+            "sha": "109e579984771b5cbc0044c0c8ae195ed98aff58"
+          },
+          {
+            "is_ancestor": true,
+            "object_present": true,
+            "role": "architecture_governance_v4",
+            "sha": "cbd1a9e928adccac8a4ac06beeae087dac521eee"
+          },
+          {
+            "is_ancestor": true,
+            "object_present": true,
+            "role": "database_governance_v4",
+            "sha": "e824f52aef47a6aa3aced51d43344caeeff0d9c6"
+          },
+          {
+            "is_ancestor": true,
+            "object_present": true,
+            "role": "data_boundaries_v5",
+            "sha": "de1aba7677cb9a9cddd4e6e91dad366d1b21e597"
+          },
+          {
+            "is_ancestor": true,
+            "object_present": true,
+            "role": "module_architecture_v5",
+            "sha": "7db4db205e6c0ab94ca6cae027ef1f6633ed0d0d"
+          },
+          {
+            "is_ancestor": true,
+            "object_present": true,
+            "role": "canon_registry_v4",
+            "sha": "3680b0cd87cd95e519cef9030331c0e74fa2ba79"
+          },
+          {
+            "is_ancestor": true,
+            "object_present": true,
+            "role": "release_bom_v5",
+            "sha": "cf07d04a8523eec3d50a97cba4d4487ddafb14da"
+          },
+          {
+            "is_ancestor": true,
+            "object_present": true,
+            "role": "boundary_registration_foundation",
+            "sha": "21befc7b05a0cfb766fbff1d469663f544132d34"
+          },
+          {
+            "is_ancestor": true,
+            "object_present": true,
+            "role": "canon_boundary_registration",
+            "sha": "156878dd39bde742d078ef5f71f458ed713d89d8"
+          },
+          {
+            "is_ancestor": true,
+            "object_present": true,
+            "role": "integrated_base_d15bc5b",
+            "sha": "d15bc5b0407399d4ebbd8f1eb9821b9f9b983952"
+          },
+          {
+            "is_ancestor": true,
+            "object_present": true,
+            "role": "governance_telemetry_v4",
+            "sha": "36bf4bb02ed1923674618cd552e8c23b7fd0fb3c"
+          },
+          {
+            "is_ancestor": true,
+            "object_present": true,
+            "role": "solid_governance_v5",
+            "sha": "c4726a4e6968795cf8c9a5206b8c0b1209a368dd"
+          },
+          {
+            "is_ancestor": true,
+            "object_present": true,
+            "role": "context_continuity_v4",
+            "sha": "36b844d6e4cfc1106ff639f63665c26683587297"
+          },
+          {
+            "is_ancestor": true,
+            "object_present": true,
+            "role": "project_standard_v4",
+            "sha": "2ab7b5d7beddb2f949fdc8c9347fa92ed1e59983"
+          },
+          {
+            "is_ancestor": true,
+            "object_present": true,
+            "role": "ci_governance_v4",
+            "sha": "9b3196594692d1cc4386638d600816915ee67c48"
+          },
+          {
+            "is_ancestor": true,
+            "object_present": true,
+            "role": "console_ui_v4",
+            "sha": "7c0a562f1c5cab8e99d8e6d657e0cf8b8dbb7c1f"
+          },
+          {
+            "is_ancestor": true,
+            "object_present": true,
+            "role": "architecture_qualification_v5",
+            "sha": "a781070df17a1233fdc2e1dc3db35f1055f40718"
+          },
+          {
+            "is_ancestor": true,
+            "object_present": true,
+            "role": "boundary_reg_arch_qa",
+            "sha": "a17ae7e451a9f521022a4dffac6c4e58efe2045d"
+          },
+          {
+            "is_ancestor": true,
+            "object_present": true,
+            "role": "boundary_reg_solid_context",
+            "sha": "8e50a886729cc9594f3f81c89e723b794c8d49d8"
+          },
+          {
+            "is_ancestor": true,
+            "object_present": true,
+            "role": "boundary_reg_std",
+            "sha": "c30c9c733856617ea2e9210d29760f59464ffc3c"
+          },
+          {
+            "is_ancestor": true,
+            "object_present": true,
+            "role": "boundary_reg_ci",
+            "sha": "de270a59242ef06700ddf462f0ef1d3de0c22bab"
+          },
+          {
+            "is_ancestor": true,
+            "object_present": true,
+            "role": "boundary_reg_console",
+            "sha": "995362d98a803a0f6f778e9adfd669f82a0a6d87"
+          },
+          {
+            "is_ancestor": true,
+            "object_present": true,
+            "role": "arch_qa_harness_reconcile",
+            "sha": "8619addeeebe0207cf7a7623d7c15b0c83f49b39"
+          },
+          {
+            "is_ancestor": true,
+            "object_present": true,
+            "role": "base_main_wave2",
+            "sha": "909fd241c4860baf0364f34d50523df9d7063a92"
+          }
+        ]
+      },
+      "evidence_refs": [
+        "architecture/dependency-baseline.json"
+      ],
+      "exit_code": null,
+      "id": "preservation.required_commits",
+      "kind": "control",
+      "required_for_qualification": true,
+      "status": "PASS",
+      "title": "Base and integrated V4/V5 foundation/wave-2 commits remain in history"
+    },
+    {
+      "category": "preservation",
+      "command": null,
+      "detail": "baseline=909fd241c486 ancestor=True; dbbcb71 ancestor=True; d15bc5b ancestor=True",
+      "details": {
+        "base_dbbcb71_ancestor": true,
+        "baseline_ancestor": true,
+        "integrated_base_d15bc5b_ancestor": true
+      },
+      "evidence_refs": [
+        "architecture/dependency-baseline.json"
+      ],
+      "exit_code": null,
+      "id": "preservation.baseline_ancestor",
+      "kind": "control",
+      "required_for_qualification": true,
+      "status": "PASS",
+      "title": "Exact base/baseline commits are ancestors of the evaluated commit"
+    },
+    {
+      "category": "preservation",
+      "command": null,
+      "detail": "working tree clean",
+      "details": {
+        "dirty_entry_count": 0,
+        "worktree_clean": true
+      },
+      "evidence_refs": [],
+      "exit_code": null,
+      "id": "preservation.worktree_clean",
+      "kind": "control",
+      "required_for_qualification": true,
+      "status": "PASS",
+      "title": "Working tree clean at observed exact source SHA"
+    },
+    {
+      "category": "preservation",
+      "command": null,
+      "detail": "71 base test files; 0 missing; 0 changed; 100 test files at HEAD",
+      "details": {
+        "base_test_file_count": 71,
+        "changed": [],
+        "head_test_file_count": 100,
+        "missing": []
+      },
+      "evidence_refs": [],
+      "exit_code": null,
+      "id": "preservation.baseline_tests_preserved",
+      "kind": "control",
+      "required_for_qualification": true,
+      "status": "PASS",
+      "title": "Existing test files from base dbbcb71 remain present and byte-identical"
+    },
+    {
+      "category": "canon",
+      "command": "python3 -m tools.canon_registry discover --repo . --observed-at 2026-12-24T00:00:00Z",
+      "detail": "records=91; exact_commit=True; idempotent=True; verified_file_hashes=91/91; owner_unknown=7; consumers_unresolved=35; skipped_secret_like=0; skipped_too_large=0",
+      "details": {
+        "by_type": {
+          "adr": 7,
+          "agents_standard": 1,
+          "coverage_policy": 2,
+          "json_schema": 23,
+          "migration": 9,
+          "sql_schema": 3,
+          "yaml_policy": 46
+        },
+        "commit_sha": "92b6f63a693c07c0fcb96cfb7508844f52e964e2",
+        "consumers_unresolved": 35,
+        "gaps": [
+          "consumers_unresolved:35",
+          "owners_unknown:7"
+        ],
+        "hash_checked": 91,
+        "hash_mismatches": [],
+        "idempotent": true,
+        "note": "Owners/consumers remain explicit UNKNOWN/UNRESOLVED; no metadata fabricated.",
+        "owner_unknown": 7,
+        "record_count": 91,
+        "skipped_secret_like": 0,
+        "skipped_too_large": 0,
+        "tracked": 91,
+        "untracked": 0
+      },
+      "evidence_refs": [
+        "contracts/canon-registry.schema.json",
+        "docs/operations/EVIDENCE_INDEX.json"
+      ],
+      "exit_code": 0,
+      "id": "canon.discovery_real_repo",
+      "kind": "control",
+      "required_for_qualification": true,
+      "status": "PASS",
+      "title": "Git-native canon/contract discovery on real repo is idempotent with exact SHA/hashes"
+    },
+    {
+      "category": "canon",
+      "command": "<python-with-pyyaml> -m tools.canon_registry validate --repo . --observed-at 2026-12-24T00:00:00Z",
+      "detail": "validation PASS (91 records, 0 violations) using 6.0.3 (python 3.9.6) via /usr/bin/python3; default system python lacks PyYAML",
+      "details": {
+        "default_python_yaml": "not importable on system python3 3.15.2; optional runtime dependency",
+        "pyyaml_interpreter": "present",
+        "pyyaml_version": "6.0.3 (python 3.9.6)",
+        "status": "PASS",
+        "summary": {
+          "consumers_resolved": 56,
+          "consumers_unresolved": 35,
+          "errors": 0,
+          "info": 0,
+          "owner_resolved": 84,
+          "owner_unknown": 7,
+          "ownership_overlay": {
+            "applied": 91,
+            "blob_sha": "c0d22c3fb7dec6ff1d8f42a99e26256e2d609f29",
+            "commit_sha": "92b6f63a693c07c0fcb96cfb7508844f52e964e2",
+            "conflicts": 0,
+            "entries_total": 91,
+            "entry_count": 91,
+            "path": "governance/canon-ownership.json",
+            "repo_relative": true,
+            "schema": "alphadev.canon-ownership/1",
+            "sha256": "35cf0b7dcec79cc937ce77822692848e26c157e6eb43650eee9b22817e10947d",
+            "stale": 0,
+            "unknown_owner_entries": 7,
+            "unknown_paths": 0,
+            "unresolved_consumer_entries": 35,
+            "version": 1
+          },
+          "records_checked": 91,
+          "suppressed": 0,
+          "violations_total": 0,
+          "warnings": 0
+        }
+      },
+      "evidence_refs": [
+        "contracts/canon-registry.schema.json"
+      ],
+      "exit_code": 0,
+      "id": "canon.validation_real_repo",
+      "kind": "control",
+      "required_for_qualification": true,
+      "status": "PASS",
+      "title": "Real repository canon validation passes with PyYAML-capable interpreter"
+    },
+    {
+      "category": "canon",
+      "command": "python3 -m tools.canon_registry discover --repo '<tmp>/secret-large-skip' --observed-at 2026-12-24T00:00:00Z",
+      "detail": "skipped_secret_like=1, skipped_too_large=1; gaps preserve skip counts; canary absent",
+      "details": {
+        "gaps": [
+          "consumers_unresolved:1",
+          "large_files_skipped:1",
+          "owners_unknown:1",
+          "secret_like_files_skipped:1"
+        ],
+        "secret_canary_leaked": false,
+        "skipped_secret_like": 1,
+        "skipped_too_large": 1
+      },
+      "evidence_refs": [
+        "contracts/canon-registry.schema.json"
+      ],
+      "exit_code": 0,
+      "id": "canon.secret_large_skips",
+      "kind": "control",
+      "required_for_qualification": true,
+      "status": "PASS",
+      "title": "Secret-like and oversized files are skipped without body/secret leakage"
+    },
+    {
+      "category": "contracts",
+      "command": "python3 -m tools.canon_registry diff --kind openapi --baseline tests/fixtures/canon_registry/openapi/baseline.json --target tests/fixtures/canon_registry/openapi/target-additive.json --observed-at 2026-12-24T00:00:00Z",
+      "detail": "additive OpenAPI diff PASS (11 additive changes, 0 breaking)",
+      "details": {
+        "status": "PASS",
+        "summary": {
+          "additive_changes": 11,
+          "breaking_changes": 0,
+          "changes_total": 11,
+          "compatible_changes": 0,
+          "errors": 0,
+          "info": 0,
+          "records_checked": 0,
+          "suppressed": 0,
+          "violations_total": 0,
+          "warnings": 0
+        }
+      },
+      "evidence_refs": [
+        "tests/fixtures/canon_registry/openapi/target-additive.json"
+      ],
+      "exit_code": 0,
+      "id": "contracts.openapi_additive_compatible",
+      "kind": "control",
+      "required_for_qualification": true,
+      "status": "PASS",
+      "title": "Additive OpenAPI contract change is compatible"
+    },
+    {
+      "category": "contracts",
+      "command": "python3 -m tools.canon_registry diff --kind event_schema --baseline tests/fixtures/canon_registry/events/baseline.json --target tests/fixtures/canon_registry/events/compatible.json --observed-at 2026-12-24T00:00:00Z",
+      "detail": "event schema compatible diff PASS (0 breaking violations)",
+      "details": {
+        "status": "PASS",
+        "summary": {
+          "additive_changes": 3,
+          "breaking_changes": 0,
+          "changes_total": 4,
+          "compatible_changes": 1,
+          "errors": 0,
+          "info": 0,
+          "records_checked": 0,
+          "suppressed": 0,
+          "violations_total": 0,
+          "warnings": 0
+        }
+      },
+      "evidence_refs": [
+        "tests/fixtures/canon_registry/events/compatible.json"
+      ],
+      "exit_code": 0,
+      "id": "contracts.event_compatible",
+      "kind": "control",
+      "required_for_qualification": true,
+      "status": "PASS",
+      "title": "Compatible additive event schema change passes"
+    },
+    {
+      "category": "contracts",
+      "command": null,
+      "detail": "Repository discovery covers local schemas/canons, but X2B/4Prime contracts were not live-verified (read-only prior evidence only; no network/API access); status UNKNOWN",
+      "details": {
+        "live_4prime_contract_verification": "UNKNOWN",
+        "live_x2b_contract_verification": "UNKNOWN",
+        "network_used": false,
+        "prior_external_probes_rechecked": false
+      },
+      "evidence_refs": [
+        "docs/operations/EVIDENCE_INDEX.json"
+      ],
+      "exit_code": null,
+      "id": "contracts.live_projects_unknown",
+      "kind": "state",
+      "required_for_qualification": true,
+      "status": "UNKNOWN",
+      "title": "Live X2B/4Prime API/event contract validation not independently verified"
+    },
+    {
+      "category": "project_profile",
+      "command": "python3 -m tools.project_standard validate --target .",
+      "detail": "AlphaDev engineering profile adopted: alphadev.yaml and .alphadev/manifest.json present; validate exit=0 status=PASS; render-context exit=0 profile_ref={'path': 'alphadev.yaml', 'sha256': '89f65b46341373d126da0ad68da62780c7fdcb890b0ad3cc5c3a571a3649d05e'}",
+      "details": {
+        "adoption_applied": true,
+        "alphadev_yaml_present": true,
+        "findings": [],
+        "manifest_present": true,
+        "render_context": {
+          "acceptance": {
+            "evidence_mode": "exact-sha-refs",
+            "lifecycle": [
+              "BACKLOG",
+              "READY",
+              "IN_PROGRESS",
+              "IN_REVIEW",
+              "VERIFIED",
+              "ACCEPTED",
+              "BLOCKED"
+            ],
+            "quality_receipt_schema": "alpha-wiki.engineering-quality.v1",
+            "task_authority": "x-plan",
+            "verification_states": [
+              "NOT_RUN",
+              "LOCAL_PASS",
+              "CI_PASS",
+              "STAGE_PASS",
+              "PRODUCTION_PASS",
+              "UNKNOWN",
+              "STALE"
+            ]
+          },
+          "architecture_ref": {
+            "boundaries_doc": "architecture/boundaries.md",
+            "path": "architecture/profile.json",
+            "profile": "utility",
+            "sha256": "3c4744171cfa272888367cefb0f5917bfb7dbf3fdf1c73bb5e29d6b14590d8b1"
+          },
+          "authority": {
+            "control_plane": "X-Plan / ITSPlan",
+            "duplicate_task_manager": false,
+            "git_contracts_authoritative": true,
+            "task_authority": "x-plan"
+          },
+          "canon_refs": [
+            {
+              "exists": true,
+              "id": "project-agents-contract",
+              "kind": "agents_standard",
+              "path": "AGENTS.md",
+              "required": true,
+              "sha256": "5b079aeb033a0bd69752cb7a1e20e03518533eb3c205a0de85b81766303426ea",
+              "version": "1.0.0"
+            },
+            {
+              "exists": true,
+              "id": "architecture-policy",
+              "kind": "architecture_profile",
+              "path": "architecture/profile.json",
+              "required": true,
+              "sha256": "3c4744171cfa272888367cefb0f5917bfb7dbf3fdf1c73bb5e29d6b14590d8b1",
+              "version": "1.0.0"
+            },
+            {
+              "exists": true,
+              "id": "architecture-boundaries",
+              "kind": "architecture_boundaries",
+              "path": "architecture/boundaries.md",
+              "required": true,
+              "sha256": "c9cf1af564a2f6f93c2f9bf289fda660093c17c32ff44a2e1ad2582725d61e4d",
+              "version": "1.0.0"
+            },
+            {
+              "exists": true,
+              "id": "contracts-guide",
+              "kind": "contract_readme",
+              "path": "contracts/README.md",
+              "required": true,
+              "sha256": "72d83cf644b7a820c52db28028bea7804acdab6904ecca16030c1925506923a8",
+              "version": "1.0.0"
+            },
+            {
+              "exists": true,
+              "id": "openapi-draft-template",
+              "kind": "openapi_template",
+              "path": "contracts/templates/openapi.yaml.template",
+              "required": true,
+              "sha256": "78b7ed874cddc205cd037d24ddf094866cfc170905207e60e1b1364af09ca771",
+              "version": "draft-1.0.0"
+            },
+            {
+              "exists": true,
+              "id": "event-schema-draft-template",
+              "kind": "event_schema_template",
+              "path": "contracts/templates/event.schema.json.template",
+              "required": true,
+              "sha256": "72b274103e8dc7ca8ab52097b3ebf152a4ad459d5a1b89f8318ac2e2518e7f3a",
+              "version": "draft-1.0.0"
+            },
+            {
+              "exists": true,
+              "id": "database-design-guide",
+              "kind": "database_design",
+              "path": "database/README.md",
+              "required": true,
+              "sha256": "ef52da8d09af9372addaab476a6262963a9e5e92bf609bdb00a67b23ba48105d",
+              "version": "1.0.0"
+            },
+            {
+              "exists": true,
+              "id": "database-domain-model",
+              "kind": "database_design",
+              "path": "database/domain-model.md",
+              "required": true,
+              "sha256": "d6314c10fbf79054a1b8449c59cf66d8938389df0408ee706511150624177521",
+              "version": "draft-1.0.0"
+            },
+            {
+              "exists": true,
+              "id": "database-erd",
+              "kind": "database_design",
+              "path": "database/erd.md",
+              "required": true,
+              "sha256": "fc469bc349a24894122ae0560bcdb7a5005404825e89327a5afc57388cd037f0",
+              "version": "draft-1.0.0"
+            },
+            {
+              "exists": true,
+              "id": "database-schema-template",
+              "kind": "database_design",
+              "path": "database/schema.sql.template",
+              "required": true,
+              "sha256": "987888fdd47d5a6acecb8761ef99fc4d5a4e8bda4d9690f8920c141129646670",
+              "version": "draft-1.0.0"
+            },
+            {
+              "exists": true,
+              "id": "database-migration-policy",
+              "kind": "migration",
+              "path": "database/migrations/README.md",
+              "required": true,
+              "sha256": "a0fef1420d8955fe63db97a94d167d65b32bb9dc52173327970b61b7e60b4cc1",
+              "version": "1.0.0"
+            },
+            {
+              "exists": true,
+              "id": "coverage-policy",
+              "kind": "coverage_policy",
+              "path": "quality/coverage-policy.json",
+              "required": true,
+              "sha256": "eea3ab78c073a1fabca2181d8109c446f347a991f44265bb87fb77128aebca6b",
+              "version": "1.0.0"
+            },
+            {
+              "exists": true,
+              "id": "test-plan",
+              "kind": "test_plan",
+              "path": "quality/test-plan.json",
+              "required": true,
+              "sha256": "0e57a56265466e4aec89383836d7f48527072de9adabf119e354f024445f1dd0",
+              "version": "1.0.0"
+            },
+            {
+              "exists": true,
+              "id": "ci-gates",
+              "kind": "ci_gates",
+              "path": "ci/gates.json",
+              "required": true,
+              "sha256": "b48bbaa031eaa773a30a6e2bd3f897e447e20650b94a657ad22cf7e6ec5448fb",
+              "version": "1.0.0"
+            },
+            {
+              "exists": true,
+              "id": "roles-profile",
+              "kind": "roles_profile",
+              "path": "agents/roles.json",
+              "required": true,
+              "sha256": "237f2ef1819b0246d8be6f449cba5bc3a85b7415fa55df3362e60941e8d41da1",
+              "version": "1.0.0"
+            }
+          ],
+          "context_limits": {
+            "file_contents_included": false,
+            "repo_dump": false,
+            "secrets_included": false
+          },
+          "manifest_ref": {
+            "path": ".alphadev/manifest.json",
+            "sha256": "8e49abff1fca7f817675149f985639b9f26aa7cc5e5300479ab68d7894cdab2a"
+          },
+          "profile_ref": {
+            "path": "alphadev.yaml",
+            "sha256": "89f65b46341373d126da0ad68da62780c7fdcb890b0ad3cc5c3a571a3649d05e"
+          },
+          "project": {
+            "id": "alpha-wiki",
+            "name": "Alpha-Wiki Creator",
+            "profile": "utility",
+            "repository_id": "alpha-wiki-creator"
+          },
+          "quality": {
+            "coverage_policy_ref": {
+              "path": "quality/coverage-policy.json",
+              "sha256": "eea3ab78c073a1fabca2181d8109c446f347a991f44265bb87fb77128aebca6b"
+            },
+            "legacy_adoption": {
+              "allow_existing_debt": true,
+              "applicable": true,
+              "baseline_required": true,
+              "new_changed_lines_gated": true,
+              "notes": "Existing-project incremental adoption: record a baseline for legacy debt, keep existing debt visible and gate new/changed lines at 90%."
+            },
+            "thresholds": {
+              "branch_minimum": 75,
+              "changed_lines_minimum": 90,
+              "line_minimum": 80,
+              "regression_allowed": false
+            }
+          },
+          "repository": {
+            "branch": "main",
+            "commit_sha": "92b6f63a693c07c0fcb96cfb7508844f52e964e2",
+            "dirty": false,
+            "git_available": true,
+            "source_state": "CLEAN"
+          },
+          "required_gates": [
+            {
+              "applicable": true,
+              "command": "python3 -m tools.architecture_governance validate --repo . --profile architecture/profile.json --format json",
+              "id": "architecture",
+              "required": true,
+              "stage": "validate",
+              "validator": "tools.architecture_governance"
+            },
+            {
+              "applicable": true,
+              "command": "python3 -m tools.canon_registry validate --repo .",
+              "id": "contracts",
+              "required": true,
+              "stage": "validate",
+              "validator": "tools.canon_registry"
+            },
+            {
+              "applicable": false,
+              "command": "python3 -m tools.database_governance validate --profile generic-postgres --migrations-dir database/migrations --repo .",
+              "id": "database",
+              "required": true,
+              "stage": "validate",
+              "validator": "tools.database_governance"
+            },
+            {
+              "applicable": true,
+              "command": "python3 -m tools.coverage_governance --project-id alpha-wiki --repository-id alpha-wiki-creator --source-sha \"$ALPHADEV_SOURCE_SHA\" --policy quality/coverage-policy.json --repo-root . --report coverage.json",
+              "id": "coverage",
+              "required": true,
+              "stage": "test",
+              "validator": "tools.coverage_governance"
+            },
+            {
+              "applicable": true,
+              "command": "python3 -m tools.module_architecture check --root . --policy architecture/module-boundaries.json --baseline architecture/dependency-baseline.json --json",
+              "id": "module-architecture",
+              "required": true,
+              "stage": "validate",
+              "validator": "tools.module_architecture"
+            },
+            {
+              "applicable": false,
+              "command": "python3 -m tools.release_bom validate --bom release-bom.json --mode draft --repo-root .",
+              "id": "release-bom",
+              "required": true,
+              "stage": "release",
+              "validator": "tools.release_bom"
+            }
+          ],
+          "roles": [
+            {
+              "id": "product",
+              "mandatory_for_profiles": [
+                "backend-hexagonal",
+                "frontend",
+                "documentation",
+                "utility",
+                "public-web"
+              ],
+              "profile_ref": "agents/roles.json#product",
+              "required": true,
+              "title": "Product"
+            },
+            {
+              "id": "engineering",
+              "mandatory_for_profiles": [
+                "backend-hexagonal",
+                "frontend",
+                "documentation",
+                "utility",
+                "public-web"
+              ],
+              "profile_ref": "agents/roles.json#engineering",
+              "required": true,
+              "title": "Engineering"
+            },
+            {
+              "id": "database",
+              "mandatory_for_profiles": [
+                "backend-hexagonal",
+                "frontend",
+                "documentation",
+                "utility",
+                "public-web"
+              ],
+              "profile_ref": "agents/roles.json#database",
+              "required": true,
+              "title": "Database"
+            },
+            {
+              "id": "architecture",
+              "mandatory_for_profiles": [
+                "backend-hexagonal",
+                "frontend",
+                "documentation",
+                "utility",
+                "public-web"
+              ],
+              "profile_ref": "agents/roles.json#architecture",
+              "required": true,
+              "title": "Architecture"
+            },
+            {
+              "id": "devops",
+              "mandatory_for_profiles": [
+                "backend-hexagonal",
+                "frontend",
+                "documentation",
+                "utility",
+                "public-web"
+              ],
+              "profile_ref": "agents/roles.json#devops",
+              "required": true,
+              "title": "DevOps"
+            },
+            {
+              "id": "security",
+              "mandatory_for_profiles": [
+                "backend-hexagonal",
+                "frontend",
+                "documentation",
+                "utility",
+                "public-web"
+              ],
+              "profile_ref": "agents/roles.json#security",
+              "required": true,
+              "title": "Security"
+            },
+            {
+              "id": "qa",
+              "mandatory_for_profiles": [
+                "backend-hexagonal",
+                "frontend",
+                "documentation",
+                "utility",
+                "public-web"
+              ],
+              "profile_ref": "agents/roles.json#qa",
+              "required": true,
+              "title": "QA"
+            },
+            {
+              "id": "ai-knowledge",
+              "mandatory_for_profiles": [
+                "backend-hexagonal",
+                "frontend",
+                "documentation",
+                "utility",
+                "public-web"
+              ],
+              "profile_ref": "agents/roles.json#ai-knowledge",
+              "required": true,
+              "title": "AI/Knowledge"
+            },
+            {
+              "id": "growth-seo",
+              "mandatory_for_profiles": [
+                "public-web"
+              ],
+              "profile_ref": "agents/roles.json#growth-seo",
+              "required": false,
+              "title": "Growth/SEO"
+            }
+          ],
+          "schema": "alphadev.project-context/1",
+          "standard": {
+            "id": "AD-02-STD",
+            "name": "AlphaDev Unified Engineering Standard",
+            "profile_schema": "alphadev.engineering-profile/1",
+            "version": "1.0.0"
+          },
+          "validation": {
+            "status": "PASS",
+            "warnings": 0
+          }
+        },
+        "render_context_command": "python3 -m tools.project_standard render-context --target .",
+        "validate_status": "PASS"
+      },
+      "evidence_refs": [
+        "contracts/engineering-profile.schema.json",
+        "tests/fixtures/project_standard/README.md"
+      ],
+      "exit_code": 0,
+      "id": "project_profile.real_repo",
+      "kind": "state",
+      "required_for_qualification": true,
+      "status": "PASS",
+      "title": "AlphaDev repository project profile resolution reports real adoption/validation state honestly"
+    },
+    {
+      "category": "project_profile",
+      "command": "python3 -m tools.project_standard validate --target '<tmp>/public-site'",
+      "detail": "fresh init status=OK; managed artifacts present=6/6; validate=PASS; render-context schema=alphadev.project-context/1; growth-seo required_for_project=True; SEO mandate in AGENTS.md=True",
+      "details": {
+        "architecture_profile_valid": true,
+        "artifacts_present": [
+          "alphadev.yaml",
+          ".alphadev/manifest.json",
+          "architecture/profile.json",
+          "agents/roles.json",
+          "AGENTS.md",
+          "ci/gates.json"
+        ],
+        "commands": [
+          "python3 -m tools.project_standard init --target '<tmp>/public-site' --project-id gq-public-site --profile public-web",
+          "python3 -m tools.project_standard validate --target '<tmp>/public-site'",
+          "python3 -m tools.project_standard render-context --target '<tmp>/public-site'",
+          "python3 -m tools.architecture_governance validate-profile '<tmp>/public-site/architecture/profile.json' --format text"
+        ],
+        "growth_seo_role": {
+          "focus": "Discoverability, metadata, structured data, performance and public-web growth quality.",
+          "gates": [
+            "public-web SEO check",
+            "accessibility/performance verification"
+          ],
+          "id": "growth-seo",
+          "mandatory_for_profiles": [
+            "public-web"
+          ],
+          "outputs": [
+            "SEO checklist and metadata spec",
+            "SEO/performance validation evidence"
+          ],
+          "profile_ref": "agents/roles.json#growth-seo",
+          "required_for_project": true,
+          "responsibilities": [
+            "Define SEO requirements: titles/descriptions, canonical URLs, Open Graph, sitemap and robots policy.",
+            "Verify semantic markup, structured data, accessibility, performance budgets and indexability.",
+            "Mandatory for public-web profile projects; provide SEO check evidence before release acceptance."
+          ],
+          "title": "Growth/SEO"
+        },
+        "init_status": "OK",
+        "render_context_schema": "alphadev.project-context/1",
+        "validate_status": "PASS"
+      },
+      "evidence_refs": [
+        "contracts/engineering-profile.schema.json"
+      ],
+      "exit_code": 0,
+      "id": "project_profile.public_web_fixture",
+      "kind": "control",
+      "required_for_qualification": true,
+      "status": "PASS",
+      "title": "Fresh public-web project init/validate/render-context enforces mandatory SEO role"
+    },
+    {
+      "category": "project_profile",
+      "command": "python3 -m tools.project_standard adopt --target '<tmp>/existing' --profile utility --dry-run",
+      "detail": "dry-run status=PLANNED; files unchanged=True; planned_creates=14; preserved_existing=2; unknown_paths=7",
+      "details": {
+        "files_unchanged": true,
+        "mode": "existing-project-incremental",
+        "planned_creates": 14,
+        "preserved_existing": 2,
+        "status": "PLANNED",
+        "unknown_paths": 7
+      },
+      "evidence_refs": [
+        "tests/fixtures/project_standard/README.md"
+      ],
+      "exit_code": 0,
+      "id": "project_profile.existing_adoption_dry_run",
+      "kind": "control",
+      "required_for_qualification": true,
+      "status": "PASS",
+      "title": "Existing-project adoption dry-run preserves files and reports delta/UNKNOWN"
+    },
+    {
+      "category": "database",
+      "command": "python3 -m tools.database_governance validate --profile generic-postgres --manifest tests/fixtures/database_governance/generic/manifest.json --reproduced-catalog tests/fixtures/database_governance/generic/catalogs/reproduced.json --observed-catalog tests/fixtures/database_governance/generic/catalogs/observed.json --observed-at 2026-12-24T00:00:00Z",
+      "detail": "generic-postgres and financial-postgres fixture validation PASS with catalog fingerprints matching; live inspection NOT_RUN (static only)",
+      "details": {
+        "fixtures": {
+          "financial": {
+            "exit_code": 0,
+            "live_inspection": "NOT_RUN",
+            "status": "PASS",
+            "violations": 0
+          },
+          "generic": {
+            "exit_code": 0,
+            "live_inspection": "NOT_RUN",
+            "status": "PASS",
+            "violations": 0
+          }
+        }
+      },
+      "evidence_refs": [
+        "contracts/database-governance.schema.json",
+        "tests/fixtures/database_governance/generic/manifest.json",
+        "tests/fixtures/database_governance/financial/manifest.json"
+      ],
+      "exit_code": 0,
+      "id": "database.governance_fixtures",
+      "kind": "control",
+      "required_for_qualification": true,
+      "status": "PASS",
+      "title": "SQL database governance static validation passes generic/financial fixtures"
+    },
+    {
+      "category": "database",
+      "command": "python3 -m tools.data_boundaries validate --root . --source-sha 92b6f63a693c07c0fcb96cfb7508844f52e964e2 --baseline-sha 909fd241c4860baf0364f34d50523df9d7063a92 --format json",
+      "detail": "static validation PASS: 12/12 checks, 0 violations; 8 schemas, 37 tables, 15 views, 8 NOLOGIN roles; task_authority=X-PLAN, writable_tables=[]; live DB NOT_RUN",
+      "details": {
+        "checks": [
+          {
+            "id": "git.exact_sha",
+            "status": "PASS"
+          },
+          {
+            "id": "contract.ownership_schema",
+            "status": "PASS"
+          },
+          {
+            "id": "boundaries.required_modules_tables_columns",
+            "status": "PASS"
+          },
+          {
+            "id": "migrations.naming_order",
+            "status": "PASS"
+          },
+          {
+            "id": "sql.structure",
+            "status": "PASS"
+          },
+          {
+            "id": "sql.xplan_task_authority",
+            "status": "PASS"
+          },
+          {
+            "id": "sql.idempotency_constraints",
+            "status": "PASS"
+          },
+          {
+            "id": "sql.transaction_sensitive_constraints",
+            "status": "PASS"
+          },
+          {
+            "id": "grants.least_privilege",
+            "status": "PASS"
+          },
+          {
+            "id": "cross_module.ownership",
+            "status": "PASS"
+          },
+          {
+            "id": "docs.erd_matrix",
+            "status": "PASS"
+          },
+          {
+            "id": "security.no_secret_material",
+            "status": "PASS"
+          }
+        ],
+        "live_db_touched": false,
+        "module_count": 8,
+        "sql_xplan_task_authority": "PASS",
+        "status": "PASS",
+        "summary": {
+          "checks_failed": 0,
+          "checks_not_run": 0,
+          "checks_passed": 12,
+          "checks_total": 12,
+          "violations": 0
+        },
+        "table_count": 37,
+        "task_authority_system": "X-PLAN",
+        "view_count": 15,
+        "writable_tables": []
+      },
+      "evidence_refs": [
+        "database/alphadev/ownership.json",
+        "database/alphadev/README.md",
+        "contracts/data-ownership.schema.json"
+      ],
+      "exit_code": 0,
+      "id": "database.data_boundaries_static",
+      "kind": "control",
+      "required_for_qualification": true,
+      "status": "PASS",
+      "title": "Modular PostgreSQL ownership/migration/grant static validation passes with X-Plan authority"
+    },
+    {
+      "category": "database",
+      "command": "python3 -m tools.data_boundaries replay --root . --source-sha 92b6f63a693c07c0fcb96cfb7508844f52e964e2 --baseline-sha 909fd241c4860baf0364f34d50523df9d7063a92 --temp-root '<tmp:postgres-replay>' --format json --output '<tmp>/replay-receipt.json' --timeout-seconds 120",
+      "detail": "disposable PostgreSQL replay PASS: 21 checks all PASS; cross-module writes denied, deferred acceptance constraint/idempotent upserts/read-model consistency PASS; cluster cleanup_removed=True; no existing DB touched",
+      "details": {
+        "checks": [
+          {
+            "id": "git.exact_sha",
+            "status": "PASS"
+          },
+          {
+            "id": "contract.ownership_schema",
+            "status": "PASS"
+          },
+          {
+            "id": "boundaries.required_modules_tables_columns",
+            "status": "PASS"
+          },
+          {
+            "id": "migrations.naming_order",
+            "status": "PASS"
+          },
+          {
+            "id": "sql.structure",
+            "status": "PASS"
+          },
+          {
+            "id": "sql.xplan_task_authority",
+            "status": "PASS"
+          },
+          {
+            "id": "sql.idempotency_constraints",
+            "status": "PASS"
+          },
+          {
+            "id": "sql.transaction_sensitive_constraints",
+            "status": "PASS"
+          },
+          {
+            "id": "grants.least_privilege",
+            "status": "PASS"
+          },
+          {
+            "id": "cross_module.ownership",
+            "status": "PASS"
+          },
+          {
+            "id": "docs.erd_matrix",
+            "status": "PASS"
+          },
+          {
+            "id": "security.no_secret_material",
+            "status": "PASS"
+          },
+          {
+            "id": "replay.postgres_binaries",
+            "status": "PASS"
+          },
+          {
+            "id": "replay.disposable_cluster",
+            "status": "PASS"
+          },
+          {
+            "id": "replay.apply_roles_migrations_grants",
+            "status": "PASS"
+          },
+          {
+            "id": "replay.role_privileges",
+            "status": "PASS"
+          },
+          {
+            "id": "replay.cross_module_write_denied",
+            "status": "PASS"
+          },
+          {
+            "id": "replay.idempotent_upserts",
+            "status": "PASS"
+          },
+          {
+            "id": "replay.quality_deferred_constraint",
+            "status": "PASS"
+          },
+          {
+            "id": "replay.read_model_consistency",
+            "status": "PASS"
+          },
+          {
+            "id": "replay.cleanup",
+            "status": "PASS"
+          }
+        ],
+        "cross_module_write_denied_detail": "All 12 cross-module write/base-read attempts were denied with permission errors.",
+        "disposable_replay": {
+          "cleanup_removed": true,
+          "existing_server_used": false,
+          "network_listener": false,
+          "status": "PASS"
+        },
+        "leftover_clusters": [],
+        "live_db_touched": false,
+        "required_replay_checks_missing": [],
+        "required_replay_checks_passed": [
+          "replay.cleanup",
+          "replay.cross_module_write_denied",
+          "replay.idempotent_upserts",
+          "replay.quality_deferred_constraint",
+          "replay.read_model_consistency"
+        ],
+        "status": "PASS",
+        "summary": {
+          "checks_failed": 0,
+          "checks_not_run": 0,
+          "checks_passed": 21,
+          "checks_total": 21,
+          "violations": 0
+        },
+        "temp_cleanup_ok": true
+      },
+      "evidence_refs": [
+        "database/alphadev/roles/0001_roles.sql",
+        "database/alphadev/grants/0001_module_grants.sql",
+        "database/alphadev/quality/migrations/0001_init.sql"
+      ],
+      "exit_code": 0,
+      "id": "database.data_boundaries_replay",
+      "kind": "control",
+      "required_for_qualification": true,
+      "status": "PASS",
+      "title": "Disposable PostgreSQL replay denies cross-module writes, preserves deferred integrity/idempotency and cleans up"
+    },
+    {
+      "category": "database",
+      "command": null,
+      "detail": "prior read-only X2B probe present=False; registry PGNone (None migrations, manifest hash match=None), destructive static findings=None; live probe=NOT_RUN; no live/reproduced catalog or DSN \u2192 live DB validation UNKNOWN/NOT_RUN",
+      "details": {
+        "live_probe_status": "NOT_RUN",
+        "present": false
+      },
+      "evidence_refs": [
+        "EXTERNAL-EVIDENCE:v4-ad-01-db-evidence-20261223/x2b-database-governance-probe-20261223.json"
+      ],
+      "exit_code": null,
+      "id": "database.x2b_probe_evidence",
+      "kind": "state",
+      "required_for_qualification": true,
+      "status": "NOT_RUN",
+      "title": "X2B database governance probe is read-only/static evidence only; live catalog NOT_RUN"
+    },
+    {
+      "category": "architecture",
+      "command": "python3 -m tools.architecture_governance validate --repo '<tmp>/arch-fixture' --profile '<tmp>/arch-fixture/profile.json' --observed-at 2026-12-24T00:00:00Z",
+      "detail": "valid hexagonal fixture PASS with 0 violations",
+      "details": {
+        "status": "PASS",
+        "violations": 0
+      },
+      "evidence_refs": [
+        "tests/fixtures/architecture_governance/valid_hexagonal/profile.json"
+      ],
+      "exit_code": 0,
+      "id": "architecture.valid_fixture",
+      "kind": "control",
+      "required_for_qualification": true,
+      "status": "PASS",
+      "title": "Valid hexagonal fixture passes architecture governance"
+    },
+    {
+      "category": "architecture",
+      "command": "python3 -m tools.architecture_governance validate --repo '<tmp>/arch-fixture' --profile '<tmp>/arch-fixture/profile.json' --observed-at 2026-12-24T00:00:00Z",
+      "detail": "approved scoped exception applied (1), 0 unsuppressed violations",
+      "details": {
+        "applied_exception_count": 1,
+        "status": "PASS",
+        "violations": []
+      },
+      "evidence_refs": [
+        "tests/fixtures/architecture_governance/approved_exception/profile.json"
+      ],
+      "exit_code": 0,
+      "id": "architecture.approved_exception",
+      "kind": "control",
+      "required_for_qualification": true,
+      "status": "PASS",
+      "title": "Approved scoped architecture exception passes with applied exception"
+    },
+    {
+      "category": "architecture",
+      "command": "python3 -m tools.architecture_governance validate --repo . --profile tests/fixtures/architecture_governance/alphadev-profile.json --observed-at 2026-12-24T00:00:00Z",
+      "detail": "AlphaDev profile validation status=PASS; 0 violations (none) paths=[]; zero-debt baseline is not platform qualification",
+      "details": {
+        "codes": [],
+        "paths": [],
+        "status": "PASS",
+        "violation_count": 0,
+        "violations": []
+      },
+      "evidence_refs": [
+        "tests/fixtures/architecture_governance/alphadev-profile.json",
+        "docs/architecture/AD-01-MODULAR.md"
+      ],
+      "exit_code": 0,
+      "id": "architecture.alphadev_baseline",
+      "kind": "state",
+      "required_for_qualification": true,
+      "status": "PASS",
+      "title": "Real AlphaDev repository architecture validation passes with zero violations"
+    },
+    {
+      "category": "architecture",
+      "command": "python3 -m tools.module_architecture inventory --root . --policy architecture/module-boundaries.json --observed-at 2026-12-24T00:00:00Z --json",
+      "detail": "zero baseline findings and zero current violations; inventory=110 modules/188 edges/0 violations, 0 module cycles, 0 context cycles",
+      "details": {
+        "baseline_declared_count": 0,
+        "expected_keys": [],
+        "extra_keys": [],
+        "inventory_summary": {
+          "context_cycle_count": 0,
+          "entrypoint_count": 65,
+          "external_dependency_count": 13,
+          "external_import_occurrences": 96,
+          "file_count": 110,
+          "internal_import_occurrences": 567,
+          "module_count": 110,
+          "module_cycle_count": 0,
+          "module_edge_count": 188,
+          "package_count": 5,
+          "scope_roots": [
+            "tools",
+            "scripts",
+            "factory/src"
+          ],
+          "stdlib_dependency_count": 47,
+          "total_lines": 98367,
+          "unresolved_internal_import_count": 0,
+          "violation_count": 0
+        },
+        "missing_baseline_keys": [],
+        "observed_keys": []
+      },
+      "evidence_refs": [
+        "architecture/module-boundaries.json",
+        "architecture/dependency-baseline.json"
+      ],
+      "exit_code": 0,
+      "id": "module_architecture.baseline_debt",
+      "kind": "state",
+      "required_for_qualification": true,
+      "status": "PASS",
+      "title": "Measured module graph confirms a zero-debt architecture baseline"
+    },
+    {
+      "category": "architecture",
+      "command": "python3 -m tools.module_architecture check --root . --policy architecture/module-boundaries.json --baseline architecture/dependency-baseline.json --observed-at 2026-12-24T00:00:00Z --json",
+      "detail": "ratchet PASS: 0 baseline findings, 0 current violations, 0 new violations",
+      "details": {
+        "baseline_violation_count": 0,
+        "current_violation_count": 0,
+        "new_violation_count": 0,
+        "new_violation_keys": [],
+        "note": "The harness module is registered in module policy and the zero-debt baseline is enforced; ratchet PASS reports 0 baseline findings and 0 new violations.",
+        "ratchet_ok": true,
+        "resolved_violation_keys": [],
+        "self_harness_mapped": true,
+        "self_harness_unmapped_pending_integration": false,
+        "update": null
+      },
+      "evidence_refs": [
+        "architecture/module-boundaries.json",
+        "architecture/dependency-baseline.json"
+      ],
+      "exit_code": 0,
+      "id": "module_architecture.ratchet",
+      "kind": "state",
+      "required_for_qualification": true,
+      "status": "PASS",
+      "title": "Module dependency ratchet against baseline"
+    },
+    {
+      "category": "architecture",
+      "command": null,
+      "detail": "no hidden dynamic loader matched",
+      "details": {
+        "dynamic_coupling": []
+      },
+      "evidence_refs": [
+        "factory/src/agent_factory/xplan.py",
+        "docs/architecture/AD-01-MODULAR.md"
+      ],
+      "exit_code": null,
+      "id": "module_architecture.dynamic_coupling",
+      "kind": "state",
+      "required_for_qualification": true,
+      "status": "PASS",
+      "title": "Hidden dynamic xplan loader is visible as an explicit extraction risk"
+    },
+    {
+      "category": "solid",
+      "command": "python3 -m tools.solid_governance validate-policy --policy architecture/solid-policy.json",
+      "detail": "policy valid: principles=11, profiles=['backend-hexagonal', 'frontend', 'library', 'infrastructure', 'documentation'], solid_compliance_percentage=null",
+      "details": {
+        "policy_receipt": {
+          "default_profile": "backend-hexagonal",
+          "deterministic_rule_count": 62,
+          "embedded_adoption_baseline": true,
+          "policy_digest_sha256": "cb50f776e5930d133dab66dc6e6ca2e783f7ed77cb0e45fcaa410cef015c2244",
+          "policy_id": "alphadev-solid-policy-v5",
+          "principles": [
+            "SRP",
+            "OCP",
+            "LSP",
+            "ISP",
+            "DIP",
+            "DRY",
+            "KISS",
+            "YAGNI",
+            "SoC",
+            "HIGH_COHESION",
+            "LOW_COUPLING"
+          ],
+          "profile": "backend-hexagonal",
+          "profiles": [
+            "backend-hexagonal",
+            "frontend",
+            "library",
+            "infrastructure",
+            "documentation"
+          ],
+          "qualitative_review_item_count": 11,
+          "schema": "alphadev.solid-engineering-policy/v1",
+          "solid_compliance_percentage": null,
+          "valid": true
+        }
+      },
+      "evidence_refs": [
+        "architecture/solid-policy.json",
+        "contracts/solid-engineering-policy.schema.json"
+      ],
+      "exit_code": 0,
+      "id": "solid.policy_valid",
+      "kind": "control",
+      "required_for_qualification": true,
+      "status": "PASS",
+      "title": "SOLID policy validates with 11 principles and no fabricated percentage"
+    },
+    {
+      "category": "solid",
+      "command": "python3 -m tools.solid_governance check --root '<tmp>/solid-valid-hexagonal' --profile backend-hexagonal --observed-at 2026-12-24T00:00:00Z --evidence-ref evidence:gq-solid-valid",
+      "detail": "SOLID check PASS exact SHA=79905bd5fe1a, 0 findings, solid_compliance_percentage=null, qualitative review remains REVIEW_REQUIRED",
+      "details": {
+        "checks": [
+          {
+            "id": "provenance",
+            "status": "PASS"
+          },
+          {
+            "id": "architecture_policy",
+            "status": "PASS"
+          },
+          {
+            "id": "solid_isp_interfaces",
+            "status": "PASS"
+          },
+          {
+            "id": "solid_adapter_contracts_static",
+            "status": "PASS"
+          },
+          {
+            "id": "adoption_ratchet",
+            "status": "PASS"
+          },
+          {
+            "id": "exceptions_lifecycle",
+            "status": "PASS"
+          }
+        ],
+        "claims": {
+          "claim_scope": "static-policy-and-ratchet-only",
+          "note": "No SOLID compliance percentage is computed or claimed; qualitative review items remain REVIEW_REQUIRED and static checks prove only configured policy properties.",
+          "solid_compliance_claimed": false,
+          "solid_compliance_percentage": null
+        },
+        "source_sha": "79905bd5fe1a29f6a5499e237f41a0ea2b52ef06",
+        "status": "PASS"
+      },
+      "evidence_refs": [
+        "architecture/solid-policy.json",
+        "tests/fixtures/solid_governance/valid_hexagonal"
+      ],
+      "exit_code": 0,
+      "id": "solid.valid_hexagonal",
+      "kind": "control",
+      "required_for_qualification": true,
+      "status": "PASS",
+      "title": "SOLID behavioral fixture valid hexagonal passes with exact SHA and no percentage"
+    },
+    {
+      "category": "solid",
+      "command": "python3 -c '<tools.solid_governance.run_adapter_contracts fixture suite>'",
+      "detail": "compatible adapter PASS (0 findings); incompatible adapters FAIL with codes=['ADAPTER_CAPABILITY_MISSING', 'ADAPTER_CONTRACT_CASE_FAILED']; solid_compliance_percentage=null; contract PASS covers only declared cases, not full LSP/SOLID proof",
+      "details": {
+        "compatible_findings": 0,
+        "compatible_status": "PASS",
+        "incompatible_codes": [
+          "ADAPTER_CAPABILITY_MISSING",
+          "ADAPTER_CONTRACT_CASE_FAILED"
+        ],
+        "incompatible_status": "FAIL",
+        "ok": true,
+        "solid_compliance_percentage": null
+      },
+      "evidence_refs": [
+        "tests/fixtures/solid_governance/adapter_contracts/compatible_adapter.py",
+        "tests/fixtures/solid_governance/adapter_contracts/incompatible_adapter.py",
+        "docs/architecture/AD-02-SOLID.md"
+      ],
+      "exit_code": 0,
+      "id": "solid.adapter_contracts",
+      "kind": "control",
+      "required_for_qualification": true,
+      "status": "PASS",
+      "title": "Behavioral adapter contract suite proves compatible PASS and incompatible FAIL without percentage"
+    },
+    {
+      "category": "solid",
+      "command": "python3 -m tools.solid_governance check --root . --profile library --observed-at 2026-12-24T00:00:00Z --evidence-ref evidence:gq-solid-real-repo",
+      "detail": "SOLID library probe status=PASS; findings=0 codes=[]; baseline new=0, ratchet_ok=True; solid_compliance_percentage=None; qualitative review pending; not SOLID compliance",
+      "details": {
+        "baseline_comparison": {
+          "baseline_policy_digest_sha256": "cb50f776e5930d133dab66dc6e6ca2e783f7ed77cb0e45fcaa410cef015c2244",
+          "baseline_present": true,
+          "baseline_profile": "library",
+          "baseline_source": "policy_embedded",
+          "baseline_violation_count": 0,
+          "current_policy_digest_sha256": "cb50f776e5930d133dab66dc6e6ca2e783f7ed77cb0e45fcaa410cef015c2244",
+          "current_violation_count": 0,
+          "ignore_policy_digest": false,
+          "new_violation_count": 0,
+          "new_violation_keys": [],
+          "policy_digest_match": true,
+          "ratchet_ok": true,
+          "reason": "ok",
+          "resolved_violation_count": 0,
+          "resolved_violation_keys": [],
+          "unchanged_violation_count": 0
+        },
+        "claims": {
+          "claim_scope": "static-policy-and-ratchet-only",
+          "note": "No SOLID compliance percentage is computed or claimed; qualitative review items remain REVIEW_REQUIRED and static checks prove only configured policy properties.",
+          "solid_compliance_claimed": false,
+          "solid_compliance_percentage": null
+        },
+        "finding_codes": [],
+        "finding_count": 0,
+        "status": "PASS"
+      },
+      "evidence_refs": [
+        "architecture/solid-policy.json",
+        "docs/architecture/AD-02-SOLID.md"
+      ],
+      "exit_code": 0,
+      "id": "solid.real_repo_probe",
+      "kind": "state",
+      "required_for_qualification": true,
+      "status": "PASS",
+      "title": "Real repo SOLID probe keeps baseline debt visible and fabricates no compliance percentage"
+    },
+    {
+      "category": "coverage",
+      "command": null,
+      "detail": "coverage.py JSON 12/15=80.0%, Cobertura XML 5/6=83.33%, LCOV 6/8=75.0% parsed; project_id=TEST-FIXTURE-NOT-REAL-COVERAGE; synthetic fixtures only, not project coverage",
+      "details": {
+        "fixtures": {
+          "cobertura_report.xml": {
+            "denominator": 6,
+            "fixture_only": true,
+            "gate_status": "PASS",
+            "numerator": 5,
+            "percentage": 83.33,
+            "status": "PASS"
+          },
+          "coverage_py_report.json": {
+            "denominator": 15,
+            "fixture_only": true,
+            "gate_status": "PASS",
+            "numerator": 12,
+            "percentage": 80.0,
+            "status": "PASS"
+          },
+          "lcov.info": {
+            "denominator": 8,
+            "fixture_only": true,
+            "gate_status": "FAIL",
+            "numerator": 6,
+            "percentage": 75.0,
+            "status": "FAIL"
+          }
+        }
+      },
+      "evidence_refs": [
+        "tests/fixtures/coverage_governance/coverage_py_report.json",
+        "tests/fixtures/coverage_governance/cobertura_report.xml",
+        "tests/fixtures/coverage_governance/lcov.info"
+      ],
+      "exit_code": null,
+      "id": "coverage.fixture_formats",
+      "kind": "control",
+      "required_for_qualification": true,
+      "status": "PASS",
+      "title": "Coverage parser reads coverage.py JSON, Cobertura XML and LCOV fixtures with weighted counts"
+    },
+    {
+      "category": "coverage",
+      "command": "python3 -m tools.coverage_governance --report tests/fixtures/coverage_governance/coverage_py_report.json --project-id TEST-FIXTURE-NOT-REAL-COVERAGE --repository-id alpha-wiki-creator --source-sha 92b6f63a693c07c0fcb96cfb7508844f52e964e2 --observed-at 2026-12-24T00:00:00Z --unified-diff tests/fixtures/coverage_governance/changed.diff",
+      "detail": "changed-lines coverage 50.0% < 90% threshold \u2192 FAIL (exit 1)",
+      "details": {
+        "changed_lines": {
+          "changed_files": 2,
+          "covered": 2,
+          "denominator": 4,
+          "files": [
+            {
+              "changed_lines": 2,
+              "covered": 1,
+              "denominator": 2,
+              "numerator": 1,
+              "path": "src/module_a.py",
+              "percentage": 50.0,
+              "reason": null,
+              "status": "VALUE",
+              "total": 2
+            },
+            {
+              "changed_lines": 2,
+              "covered": 1,
+              "denominator": 2,
+              "numerator": 1,
+              "path": "src/module_b.py",
+              "percentage": 50.0,
+              "reason": null,
+              "status": "VALUE",
+              "total": 2
+            }
+          ],
+          "numerator": 2,
+          "percentage": 50.0,
+          "reason": null,
+          "source": "unified_diff",
+          "status": "VALUE",
+          "total": 4,
+          "unknown_files": []
+        },
+        "changed_lines_threshold": {
+          "actual": 50.0,
+          "detail": "changed-lines coverage: 50.0% is below required minimum 90%",
+          "id": "changed_lines_threshold",
+          "status": "FAIL",
+          "threshold": 90
+        }
+      },
+      "evidence_refs": [
+        "tests/fixtures/coverage_governance/changed.diff"
+      ],
+      "exit_code": 1,
+      "id": "coverage.changed_lines",
+      "kind": "control",
+      "required_for_qualification": true,
+      "status": "PASS",
+      "title": "Changed-line coverage below 90% threshold fails gate"
+    },
+    {
+      "category": "coverage",
+      "command": "python3 -m tools.coverage_governance --project-id alpha-wiki-creator --repository-id alpha-wiki-creator --source-sha 92b6f63a693c07c0fcb96cfb7508844f52e964e2 --observed-at 2026-12-24T00:00:00Z --reason 'no real native full-project coverage report supplied for current exact SHA'",
+      "detail": "No real native full-project coverage report exists on current exact SHA (tracked coverage artifacts=0); coverage receipt status=NOT_RUN/NOT_RUN, percentages null; synthetic fixtures and test counts are not project coverage",
+      "details": {
+        "fixture_reports_not_real_coverage": true,
+        "gate_status": "NOT_RUN",
+        "status": "NOT_RUN",
+        "summary": {
+          "covered": null,
+          "denominator": null,
+          "numerator": null,
+          "percentage": null,
+          "status": "NOT_RUN",
+          "total": null,
+          "unit": "lines"
+        },
+        "tracked_real_coverage_artifacts": []
+      },
+      "evidence_refs": [
+        "docs/operations/QUALITY_METRICS.md",
+        "docs/operations/READINESS_GATES.md"
+      ],
+      "exit_code": 0,
+      "id": "coverage.missing_report_and_real_project",
+      "kind": "state",
+      "required_for_qualification": true,
+      "status": "NOT_RUN",
+      "title": "Missing real full-project coverage report is NOT_RUN/UNKNOWN, never PASS"
+    },
+    {
+      "category": "coverage",
+      "command": null,
+      "detail": "prior module-scoped coverage of tools/coverage_governance.py: line None/None=None%, branch None/None=None% \u2192 gate None; old SHA None, not current full-project coverage",
+      "details": {
+        "present": false
+      },
+      "evidence_refs": [
+        "EXTERNAL-EVIDENCE:v4-ad-06-coverage-evidence-20261223/alpha-wiki-coverage-governance-module.coverage-receipt.json"
+      ],
+      "exit_code": null,
+      "id": "coverage.module_scoped_evidence",
+      "kind": "state",
+      "required_for_qualification": true,
+      "status": "UNKNOWN",
+      "title": "Prior real module-scoped coverage evidence remains an honest gate FAIL (70.1% line / 60.57% branch)"
+    },
+    {
+      "category": "context_continuity",
+      "command": "python3 -m tools.context_continuity validate binding --file '<tmp>/binding.json' --repo '<tmp>/ctx-repo'",
+      "detail": "binding validation PASS (deterministic); canon_status=CURRENT; alpha_wiki_context freshness=STALE authority=HISTORICAL_NON_AUTHORITATIVE; contract/SQL/coverage revisions pinned",
+      "details": {
+        "canon_status": "CURRENT",
+        "checks": [
+          {
+            "detail": null,
+            "id": "shape",
+            "status": "PASS"
+          },
+          {
+            "detail": "wiki context must be historical/stale and non-authoritative",
+            "id": "wiki_historical_non_authoritative",
+            "status": "PASS"
+          },
+          {
+            "detail": "current Git canon must remain authoritative",
+            "id": "canon_authoritative",
+            "status": "PASS"
+          },
+          {
+            "detail": null,
+            "id": "no_secrets",
+            "status": "PASS"
+          },
+          {
+            "detail": "verified against 98ffeeb32256c7be12610637b23fcd2d26075d17",
+            "id": "pinned_git_sources",
+            "status": "PASS"
+          }
+        ],
+        "status": "PASS",
+        "wiki_authority": "HISTORICAL_NON_AUTHORITATIVE",
+        "wiki_freshness": "STALE"
+      },
+      "evidence_refs": [
+        "tests/fixtures/context_continuity/repo",
+        "contracts/agent-context-binding.schema.json"
+      ],
+      "exit_code": 0,
+      "id": "context_continuity.binding_validation",
+      "kind": "control",
+      "required_for_qualification": true,
+      "status": "PASS",
+      "title": "Context binding validates current Git canon and marks historical wiki non-authoritative"
+    },
+    {
+      "category": "context_continuity",
+      "command": "python3 -m tools.context_continuity resume --source '<tmp>/checkpoint.json' --repo '<tmp>/ctx-repo' --head-sha 98ffeeb32256c7be12610637b23fcd2d26075d17 --intent continue --compaction --new-session-id session-after-compaction",
+      "detail": "resume after compaction PASS decision=RESUME; effective revisions digest matches checkpoint; contract revision=67e96e4f328474b0688acf5dc5de89f012dfae1d5e907cb0f1713a4498352cf7; acceptance gate remains PENDING",
+      "details": {
+        "acceptance_gate": {
+          "accepted_by": null,
+          "accepted_sha": null,
+          "criteria": [
+            "All fixture tests pass",
+            "No out-of-scope edits"
+          ],
+          "evidence_refs": [],
+          "required": true,
+          "status": "PENDING"
+        },
+        "checkpoint_revisions_digest": "df512e68cc7ba776f90a4bbd57bac56e3c25b794ab690e734732f7f86308891e",
+        "checkpoint_validation_command": "python3 -m tools.context_continuity validate checkpoint --file '<tmp>/checkpoint.json' --binding '<tmp>/binding.json' --repo '<tmp>/ctx-repo'",
+        "checkpoint_validation_status": "PASS",
+        "compaction": true,
+        "contract_revision": "67e96e4f328474b0688acf5dc5de89f012dfae1d5e907cb0f1713a4498352cf7",
+        "decision": "RESUME",
+        "effective_revisions_digest": "df512e68cc7ba776f90a4bbd57bac56e3c25b794ab690e734732f7f86308891e",
+        "resume_status": "PASS"
+      },
+      "evidence_refs": [
+        "tests/fixtures/context_continuity/repo",
+        "docs/architecture/AD-04-AD-05-CONTEXT.md"
+      ],
+      "exit_code": 0,
+      "id": "context_continuity.compaction_resume",
+      "kind": "control",
+      "required_for_qualification": true,
+      "status": "PASS",
+      "title": "Compaction resume preserves exact contract revision and pending acceptance gate"
+    },
+    {
+      "category": "context_continuity",
+      "command": null,
+      "detail": "test_xplan_dry_run/test_worktree_snapshot regressions NOT_RUN: system Python lacks pytest=False/click=False; no installs used; not counted as PASS",
+      "details": {
+        "click_available": false,
+        "pytest_available": false
+      },
+      "evidence_refs": [
+        "tests/unit/test_xplan_dry_run.py",
+        "tests/unit/test_worktree_snapshot.py"
+      ],
+      "exit_code": null,
+      "id": "context_continuity.existing_regression_tests",
+      "kind": "state",
+      "required_for_qualification": true,
+      "status": "NOT_RUN",
+      "title": "Existing xplan dry-run/worktree snapshot regression tests runnable or explicitly NOT_RUN"
+    },
+    {
+      "category": "console",
+      "command": "python3 scripts/alphadev_console.py render --telemetry '<tmp>/telemetry.json' --analytics tests/fixtures/console_ui/analytics-snapshot.json --coverage-receipt tests/fixtures/console_ui/coverage-receipt-a.json --coverage-receipt tests/fixtures/console_ui/coverage-receipt-b.json --quality-receipt tests/fixtures/console_ui/quality-receipt.json --as-of 2026-12-23T21:00:00Z --dataset-label 'SYNTHETIC FIXTURE AD-08-QA CONTROL'",
+      "detail": "deterministic render; 4 screens Overview/Code/Agents/Models; sources OK with digests/evidence; weighted coverage 19/30=63.33% (not averaged 70%); quality PASS-with-null/FAIL/UNKNOWN/NOT_RUN preserved; scoring/rank/leaderboard fields stripped; connection DISCONNECTED",
+      "details": {
+        "deterministic": true,
+        "fixture_label": "SYNTHETIC FIXTURE AD-08-QA CONTROL (not real telemetry/qualification evidence)",
+        "forbidden_scoring_keys": [],
+        "navigation": [
+          "overview",
+          "code",
+          "agents",
+          "models"
+        ],
+        "quality_gates": {
+          "architecture_integrity": "PASS",
+          "critical_false_safe": "PASS",
+          "exact_sha_evidence_integrity": "PASS",
+          "financial_integrity": "PASS",
+          "mandatory_acceptance_criteria": "PASS",
+          "mandatory_tests": "PASS",
+          "production_authorization": "NOT_RUN",
+          "required_independent_review": "UNKNOWN",
+          "security": "PASS",
+          "unauthorized_external_effects": "PASS"
+        },
+        "quality_states": {
+          "Q01": {
+            "status": "PASS",
+            "value": 0.95
+          },
+          "Q03": {
+            "status": "PASS",
+            "value": null
+          },
+          "Q04": {
+            "status": "FAIL",
+            "value": 0.5
+          },
+          "Q06": {
+            "status": "UNKNOWN",
+            "value": null
+          },
+          "Q10": {
+            "status": "NOT_RUN",
+            "value": null
+          }
+        },
+        "quality_verdicts": {
+          "overall_verdict": "ACCEPT",
+          "quality_verdict": "PASS",
+          "resource_verdict": "UNKNOWN"
+        },
+        "schema": "alphadev.console-view-model/1",
+        "source_status": {
+          "analytics_snapshot": "OK",
+          "coverage_receipt": "OK",
+          "governance_telemetry": "OK",
+          "quality_receipt": "OK"
+        },
+        "state": "PARTIAL",
+        "weighted_coverage": {
+          "covered": 19,
+          "metric_display": "19/30 lines (63.33%)",
+          "percent": 63.33,
+          "total": 30
+        }
+      },
+      "evidence_refs": [
+        "tests/fixtures/console_ui/analytics-snapshot.json",
+        "tests/fixtures/console_ui/coverage-receipt-a.json",
+        "tests/fixtures/console_ui/coverage-receipt-b.json",
+        "tests/fixtures/console_ui/quality-receipt.json",
+        "contracts/console-view-model.schema.json"
+      ],
+      "exit_code": 0,
+      "id": "console.fixture_render_integrity",
+      "kind": "control",
+      "required_for_qualification": true,
+      "status": "PASS",
+      "title": "Console fixture render is deterministic, provenance-linked, weighted and free of scoring"
+    },
+    {
+      "category": "console",
+      "command": "python3 scripts/alphadev_console.py render --telemetry '<tmp>/stale-telemetry.json' --coverage-receipt tests/fixtures/console_ui/coverage-receipt-a.json --quality-receipt tests/fixtures/console_ui/quality-receipt.json --as-of 2026-12-25T21:00:00Z --max-age-seconds 86400 --dataset-label 'STALE/WRONG-SHA FIXTURE CONTROL'",
+      "detail": "stale telemetry/coverage/quality sources STALE; all gates STALE current_candidate_pass=false; quality original status preserved in notes; coverage block STALE",
+      "details": {
+        "coverage_state": "STALE",
+        "gate_statuses": [
+          "STALE"
+        ],
+        "model_state": "PARTIAL",
+        "quality_Q01": {
+          "display": "0.95 ratio (STALE)",
+          "drilldown": {
+            "references": [
+              {
+                "kind": "source_file",
+                "label": "Quality Receipt",
+                "path": "tests/fixtures/console_ui/quality-receipt.json",
+                "ref": "tests/fixtures/console_ui/quality-receipt.json",
+                "status": "STALE"
+              },
+              {
+                "kind": "task",
+                "label": "X2B",
+                "ref": "X2B-100",
+                "status": "ACCEPT"
+              },
+              {
+                "evidence_ref": "evidence/quality/quality-receipt.json",
+                "kind": "evidence",
+                "ref": "evidence/quality/quality-receipt.json",
+                "status": "REFERENCED"
+              }
+            ],
+            "summary": "Q01 Task Accuracy from quality receipt X2B-100"
+          },
+          "id": "Q01",
+          "label": "Task Accuracy",
+          "notes": [
+            "Original status PASS preserved; evidence freshness is STALE (not current)."
+          ],
+          "provenance": {
+            "candidate_match": false,
+            "candidate_shas": [
+              "1111111111111111111111111111111111111111"
+            ],
+            "content_digests": [
+              "69ecf6a7076e12862ee7404ad4c869aaa199c5a87040a9a7515c37d3e8cc389f"
+            ],
+            "evidence_refs": [
+              "evidence/quality/quality-receipt.json"
+            ],
+            "freshness": {
+              "age_seconds": 176400,
+              "as_of": "2026-12-25T21:00:00Z",
+              "max_age_seconds": 86400,
+              "observed_at": "2026-12-23T20:00:00Z",
+              "reason": "receipt SHA does not match candidate_sha (wrong-SHA evidence; not current)",
+              "status": "STALE"
+            },
+            "observed_at": "2026-12-23T20:00:00Z",
+            "sha_status": "VALUE",
+            "source_ids": [
+              "quality_receipt:tests/fixtures/console_ui/quality-receipt.json"
+            ],
+            "source_paths": [
+              "tests/fixtures/console_ui/quality-receipt.json"
+            ],
+            "source_shas": [
+              "2222222222222222222222222222222222222222"
+            ],
+            "stale": true
+          },
+          "status": "STALE",
+          "unit": "ratio",
+          "value": 0.95
+        },
+        "source_status": {
+          "analytics_snapshot": "MISSING",
+          "coverage_receipt": "STALE",
+          "governance_telemetry": "STALE",
+          "quality_receipt": "STALE"
+        }
+      },
+      "evidence_refs": [
+        "tests/fixtures/console_ui/coverage-receipt-a.json",
+        "tests/fixtures/console_ui/quality-receipt.json"
+      ],
+      "exit_code": 0,
+      "id": "console.stale_wrong_sha_preserved",
+      "kind": "control",
+      "required_for_qualification": true,
+      "status": "PASS",
+      "title": "Stale/wrong-SHA console evidence is demoted to STALE and never current PASS"
+    },
+    {
+      "category": "console",
+      "command": "python3 scripts/alphadev_console.py render --analytics '<tmp>/does-not-exist.json' --dataset-label 'MISSING INPUT CONTROL'",
+      "detail": "empty render state=DISCONNECTED screens DISCONNECTED; missing analytics source status=MISSING, overall state=UNKNOWN",
+      "details": {
+        "empty_command": "python3 scripts/alphadev_console.py render --dataset-label 'EMPTY CONTROL'",
+        "empty_navigation_states": [
+          "DISCONNECTED",
+          "DISCONNECTED",
+          "DISCONNECTED",
+          "DISCONNECTED"
+        ],
+        "empty_render_state": "DISCONNECTED",
+        "missing_render_state": "UNKNOWN",
+        "missing_sources": [
+          {
+            "kind": "governance_telemetry",
+            "status": "MISSING"
+          },
+          {
+            "kind": "analytics_snapshot",
+            "status": "MISSING"
+          },
+          {
+            "kind": "coverage_receipt",
+            "status": "NOT_RUN"
+          },
+          {
+            "kind": "quality_receipt",
+            "status": "NOT_RUN"
+          }
+        ]
+      },
+      "evidence_refs": [],
+      "exit_code": 0,
+      "id": "console.missing_inputs_explicit",
+      "kind": "control",
+      "required_for_qualification": true,
+      "status": "PASS",
+      "title": "Missing console inputs produce explicit DISCONNECTED/UNKNOWN/MISSING states without fake zeros"
+    },
+    {
+      "category": "console",
+      "command": "python3 scripts/alphadev_console.py serve --view-model '<tmp>/view-model.json' --host 0.0.0.0 --port 0",
+      "detail": "serve --host 0.0.0.0 rejected exit=2 loopback-only; index.html has overview/code/agents/models screens; app.js fetches relative /api/view-model only with no unsafe HTML/http URLs; renderer has no outbound network imports",
+      "details": {
+        "external_http_literals_in_app_js": false,
+        "four_screens_present": true,
+        "outbound_network_imports_in_renderer": true,
+        "serve_error": "error: AlphaDev Console serve refuses non-loopback bind addresses (use 127.0.0.1, localhost or ::1).",
+        "serve_non_loopback_exit": 2,
+        "static_relative_fetch_only": true,
+        "unsafe_innerHTML_present": false
+      },
+      "evidence_refs": [
+        "console/index.html",
+        "console/app.js",
+        "scripts/alphadev_console.py"
+      ],
+      "exit_code": 2,
+      "id": "console.loopback_and_static",
+      "kind": "control",
+      "required_for_qualification": true,
+      "status": "PASS",
+      "title": "Console server refuses non-loopback bind and UI has four screens with relative-only fetch"
+    },
+    {
+      "category": "console",
+      "command": null,
+      "detail": "prior evidence screenshots=0 PNG; notes confirm mobile/small-viewport QA NOT_RUN and live X-Plan/GitLab/Railway/Temporal/provider APIs UNKNOWN; fixture/sample view models are labeled synthetic/local and are not qualification evidence; no live browser/API used by harness",
+      "details": {
+        "live_apis_status": "UNKNOWN",
+        "mobile_visual_qa": "NOT_RUN",
+        "notes_mentions_live_unknown": false,
+        "notes_mentions_mobile_not_run": false,
+        "screenshots_present": [],
+        "ui_is_qualification_evidence": false
+      },
+      "evidence_refs": [
+        "EXTERNAL-EVIDENCE:v5-ad-07-ui-evidence-20261224/notes.md",
+        "docs/architecture/AD-07-UI.md"
+      ],
+      "exit_code": null,
+      "id": "console.ui_evidence_boundaries",
+      "kind": "state",
+      "required_for_qualification": true,
+      "status": "NOT_RUN",
+      "title": "Console screenshots/samples are not qualification evidence; mobile QA and live APIs remain NOT_RUN/UNKNOWN"
+    },
+    {
+      "category": "release_bom",
+      "command": "python3 -m tools.release_bom validate --bom tests/fixtures/release_bom/draft_bom.json --mode draft --source-sha 92b6f63a693c07c0fcb96cfb7508844f52e964e2 --observed-at 2026-12-24T00:00:00Z",
+      "detail": "draft BOM fixture PASS verdict=DRAFT_VALID acceptance_status=NOT_RUN (contract/fixture only)",
+      "details": {
+        "acceptance_status": "NOT_RUN",
+        "status": "PASS",
+        "verdict": "DRAFT_VALID"
+      },
+      "evidence_refs": [
+        "tests/fixtures/release_bom/draft_bom.json",
+        "contracts/release-bom.schema.json"
+      ],
+      "exit_code": 0,
+      "id": "release_bom.draft_fixture",
+      "kind": "control",
+      "required_for_qualification": true,
+      "status": "PASS",
+      "title": "Draft release BOM fixture validates without claiming acceptance"
+    },
+    {
+      "category": "release_bom",
+      "command": "python3 -m tools.release_bom validate --bom tests/fixtures/release_bom/release_candidate_bom.json --mode release_candidate --source-sha 92b6f63a693c07c0fcb96cfb7508844f52e964e2 --observed-at 2026-12-24T00:00:00Z --artifact-root tests/fixtures/release_bom/artifacts",
+      "detail": "fixture RC BOM PASS verdict=RELEASE_CANDIDATE_VALID; 11/11 synthetic artifact digest checks PASS; fixture only, not a real assembled platform candidate",
+      "details": {
+        "artifact_checks_passed": 11,
+        "artifact_checks_total": 11,
+        "artifact_verification": "PASS",
+        "fixture_only": true,
+        "status": "PASS",
+        "verdict": "RELEASE_CANDIDATE_VALID"
+      },
+      "evidence_refs": [
+        "tests/fixtures/release_bom/release_candidate_bom.json",
+        "tests/fixtures/release_bom/artifacts",
+        "contracts/release-bom.schema.json"
+      ],
+      "exit_code": 0,
+      "id": "release_bom.rc_fixture",
+      "kind": "control",
+      "required_for_qualification": true,
+      "status": "PASS",
+      "title": "Release-candidate fixture BOM validates with 11 synthetic artifact digests"
+    },
+    {
+      "category": "release_bom",
+      "command": null,
+      "detail": "candidate BOM file(s) found but not independently qualified: ['release/release-bom.candidate.json']",
+      "details": {
+        "fixture_only": true,
+        "platform_qualification": "NOT_RUN",
+        "real_bom_candidates_found": [
+          "release/release-bom.candidate.json"
+        ]
+      },
+      "evidence_refs": [
+        "docs/architecture/AD-03-MULTIREPO.md",
+        "contracts/release-bom.schema.json"
+      ],
+      "exit_code": null,
+      "id": "release_bom.real_platform_candidate",
+      "kind": "state",
+      "required_for_qualification": true,
+      "status": "PARTIAL",
+      "title": "Real assembled platform release candidate/BOM/integration receipt"
+    },
+    {
+      "category": "evidence",
+      "command": "python3 -m tools.governance_qualification verify-evidence --root . --manifest tests/fixtures/governance_qualification/evidence_valid.json --source-sha aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa --observed-at 2026-12-24T01:00:00Z --max-age-hours 24",
+      "detail": "valid manifest accepted: verdict=EVIDENCE_VALID, findings=0",
+      "details": {
+        "findings": [],
+        "status": "ACCEPTED",
+        "verdict": "EVIDENCE_VALID"
+      },
+      "evidence_refs": [
+        "tests/fixtures/governance_qualification/evidence_valid.json",
+        "tests/fixtures/governance_qualification/evidence_target.txt"
+      ],
+      "exit_code": 0,
+      "id": "evidence.valid_manifest_control",
+      "kind": "control",
+      "required_for_qualification": true,
+      "status": "PASS",
+      "title": "Valid fresh exact-SHA independent component evidence manifest is accepted"
+    },
+    {
+      "category": "preservation",
+      "command": null,
+      "detail": "Targeted existing governance/unit suites are recorded in the external evidence directory; this read-only harness does not convert test counts into qualification and does not rerun the full historical suite",
+      "details": {
+        "full_repo_test_rerun_performed_by_harness": false,
+        "recorded_externally_in_evidence": true
+      },
+      "evidence_refs": [
+        "docs/operations/ENGINEERING_BACKLOG.md",
+        "docs/operations/QUALITY_METRICS.md"
+      ],
+      "exit_code": null,
+      "id": "preservation.baseline_test_suites",
+      "kind": "state",
+      "required_for_qualification": true,
+      "status": "NOT_RUN",
+      "title": "Existing governance test suites recorded separately; test counts are not qualification evidence"
+    },
+    {
+      "category": "runtime",
+      "command": null,
+      "detail": "Prior M0/EX-02 evidence remains: Railway trial expired, services crash-loop, Temporal queues 0 pollers, Harness /api/agents refused; not re-probed here (read-only, no network); runtime qualification BLOCKED",
+      "details": {
+        "independently_reprobed": false,
+        "network_used": false,
+        "prior_runtime_report_present": false,
+        "readiness_doc_contains_ex02": true
+      },
+      "evidence_refs": [
+        "docs/operations/READINESS_GATES.md"
+      ],
+      "exit_code": null,
+      "id": "runtime.live_environment",
+      "kind": "state",
+      "required_for_qualification": true,
+      "status": "BLOCKED",
+      "title": "Live runtime/integration availability (Railway/Temporal/Factory/Harness)"
+    },
+    {
+      "category": "independent_acceptance",
+      "command": null,
+      "detail": "QUAL-05..13 system qualification/independent acceptance NOT_RUN/DONE only locally; G01-G15 gates unsatisfied; no accepted real end-to-end tasks; CONTROLLED_OPERATIONAL_READY NOT ACHIEVED; local governance controls are not platform/system acceptance",
+      "details": {
+        "controlled_operational_ready": false,
+        "qual_05_13_complete": false,
+        "qual_13_not_run_reference_present": true
+      },
+      "evidence_refs": [
+        "docs/operations/READINESS_GATES.md",
+        "docs/operations/ENGINEERING_BACKLOG.md",
+        "docs/operations/QUALITY_METRICS.md"
+      ],
+      "exit_code": null,
+      "id": "independent_acceptance.qualification_gates",
+      "kind": "state",
+      "required_for_qualification": true,
+      "status": "NOT_RUN",
+      "title": "Independent acceptance and QUAL-13 full engineering qualification"
+    },
+    {
+      "category": "negative_controls",
+      "command": null,
+      "detail": "43/43 negative controls rejected",
+      "details": {
+        "failed_controls": [],
+        "rejected": 43,
+        "total": 43
+      },
+      "evidence_refs": [],
+      "exit_code": null,
+      "id": "negative_controls.all_rejected",
+      "kind": "control",
+      "required_for_qualification": true,
+      "status": "PASS",
+      "title": "All independent negative controls are rejected by relevant governance gates"
+    },
+    {
+      "category": "harness",
+      "command": null,
+      "detail": "receipt schema validation PASS (stdlib validator)",
+      "details": {
+        "errors": [],
+        "schema": "contracts/governance-qualification.schema.json"
+      },
+      "evidence_refs": [
+        "contracts/governance-qualification.schema.json"
+      ],
+      "exit_code": null,
+      "id": "harness.receipt_schema",
+      "kind": "harness",
+      "required_for_qualification": true,
+      "status": "PASS",
+      "title": "Receipt conforms to contracts/governance-qualification.schema.json"
+    }
+  ],
+  "claims": {
+    "architecture_compliance_claimed": false,
+    "full_engineering_qualification_claimed": false,
+    "local_component_validation_claimed": true,
+    "note": "No full engineering, architecture, SOLID percentage, platform, release, runtime or CONTROLLED_OPERATIONAL_READY PASS is claimed. Local component controls are scoped to tested fixtures/static checks only and do not override NOT_QUALIFIED / INSUFFICIENT_EVIDENCE.",
+    "operational_ready_claimed": false,
+    "platform_qualification_claimed": false,
+    "solid_compliance_percentage": null,
+    "ui_qualification_evidence_claimed": false
+  },
+  "commands": [
+    "<python-with-pyyaml> -m tools.canon_registry discover --repo '<tmp>/invalid-yaml-real' --observed-at 2026-12-24T00:00:00Z",
+    "<python-with-pyyaml> -m tools.canon_registry validate --repo '<tmp>/invalid-yaml-real' --registry '<tmp>/invalid-yaml-real/registry.json' --observed-at 2026-12-24T00:00:00Z",
+    "<python-with-pyyaml> -m tools.canon_registry validate --repo . --observed-at 2026-12-24T00:00:00Z",
+    "python3 -m tools.architecture_governance validate --repo '<tmp>/arch-fixture' --profile '<tmp>/arch-fixture/profile.json' --observed-at 2026-12-24T00:00:00Z",
+    "python3 -m tools.architecture_governance validate --repo '<tmp>/arch-invalid-profile' --profile '<tmp>/arch-invalid-profile/invalid_profile.json' --observed-at 2026-12-24T00:00:00Z",
+    "python3 -m tools.architecture_governance validate --repo . --profile tests/fixtures/architecture_governance/alphadev-profile.json --observed-at 2026-12-24T00:00:00Z",
+    "python3 -m tools.architecture_governance validate-profile '<tmp>/public-site/architecture/profile.json' --format text",
+    "python3 -m tools.canon_registry diff --kind event_schema --baseline tests/fixtures/canon_registry/events/baseline.json --target tests/fixtures/canon_registry/events/breaking.json --observed-at 2026-12-24T00:00:00Z",
+    "python3 -m tools.canon_registry diff --kind event_schema --baseline tests/fixtures/canon_registry/events/baseline.json --target tests/fixtures/canon_registry/events/compatible.json --observed-at 2026-12-24T00:00:00Z",
+    "python3 -m tools.canon_registry diff --kind openapi --baseline tests/fixtures/canon_registry/openapi/baseline.json --target tests/fixtures/canon_registry/openapi/target-additive.json --observed-at 2026-12-24T00:00:00Z",
+    "python3 -m tools.canon_registry diff --kind openapi --baseline tests/fixtures/canon_registry/openapi/baseline.json --target tests/fixtures/canon_registry/openapi/target-breaking.json --observed-at 2026-12-24T00:00:00Z",
+    "python3 -m tools.canon_registry discover --repo '<tmp>/invalid-yaml' --observed-at 2026-12-24T00:00:00Z",
+    "python3 -m tools.canon_registry discover --repo '<tmp>/secret-large-skip' --observed-at 2026-12-24T00:00:00Z",
+    "python3 -m tools.canon_registry discover --repo '<tmp>/stale-client' --observed-at 2026-12-24T00:00:00Z",
+    "python3 -m tools.canon_registry discover --repo '<tmp>/stale-ref' --observed-at 2026-12-24T00:00:00Z",
+    "python3 -m tools.canon_registry discover --repo . --observed-at 2026-12-24T00:00:00Z",
+    "python3 -m tools.canon_registry validate --repo '<tmp>/invalid-yaml' --registry '<tmp>/invalid-yaml/registry.json' --observed-at 2026-12-24T00:00:00Z",
+    "python3 -m tools.canon_registry verify --repo '<tmp>/stale-client' --registry '<tmp>/stale-client/registry.json' --client-manifest '<tmp>/stale-client/client.json' --observed-at 2026-12-24T00:00:00Z",
+    "python3 -m tools.canon_registry verify --repo '<tmp>/stale-ref' --registry '<tmp>/stale-ref/registry.json' --observed-at 2026-12-24T00:00:00Z",
+    "python3 -m tools.context_continuity delta --repo '<tmp>/ctx-repo' --old 98ffeeb32256c7be12610637b23fcd2d26075d17 --new 7a05d30f16a3bf6f1a3603786a709b00e3eaf5ab",
+    "python3 -m tools.context_continuity delta --repo '<tmp>/ctx-repo' --old 98ffeeb32256c7be12610637b23fcd2d26075d17 --new b42d4e18907919c533b110e79b3ef4caf97157c4",
+    "python3 -m tools.context_continuity delta --repo '<tmp>/ctx-repo' --old 98ffeeb32256c7be12610637b23fcd2d26075d17 --new fe7476faf664fd654adceced87f3bcdb8c1b6d5b",
+    "python3 -m tools.context_continuity resume --source '<tmp>/checkpoint.json' --repo '<tmp>/ctx-repo' --head-sha 7a05d30f16a3bf6f1a3603786a709b00e3eaf5ab --intent write --compaction --new-session-id session-after-change",
+    "python3 -m tools.context_continuity resume --source '<tmp>/checkpoint.json' --repo '<tmp>/ctx-repo' --head-sha 9644284403ab5845d0f093573a2c6d36f7f55810 --intent accept --compaction --new-session-id compacted-session --acceptance-override PASSED",
+    "python3 -m tools.context_continuity resume --source '<tmp>/checkpoint.json' --repo '<tmp>/ctx-repo' --head-sha 9644284403ab5845d0f093573a2c6d36f7f55810 --intent write --compaction --new-session-id session-after-api-change",
+    "python3 -m tools.context_continuity resume --source '<tmp>/checkpoint.json' --repo '<tmp>/ctx-repo' --head-sha 98ffeeb32256c7be12610637b23fcd2d26075d17 --intent continue --compaction --new-session-id session-after-compaction",
+    "python3 -m tools.context_continuity resume --source '<tmp>/checkpoint.json' --repo '<tmp>/ctx-repo' --head-sha b42d4e18907919c533b110e79b3ef4caf97157c4 --intent write --compaction --new-session-id session-after-change",
+    "python3 -m tools.context_continuity resume --source '<tmp>/checkpoint.json' --repo '<tmp>/ctx-repo' --head-sha fe7476faf664fd654adceced87f3bcdb8c1b6d5b --intent write --compaction --new-session-id session-after-change",
+    "python3 -m tools.context_continuity validate binding --file '<tmp>/binding.json' --repo '<tmp>/ctx-repo'",
+    "python3 -m tools.context_continuity validate checkpoint --file '<tmp>/checkpoint.json' --binding '<tmp>/binding.json' --repo '<tmp>/ctx-repo'",
+    "python3 -m tools.coverage_governance --project-id alpha-wiki-creator --repository-id alpha-wiki-creator --source-sha 92b6f63a693c07c0fcb96cfb7508844f52e964e2 --observed-at 2026-12-24T00:00:00Z --reason 'no real native full-project coverage report supplied for current exact SHA'",
+    "python3 -m tools.coverage_governance --report tests/fixtures/coverage_governance/cobertura_report.xml --project-id TEST-FIXTURE-NOT-REAL-COVERAGE --repository-id alpha-wiki-creator --source-sha 92b6f63a693c07c0fcb96cfb7508844f52e964e2 --observed-at 2026-12-24T00:00:00Z --test-suite fixture",
+    "python3 -m tools.coverage_governance --report tests/fixtures/coverage_governance/coverage_py_exclusions_unauthorized.json --project-id TEST-FIXTURE-NOT-REAL-COVERAGE --repository-id alpha-wiki-creator --source-sha 92b6f63a693c07c0fcb96cfb7508844f52e964e2 --policy tests/fixtures/coverage_governance/policy_partial_approval.json --observed-at 2026-12-24T00:00:00Z",
+    "python3 -m tools.coverage_governance --report tests/fixtures/coverage_governance/coverage_py_report.json --project-id TEST-FIXTURE-NOT-REAL-COVERAGE --repository-id alpha-wiki-creator --source-sha 2222222222222222222222222222222222222222 --baseline-sha 1111111111111111111111111111111111111111 --policy '<tmp>/policy.json' --baseline-receipt '<tmp>/baseline-receipt.json' --observed-at 2026-12-24T00:00:00Z",
+    "python3 -m tools.coverage_governance --report tests/fixtures/coverage_governance/coverage_py_report.json --project-id TEST-FIXTURE-NOT-REAL-COVERAGE --repository-id alpha-wiki-creator --source-sha 92b6f63a693c07c0fcb96cfb7508844f52e964e2 --observed-at 2026-12-24T00:00:00Z --test-suite fixture",
+    "python3 -m tools.coverage_governance --report tests/fixtures/coverage_governance/coverage_py_report.json --project-id TEST-FIXTURE-NOT-REAL-COVERAGE --repository-id alpha-wiki-creator --source-sha 92b6f63a693c07c0fcb96cfb7508844f52e964e2 --observed-at 2026-12-24T00:00:00Z --unified-diff tests/fixtures/coverage_governance/changed.diff",
+    "python3 -m tools.coverage_governance --report tests/fixtures/coverage_governance/coverage_py_report.json --project-id TEST-FIXTURE-NOT-REAL-COVERAGE --repository-id alpha-wiki-creator --source-sha 92b6f63a693c07c0fcb96cfb7508844f52e964e2 --policy '<tmp>/policy-critical-module.json' --observed-at 2026-12-24T00:00:00Z",
+    "python3 -m tools.coverage_governance --report tests/fixtures/coverage_governance/coverage_py_report.json --project-id TEST-FIXTURE-NOT-REAL-COVERAGE --repository-id alpha-wiki-creator --source-sha 92b6f63a693c07c0fcb96cfb7508844f52e964e2 --policy tests/fixtures/coverage_governance/policy_strict_thresholds.json --observed-at 2026-12-24T00:00:00Z",
+    "python3 -m tools.coverage_governance --report tests/fixtures/coverage_governance/coverage_py_with_sha.json --project-id TEST-FIXTURE-NOT-REAL-COVERAGE --repository-id alpha-wiki-creator --source-sha 1111111111111111111111111111111111111111 --policy '<tmp>/policy.json' --observed-at 2026-12-24T00:00:00Z --output '<tmp>/baseline-receipt.json'",
+    "python3 -m tools.coverage_governance --report tests/fixtures/coverage_governance/lcov.info --project-id TEST-FIXTURE-NOT-REAL-COVERAGE --repository-id alpha-wiki-creator --source-sha 92b6f63a693c07c0fcb96cfb7508844f52e964e2 --observed-at 2026-12-24T00:00:00Z --test-suite fixture",
+    "python3 -m tools.coverage_governance --report tests/fixtures/coverage_governance/test_counts_only.json --project-id TEST-FIXTURE-NOT-REAL-COVERAGE --repository-id alpha-wiki-creator --source-sha 92b6f63a693c07c0fcb96cfb7508844f52e964e2 --observed-at 2026-12-24T00:00:00Z",
+    "python3 -m tools.data_boundaries replay --root . --source-sha 92b6f63a693c07c0fcb96cfb7508844f52e964e2 --baseline-sha 909fd241c4860baf0364f34d50523df9d7063a92 --temp-root '<tmp:postgres-replay>' --format json --output '<tmp>/replay-receipt.json' --timeout-seconds 120",
+    "python3 -m tools.data_boundaries validate --root '<tmp>/db-cross-module-grant' --format json",
+    "python3 -m tools.data_boundaries validate --root '<tmp>/db-missing-migration' --format json",
+    "python3 -m tools.data_boundaries validate --root '<tmp>/db-writable-xplan-state' --format json",
+    "python3 -m tools.data_boundaries validate --root . --source-sha 92b6f63a693c07c0fcb96cfb7508844f52e964e2 --baseline-sha 909fd241c4860baf0364f34d50523df9d7063a92 --format json",
+    "python3 -m tools.database_governance validate --profile financial-postgres --manifest tests/fixtures/database_governance/financial/manifest.json --reproduced-catalog tests/fixtures/database_governance/financial/catalogs/reproduced.json --observed-catalog tests/fixtures/database_governance/financial/catalogs/observed.json --observed-at 2026-12-24T00:00:00Z",
+    "python3 -m tools.database_governance validate --profile financial-postgres --migrations-dir '<tmp>/financial-migrations-missing-constraint' --schema-version 2 --observed-at 2026-12-24T00:00:00Z",
+    "python3 -m tools.database_governance validate --profile generic-postgres --manifest tests/fixtures/database_governance/generic/manifest.json --reproduced-catalog tests/fixtures/database_governance/generic/catalogs/reproduced.json --observed-catalog '<tmp>/observed-drift.json' --observed-at 2026-12-24T00:00:00Z",
+    "python3 -m tools.database_governance validate --profile generic-postgres --manifest tests/fixtures/database_governance/generic/manifest.json --reproduced-catalog tests/fixtures/database_governance/generic/catalogs/reproduced.json --observed-catalog tests/fixtures/database_governance/generic/catalogs/observed.json --observed-at 2026-12-24T00:00:00Z",
+    "python3 -m tools.database_governance validate --profile generic-postgres --migrations-dir '<tmp>/incompatible-migration' --base-catalog tests/fixtures/database_governance/upgrade/base_catalog.json --approvals '<tmp>/approvals.json' --schema-version 2 --observed-at 2026-12-24T00:00:00Z",
+    "python3 -m tools.database_governance validate --profile generic-postgres --migrations-dir tests/fixtures/database_governance/destructive/migrations --observed-at 2026-12-24T00:00:00Z",
+    "python3 -m tools.governance_data tests/fixtures/governance_telemetry --as-of 2026-12-23T21:00:00Z --candidate-sha 1111111111111111111111111111111111111111 --json --output '<tmp>/telemetry.json'",
+    "python3 -m tools.governance_data tests/fixtures/governance_telemetry --as-of 2026-12-25T21:00:00Z --candidate-sha 3333333333333333333333333333333333333333 --json --output '<tmp>/stale-telemetry.json'",
+    "python3 -m tools.governance_qualification verify-evidence --root . --manifest tests/fixtures/governance_qualification/evidence_docs_folder_claim.json --source-sha aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa --observed-at 2026-12-24T01:00:00Z --max-age-hours 24",
+    "python3 -m tools.governance_qualification verify-evidence --root . --manifest tests/fixtures/governance_qualification/evidence_missing.json --source-sha aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa --observed-at 2026-12-24T01:00:00Z --max-age-hours 24",
+    "python3 -m tools.governance_qualification verify-evidence --root . --manifest tests/fixtures/governance_qualification/evidence_missing_ref.json --source-sha aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa --observed-at 2026-12-24T01:00:00Z --max-age-hours 24",
+    "python3 -m tools.governance_qualification verify-evidence --root . --manifest tests/fixtures/governance_qualification/evidence_pipeline_only_claim.json --source-sha aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa --observed-at 2026-12-24T01:00:00Z --max-age-hours 24",
+    "python3 -m tools.governance_qualification verify-evidence --root . --manifest tests/fixtures/governance_qualification/evidence_stale.json --source-sha aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa --observed-at 2026-12-24T01:00:00Z --max-age-hours 24",
+    "python3 -m tools.governance_qualification verify-evidence --root . --manifest tests/fixtures/governance_qualification/evidence_tampered_digest.json --source-sha aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa --observed-at 2026-12-24T01:00:00Z --max-age-hours 24",
+    "python3 -m tools.governance_qualification verify-evidence --root . --manifest tests/fixtures/governance_qualification/evidence_valid.json --source-sha aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa --observed-at 2026-12-24T01:00:00Z --max-age-hours 24",
+    "python3 -m tools.governance_qualification verify-evidence --root . --manifest tests/fixtures/governance_qualification/evidence_wrong_sha.json --source-sha aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa --observed-at 2026-12-24T01:00:00Z --max-age-hours 24",
+    "python3 -m tools.module_architecture check --root . --policy architecture/module-boundaries.json --baseline architecture/dependency-baseline.json --observed-at 2026-12-24T00:00:00Z --json",
+    "python3 -m tools.module_architecture inventory --root . --policy architecture/module-boundaries.json --observed-at 2026-12-24T00:00:00Z --json",
+    "python3 -m tools.project_standard adopt --target '<tmp>/existing' --profile utility --dry-run",
+    "python3 -m tools.project_standard init --target '<tmp>/public-site' --project-id gq-public-site --profile public-web",
+    "python3 -m tools.project_standard render-context --target '<tmp>/public-site'",
+    "python3 -m tools.project_standard render-context --target .",
+    "python3 -m tools.project_standard validate --target '<tmp>/public-site (growth-seo required=false)'",
+    "python3 -m tools.project_standard validate --target '<tmp>/public-site'",
+    "python3 -m tools.project_standard validate --target .",
+    "python3 -m tools.release_bom validate --bom '<tmp>/unpinned.json' --mode release_candidate --source-sha 92b6f63a693c07c0fcb96cfb7508844f52e964e2 --observed-at 2026-12-24T00:00:00Z --artifact-root tests/fixtures/release_bom/artifacts",
+    "python3 -m tools.release_bom validate --bom '<tmp>/wrong-candidate.json' --mode release_candidate --source-sha 92b6f63a693c07c0fcb96cfb7508844f52e964e2 --observed-at 2026-12-24T00:00:00Z --artifact-root tests/fixtures/release_bom/artifacts",
+    "python3 -m tools.release_bom validate --bom tests/fixtures/architecture_qualification/release_bom_invalid.json --mode draft --source-sha 92b6f63a693c07c0fcb96cfb7508844f52e964e2 --observed-at 2026-12-24T00:00:00Z",
+    "python3 -m tools.release_bom validate --bom tests/fixtures/release_bom/draft_bom.json --mode draft --repo-root . --source-sha aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa --observed-at 2026-12-24T00:00:00Z",
+    "python3 -m tools.release_bom validate --bom tests/fixtures/release_bom/draft_bom.json --mode draft --source-sha 92b6f63a693c07c0fcb96cfb7508844f52e964e2 --observed-at 2026-12-24T00:00:00Z",
+    "python3 -m tools.release_bom validate --bom tests/fixtures/release_bom/release_candidate_bom.json --mode release_candidate --source-sha 92b6f63a693c07c0fcb96cfb7508844f52e964e2 --observed-at 2026-12-24T00:00:00Z --artifact-root tests/fixtures/release_bom/artifacts",
+    "python3 -m tools.solid_governance check --root '<tmp>/solid-forbidden-domain-import' --profile backend-hexagonal --observed-at 2026-12-24T00:00:00Z --evidence-ref evidence:gq-solid-forbidden",
+    "python3 -m tools.solid_governance check --root '<tmp>/solid-valid-hexagonal' --profile backend-hexagonal --observed-at 2026-12-24T00:00:00Z --evidence-ref evidence:gq-solid-valid",
+    "python3 -m tools.solid_governance check --root . --profile library --observed-at 2026-12-24T00:00:00Z --evidence-ref evidence:gq-solid-real-repo",
+    "python3 -m tools.solid_governance validate-policy --policy architecture/solid-policy.json",
+    "python3 scripts/alphadev_console.py render --analytics '<tmp>/does-not-exist.json' --dataset-label 'MISSING INPUT CONTROL'",
+    "python3 scripts/alphadev_console.py render --dataset-label 'EMPTY CONTROL'",
+    "python3 scripts/alphadev_console.py render --telemetry '<tmp>/stale-telemetry.json' --coverage-receipt tests/fixtures/console_ui/coverage-receipt-a.json --quality-receipt tests/fixtures/console_ui/quality-receipt.json --as-of 2026-12-25T21:00:00Z --max-age-seconds 86400 --dataset-label 'STALE/WRONG-SHA FIXTURE CONTROL'",
+    "python3 scripts/alphadev_console.py render --telemetry '<tmp>/telemetry.json' --analytics tests/fixtures/console_ui/analytics-snapshot.json --coverage-receipt tests/fixtures/console_ui/coverage-receipt-a.json --coverage-receipt tests/fixtures/console_ui/coverage-receipt-b.json --quality-receipt tests/fixtures/console_ui/quality-receipt.json --as-of 2026-12-23T21:00:00Z --dataset-label 'SYNTHETIC FIXTURE AD-08-QA CONTROL'",
+    "python3 scripts/alphadev_console.py serve --view-model '<tmp>/view-model.json' --host 0.0.0.0 --port 0"
+  ],
+  "controlled_operational_ready_achieved": false,
+  "dependency_analysis": {
+    "after": {
+      "context_cycle_count": 0,
+      "external_dependency_count": 13,
+      "module_count": 110,
+      "module_cycle_count": 0,
+      "module_edge_count": 188,
+      "source": "tools.module_architecture inventory (current measured graph)",
+      "violation_count": 0
+    },
+    "baseline_debt_expected_count": 0,
+    "baseline_debt_keys": [],
+    "baseline_debt_observed_count": 0,
+    "before": {
+      "context_cycle_count": 0,
+      "external_dependency_count": 13,
+      "module_count": 110,
+      "module_cycle_count": 0,
+      "module_edge_count": 188,
+      "source": "architecture/dependency-baseline.json#inventory_snapshot",
+      "violation_count": 0
+    },
+    "delta": {
+      "module_count": 0,
+      "module_edge_count": 0,
+      "violation_count": 0
+    },
+    "dynamic_coupling": [],
+    "missing_baseline_debt_keys": [],
+    "new_violation_keys": [],
+    "resolved_violation_keys": []
+  },
+  "environment": {
+    "external_writes_performed": false,
+    "live_db_touched": false,
+    "network_used": false,
+    "platform": "darwin",
+    "python_version": "3.15.2",
+    "secrets_used": false,
+    "tool_name": "tools.governance_qualification",
+    "tool_version": "1.0.0"
+  },
+  "evidence": [
+    {
+      "id": "e-schema",
+      "kind": "contract",
+      "ref": "contracts/governance-qualification.schema.json",
+      "sha256": "fff74e548a8af4baf8f52bf8a527d7f86b9186f37e44247d09ad142f9c7b2816"
+    },
+    {
+      "id": "e-canon-schema",
+      "kind": "contract",
+      "ref": "contracts/canon-registry.schema.json",
+      "sha256": "ba86d92c381277f08214286b751eca1b50d2b74c6d8ea24e082823f7a126689b"
+    },
+    {
+      "id": "e-profile-schema",
+      "kind": "contract",
+      "ref": "contracts/engineering-profile.schema.json",
+      "sha256": "3115599def3ed3341958bf6e75634a2119494ba07da1bb972ca61d2f00b94084"
+    },
+    {
+      "id": "e-db-schema",
+      "kind": "contract",
+      "ref": "contracts/data-ownership.schema.json",
+      "sha256": "163ef6fa5a089253ccd849fa3e5d94445229b41aeb3bb35dbe3acebe2a704988"
+    },
+    {
+      "id": "e-release-schema",
+      "kind": "contract",
+      "ref": "contracts/release-bom.schema.json",
+      "sha256": "fb308b2018416b4fe1717e81c01ffdf22bee991e016048b888030916fc2d2bbe"
+    },
+    {
+      "id": "e-console-schema",
+      "kind": "contract",
+      "ref": "contracts/console-view-model.schema.json",
+      "sha256": "f87809be4b2aa363a8f633ff4c20e11af193f594839e8cfff862db8decbdb721"
+    },
+    {
+      "id": "e-module-policy",
+      "kind": "policy",
+      "ref": "architecture/module-boundaries.json",
+      "sha256": "a6d7c302ccacb2b64968e16d8ba6d7c2f1ef3863296c1f34cf4a985e52d7d951"
+    },
+    {
+      "id": "e-dependency-baseline",
+      "kind": "policy",
+      "ref": "architecture/dependency-baseline.json",
+      "sha256": "35aff0c74d6e51450f20277f2f7a6ca6e52b4352e9d798bdfb12c819878f721f"
+    },
+    {
+      "id": "e-solid-policy",
+      "kind": "policy",
+      "ref": "architecture/solid-policy.json",
+      "sha256": "57b8622b0e17975f965a99e3663ee27bb0ae5cf837947aa1e0715ca4a2504852"
+    },
+    {
+      "id": "e-db-ownership",
+      "kind": "repo_file",
+      "ref": "database/alphadev/ownership.json",
+      "sha256": "d85843f36f4f3408b6b1fbe0c1418f8de719e0abb837295b7f4f3e777e304cb6"
+    },
+    {
+      "id": "e-db-readme",
+      "kind": "repo_file",
+      "ref": "database/alphadev/README.md",
+      "sha256": "729ed66c31c40207aad88439870e6b2cb5d2ffef9c8e637439c6a6b8d624b60a"
+    },
+    {
+      "id": "e-xplan-dynamic",
+      "kind": "repo_file",
+      "ref": "factory/src/agent_factory/xplan.py",
+      "sha256": "63d4f7a132bf581c4f2f37346242a3d1708f762cd07cf7eab23156252f473ad7"
+    },
+    {
+      "id": "e-readiness",
+      "kind": "report",
+      "ref": "docs/operations/READINESS_GATES.md",
+      "sha256": "b07b6e74be22dc7a67072c46d5b6391e640c4e1afc3470f68a6a65d1eeb1f49e"
+    },
+    {
+      "id": "e-backlog",
+      "kind": "report",
+      "ref": "docs/operations/ENGINEERING_BACKLOG.md",
+      "sha256": "fb63e844bb59be6a01ac7dab4c34154ca5069c395646da85cc16e2ffacde394b"
+    },
+    {
+      "id": "e-quality",
+      "kind": "report",
+      "ref": "docs/operations/QUALITY_METRICS.md",
+      "sha256": "cd956e1d3bfd9f72aa1fbb36e572d43d2b99a2e3fb364176f6338c9f8c879c93"
+    },
+    {
+      "id": "e-evidence-index",
+      "kind": "report",
+      "ref": "docs/operations/EVIDENCE_INDEX.json",
+      "sha256": "1c71e25c537007104501158e8ab1ae2f31bb5da96c0911c421367346356674db"
+    },
+    {
+      "id": "e-control-center",
+      "kind": "report",
+      "ref": "docs/operations/CONTROL_CENTER.md",
+      "sha256": "af37d144372b9485f694ff0cce4a6db6f6a038bfe5925f9919457a5d11f3080c"
+    },
+    {
+      "id": "e-control-center-mvp",
+      "kind": "report",
+      "ref": "docs/operations/CONTROL_CENTER_MVP.md",
+      "sha256": "dc444003ea575cad5cf28dee33b971139291ae3415e1a22f37100a1f7bb45ca2"
+    },
+    {
+      "id": "e-arch-modular",
+      "kind": "report",
+      "ref": "docs/architecture/AD-01-MODULAR.md",
+      "sha256": "78a98f4a4209fdb6b3f5aad0f69b34163038d5a56cce6303496c6ae909f2b131"
+    },
+    {
+      "id": "e-arch-data",
+      "kind": "report",
+      "ref": "docs/architecture/AD-01-DATA-BOUNDARIES.md",
+      "sha256": "207202d36b9851c7b9ceda3d5d2c7810c9758fdfe93aee9dfaa98dc597cbd49a"
+    },
+    {
+      "id": "e-arch-solid",
+      "kind": "report",
+      "ref": "docs/architecture/AD-02-SOLID.md",
+      "sha256": "e964da6485dffcbcf1ed023f1646303aefd8a85cbac3e63375136bb45c46a963"
+    },
+    {
+      "id": "e-arch-std",
+      "kind": "report",
+      "ref": "docs/architecture/AD-02-STD.md",
+      "sha256": "470db4e17a6aa915e4d37dccb5a60e0ce43c840986f3de6f6c6fe92edd1e9755"
+    },
+    {
+      "id": "e-arch-ci",
+      "kind": "report",
+      "ref": "docs/architecture/AD-03-CI.md",
+      "sha256": "24f5770d221f85999991f0afc7c70b8e421d947e9a5875b3f03982164b7d7d86"
+    },
+    {
+      "id": "e-arch-multirepo",
+      "kind": "report",
+      "ref": "docs/architecture/AD-03-MULTIREPO.md",
+      "sha256": "23a972074788eccc25d6249f96655faeeb9a1e88d24277aa3820bfac1fe65c15"
+    },
+    {
+      "id": "e-arch-context",
+      "kind": "report",
+      "ref": "docs/architecture/AD-04-AD-05-CONTEXT.md",
+      "sha256": "2302a58dcccdbbed019d7f27e9b2b4b8e08a0e88ef7c2183466cdfc03f614867"
+    },
+    {
+      "id": "e-arch-ui",
+      "kind": "report",
+      "ref": "docs/architecture/AD-07-UI.md",
+      "sha256": "a130ad3b0a9ea748903f59955b87a8ebca7e29d65b3adec74ecfe564da347e89"
+    },
+    {
+      "id": "e-arch-archqa",
+      "kind": "report",
+      "ref": "docs/architecture/AD-08-ARCH-QA.md",
+      "sha256": "cc4c3b36c5cda06bec9155cf6c9e4aeb03a21badcf7c60e574314f8242f61ed0"
+    },
+    {
+      "id": "e-own-doc",
+      "kind": "report",
+      "ref": "docs/architecture/AD-08-QA-V4.md",
+      "sha256": "b2c943d3e003f6966e304dcaac99866eba1dbf916ff50ccfe2323f4b56f301f5"
+    },
+    {
+      "id": "e-fixture-target",
+      "kind": "fixture",
+      "ref": "tests/fixtures/governance_qualification/evidence_target.txt",
+      "sha256": "b13fd5123099a9fee1b9e7c68541f227f794571b17a3f51384f2cc62d6623cb9"
+    },
+    {
+      "id": "e-fixture-valid",
+      "kind": "fixture",
+      "ref": "tests/fixtures/governance_qualification/evidence_valid.json",
+      "sha256": "7417260efbc0f4130aa13b73d49fb60621b27e731d54fbecdb6f290201f4d86e"
+    },
+    {
+      "id": "e-fixture-missing",
+      "kind": "fixture",
+      "ref": "tests/fixtures/governance_qualification/evidence_missing.json",
+      "sha256": "1c7585407f9223d50af8bf2b39ca3d5b15aa16ce663e7e3dbd9de48ceb9f3c6b"
+    },
+    {
+      "id": "e-fixture-stale",
+      "kind": "fixture",
+      "ref": "tests/fixtures/governance_qualification/evidence_stale.json",
+      "sha256": "f7d31d662d4160d8ff88ce0c9a4809357b74769225eaa33e0427eccd51f84be1"
+    },
+    {
+      "id": "e-fixture-wrong-sha",
+      "kind": "fixture",
+      "ref": "tests/fixtures/governance_qualification/evidence_wrong_sha.json",
+      "sha256": "55ef2c3c10cf2d85939894791de1f87ed8dcf30fb4f3d352079c47e5ebf989c5"
+    },
+    {
+      "id": "e-fixture-pipeline",
+      "kind": "fixture",
+      "ref": "tests/fixtures/governance_qualification/evidence_pipeline_only_claim.json",
+      "sha256": "2ad25229474d6ffb3f43c67c992572036d2d6b5df2dc9db4d051875999a8d14c"
+    },
+    {
+      "id": "e-fixture-docs",
+      "kind": "fixture",
+      "ref": "tests/fixtures/governance_qualification/evidence_docs_folder_claim.json",
+      "sha256": "6365ed6938bbf32477f74f608448596a77c283b5442e7d8ac7f0fb24440c58e9"
+    },
+    {
+      "id": "e-fixture-tampered",
+      "kind": "fixture",
+      "ref": "tests/fixtures/governance_qualification/evidence_tampered_digest.json",
+      "sha256": "6381fc8cad0bf0c3cfec8c0605a239560a8f5484dde37c8858108f19a8e61828"
+    },
+    {
+      "id": "e-prior-db",
+      "kind": "prior_evidence",
+      "ref": "EXTERNAL-EVIDENCE:v4-ad-01-db-evidence-20261223/x2b-database-governance-probe-20261223.json",
+      "sha256": null
+    },
+    {
+      "id": "e-prior-coverage",
+      "kind": "prior_evidence",
+      "ref": "EXTERNAL-EVIDENCE:v4-ad-06-coverage-evidence-20261223/alpha-wiki-coverage-governance-module.coverage-receipt.json",
+      "sha256": null
+    },
+    {
+      "id": "e-prior-arch",
+      "kind": "prior_evidence",
+      "ref": "EXTERNAL-EVIDENCE:v4-ad-01-arch-evidence-20261223/probe-summary.json",
+      "sha256": null
+    },
+    {
+      "id": "e-prior-ui",
+      "kind": "prior_evidence",
+      "ref": "EXTERNAL-EVIDENCE:v5-ad-07-ui-evidence-20261224/notes.md",
+      "sha256": null
+    },
+    {
+      "id": "e-prior-archqa",
+      "kind": "prior_evidence",
+      "ref": "EXTERNAL-EVIDENCE:v5-ad-08-arch-qa-evidence-20261224/qualification-receipt.json",
+      "sha256": null
+    },
+    {
+      "id": "e-prior-runtime",
+      "kind": "prior_evidence",
+      "ref": "EXTERNAL-EVIDENCE:alphadev-architecture-runtime-20261223/REPORT.md",
+      "sha256": null
+    }
+  ],
+  "full_engineering_qualification_achieved": false,
+  "generated_by": "tools.governance_qualification",
+  "local_governance_component": {
+    "components": {
+      "architecture_governance": "CONTROLS_PASS/REAL_BASELINE_PASS",
+      "canon_registry": "PASS_LOCAL",
+      "console": "FIXTURE_RENDER_PASS/LIVE_APIS_UNKNOWN/MOBILE_QA_NOT_RUN",
+      "context_continuity": "FIXTURE_CONTROLS_PASS/RUNTIME_NOT_RUN",
+      "coverage_governance": "CONTROLS_PASS/REAL_FULL_COVERAGE_NOT_RUN",
+      "data_boundaries": "PASS_LOCAL_STATIC/REPLAY_PASS",
+      "database_governance": "PASS_LOCAL",
+      "evidence_verifier": "PASS_LOCAL",
+      "module_architecture": "ZERO_DEBT_BASELINE/RATCHET_PASS",
+      "project_standard": "PASS_LOCAL/REAL_ADOPTED",
+      "release_bom": "FIXTURE_CONTROLS_PASS/REAL_CANDIDATE_NOT_RUN",
+      "solid_governance": "PASS_LOCAL/QUALITATIVE_REVIEW_PENDING"
+    },
+    "control_checks_passed": 31,
+    "control_checks_total": 31,
+    "integration_followups": [
+      "Harness module tools.governance_qualification is registered in module policy + refreshed baseline under orchestrator review",
+      "Harness/test evidence refs are integrated into docs/operations/EVIDENCE_INDEX.json, backlog and gates by orchestrator"
+    ],
+    "limitations": [
+      "Local governance component/fixture/static controls only; not full engineering, architecture, platform, release, runtime or production qualification",
+      "Architecture zero-debt baseline verified (0 module/context findings, 0 validator violations, no hidden dynamic xplan loader); ratchet PASS is dependency-policy-only",
+      "Real full AlphaDev/X2B/4Prime coverage absent; module-scoped coverage evidence fails 80/75 thresholds (70.1% line / 60.57% branch)",
+      "No live X-Plan/ITSPlan/Harness\u00b2/GitLab/Railway/Stage/PostgreSQL/catalog verification; runtime EX-02 blocked; ITSPlan API 401 EX-01",
+      "Real local 11-component BOM candidate exists (4 extracted + 7 co-located; artifacts 11/11 PASS) but admission NOT GRANTED: validator DB matrix mismatch and remaining live gates",
+      "QUAL-05..13 independent acceptance not complete; CONTROLLED_OPERATIONAL_READY NOT ACHIEVED",
+      "UI screenshots/samples are not qualification evidence; mobile QA NOT_RUN and live APIs UNKNOWN",
+      "Local governance component controls PASS only for fixtures/static/current-validators; final full qualification remains INSUFFICIENT_EVIDENCE/NOT_QUALIFIED"
+    ],
+    "negative_controls_rejected": 43,
+    "negative_controls_total": 43,
+    "replay_status": "PASS",
+    "scope": "Independent read-only local controls over integrated V4/V5 governance validators: fixtures, negative controls, real-repo static checks and disposable PostgreSQL replay; explicitly not architecture compliance, full qualification, platform/release, runtime or operational readiness",
+    "status": "PASS"
+  },
+  "negative_controls": [
+    {
+      "command": "python3 -m tools.canon_registry validate --repo '<tmp>/invalid-yaml' --registry '<tmp>/invalid-yaml/registry.json' --observed-at 2026-12-24T00:00:00Z",
+      "detail": "invalid JSON-compatible YAML rejected: codes=['YAML_DUPLICATE_KEY']",
+      "exit_code": 1,
+      "expected_outcome": "FAIL",
+      "fixture": "tests/fixtures/canon_registry/yaml/duplicate-policy-json.yaml",
+      "id": "nc.invalid_yaml",
+      "observed_status": "FAIL",
+      "rejected": true,
+      "tool": "tools.canon_registry"
+    },
+    {
+      "command": "<python-with-pyyaml> -m tools.canon_registry validate --repo '<tmp>/invalid-yaml-real' --registry '<tmp>/invalid-yaml-real/registry.json' --observed-at 2026-12-24T00:00:00Z",
+      "detail": "invalid real YAML rejected with PyYAML: codes=['YAML_INVALID']",
+      "exit_code": 1,
+      "expected_outcome": "FAIL",
+      "fixture": "tests/fixtures/canon_registry/yaml/invalid-policy.yaml",
+      "id": "nc.invalid_yaml_real_pyyaml",
+      "observed_status": "FAIL",
+      "rejected": true,
+      "tool": "tools.canon_registry"
+    },
+    {
+      "command": "python3 -m tools.canon_registry diff --kind openapi --baseline tests/fixtures/canon_registry/openapi/baseline.json --target tests/fixtures/canon_registry/openapi/target-breaking.json --observed-at 2026-12-24T00:00:00Z",
+      "detail": "breaking OpenAPI changes rejected: codes=['API_ENUM_VALUE_REMOVED', 'API_OPERATION_REMOVED', 'API_PATH_REMOVED', 'API_REQUEST_REQUIRED_FIELD_ADDED', 'API_REQUIRED_PARAMETER_ADDED', 'API_REQUIRED_PARAMETER_REMOVED', 'API_RESPONSE_FIELD_REMOVED', 'API_RESPONSE_REMOVED', 'API_SCHEMA_TYPE_CHANGED']",
+      "exit_code": 1,
+      "expected_outcome": "FAIL",
+      "fixture": "tests/fixtures/canon_registry/openapi/target-breaking.json",
+      "id": "nc.breaking_api_change",
+      "observed_status": "FAIL",
+      "rejected": true,
+      "tool": "tools.canon_registry"
+    },
+    {
+      "command": "python3 -m tools.canon_registry diff --kind event_schema --baseline tests/fixtures/canon_registry/events/baseline.json --target tests/fixtures/canon_registry/events/breaking.json --observed-at 2026-12-24T00:00:00Z",
+      "detail": "breaking event schema changes rejected: codes=['EVENT_ENUM_VALUE_REMOVED', 'EVENT_REQUIRED_PROPERTY_ADDED', 'EVENT_SCHEMA_TYPE_CHANGED']",
+      "exit_code": 1,
+      "expected_outcome": "FAIL",
+      "fixture": "tests/fixtures/canon_registry/events/breaking.json",
+      "id": "nc.breaking_event_schema",
+      "observed_status": "FAIL",
+      "rejected": true,
+      "tool": "tools.canon_registry"
+    },
+    {
+      "command": "python3 -m tools.canon_registry verify --repo '<tmp>/stale-client' --registry '<tmp>/stale-client/registry.json' --client-manifest '<tmp>/stale-client/client.json' --observed-at 2026-12-24T00:00:00Z",
+      "detail": "stale generated client rejected: codes=['CLIENT_GENERATED_FROM_STALE']",
+      "exit_code": 1,
+      "expected_outcome": "FAIL",
+      "fixture": "temp generated-client manifest pinned to stale commit/content digest",
+      "id": "nc.stale_generated_client",
+      "observed_status": "FAIL",
+      "rejected": true,
+      "tool": "tools.canon_registry"
+    },
+    {
+      "command": "python3 -m tools.canon_registry verify --repo '<tmp>/stale-ref' --registry '<tmp>/stale-ref/registry.json' --observed-at 2026-12-24T00:00:00Z",
+      "detail": "stale content reference rejected: codes=['SOURCE_CONTENT_CHANGED', 'STALE_REFERENCE']",
+      "exit_code": 1,
+      "expected_outcome": "FAIL",
+      "fixture": "tests/fixtures/canon_registry/openapi/baseline.json (temp content modified after discovery)",
+      "id": "nc.stale_reference",
+      "observed_status": "FAIL",
+      "rejected": true,
+      "tool": "tools.canon_registry"
+    },
+    {
+      "command": "python3 -m tools.project_standard validate --target '<tmp>/public-site (growth-seo required=false)'",
+      "detail": "public-web without mandatory SEO role rejected: codes=['PUBLIC_WEB_SEO_ROLE_REQUIRED', 'ROLES_PROFILE_MISMATCH']",
+      "exit_code": 1,
+      "expected_outcome": "FAIL",
+      "fixture": "temp public-web project with growth-seo required=false",
+      "id": "nc.public_web_missing_seo",
+      "observed_status": "FAIL",
+      "rejected": true,
+      "tool": "tools.project_standard"
+    },
+    {
+      "command": "python3 -m tools.database_governance validate --profile financial-postgres --migrations-dir '<tmp>/financial-migrations-missing-constraint' --schema-version 2 --observed-at 2026-12-24T00:00:00Z",
+      "detail": "missing critical SQL constraint rejected: codes=['CRITICAL_CONSTRAINT_MISSING', 'MISSING_CHECK_CONSTRAINT']",
+      "exit_code": 1,
+      "expected_outcome": "FAIL",
+      "fixture": "tests/fixtures/database_governance/financial/migrations (temp copy missing critical constraint)",
+      "id": "nc.missing_sql_constraint",
+      "observed_status": "FAIL",
+      "rejected": true,
+      "tool": "tools.database_governance"
+    },
+    {
+      "command": "python3 -m tools.database_governance validate --profile generic-postgres --migrations-dir '<tmp>/incompatible-migration' --base-catalog tests/fixtures/database_governance/upgrade/base_catalog.json --approvals '<tmp>/approvals.json' --schema-version 2 --observed-at 2026-12-24T00:00:00Z",
+      "detail": "incompatible migration rejected: codes=['UPGRADE_COLUMN_TYPE_INCOMPATIBLE']",
+      "exit_code": 1,
+      "expected_outcome": "FAIL",
+      "fixture": "temp narrowing migration against upgrade/base_catalog.json",
+      "id": "nc.incompatible_migration",
+      "observed_status": "FAIL",
+      "rejected": true,
+      "tool": "tools.database_governance"
+    },
+    {
+      "command": "python3 -m tools.database_governance validate --profile generic-postgres --manifest tests/fixtures/database_governance/generic/manifest.json --reproduced-catalog tests/fixtures/database_governance/generic/catalogs/reproduced.json --observed-catalog '<tmp>/observed-drift.json' --observed-at 2026-12-24T00:00:00Z",
+      "detail": "schema drift rejected: codes=['SCHEMA_DRIFT_COLUMN_TYPE']",
+      "exit_code": 1,
+      "expected_outcome": "FAIL",
+      "fixture": "temp observed catalog with accounts.id type changed text->integer",
+      "id": "nc.schema_drift",
+      "observed_status": "FAIL",
+      "rejected": true,
+      "tool": "tools.database_governance"
+    },
+    {
+      "command": "python3 -m tools.database_governance validate --profile generic-postgres --migrations-dir tests/fixtures/database_governance/destructive/migrations --observed-at 2026-12-24T00:00:00Z",
+      "detail": "unapproved destructive migration rejected: codes=['DESTRUCTIVE_CHANGE_UNAPPROVED', 'DESTRUCTIVE_DROP_COLUMN']",
+      "exit_code": 1,
+      "expected_outcome": "FAIL",
+      "fixture": "tests/fixtures/database_governance/destructive/migrations",
+      "id": "nc.destructive_unapproved_migration",
+      "observed_status": "FAIL",
+      "rejected": true,
+      "tool": "tools.database_governance"
+    },
+    {
+      "command": "python3 -m tools.data_boundaries validate --root '<tmp>/db-cross-module-grant' --format json",
+      "detail": "unauthorized cross-module write grant rejected: codes=['CROSS_MODULE_WRITE_GRANT']",
+      "exit_code": 1,
+      "expected_outcome": "FAIL",
+      "fixture": "tests/fixtures/governance_qualification/mutations/cross_module_grant.sql (temp database tree)",
+      "id": "nc.unauthorized_cross_module_grant",
+      "observed_status": "FAIL",
+      "rejected": true,
+      "tool": "tools.data_boundaries"
+    },
+    {
+      "command": "python3 -m tools.data_boundaries validate --root '<tmp>/db-missing-migration' --format json",
+      "detail": "missing module migration rejected: codes=['MISSING_IDEMPOTENCY_TABLE', 'MISSING_MIGRATION_FILE', 'MISSING_READ_CONSUMER_GRANT', 'MISSING_SQL_TABLE', 'MISSING_SQL_VIEW', 'UNKNOWN_GRANT_OBJECT']",
+      "exit_code": 1,
+      "expected_outcome": "FAIL",
+      "fixture": "temp database tree without context/migrations/0001_init.sql",
+      "id": "nc.missing_migration_file",
+      "observed_status": "FAIL",
+      "rejected": true,
+      "tool": "tools.data_boundaries"
+    },
+    {
+      "command": "python3 -m tools.data_boundaries validate --root '<tmp>/db-writable-xplan-state' --format json",
+      "detail": "writable X-Plan task state column rejected: codes=['XPLAN_WRITABLE_STATE_COLUMNS']",
+      "exit_code": 1,
+      "expected_outcome": "FAIL",
+      "fixture": "temp database tree with writable X-Plan task status column",
+      "id": "nc.writable_xplan_task_state",
+      "observed_status": "FAIL",
+      "rejected": true,
+      "tool": "tools.data_boundaries"
+    },
+    {
+      "command": "python3 -m tools.architecture_governance validate --repo '<tmp>/arch-fixture' --profile '<tmp>/arch-fixture/profile.json' --observed-at 2026-12-24T00:00:00Z",
+      "detail": "forbidden domain/application import: codes=['FORBIDDEN_DEPENDENCY']",
+      "exit_code": 1,
+      "expected_outcome": "FAIL",
+      "fixture": "tests/fixtures/architecture_governance/forbidden_dependency",
+      "id": "nc.forbidden_domain_dependency",
+      "observed_status": "FAIL",
+      "rejected": true,
+      "tool": "tools.architecture_governance"
+    },
+    {
+      "command": "python3 -m tools.architecture_governance validate --repo '<tmp>/arch-fixture' --profile '<tmp>/arch-fixture/profile.json' --observed-at 2026-12-24T00:00:00Z",
+      "detail": "circular dependency: codes=['CIRCULAR_DEPENDENCY']",
+      "exit_code": 1,
+      "expected_outcome": "FAIL",
+      "fixture": "tests/fixtures/architecture_governance/circular_dependency",
+      "id": "nc.circular_dependency",
+      "observed_status": "FAIL",
+      "rejected": true,
+      "tool": "tools.architecture_governance"
+    },
+    {
+      "command": "python3 -m tools.architecture_governance validate --repo '<tmp>/arch-fixture' --profile '<tmp>/arch-fixture/profile.json' --observed-at 2026-12-24T00:00:00Z",
+      "detail": "infrastructure leak into domain: codes=['DOMAIN_IO_LEAK', 'DOMAIN_LAYER_LEAK', 'FORBIDDEN_BOUNDARY', 'FORBIDDEN_DEPENDENCY', 'FORBIDDEN_IMPORT']",
+      "exit_code": 1,
+      "expected_outcome": "FAIL",
+      "fixture": "tests/fixtures/architecture_governance/infrastructure_leak",
+      "id": "nc.infrastructure_leak",
+      "observed_status": "FAIL",
+      "rejected": true,
+      "tool": "tools.architecture_governance"
+    },
+    {
+      "command": "python3 -m tools.architecture_governance validate --repo '<tmp>/arch-fixture' --profile '<tmp>/arch-fixture/profile.json' --observed-at 2026-12-24T00:00:00Z",
+      "detail": "expired exception does not suppress findings: codes=['FORBIDDEN_DEPENDENCY']",
+      "exit_code": 1,
+      "expected_outcome": "FAIL",
+      "fixture": "tests/fixtures/architecture_governance/approved_exception (temp expired exception mutation)",
+      "id": "nc.expired_exception",
+      "observed_status": "FAIL",
+      "rejected": true,
+      "tool": "tools.architecture_governance"
+    },
+    {
+      "command": "python3 -m tools.architecture_governance validate --repo '<tmp>/arch-fixture' --profile '<tmp>/arch-fixture/profile.json' --observed-at 2026-12-24T00:00:00Z",
+      "detail": "out-of-scope exception does not suppress findings: codes=['FORBIDDEN_DEPENDENCY']",
+      "exit_code": 1,
+      "expected_outcome": "FAIL",
+      "fixture": "tests/fixtures/architecture_governance/approved_exception (temp out-of-scope exception mutation)",
+      "id": "nc.out_of_scope_exception",
+      "observed_status": "FAIL",
+      "rejected": true,
+      "tool": "tools.architecture_governance"
+    },
+    {
+      "command": "python3 -m tools.architecture_governance validate --repo '<tmp>/arch-invalid-profile' --profile '<tmp>/arch-invalid-profile/invalid_profile.json' --observed-at 2026-12-24T00:00:00Z",
+      "detail": "invalid architecture profile rejected with deterministic ProfileError (exit 2)",
+      "exit_code": 2,
+      "expected_outcome": "REJECT",
+      "fixture": "tests/fixtures/architecture_governance/invalid_profile.json",
+      "id": "nc.invalid_architecture_profile",
+      "observed_status": "EXIT_2",
+      "rejected": true,
+      "tool": "tools.architecture_governance"
+    },
+    {
+      "command": "python3 -m tools.solid_governance check --root '<tmp>/solid-forbidden-domain-import' --profile backend-hexagonal --observed-at 2026-12-24T00:00:00Z --evidence-ref evidence:gq-solid-forbidden",
+      "detail": "SOLID forbidden domain import rejected: codes=['DOMAIN_IO_LEAK', 'DOMAIN_LAYER_LEAK', 'FORBIDDEN_BOUNDARY', 'FORBIDDEN_DEPENDENCY', 'FORBIDDEN_IMPORT']",
+      "exit_code": 1,
+      "expected_outcome": "FAIL",
+      "fixture": "tests/fixtures/solid_governance/forbidden_domain_import",
+      "id": "nc.solid_forbidden_domain_import",
+      "observed_status": "FAIL",
+      "rejected": true,
+      "tool": "tools.solid_governance"
+    },
+    {
+      "command": "python3 -c '<tools.solid_governance.run_adapter_contracts fixture suite>'",
+      "detail": "incompatible adapters rejected: codes=['ADAPTER_CAPABILITY_MISSING', 'ADAPTER_CONTRACT_CASE_FAILED']",
+      "exit_code": 1,
+      "expected_outcome": "FAIL",
+      "fixture": "tests/fixtures/solid_governance/adapter_contracts/incompatible_adapter.py",
+      "id": "nc.solid_incompatible_adapter",
+      "observed_status": "FAIL",
+      "rejected": true,
+      "tool": "tools.solid_governance.run_adapter_contracts"
+    },
+    {
+      "command": "python3 -m tools.coverage_governance --report tests/fixtures/coverage_governance/coverage_py_report.json --project-id TEST-FIXTURE-NOT-REAL-COVERAGE --repository-id alpha-wiki-creator --source-sha 92b6f63a693c07c0fcb96cfb7508844f52e964e2 --policy tests/fixtures/coverage_governance/policy_strict_thresholds.json --observed-at 2026-12-24T00:00:00Z",
+      "detail": "coverage below strict thresholds rejected: line 80.0%<90%, branch 83.33%<90%",
+      "exit_code": 1,
+      "expected_outcome": "FAIL",
+      "fixture": "tests/fixtures/coverage_governance/coverage_py_report.json + policy_strict_thresholds.json",
+      "id": "nc.coverage_below_policy",
+      "observed_status": "FAIL",
+      "rejected": true,
+      "tool": "tools.coverage_governance"
+    },
+    {
+      "command": "python3 -m tools.coverage_governance --report tests/fixtures/coverage_governance/coverage_py_exclusions_unauthorized.json --project-id TEST-FIXTURE-NOT-REAL-COVERAGE --repository-id alpha-wiki-creator --source-sha 92b6f63a693c07c0fcb96cfb7508844f52e964e2 --policy tests/fixtures/coverage_governance/policy_partial_approval.json --observed-at 2026-12-24T00:00:00Z",
+      "detail": "unauthorized coverage exclusion rejected: exclusion_policy=FAIL, files=['UNAUTHORIZED']",
+      "exit_code": 1,
+      "expected_outcome": "FAIL",
+      "fixture": "tests/fixtures/coverage_governance/coverage_py_exclusions_unauthorized.json + policy_partial_approval.json",
+      "id": "nc.coverage_unauthorized_exclusion",
+      "observed_status": "FAIL",
+      "rejected": true,
+      "tool": "tools.coverage_governance"
+    },
+    {
+      "command": "python3 -m tools.coverage_governance --report tests/fixtures/coverage_governance/coverage_py_report.json --project-id TEST-FIXTURE-NOT-REAL-COVERAGE --repository-id alpha-wiki-creator --source-sha 2222222222222222222222222222222222222222 --baseline-sha 1111111111111111111111111111111111111111 --policy '<tmp>/policy.json' --baseline-receipt '<tmp>/baseline-receipt.json' --observed-at 2026-12-24T00:00:00Z",
+      "detail": "coverage regression rejected: baseline=90.0%, candidate=80.0%, regression_flag=True",
+      "exit_code": 1,
+      "expected_outcome": "FAIL",
+      "fixture": "tests/fixtures/coverage_governance/coverage_py_with_sha.json (baseline 90%) -> coverage_py_report.json (80%)",
+      "id": "nc.coverage_regression",
+      "observed_status": "FAIL",
+      "rejected": true,
+      "tool": "tools.coverage_governance"
+    },
+    {
+      "command": "python3 -m tools.coverage_governance --report tests/fixtures/coverage_governance/coverage_py_report.json --project-id TEST-FIXTURE-NOT-REAL-COVERAGE --repository-id alpha-wiki-creator --source-sha 92b6f63a693c07c0fcb96cfb7508844f52e964e2 --policy '<tmp>/policy-critical-module.json' --observed-at 2026-12-24T00:00:00Z",
+      "detail": "critical module below critical threshold rejected: critical_modules=[('src/module_a.py', 'FAIL')]",
+      "exit_code": 1,
+      "expected_outcome": "FAIL",
+      "fixture": "coverage_py_report.json with critical pattern src/module_a.py (branch 75% < 85%)",
+      "id": "nc.coverage_critical_module",
+      "observed_status": "FAIL",
+      "rejected": true,
+      "tool": "tools.coverage_governance"
+    },
+    {
+      "command": "python3 -m tools.coverage_governance --report tests/fixtures/coverage_governance/test_counts_only.json --project-id TEST-FIXTURE-NOT-REAL-COVERAGE --repository-id alpha-wiki-creator --source-sha 92b6f63a693c07c0fcb96cfb7508844f52e964e2 --observed-at 2026-12-24T00:00:00Z",
+      "detail": "test-counts-only report rejected as coverage: status=UNKNOWN, percentage=null diagnostics=[\"report tests/fixtures/coverage_governance/test_counts_only.json: unsupported JSON report: expected coverage.py JSON with a 'files' object\"]",
+      "exit_code": 0,
+      "expected_outcome": "NOT_ACCEPTED",
+      "fixture": "tests/fixtures/coverage_governance/test_counts_only.json",
+      "id": "nc.coverage_test_counts_only",
+      "observed_status": "UNKNOWN",
+      "rejected": true,
+      "tool": "tools.coverage_governance"
+    },
+    {
+      "command": "python3 -m tools.context_continuity resume --source '<tmp>/checkpoint.json' --repo '<tmp>/ctx-repo' --head-sha 9644284403ab5845d0f093573a2c6d36f7f55810 --intent write --compaction --new-session-id session-after-api-change",
+      "detail": "changed API invalidates stale consumer: status=BLOCKED, reason_code=RECONCILIATION_REQUIRED, invalidated=['canon_refs', 'contract_revisions', 'contract_revisions.openapi'], context_status=STALE",
+      "exit_code": 1,
+      "expected_outcome": "BLOCKED",
+      "fixture": "temp repo changed contracts/openapi.json; resume checkpoint after compaction",
+      "id": "nc.stale_contract_after_compaction",
+      "observed_status": "BLOCKED",
+      "rejected": true,
+      "tool": "tools.context_continuity"
+    },
+    {
+      "command": "python3 -m tools.context_continuity resume --source '<tmp>/checkpoint.json' --repo '<tmp>/ctx-repo' --head-sha 9644284403ab5845d0f093573a2c6d36f7f55810 --intent accept --compaction --new-session-id compacted-session --acceptance-override PASSED",
+      "detail": "acceptance bypass blocked: bypass_attempt=True, blockers=['ACCEPTANCE_GATE_BYPASS_BLOCKED', 'ACCEPTANCE_GATE_PENDING', 'RECONCILIATION_REQUIRED'], acceptance_gate remains PENDING",
+      "exit_code": 1,
+      "expected_outcome": "BLOCKED",
+      "fixture": "temp checkpoint with --intent accept --acceptance-override PASSED after compaction",
+      "id": "nc.acceptance_bypass_blocked",
+      "observed_status": "BLOCKED",
+      "rejected": true,
+      "tool": "tools.context_continuity"
+    },
+    {
+      "command": "python3 -m tools.context_continuity resume --source '<tmp>/checkpoint.json' --repo '<tmp>/ctx-repo' --head-sha 7a05d30f16a3bf6f1a3603786a709b00e3eaf5ab --intent write --compaction --new-session-id session-after-change",
+      "detail": "database/migrations/0002_orders_due.sql added: delta categories=['sql'], required_checks=['sql_dependency_check'], invalidated=['sql_schema_revision'], status=BLOCKED",
+      "exit_code": 1,
+      "expected_outcome": "BLOCKED",
+      "fixture": "temp repo change: database/migrations/0002_orders_due.sql added; delta + resume",
+      "id": "nc.changed_sql_invalidation",
+      "observed_status": "BLOCKED",
+      "rejected": true,
+      "tool": "tools.context_continuity"
+    },
+    {
+      "command": "python3 -m tools.context_continuity resume --source '<tmp>/checkpoint.json' --repo '<tmp>/ctx-repo' --head-sha b42d4e18907919c533b110e79b3ef4caf97157c4 --intent write --compaction --new-session-id session-after-change",
+      "detail": "architecture/module-boundaries.json changed: delta categories=['architecture_rules'], required_checks=['architecture_dependency_check'], invalidated=['architecture_profile_revision', 'canon_refs'], status=BLOCKED",
+      "exit_code": 1,
+      "expected_outcome": "BLOCKED",
+      "fixture": "temp repo change: architecture/module-boundaries.json changed; delta + resume",
+      "id": "nc.changed_architecture_invalidation",
+      "observed_status": "BLOCKED",
+      "rejected": true,
+      "tool": "tools.context_continuity"
+    },
+    {
+      "command": "python3 -m tools.context_continuity resume --source '<tmp>/checkpoint.json' --repo '<tmp>/ctx-repo' --head-sha fe7476faf664fd654adceced87f3bcdb8c1b6d5b --intent write --compaction --new-session-id session-after-change",
+      "detail": "coverage-policy.yaml changed: delta categories=['coverage_policy', 'yaml_canon'], required_checks=['context_reload', 'coverage_policy_reload'], invalidated=['canon_refs', 'coverage_policy_revision', 'project_standard'], status=BLOCKED",
+      "exit_code": 1,
+      "expected_outcome": "BLOCKED",
+      "fixture": "temp repo change: coverage-policy.yaml changed; delta + resume",
+      "id": "nc.changed_coverage_invalidation",
+      "observed_status": "BLOCKED",
+      "rejected": true,
+      "tool": "tools.context_continuity"
+    },
+    {
+      "command": "python3 -m tools.release_bom validate --bom tests/fixtures/architecture_qualification/release_bom_invalid.json --mode draft --source-sha 92b6f63a693c07c0fcb96cfb7508844f52e964e2 --observed-at 2026-12-24T00:00:00Z",
+      "detail": "invalid SHA/unpinned dependency BOM rejected: codes=['INVALID_GIT_SHA', 'UNPINNED_DEPENDENCY']",
+      "exit_code": 1,
+      "expected_outcome": "FAIL",
+      "fixture": "tests/fixtures/architecture_qualification/release_bom_invalid.json",
+      "id": "nc.release_bom_invalid_and_unpinned",
+      "observed_status": "FAIL",
+      "rejected": true,
+      "tool": "tools.release_bom"
+    },
+    {
+      "command": "python3 -m tools.release_bom validate --bom '<tmp>/wrong-candidate.json' --mode release_candidate --source-sha 92b6f63a693c07c0fcb96cfb7508844f52e964e2 --observed-at 2026-12-24T00:00:00Z --artifact-root tests/fixtures/release_bom/artifacts",
+      "detail": "wrong candidate SHA / stale integration receipt rejected: codes=['STALE_INTEGRATION_RECEIPT_SHA']",
+      "exit_code": 1,
+      "expected_outcome": "FAIL",
+      "fixture": "temp RC BOM with wrong candidate SHA (mismatching integration receipt/component SHAs)",
+      "id": "nc.wrong_candidate_sha",
+      "observed_status": "FAIL",
+      "rejected": true,
+      "tool": "tools.release_bom"
+    },
+    {
+      "command": "python3 -m tools.release_bom validate --bom tests/fixtures/release_bom/draft_bom.json --mode draft --repo-root . --source-sha aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa --observed-at 2026-12-24T00:00:00Z",
+      "detail": "wrong source SHA rejected: codes=['SOURCE_SHA_MISMATCH']",
+      "exit_code": 1,
+      "expected_outcome": "FAIL",
+      "fixture": "tests/fixtures/release_bom/draft_bom.json with --repo-root . --source-sha aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa (mismatch HEAD)",
+      "id": "nc.wrong_source_sha",
+      "observed_status": "FAIL",
+      "rejected": true,
+      "tool": "tools.release_bom"
+    },
+    {
+      "command": "python3 -m tools.release_bom validate --bom '<tmp>/unpinned.json' --mode release_candidate --source-sha 92b6f63a693c07c0fcb96cfb7508844f52e964e2 --observed-at 2026-12-24T00:00:00Z --artifact-root tests/fixtures/release_bom/artifacts",
+      "detail": "unpinned dependency/missing version rejected: codes=['MISSING_VERSION', 'UNPINNED_DEPENDENCY']",
+      "exit_code": 1,
+      "expected_outcome": "FAIL",
+      "fixture": "temp RC BOM with component version null and dependency range 'latest'",
+      "id": "nc.release_bom_unpinned_dependency",
+      "observed_status": "FAIL",
+      "rejected": true,
+      "tool": "tools.release_bom"
+    },
+    {
+      "command": "python3 -m tools.governance_qualification verify-evidence --root . --manifest tests/fixtures/governance_qualification/evidence_missing.json --source-sha aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa --observed-at 2026-12-24T01:00:00Z --max-age-hours 24",
+      "detail": "missing evidence file rejected: codes=['MISSING_EVIDENCE']",
+      "exit_code": 1,
+      "expected_outcome": "REJECT",
+      "fixture": "tests/fixtures/governance_qualification/evidence_missing.json",
+      "id": "nc.evidence_missing",
+      "observed_status": "REJECTED",
+      "rejected": true,
+      "tool": "tools.governance_qualification"
+    },
+    {
+      "command": "python3 -m tools.governance_qualification verify-evidence --root . --manifest tests/fixtures/governance_qualification/evidence_stale.json --source-sha aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa --observed-at 2026-12-24T01:00:00Z --max-age-hours 24",
+      "detail": "stale evidence timestamp rejected: codes=['EVIDENCE_STALE', 'STALE_EVIDENCE']",
+      "exit_code": 1,
+      "expected_outcome": "REJECT",
+      "fixture": "tests/fixtures/governance_qualification/evidence_stale.json",
+      "id": "nc.evidence_stale",
+      "observed_status": "REJECTED",
+      "rejected": true,
+      "tool": "tools.governance_qualification"
+    },
+    {
+      "command": "python3 -m tools.governance_qualification verify-evidence --root . --manifest tests/fixtures/governance_qualification/evidence_wrong_sha.json --source-sha aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa --observed-at 2026-12-24T01:00:00Z --max-age-hours 24",
+      "detail": "wrong source SHA evidence rejected: codes=['EVIDENCE_WRONG_SHA', 'WRONG_SOURCE_SHA']",
+      "exit_code": 1,
+      "expected_outcome": "REJECT",
+      "fixture": "tests/fixtures/governance_qualification/evidence_wrong_sha.json",
+      "id": "nc.evidence_wrong_sha",
+      "observed_status": "REJECTED",
+      "rejected": true,
+      "tool": "tools.governance_qualification"
+    },
+    {
+      "command": "python3 -m tools.governance_qualification verify-evidence --root . --manifest tests/fixtures/governance_qualification/evidence_tampered_digest.json --source-sha aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa --observed-at 2026-12-24T01:00:00Z --max-age-hours 24",
+      "detail": "tampered evidence digest rejected: codes=['EVIDENCE_DIGEST_MISMATCH']",
+      "exit_code": 1,
+      "expected_outcome": "REJECT",
+      "fixture": "tests/fixtures/governance_qualification/evidence_tampered_digest.json",
+      "id": "nc.evidence_tampered_digest",
+      "observed_status": "REJECTED",
+      "rejected": true,
+      "tool": "tools.governance_qualification"
+    },
+    {
+      "command": "python3 -m tools.governance_qualification verify-evidence --root . --manifest tests/fixtures/governance_qualification/evidence_pipeline_only_claim.json --source-sha aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa --observed-at 2026-12-24T01:00:00Z --max-age-hours 24",
+      "detail": "pipeline-only/test-count platform PASS claim rejected: codes=['PIPELINE_ONLY_CLAIM', 'UNQUALIFIED_CLAIM_BASIS']",
+      "exit_code": 1,
+      "expected_outcome": "REJECT",
+      "fixture": "tests/fixtures/governance_qualification/evidence_pipeline_only_claim.json",
+      "id": "nc.evidence_pipeline_only_claim",
+      "observed_status": "REJECTED",
+      "rejected": true,
+      "tool": "tools.governance_qualification"
+    },
+    {
+      "command": "python3 -m tools.governance_qualification verify-evidence --root . --manifest tests/fixtures/governance_qualification/evidence_docs_folder_claim.json --source-sha aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa --observed-at 2026-12-24T01:00:00Z --max-age-hours 24",
+      "detail": "docs/folder/repo-count architecture PASS claim rejected: codes=['NON_INDEPENDENT_CLAIM', 'UNQUALIFIED_CLAIM_BASIS']",
+      "exit_code": 1,
+      "expected_outcome": "REJECT",
+      "fixture": "tests/fixtures/governance_qualification/evidence_docs_folder_claim.json",
+      "id": "nc.evidence_docs_folder_claim",
+      "observed_status": "REJECTED",
+      "rejected": true,
+      "tool": "tools.governance_qualification"
+    },
+    {
+      "command": "python3 -m tools.governance_qualification verify-evidence --root . --manifest tests/fixtures/governance_qualification/evidence_missing_ref.json --source-sha aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa --observed-at 2026-12-24T01:00:00Z --max-age-hours 24",
+      "detail": "claim references unknown evidence id rejected: codes=['MISSING_EVIDENCE_REF', 'UNQUALIFIED_CLAIM_BASIS']",
+      "exit_code": 1,
+      "expected_outcome": "REJECT",
+      "fixture": "tests/fixtures/governance_qualification/evidence_missing_ref.json",
+      "id": "nc.evidence_missing_ref",
+      "observed_status": "REJECTED",
+      "rejected": true,
+      "tool": "tools.governance_qualification"
+    }
+  ],
+  "observed_at": "2026-12-24T00:00:00Z",
+  "platform_qualification_achieved": false,
+  "preservation": {
+    "all_required_commits_present_and_ancestors": true,
+    "base_commit": "dbbcb71822effe3149379c2e00f9b9238343a04a",
+    "baseline_ancestor": true,
+    "baseline_sha": "909fd241c4860baf0364f34d50523df9d7063a92",
+    "baseline_test_files_at_base": 71,
+    "baseline_test_files_at_head": 100,
+    "baseline_test_files_changed": [],
+    "baseline_test_files_missing": [],
+    "baseline_test_files_preserved": true,
+    "dirty_entry_count": 0,
+    "integrated_base_commit": "d15bc5b0407399d4ebbd8f1eb9821b9f9b983952",
+    "required_commits": [
+      {
+        "is_ancestor": true,
+        "object_present": true,
+        "role": "base_dbbcb71",
+        "sha": "dbbcb71822effe3149379c2e00f9b9238343a04a",
+        "subject": "docs: refresh prompt registry governance hash"
+      },
+      {
+        "is_ancestor": true,
+        "object_present": true,
+        "role": "coverage_governance_v4",
+        "sha": "109e579984771b5cbc0044c0c8ae195ed98aff58",
+        "subject": "feat: implement coverage governance collector (AD-06-COVERAGE V4)"
+      },
+      {
+        "is_ancestor": true,
+        "object_present": true,
+        "role": "architecture_governance_v4",
+        "sha": "cbd1a9e928adccac8a4ac06beeae087dac521eee",
+        "subject": "feat: implement architecture governance validator (AD-01-ARCH V4)"
+      },
+      {
+        "is_ancestor": true,
+        "object_present": true,
+        "role": "database_governance_v4",
+        "sha": "e824f52aef47a6aa3aced51d43344caeeff0d9c6",
+        "subject": "feat: implement database governance validator (AD-01-DB V4)"
+      },
+      {
+        "is_ancestor": true,
+        "object_present": true,
+        "role": "data_boundaries_v5",
+        "sha": "de1aba7677cb9a9cddd4e6e91dad366d1b21e597",
+        "subject": "feat: design module-owned PostgreSQL data boundaries and replay checks (AD-01-DATA-BOUNDARIES V5)"
+      },
+      {
+        "is_ancestor": true,
+        "object_present": true,
+        "role": "module_architecture_v5",
+        "sha": "7db4db205e6c0ab94ca6cae027ef1f6633ed0d0d",
+        "subject": "feat: map AlphaDev bounded contexts and dependency boundaries (AD-01-MODULAR V5)"
+      },
+      {
+        "is_ancestor": true,
+        "object_present": true,
+        "role": "canon_registry_v4",
+        "sha": "3680b0cd87cd95e519cef9030331c0e74fa2ba79",
+        "subject": "feat: implement canon and contract registry (AD-02-CONTRACT V4)"
+      },
+      {
+        "is_ancestor": true,
+        "object_present": true,
+        "role": "release_bom_v5",
+        "sha": "cf07d04a8523eec3d50a97cba4d4487ddafb14da",
+        "subject": "feat: add platform release BOM and multi-repo extraction validation (AD-03-MULTIREPO V5)"
+      },
+      {
+        "is_ancestor": true,
+        "object_present": true,
+        "role": "boundary_registration_foundation",
+        "sha": "21befc7b05a0cfb766fbff1d469663f544132d34",
+        "subject": "chore: register V4/V5 governance modules in architecture boundaries"
+      },
+      {
+        "is_ancestor": true,
+        "object_present": true,
+        "role": "canon_boundary_registration",
+        "sha": "156878dd39bde742d078ef5f71f458ed713d89d8",
+        "subject": "chore: register canon registry in architecture boundaries"
+      },
+      {
+        "is_ancestor": true,
+        "object_present": true,
+        "role": "integrated_base_d15bc5b",
+        "sha": "d15bc5b0407399d4ebbd8f1eb9821b9f9b983952",
+        "subject": "chore: register release BOM in architecture boundaries"
+      },
+      {
+        "is_ancestor": true,
+        "object_present": true,
+        "role": "governance_telemetry_v4",
+        "sha": "36bf4bb02ed1923674618cd552e8c23b7fd0fb3c",
+        "subject": "feat: implement governance telemetry read model normalizer (AD-07-DATA V4)"
+      },
+      {
+        "is_ancestor": true,
+        "object_present": true,
+        "role": "solid_governance_v5",
+        "sha": "c4726a4e6968795cf8c9a5206b8c0b1209a368dd",
+        "subject": "feat: implement SOLID and behavioral adapter governance (AD-02-SOLID V5)"
+      },
+      {
+        "is_ancestor": true,
+        "object_present": true,
+        "role": "context_continuity_v4",
+        "sha": "36b844d6e4cfc1106ff639f63665c26683587297",
+        "subject": "feat: add canon-aware context assembly and continuity binding (AD-04/05 V4)"
+      },
+      {
+        "is_ancestor": true,
+        "object_present": true,
+        "role": "project_standard_v4",
+        "sha": "2ab7b5d7beddb2f949fdc8c9347fa92ed1e59983",
+        "subject": "feat: implement unified project standard bootstrap and adoption (AD-02-STD V4)"
+      },
+      {
+        "is_ancestor": true,
+        "object_present": true,
+        "role": "ci_governance_v4",
+        "sha": "9b3196594692d1cc4386638d600816915ee67c48",
+        "subject": "feat: implement reusable CI engineering governance gates (AD-03-CI V4)"
+      },
+      {
+        "is_ancestor": true,
+        "object_present": true,
+        "role": "console_ui_v4",
+        "sha": "7c0a562f1c5cab8e99d8e6d657e0cf8b8dbb7c1f",
+        "subject": "feat: add AlphaDev governance console view model and four-screen UI (AD-07-UI V4)"
+      },
+      {
+        "is_ancestor": true,
+        "object_present": true,
+        "role": "architecture_qualification_v5",
+        "sha": "a781070df17a1233fdc2e1dc3db35f1055f40718",
+        "subject": "feat: add independent architecture qualification harness and baseline verdict (AD-08-ARCH-QA V5)"
+      },
+      {
+        "is_ancestor": true,
+        "object_present": true,
+        "role": "boundary_reg_arch_qa",
+        "sha": "a17ae7e451a9f521022a4dffac6c4e58efe2045d",
+        "subject": "chore: register independent architecture qualification in boundaries"
+      },
+      {
+        "is_ancestor": true,
+        "object_present": true,
+        "role": "boundary_reg_solid_context",
+        "sha": "8e50a886729cc9594f3f81c89e723b794c8d49d8",
+        "subject": "chore: register context continuity and SOLID governance in boundaries"
+      },
+      {
+        "is_ancestor": true,
+        "object_present": true,
+        "role": "boundary_reg_std",
+        "sha": "c30c9c733856617ea2e9210d29760f59464ffc3c",
+        "subject": "chore: register project standard in architecture boundaries"
+      },
+      {
+        "is_ancestor": true,
+        "object_present": true,
+        "role": "boundary_reg_ci",
+        "sha": "de270a59242ef06700ddf462f0ef1d3de0c22bab",
+        "subject": "chore: register CI governance in architecture boundaries"
+      },
+      {
+        "is_ancestor": true,
+        "object_present": true,
+        "role": "boundary_reg_console",
+        "sha": "995362d98a803a0f6f778e9adfd669f82a0a6d87",
+        "subject": "chore: register governance console in architecture boundaries"
+      },
+      {
+        "is_ancestor": true,
+        "object_present": true,
+        "role": "arch_qa_harness_reconcile",
+        "sha": "8619addeeebe0207cf7a7623d7c15b0c83f49b39",
+        "subject": "test: reconcile architecture qualification harness with integrated boundaries"
+      },
+      {
+        "is_ancestor": true,
+        "object_present": true,
+        "role": "base_main_wave2",
+        "sha": "909fd241c4860baf0364f34d50523df9d7063a92",
+        "subject": "docs: record integrated V4/V5 wave-2 governance modules and evidence"
+      }
+    ],
+    "worktree_clean": true
+  },
+  "project_profile": {
+    "adoption_applied": true,
+    "alphadev_yaml_present": true,
+    "fixture_public_web_seo_verified": true,
+    "manifest_present": true,
+    "real_repo_finding_codes": [],
+    "real_repo_render_context_status": "EXIT_0",
+    "real_repo_validation_status": "PASS",
+    "unknowns": [
+      "AlphaDev repository has no adopted alphadev.yaml/.alphadev/manifest.json; adoption is project work not applied by independent QA"
+    ]
+  },
+  "qualification_state": "INSUFFICIENT_EVIDENCE",
+  "record_type": "governance_qualification_receipt",
+  "risks": [
+    {
+      "detail": "Every positive coverage/SOLID/release/context/UI control uses synthetic fixtures or prior evidence; local component PASS is never full qualification, coverage, SOLID score or acceptance.",
+      "evidence_refs": [
+        "docs/operations/QUALITY_METRICS.md",
+        "tests/fixtures/governance_qualification/README.md"
+      ],
+      "id": "RISK-EVIDENCE-01",
+      "severity": "high",
+      "title": "Synthetic fixtures and tool controls could be misread as real qualification"
+    },
+    {
+      "detail": "module_architecture and architecture_governance now report zero violations; any new cycle, forbidden edge, unmapped module or dynamic loader must fail closed and is not a SOLID score or platform qualification.",
+      "evidence_refs": [
+        "architecture/dependency-baseline.json",
+        "factory/src/agent_factory/xplan.py"
+      ],
+      "id": "RISK-ARCH-01",
+      "severity": "medium",
+      "title": "Zero-debt architecture baseline must remain enforced; ratchet PASS is not compliance"
+    },
+    {
+      "detail": "No live network/API probes were run; EX-02/EX-01/MR/V46/LVH blockers are inherited from canonical docs/prior evidence.",
+      "evidence_refs": [
+        "docs/operations/READINESS_GATES.md"
+      ],
+      "id": "RISK-RUNTIME-01",
+      "severity": "high",
+      "title": "Runtime state is documentary only in this read-only pass"
+    },
+    {
+      "detail": "System python3 3.15.2 lacks PyYAML (validate returns dependency-missing for YAML docs); real validation used /usr/bin/python3 3.9.6 with PyYAML 6.0.3. Discovery is identical and idempotent, but 77 contracts have owner UNKNOWN/consumers UNRESOLVED.",
+      "evidence_refs": [
+        "contracts/canon-registry.schema.json"
+      ],
+      "id": "RISK-CANON-01",
+      "severity": "medium",
+      "title": "Canon validation requires optional PyYAML interpreter; ownership metadata unresolved"
+    },
+    {
+      "detail": "X2B/4Prime architecture/DB/contract probes were not re-run (dirty shared checkout, no network/API access); 4Prime profile was assumed not approved; X2B live main differs from snapshot.",
+      "evidence_refs": [
+        "EXTERNAL-EVIDENCE:v4-ad-01-arch-evidence-20261223/probe-summary.json",
+        "docs/operations/ACTIVE_PROJECTS.md"
+      ],
+      "id": "RISK-EXTERNAL-01",
+      "severity": "high",
+      "title": "External project probes are prior read-only evidence, not re-probed canon"
+    },
+    {
+      "detail": "tools.governance_qualification and all new shared architecture modules must remain mapped in architecture/module-boundaries.json; an unmapped module makes the raw ratchet fail closed.",
+      "evidence_refs": [
+        "architecture/module-boundaries.json"
+      ],
+      "id": "RISK-INTEGRATION-01",
+      "severity": "medium",
+      "title": "Qualification harness and new modules must stay registered in module policy"
+    },
+    {
+      "detail": "CI governance template exists but no existing GitHub/GitLab pipeline was modified or provides exact-SHA evidence for these validators; pipeline pass is not qualification.",
+      "evidence_refs": [
+        "docs/operations/ENGINEERING_BACKLOG.md",
+        "ci/governance-gates.gitlab-ci.yml"
+      ],
+      "id": "RISK-CI-01",
+      "severity": "medium",
+      "title": "Governance validators are not wired into existing CI/protected gates"
+    }
+  ],
+  "schema": "alphadev.governance-qualification/1",
+  "source_sha": "92b6f63a693c07c0fcb96cfb7508844f52e964e2",
+  "source_state": {
+    "branch": "main",
+    "dirty_entry_count": 0,
+    "expected_base_ancestor": true,
+    "head_sha": "92b6f63a693c07c0fcb96cfb7508844f52e964e2",
+    "source_sha_origin": "git_head",
+    "worktree_clean": true
+  },
+  "status": "COMPLETED_WITH_FINDINGS",
+  "summary": {
+    "blockers_total": 9,
+    "checks_blocked": 1,
+    "checks_failed": 0,
+    "checks_not_run": 6,
+    "checks_partial": 1,
+    "checks_passed": 38,
+    "checks_total": 48,
+    "checks_unknown": 2,
+    "negative_controls_rejected": 43,
+    "negative_controls_total": 43,
+    "required_checks_not_pass": 10,
+    "risks_total": 7
+  },
+  "task_id": "AD-08-QA",
+  "task_version": "V4",
+  "tool_version": "1.0.0",
+  "verdict": "NOT_QUALIFIED",
+  "verdict_detail": "LOCAL_GOVERNANCE_COMPONENTS_PASS / FULL_ENGINEERING_QUALIFICATION_INSUFFICIENT_EVIDENCE"
+}

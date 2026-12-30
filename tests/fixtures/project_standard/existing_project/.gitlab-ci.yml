@@ -1,0 +1,7 @@
+stages:
+  - check
+
+existing-check:
+  stage: check
+  script:
+    - echo "existing pipeline preserved"

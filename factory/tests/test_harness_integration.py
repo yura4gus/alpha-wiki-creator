@@ -2,7 +2,7 @@
 
 No model is involved. The test runs the normal factory worker (TaskWorkflow + every
 activity) plus a FactoryCoordinatorAgent worker whose tool activities come from
-`AgentHarnessPlugin`, starts the agent through `AgentClient`, and asserts:
+`AgentKitPlugin`, starts the agent through `AgentClient`, and asserts:
 
 1. `submit_task` returns a typed TaskStatus, publishes `tool_start`/`tool_end`, and the
    existing TaskWorkflow really runs to `PR_OPEN`.
@@ -30,15 +30,15 @@ import pytest_asyncio
 from temporalio.client import Client
 from temporalio.worker import Worker
 
-pytest.importorskip("temporal_agent_harness")
+pytest.importorskip("temporal_agent_kit")
 
-from temporal_agent_harness.harness.agent_client import AgentClient, AgentTurnError, AgentTurnTimeout
-from temporal_agent_harness.harness.agent_protocol import (
+from temporal_agent_kit.agent_client import AgentClient, AgentTurnError, AgentTurnTimeout
+from temporal_agent_kit.agent_protocol import (
     AgentConfig,
     AgentEvent,
     AgentEventType,
 )
-from temporal_agent_harness.plugin import AgentHarnessPlugin
+from temporal_agent_kit.plugin import AgentKitPlugin
 
 from agent_factory import receipts
 from agent_factory.harness import (
@@ -62,7 +62,7 @@ async def harness(env, monkeypatch):
     address = env.client.service_client.config.target_host
     monkeypatch.setenv("FACTORY_TEMPORAL_ADDRESS", address)
     client = await Client.connect(address, namespace=env.client.namespace,
-                                  plugins=[AgentHarnessPlugin(tools=ALL_TOOLS)])
+                                  plugins=[AgentKitPlugin(tools=ALL_TOOLS)])
     # temporalio 1.36 has no client close(); the env-owned runtime closes on shutdown.
     yield client
 

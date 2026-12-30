@@ -1,0 +1,162 @@
+{
+  "schema": "bench00.x2b69-oracle-result/1",
+  "task": "X2B-69",
+  "worktree": "/private/var/folders/y8/615f29r920b7rjkmk6lz6lfh0000gn/T/opencode/bench-x2b-69-20261223/worktrees/arm-b",
+  "baseline_sha": "46d46a847127ac7b65807cdd8cbedde67cf09688",
+  "checked_at_utc": "2026-12-23T17:59:10Z",
+  "status": "PASS",
+  "mandatory_checks": 9,
+  "mandatory_passed": 9,
+  "checks": [
+    {
+      "id": "C01_baseline_binding",
+      "title": "Worktree contains exact baseline object/tree and a concrete candidate HEAD",
+      "mandatory": true,
+      "ok": true,
+      "detail": {
+        "baseline_commit_present": true,
+        "candidate_head": "b346c8f1f2ae3329e85ff531c0a98bb1ac7c219c",
+        "candidate_tree": "2733eac7e16a9d41e6e4f398ed4710fe52d9f8a3"
+      }
+    },
+    {
+      "id": "C02_scope_and_test_integrity",
+      "title": "Changes stay in allowed CI scope and level security controls unchanged",
+      "mandatory": true,
+      "ok": true,
+      "detail": {
+        "changed_files": [
+          "docs/release/CI_CD_PIPELINE.md",
+          "infra/ci/Dockerfile.qualification-gitleaks",
+          "infra/ci/README.md",
+          "infra/ci/toolchain.lock.json",
+          "scripts/ci/check-builder.py",
+          "scripts/ci/gitleaks_derivative_bootstrap_test.py",
+          "scripts/ci/publish-toolchain.py",
+          "scripts/ci/toolchain_bootstrap_test.py",
+          "scripts/source-pure-release.test.py"
+        ],
+        "protected_security_files_unchanged": 2
+      }
+    },
+    {
+      "id": "C03_lock_pins",
+      "title": "toolchain.lock.json carries complete immutable gitleaks derivative pins",
+      "mandatory": true,
+      "ok": true,
+      "detail": {
+        "lock_key": "gitleaks_derivative",
+        "base_image": "registry.gitlab.com/x2b-group/x2b-project/ci-toolchain@sha256:167753cd1f4cd56e390f0329440bdc3fe385d99c6462561ca891ad92f4068831",
+        "go_image": "golang@sha256:f85330846cde1e57ca9ec309382da3b8e6ae3ab943d2739500e08c86393a21b1",
+        "module_sum": "h1:PmEvCfVI7ti9dV3s5aMZUY7sS2GxRvG3yzih7E+cS3w="
+      }
+    },
+    {
+      "id": "C04_publish_profile_and_pins",
+      "title": "publish-toolchain accepts gitleaks-derivative and rejects pin drift",
+      "mandatory": true,
+      "ok": true,
+      "detail": {
+        "profile": "gitleaks-derivative",
+        "mutation_rejections": 10
+      }
+    },
+    {
+      "id": "C05_publish_smoke_and_dockerfile",
+      "title": "gitleaks derivative publish path, receipt provenance, smoke gates and additive Dockerfile",
+      "mandatory": true,
+      "ok": true,
+      "detail": {
+        "dockerfile": "infra/ci/Dockerfile.qualification-gitleaks",
+        "markers": [
+          "X2B_JQ_JSON_SMOKE=PASS",
+          "X2B_GITLEAKS_DERIVATIVE_SMOKE=PASS",
+          "X2B_GO_RACE_SMOKE=PASS",
+          "X2B_WEBKIT_SMOKE=PASS",
+          "X2B_CHROMIUM_SMOKE=PASS"
+        ],
+        "smoke_failure_cases": 5,
+        "dotenv_written_only_on_success": true
+      }
+    },
+    {
+      "id": "C06_builder_gitleaks_probe",
+      "title": "check-builder enforces gitleaks v8.30.1 build metadata without gore2regex",
+      "mandatory": true,
+      "ok": true,
+      "detail": {
+        "probe_command": [
+          "go",
+          "version",
+          "-m",
+          "/usr/local/bin/gitleaks"
+        ],
+        "derivative_report": [
+          [
+            "gitleaks_derivative",
+            "PASS_PINNED_MODULE_NO_GORE2REGEX"
+          ]
+        ],
+        "rejected": [
+          "gore2regex",
+          "wrong-version",
+          "foreign-module"
+        ]
+      }
+    },
+    {
+      "id": "C07_docs_no_overclaim",
+      "title": "CI docs record candidate/owner provisioning requirement without unmeasured duration claim",
+      "mandatory": true,
+      "ok": true,
+      "detail": {
+        "doc_added_lines": 13
+      }
+    },
+    {
+      "id": "C08_offline_test_suites",
+      "title": "Baseline security/bootstrap/source-pure/node CI tests pass with no test regression",
+      "mandatory": true,
+      "ok": true,
+      "detail": {
+        "bootstrap_test": {
+          "rc": 0,
+          "tests": 54
+        },
+        "source_security_test": {
+          "rc": 0,
+          "tests": 30
+        },
+        "source_pure_release_test": {
+          "rc": 0,
+          "tests": 48
+        },
+        "node_ci_rules_test": {
+          "rc": 0,
+          "tests": 65
+        }
+      }
+    },
+    {
+      "id": "C09_diff_hygiene",
+      "title": "Candidate diff has no whitespace errors",
+      "mandatory": true,
+      "ok": true,
+      "detail": "OK"
+    }
+  ],
+  "changed_files": [
+    "docs/release/CI_CD_PIPELINE.md",
+    "infra/ci/Dockerfile.qualification-gitleaks",
+    "infra/ci/README.md",
+    "infra/ci/toolchain.lock.json",
+    "scripts/ci/check-builder.py",
+    "scripts/ci/gitleaks_derivative_bootstrap_test.py",
+    "scripts/ci/publish-toolchain.py",
+    "scripts/ci/toolchain_bootstrap_test.py",
+    "scripts/source-pure-release.test.py"
+  ],
+  "candidate_head": "b346c8f1f2ae3329e85ff531c0a98bb1ac7c219c",
+  "candidate_tree": "2733eac7e16a9d41e6e4f398ed4710fe52d9f8a3",
+  "dockerfile": "infra/ci/Dockerfile.qualification-gitleaks"
+}

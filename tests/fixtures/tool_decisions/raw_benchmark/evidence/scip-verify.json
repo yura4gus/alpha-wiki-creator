@@ -1,0 +1,96 @@
+{
+  "schema": "alpha-wiki.scip-qualification/v1",
+  "decision": "NATIVE_SCIP_NOT_QUALIFIED",
+  "provenance": "scip",
+  "source_sha": "46d46a847127ac7b65807cdd8cbedde67cf09688",
+  "binding_basis": "argument",
+  "artifact": {
+    "path": "/private/var/folders/y8/615f29r920b7rjkmk6lz6lfh0000gn/T/opencode/bench-x2b-69-20261223/contexts/arm-c/scip/index.scip",
+    "sha256": "11ed228408666052e3403257c937646847eb119331053e9c7c16a17080830687",
+    "bytes": 31376173
+  },
+  "metadata": {
+    "project_root": "file:///private/var/folders/y8/615f29r920b7rjkmk6lz6lfh0000gn/T/opencode/bench-x2b-69-20261223/worktrees/arm-c",
+    "tool_name": "scip-python",
+    "tool_version": "0.6.8",
+    "documents": 304
+  },
+  "capabilities": {
+    "definitions": {
+      "available": true,
+      "count": 49779
+    },
+    "symbol_identity": {
+      "available": true,
+      "count": 28404,
+      "detail": "exact SCIP symbol strings are preserved across lookups"
+    },
+    "references": {
+      "available": true,
+      "count": 253644
+    },
+    "implementations": {
+      "available": true,
+      "count": 456,
+      "detail": "SCIP SymbolInformation relationships with is_implementation"
+    },
+    "imports": {
+      "available": false,
+      "count": 0,
+      "detail": "SCIP occurrence SymbolRole.Import; artifacts that do not encode import roles report zero and do not qualify for this capability"
+    },
+    "cross_file_navigation": {
+      "available": true,
+      "count": 25884,
+      "detail": "references resolve to a definition in a different document"
+    },
+    "canonical_source_paths": {
+      "available": true,
+      "count": 304,
+      "detail": "invalid_paths=0"
+    },
+    "full_call_graph": {
+      "available": false,
+      "count": 0,
+      "detail": "SCIP provides symbol definitions, references, implementations, import occurrences and cross-file navigation; it does not prove a complete runtime or static call graph."
+    }
+  },
+  "limitations": {
+    "full_call_graph": false,
+    "note": "SCIP provides symbol definitions, references, implementations, import occurrences and cross-file navigation; it does not prove a complete runtime or static call graph."
+  },
+  "gates": {
+    "required_capabilities": false,
+    "critical_anchor_recall": null,
+    "critical_anchor_precision": null,
+    "canonical_source_paths": true,
+    "source_sha_binding": true,
+    "no_cloud_graph": true
+  },
+  "metrics": null,
+  "exception": {
+    "exception_id": "EX-06",
+    "exception_name": "VERIFICATION_FAILED",
+    "exception_class": "EX-06 VERIFICATION_FAILED",
+    "task_id": "A2",
+    "run_id": "native-openflowkit-scip",
+    "component": "native-openflowkit-scip",
+    "exact_sha": "46d46a847127ac7b65807cdd8cbedde67cf09688",
+    "failed_gate": "required_capabilities",
+    "root_cause": "missing SCIP capabilities: imports",
+    "evidence_reference": "/private/var/folders/y8/615f29r920b7rjkmk6lz6lfh0000gn/T/opencode/bench-x2b-69-20261223/contexts/arm-c/scip/index.scip",
+    "impact": "SCIP qualification not accepted; existing native search and OpenFlowKit remain available",
+    "retry_eligibility": "RETRY after the cited root cause is corrected",
+    "fallback": "existing OpenFlowKit discovery, drift and native source search",
+    "owner_action": "correct the SCIP artifact/binding or record a non-qualification decision",
+    "resolution_criteria": "all required SCIP capabilities verify with bound source SHA",
+    "expiration_review_point": "next A2 verification run",
+    "disposition": "BLOCK"
+  },
+  "spannercg": {
+    "required": false,
+    "used": false,
+    "status": "OPTIONAL_NOT_REQUIRED"
+  },
+  "next_action": "do not claim SCIP qualification; resolve the exception receipt"
+}

@@ -431,7 +431,7 @@ def test_cli_returns_zero_for_pass_and_two_for_blocked(tmp_path, capsys):
     pass_path = tmp_path / "pass.json"
     pass_path.write_text(json.dumps(full_bundle()))
     assert acceptance.main(["--bundle", str(pass_path), "--format", "json",
-                            "--no-artifacts"]) == 0
+                            "--no-artifacts", "--now", "2026-11-24T21:00:00Z"]) == 0
 
     blocked = envelope()
     blocked_path = tmp_path / "blocked.json"

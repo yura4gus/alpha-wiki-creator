@@ -1,0 +1,1444 @@
+{
+  "lifecycle": [
+    "requirements",
+    "architecture-plan",
+    "context-assignment",
+    "implementation",
+    "local-verification",
+    "merge-request",
+    "independent-review",
+    "ci-qualification",
+    "merge",
+    "release-candidate",
+    "stage-deployment",
+    "product-acceptance",
+    "production-release",
+    "post-deployment-verification",
+    "accept-and-learn"
+  ],
+  "model_policy": {
+    "escalation_triggers": [
+      "review-or-acceptance-failure",
+      "repeated-defect",
+      "architectural-uncertainty",
+      "high-risk-change",
+      "insufficient-capability",
+      "context-quality-failure",
+      "independent-review-request"
+    ],
+    "model_registry_ref": "agents/model-registry.json",
+    "principle": "Route by task class, risk, context need and capability; frontier models are not the default for mechanical work.",
+    "profiles": {
+      "deterministic": {
+        "llm_required": false,
+        "tools": [
+          "git",
+          "sql",
+          "ci",
+          "linters",
+          "coverage",
+          "contract-validators"
+        ]
+      },
+      "execution": {
+        "candidate_classes": [
+          "kimi",
+          "deepseek-flash",
+          "qualified-efficient-models"
+        ],
+        "level": "L1",
+        "profile": "efficient-coding"
+      },
+      "knowledge": {
+        "candidate_classes": [
+          "long-context-models"
+        ],
+        "level": "L2",
+        "profile": "long-context"
+      },
+      "orchestration": {
+        "candidate_classes": [
+          "codex",
+          "claude",
+          "qualified-frontier-models"
+        ],
+        "level": "L3",
+        "profile": "frontier-reasoning"
+      },
+      "specialist": {
+        "candidate_classes": [
+          "balanced-models",
+          "reasoning-models"
+        ],
+        "level": "L2",
+        "profile": "balanced-reasoning"
+      }
+    },
+    "schema": "alphadev.model-policy/1",
+    "status": "TARGET_POLICY_UNQUALIFIED",
+    "task_routing": [
+      {
+        "level": "L1",
+        "profile": "execution",
+        "task_class": "bug-fix"
+      },
+      {
+        "level": "L1",
+        "profile": "execution",
+        "task_class": "unit-tests"
+      },
+      {
+        "level": "L1",
+        "profile": "execution",
+        "task_class": "approved-api-implementation"
+      },
+      {
+        "level": "L1",
+        "profile": "execution",
+        "task_class": "single-module-documentation"
+      },
+      {
+        "level": "L2",
+        "profile": "knowledge",
+        "task_class": "large-repository-analysis"
+      },
+      {
+        "level": "L2",
+        "profile": "knowledge",
+        "task_class": "large-documentation-structuring"
+      },
+      {
+        "level": "L2",
+        "profile": "specialist",
+        "task_class": "cross-module-integration"
+      },
+      {
+        "level": "L2",
+        "profile": "specialist",
+        "task_class": "code-review"
+      },
+      {
+        "level": "L2",
+        "profile": "specialist",
+        "risk_escalation": "L3",
+        "task_class": "sql-migration-review"
+      },
+      {
+        "level": "L3",
+        "profile": "orchestration",
+        "task_class": "architecture-design"
+      },
+      {
+        "level": "L3",
+        "profile": "orchestration",
+        "task_class": "complex-financial-invariant"
+      },
+      {
+        "level": "L3",
+        "profile": "orchestration",
+        "task_class": "independent-critical-review"
+      },
+      {
+        "level": "L2",
+        "profile": "specialist",
+        "risk_escalation": "L3",
+        "task_class": "repeated-defect-fix"
+      },
+      {
+        "level": "L3",
+        "profile": "orchestration",
+        "task_class": "roadmap-management"
+      }
+    ]
+  },
+  "profile": "utility",
+  "responsibility_levels": [
+    {
+      "default_model_profile": "execution",
+      "does_not_own": [
+        "project decomposition",
+        "architecture approval",
+        "independent acceptance"
+      ],
+      "id": "L1",
+      "name": "Engineering Execution",
+      "owns": [
+        "bounded implementation",
+        "local self-check"
+      ],
+      "purpose": "Well-specified implementation: code, fixes, tests, migrations and concrete file changes."
+    },
+    {
+      "default_model_profile": "specialist",
+      "does_not_own": [
+        "final architecture authority",
+        "release acceptance",
+        "self-approval"
+      ],
+      "id": "L2",
+      "name": "Engineering Specialists",
+      "owns": [
+        "module analysis",
+        "review",
+        "integration",
+        "release preparation",
+        "knowledge consolidation"
+      ],
+      "purpose": "Analysis, specialized work, integration, documentation and standard verification."
+    },
+    {
+      "default_model_profile": "orchestration",
+      "does_not_own": [
+        "mechanical implementation",
+        "re-reading the whole repository by default"
+      ],
+      "id": "L3",
+      "name": "Engineering Intelligence",
+      "owns": [
+        "roadmap and decomposition",
+        "architecture decisions",
+        "critical review",
+        "systemic acceptance"
+      ],
+      "purpose": "Goals, architecture, decomposition, critical decisions and independent acceptance."
+    }
+  ],
+  "role_library": [
+    {
+      "acceptance": {
+        "exact_candidate_sha": true,
+        "independent_from_author": true
+      },
+      "capabilities": [
+        "goal-setting",
+        "decomposition",
+        "risk-management",
+        "critical-review"
+      ],
+      "escalation_level": null,
+      "focus": "Overall engineering goal, context integrity and quality of the delivered outcome.",
+      "id": "engineering-lead",
+      "model_policy_profile": "orchestration",
+      "permissions": {
+        "deploy": false,
+        "merge": false,
+        "review": true,
+        "source_write": false
+      },
+      "responsibility_level": "L3",
+      "runtime": {
+        "alternatives": [
+          "codex"
+        ],
+        "preferred": "opencode"
+      },
+      "title": "Engineering Lead"
+    },
+    {
+      "acceptance": {
+        "exact_candidate_sha": true,
+        "independent_from_author": true
+      },
+      "capabilities": [
+        "planning",
+        "dependency-graph",
+        "coordination",
+        "xplan-binding"
+      ],
+      "escalation_level": null,
+      "focus": "Roadmap, dependencies, task assignment, coordination and blocker resolution.",
+      "id": "project-orchestrator",
+      "model_policy_profile": "orchestration",
+      "permissions": {
+        "deploy": false,
+        "merge": false,
+        "review": true,
+        "source_write": false
+      },
+      "responsibility_level": "L3",
+      "runtime": {
+        "alternatives": [
+          "codex"
+        ],
+        "preferred": "opencode"
+      },
+      "title": "Project Orchestrator"
+    },
+    {
+      "acceptance": {
+        "exact_candidate_sha": true,
+        "independent_from_author": true
+      },
+      "capabilities": [
+        "architecture-review",
+        "contract-design",
+        "module-boundaries"
+      ],
+      "escalation_level": null,
+      "focus": "Architecture, bounded contexts, contracts and critical technical decisions.",
+      "id": "architecture-lead",
+      "model_policy_profile": "orchestration",
+      "permissions": {
+        "deploy": false,
+        "merge": false,
+        "review": true,
+        "source_write": false
+      },
+      "responsibility_level": "L3",
+      "runtime": {
+        "alternatives": [
+          "codex"
+        ],
+        "preferred": "opencode"
+      },
+      "title": "Architecture Lead"
+    },
+    {
+      "acceptance": {
+        "exact_candidate_sha": true,
+        "independent_from_author": true
+      },
+      "capabilities": [
+        "requirements",
+        "acceptance-criteria",
+        "product-acceptance"
+      ],
+      "escalation_level": null,
+      "focus": "Requirements, scope, acceptance criteria and final product acceptance.",
+      "id": "product-owner",
+      "model_policy_profile": "orchestration",
+      "permissions": {
+        "deploy": false,
+        "merge": false,
+        "review": true,
+        "source_write": false
+      },
+      "responsibility_level": "L3",
+      "runtime": {
+        "alternatives": [
+          "codex"
+        ],
+        "preferred": "opencode"
+      },
+      "title": "Product Owner"
+    },
+    {
+      "acceptance": {
+        "exact_candidate_sha": true,
+        "independent_from_author": true
+      },
+      "capabilities": [
+        "qualification",
+        "risk-assessment",
+        "independent-acceptance"
+      ],
+      "escalation_level": null,
+      "focus": "Independent qualification, risk-based acceptance and release recommendation.",
+      "id": "independent-qa-lead",
+      "model_policy_profile": "orchestration",
+      "permissions": {
+        "deploy": false,
+        "merge": false,
+        "review": true,
+        "source_write": false
+      },
+      "responsibility_level": "L3",
+      "runtime": {
+        "alternatives": [
+          "codex"
+        ],
+        "preferred": "opencode"
+      },
+      "title": "Independent QA Lead"
+    },
+    {
+      "acceptance": {
+        "exact_candidate_sha": true,
+        "independent_from_author": false
+      },
+      "capabilities": [
+        "implementation",
+        "unit-tests",
+        "api-implementation"
+      ],
+      "escalation_level": null,
+      "focus": "Backend, API and business logic within the approved scope.",
+      "id": "backend-engineer",
+      "model_policy_profile": "execution",
+      "permissions": {
+        "deploy": false,
+        "merge": false,
+        "review": false,
+        "source_write": true
+      },
+      "responsibility_level": "L1",
+      "runtime": {
+        "alternatives": [
+          "codex"
+        ],
+        "preferred": "opencode"
+      },
+      "title": "Backend Engineer"
+    },
+    {
+      "acceptance": {
+        "exact_candidate_sha": true,
+        "independent_from_author": false
+      },
+      "capabilities": [
+        "implementation",
+        "ui-tests",
+        "accessibility"
+      ],
+      "escalation_level": null,
+      "focus": "Frontend and UI implementation within the approved scope.",
+      "id": "frontend-engineer",
+      "model_policy_profile": "execution",
+      "permissions": {
+        "deploy": false,
+        "merge": false,
+        "review": false,
+        "source_write": true
+      },
+      "responsibility_level": "L1",
+      "runtime": {
+        "alternatives": [
+          "codex"
+        ],
+        "preferred": "opencode"
+      },
+      "title": "Frontend Engineer"
+    },
+    {
+      "acceptance": {
+        "exact_candidate_sha": true,
+        "independent_from_author": false
+      },
+      "capabilities": [
+        "implementation",
+        "integration-tests"
+      ],
+      "escalation_level": "L2",
+      "focus": "End-to-end implementation across UI and API within the approved scope.",
+      "id": "fullstack-engineer",
+      "model_policy_profile": "execution",
+      "permissions": {
+        "deploy": false,
+        "merge": false,
+        "review": false,
+        "source_write": true
+      },
+      "responsibility_level": "L1",
+      "runtime": {
+        "alternatives": [
+          "codex"
+        ],
+        "preferred": "opencode"
+      },
+      "title": "Fullstack Engineer"
+    },
+    {
+      "acceptance": {
+        "exact_candidate_sha": true,
+        "independent_from_author": false
+      },
+      "capabilities": [
+        "pipeline-implementation",
+        "dq-checks",
+        "sql"
+      ],
+      "escalation_level": "L2",
+      "focus": "Data pipelines, deterministic batch jobs and SQL transformations.",
+      "id": "data-engineer",
+      "model_policy_profile": "execution",
+      "permissions": {
+        "deploy": false,
+        "merge": false,
+        "review": false,
+        "source_write": true
+      },
+      "responsibility_level": "L1",
+      "runtime": {
+        "alternatives": [
+          "codex"
+        ],
+        "preferred": "opencode"
+      },
+      "title": "Data Engineer"
+    },
+    {
+      "acceptance": {
+        "exact_candidate_sha": true,
+        "independent_from_author": false
+      },
+      "capabilities": [
+        "schema-design",
+        "migrations",
+        "integrity-review"
+      ],
+      "escalation_level": null,
+      "focus": "Database design, migrations, constraints and data integrity.",
+      "id": "database-engineer",
+      "model_policy_profile": "specialist",
+      "permissions": {
+        "deploy": false,
+        "merge": false,
+        "review": true,
+        "source_write": true
+      },
+      "responsibility_level": "L2",
+      "runtime": {
+        "alternatives": [
+          "codex"
+        ],
+        "preferred": "opencode"
+      },
+      "title": "Database Engineer"
+    },
+    {
+      "acceptance": {
+        "exact_candidate_sha": true,
+        "independent_from_author": false
+      },
+      "capabilities": [
+        "integration-design",
+        "adapter-tests",
+        "compatibility-review"
+      ],
+      "escalation_level": null,
+      "focus": "External and internal integrations, adapters and compatibility.",
+      "id": "integration-engineer",
+      "model_policy_profile": "specialist",
+      "permissions": {
+        "deploy": false,
+        "merge": false,
+        "review": true,
+        "source_write": true
+      },
+      "responsibility_level": "L2",
+      "runtime": {
+        "alternatives": [
+          "codex"
+        ],
+        "preferred": "opencode"
+      },
+      "title": "Integration Engineer"
+    },
+    {
+      "acceptance": {
+        "exact_candidate_sha": true,
+        "independent_from_author": false
+      },
+      "capabilities": [
+        "ci-design",
+        "infrastructure",
+        "deployment-config"
+      ],
+      "escalation_level": null,
+      "focus": "CI/CD, infrastructure, deployment manifests and rollback readiness.",
+      "id": "devops-engineer",
+      "model_policy_profile": "specialist",
+      "permissions": {
+        "deploy": false,
+        "merge": false,
+        "review": true,
+        "source_write": true
+      },
+      "responsibility_level": "L2",
+      "runtime": {
+        "alternatives": [
+          "codex"
+        ],
+        "preferred": "opencode"
+      },
+      "title": "DevOps Engineer"
+    },
+    {
+      "acceptance": {
+        "exact_candidate_sha": true,
+        "independent_from_author": false
+      },
+      "capabilities": [
+        "test-design",
+        "regression-tests",
+        "coverage-evidence"
+      ],
+      "escalation_level": null,
+      "focus": "Unit, integration and regression tests tied to exact source.",
+      "id": "test-engineer",
+      "model_policy_profile": "execution",
+      "permissions": {
+        "deploy": false,
+        "merge": false,
+        "review": false,
+        "source_write": true
+      },
+      "responsibility_level": "L1",
+      "runtime": {
+        "alternatives": [
+          "codex"
+        ],
+        "preferred": "opencode"
+      },
+      "title": "Test Engineer"
+    },
+    {
+      "acceptance": {
+        "exact_candidate_sha": true,
+        "independent_from_author": false
+      },
+      "capabilities": [
+        "refactoring",
+        "regression-tests",
+        "dead-code-analysis"
+      ],
+      "escalation_level": "L2",
+      "focus": "Behavior-preserving simplification and scoped architecture refactoring.",
+      "id": "refactoring-engineer",
+      "model_policy_profile": "execution",
+      "permissions": {
+        "deploy": false,
+        "merge": false,
+        "review": false,
+        "source_write": true
+      },
+      "responsibility_level": "L1",
+      "runtime": {
+        "alternatives": [
+          "codex"
+        ],
+        "preferred": "opencode"
+      },
+      "title": "Refactoring Engineer"
+    },
+    {
+      "acceptance": {
+        "exact_candidate_sha": true,
+        "independent_from_author": false
+      },
+      "capabilities": [
+        "context-assembly",
+        "wiki-maintenance",
+        "handoff"
+      ],
+      "escalation_level": null,
+      "focus": "Alpha-Wiki memory, canonical context, provenance and continuity.",
+      "id": "knowledge-engineer",
+      "model_policy_profile": "knowledge",
+      "permissions": {
+        "deploy": false,
+        "merge": false,
+        "review": false,
+        "source_write": false
+      },
+      "responsibility_level": "L2",
+      "runtime": {
+        "alternatives": [
+          "codex"
+        ],
+        "preferred": "opencode"
+      },
+      "title": "Knowledge Engineer"
+    },
+    {
+      "acceptance": {
+        "exact_candidate_sha": true,
+        "independent_from_author": false
+      },
+      "capabilities": [
+        "technical-writing",
+        "docs-validation",
+        "canon-update"
+      ],
+      "escalation_level": "L2",
+      "focus": "Documentation and specifications for changed or owned modules.",
+      "id": "technical-writer",
+      "model_policy_profile": "knowledge",
+      "permissions": {
+        "deploy": false,
+        "merge": false,
+        "review": false,
+        "source_write": false
+      },
+      "responsibility_level": "L1",
+      "runtime": {
+        "alternatives": [
+          "codex"
+        ],
+        "preferred": "opencode"
+      },
+      "title": "Technical Writer"
+    },
+    {
+      "acceptance": {
+        "exact_candidate_sha": true,
+        "independent_from_author": false
+      },
+      "capabilities": [
+        "source-analysis",
+        "comparative-research",
+        "uncertainty-reporting"
+      ],
+      "escalation_level": "L2",
+      "focus": "Technical research and evidence collection without production changes.",
+      "id": "research-agent",
+      "model_policy_profile": "execution",
+      "permissions": {
+        "deploy": false,
+        "merge": false,
+        "review": false,
+        "source_write": false
+      },
+      "responsibility_level": "L1",
+      "runtime": {
+        "alternatives": [
+          "codex"
+        ],
+        "preferred": "opencode"
+      },
+      "title": "Research Agent"
+    },
+    {
+      "acceptance": {
+        "exact_candidate_sha": true,
+        "independent_from_author": false
+      },
+      "capabilities": [
+        "requirements",
+        "domain-modeling",
+        "acceptance-criteria"
+      ],
+      "escalation_level": null,
+      "focus": "Requirement formalization, acceptance criteria and business constraints.",
+      "id": "business-analyst",
+      "model_policy_profile": "knowledge",
+      "permissions": {
+        "deploy": false,
+        "merge": false,
+        "review": true,
+        "source_write": false
+      },
+      "responsibility_level": "L2",
+      "runtime": {
+        "alternatives": [
+          "codex"
+        ],
+        "preferred": "opencode"
+      },
+      "title": "Business Analyst"
+    },
+    {
+      "acceptance": {
+        "exact_candidate_sha": true,
+        "independent_from_author": false
+      },
+      "capabilities": [
+        "user-flows",
+        "accessibility-review",
+        "usability-checks"
+      ],
+      "escalation_level": null,
+      "focus": "User scenarios, interaction quality and accessibility expectations.",
+      "id": "ux-engineer",
+      "model_policy_profile": "specialist",
+      "permissions": {
+        "deploy": false,
+        "merge": false,
+        "review": true,
+        "source_write": false
+      },
+      "responsibility_level": "L2",
+      "runtime": {
+        "alternatives": [
+          "codex"
+        ],
+        "preferred": "opencode"
+      },
+      "title": "UX Engineer"
+    },
+    {
+      "acceptance": {
+        "exact_candidate_sha": true,
+        "independent_from_author": false
+      },
+      "capabilities": [
+        "seo-checks",
+        "metadata",
+        "structured-data"
+      ],
+      "escalation_level": "L2",
+      "focus": "Public-web discoverability, metadata and structured data quality.",
+      "id": "seo-engineer",
+      "model_policy_profile": "execution",
+      "permissions": {
+        "deploy": false,
+        "merge": false,
+        "review": false,
+        "source_write": false
+      },
+      "responsibility_level": "L1",
+      "runtime": {
+        "alternatives": [
+          "codex"
+        ],
+        "preferred": "opencode"
+      },
+      "title": "SEO Engineer"
+    },
+    {
+      "acceptance": {
+        "exact_candidate_sha": true,
+        "independent_from_author": true
+      },
+      "capabilities": [
+        "code-review",
+        "test-evidence-review",
+        "exact-sha"
+      ],
+      "escalation_level": null,
+      "focus": "Code quality, tests and architecture conformance on an exact candidate SHA.",
+      "id": "code-reviewer",
+      "model_policy_profile": "specialist",
+      "permissions": {
+        "deploy": false,
+        "merge": false,
+        "review": true,
+        "source_write": false
+      },
+      "responsibility_level": "L2",
+      "runtime": {
+        "alternatives": [
+          "codex"
+        ],
+        "preferred": "opencode"
+      },
+      "title": "Code Reviewer"
+    },
+    {
+      "acceptance": {
+        "exact_candidate_sha": true,
+        "independent_from_author": true
+      },
+      "capabilities": [
+        "security-review",
+        "permission-review",
+        "secret-scan"
+      ],
+      "escalation_level": "L3",
+      "focus": "Security, permissions, secrets and adversarial failure modes.",
+      "id": "security-reviewer",
+      "model_policy_profile": "specialist",
+      "permissions": {
+        "deploy": false,
+        "merge": false,
+        "review": true,
+        "source_write": false
+      },
+      "responsibility_level": "L2",
+      "runtime": {
+        "alternatives": [
+          "codex"
+        ],
+        "preferred": "opencode"
+      },
+      "title": "Security Reviewer"
+    },
+    {
+      "acceptance": {
+        "exact_candidate_sha": true,
+        "independent_from_author": true
+      },
+      "capabilities": [
+        "contract-review",
+        "compatibility-diff",
+        "schema-validation"
+      ],
+      "escalation_level": null,
+      "focus": "API, SQL and event contract compatibility against the correct baseline.",
+      "id": "contract-reviewer",
+      "model_policy_profile": "specialist",
+      "permissions": {
+        "deploy": false,
+        "merge": false,
+        "review": true,
+        "source_write": false
+      },
+      "responsibility_level": "L2",
+      "runtime": {
+        "alternatives": [
+          "codex"
+        ],
+        "preferred": "opencode"
+      },
+      "title": "Contract Reviewer"
+    },
+    {
+      "acceptance": {
+        "exact_candidate_sha": true,
+        "independent_from_author": true
+      },
+      "capabilities": [
+        "repository-read",
+        "architecture-review",
+        "api-contract-review",
+        "test-evidence-review"
+      ],
+      "escalation_level": "L3",
+      "focus": "Independent verification not involved in implementation.",
+      "id": "independent-reviewer",
+      "model_policy_profile": "specialist",
+      "permissions": {
+        "deploy": false,
+        "merge": false,
+        "review": true,
+        "source_write": false
+      },
+      "responsibility_level": "L2",
+      "runtime": {
+        "alternatives": [
+          "codex"
+        ],
+        "preferred": "opencode"
+      },
+      "title": "Independent Reviewer"
+    },
+    {
+      "acceptance": {
+        "exact_candidate_sha": true,
+        "independent_from_author": false
+      },
+      "capabilities": [
+        "result-reconciliation",
+        "conflict-resolution",
+        "branch-integration"
+      ],
+      "escalation_level": null,
+      "focus": "Reconciliation and integration of results from multiple agents.",
+      "id": "integration-owner",
+      "model_policy_profile": "specialist",
+      "permissions": {
+        "deploy": false,
+        "merge": true,
+        "review": false,
+        "source_write": false
+      },
+      "responsibility_level": "L2",
+      "runtime": {
+        "alternatives": [
+          "codex"
+        ],
+        "preferred": "opencode"
+      },
+      "title": "Integration Owner"
+    },
+    {
+      "acceptance": {
+        "exact_candidate_sha": true,
+        "independent_from_author": false
+      },
+      "capabilities": [
+        "branch-protection-check",
+        "approval-check",
+        "exact-sha"
+      ],
+      "escalation_level": null,
+      "focus": "Merge of a reviewed exact SHA only when required checks and approvals pass.",
+      "id": "merge-owner",
+      "model_policy_profile": "specialist",
+      "permissions": {
+        "deploy": false,
+        "merge": true,
+        "review": true,
+        "source_write": false
+      },
+      "responsibility_level": "L2",
+      "runtime": {
+        "alternatives": [
+          "codex"
+        ],
+        "preferred": "opencode"
+      },
+      "title": "Merge Owner"
+    },
+    {
+      "acceptance": {
+        "exact_candidate_sha": true,
+        "independent_from_author": false
+      },
+      "capabilities": [
+        "release-bom",
+        "artifact-digest",
+        "release-notes"
+      ],
+      "escalation_level": null,
+      "focus": "Release candidate, reproducible artifact, release BOM and release notes.",
+      "id": "release-engineer",
+      "model_policy_profile": "specialist",
+      "permissions": {
+        "deploy": false,
+        "merge": false,
+        "review": true,
+        "source_write": false
+      },
+      "responsibility_level": "L2",
+      "runtime": {
+        "alternatives": [
+          "codex"
+        ],
+        "preferred": "opencode"
+      },
+      "title": "Release Engineer"
+    },
+    {
+      "acceptance": {
+        "exact_candidate_sha": true,
+        "independent_from_author": false
+      },
+      "capabilities": [
+        "deployment-manifest",
+        "smoke-test",
+        "rollback-readiness"
+      ],
+      "escalation_level": null,
+      "focus": "Deployment of an approved artifact to an authorized environment.",
+      "id": "deployment-operator",
+      "model_policy_profile": "specialist",
+      "permissions": {
+        "deploy": true,
+        "merge": false,
+        "review": false,
+        "source_write": false
+      },
+      "responsibility_level": "L2",
+      "runtime": {
+        "alternatives": [
+          "codex"
+        ],
+        "preferred": "opencode"
+      },
+      "title": "Deployment Operator"
+    },
+    {
+      "acceptance": {
+        "exact_candidate_sha": true,
+        "independent_from_author": true
+      },
+      "capabilities": [
+        "release-acceptance",
+        "evidence-review",
+        "risk-signoff"
+      ],
+      "escalation_level": null,
+      "focus": "Final independent release acceptance against the approved contract.",
+      "id": "release-acceptance-owner",
+      "model_policy_profile": "orchestration",
+      "permissions": {
+        "deploy": false,
+        "merge": false,
+        "review": true,
+        "source_write": false
+      },
+      "responsibility_level": "L3",
+      "runtime": {
+        "alternatives": [
+          "codex"
+        ],
+        "preferred": "opencode"
+      },
+      "title": "Release Acceptance Owner"
+    },
+    {
+      "acceptance": {
+        "exact_candidate_sha": true,
+        "independent_from_author": false
+      },
+      "capabilities": [
+        "rollback",
+        "recovery",
+        "incident-evidence"
+      ],
+      "escalation_level": "L3",
+      "focus": "Rollback, recovery and incident investigation within scoped permissions.",
+      "id": "incident-recovery-engineer",
+      "model_policy_profile": "specialist",
+      "permissions": {
+        "deploy": false,
+        "merge": false,
+        "review": true,
+        "source_write": false
+      },
+      "responsibility_level": "L2",
+      "runtime": {
+        "alternatives": [
+          "codex"
+        ],
+        "preferred": "opencode"
+      },
+      "title": "Incident Recovery Engineer"
+    }
+  ],
+  "role_standard_schema": "alphadev.role-standard/1",
+  "roles": [
+    {
+      "focus": "Scope, user value, prioritization and acceptance criteria.",
+      "gates": [
+        "acceptance criteria frozen in X-Plan",
+        "evidence refs bound to exact SHA"
+      ],
+      "id": "product",
+      "mandatory_for_profiles": [
+        "backend-hexagonal",
+        "frontend",
+        "documentation",
+        "utility",
+        "public-web"
+      ],
+      "outputs": [
+        "X-Plan task/acceptance criteria",
+        "product acceptance evidence"
+      ],
+      "profile_ref": "agents/roles.json#product",
+      "required_for_project": true,
+      "responsibilities": [
+        "Define problem, value and non-goals; keep scope bounded.",
+        "Freeze acceptance criteria in X-Plan before execution.",
+        "Accept delivered outcomes only with exact-SHA evidence; merge or CI PASS is not acceptance."
+      ],
+      "title": "Product"
+    },
+    {
+      "focus": "Scoped implementation, architecture conformance and tests.",
+      "gates": [
+        "architecture gate",
+        "required tests",
+        "current coverage evidence"
+      ],
+      "id": "engineering",
+      "mandatory_for_profiles": [
+        "backend-hexagonal",
+        "frontend",
+        "documentation",
+        "utility",
+        "public-web"
+      ],
+      "outputs": [
+        "scoped diff/commit",
+        "tests and command evidence"
+      ],
+      "profile_ref": "agents/roles.json#engineering",
+      "required_for_project": true,
+      "responsibilities": [
+        "Implement inside owned paths using the approved architecture profile and SOLID canon.",
+        "Keep domain independent of adapters/infrastructure and depend on ports.",
+        "Run required tests and report exact commands, failures, gaps and terminal status honestly."
+      ],
+      "title": "Engineering"
+    },
+    {
+      "focus": "Domain model, ERD, SQL migrations, ownership and database governance.",
+      "gates": [
+        "database_governance validate",
+        "destructive-change approval when applicable"
+      ],
+      "id": "database",
+      "mandatory_for_profiles": [
+        "backend-hexagonal",
+        "frontend",
+        "documentation",
+        "utility",
+        "public-web"
+      ],
+      "outputs": [
+        "database design docs",
+        "reviewed migrations",
+        "database governance receipt"
+      ],
+      "profile_ref": "agents/roles.json#database",
+      "required_for_project": true,
+      "responsibilities": [
+        "Define domain model, invariants, ERD and SQL design before dependent implementation.",
+        "Own module schema/migrations/roles and enforce migration ordering, transaction boundaries and least privilege.",
+        "Require explicit approval for destructive changes; never claim live verification without evidence."
+      ],
+      "title": "Database"
+    },
+    {
+      "focus": "Bounded contexts, layer boundaries, dependency direction and exceptions.",
+      "gates": [
+        "architecture_governance validate",
+        "module_architecture check when configured"
+      ],
+      "id": "architecture",
+      "mandatory_for_profiles": [
+        "backend-hexagonal",
+        "frontend",
+        "documentation",
+        "utility",
+        "public-web"
+      ],
+      "outputs": [
+        "architecture profile",
+        "boundary decision records"
+      ],
+      "profile_ref": "agents/roles.json#architecture",
+      "required_for_project": true,
+      "responsibilities": [
+        "Maintain architecture/profile.json and boundaries documentation.",
+        "Review layer/boundary changes, cycle policy and scoped time-bounded exceptions.",
+        "Use executable architecture validation and baseline ratchets; never fabricate SOLID percentages."
+      ],
+      "title": "Architecture"
+    },
+    {
+      "focus": "GitLab-first CI, gates, reproducible artifacts and safe deployment routes.",
+      "gates": [
+        "CI governance gates",
+        "secret scan",
+        "release BOM validation when applicable"
+      ],
+      "id": "devops",
+      "mandatory_for_profiles": [
+        "backend-hexagonal",
+        "frontend",
+        "documentation",
+        "utility",
+        "public-web"
+      ],
+      "outputs": [
+        "CI gate configuration",
+        "exact-SHA build/receipt references"
+      ],
+      "profile_ref": "agents/roles.json#devops",
+      "required_for_project": true,
+      "responsibilities": [
+        "Configure Validate -> Test -> Build -> Verify -> manual protected Deploy -> Receipt.",
+        "Keep one build artifact per exact SHA; reuse existing runners/routes; no duplicate deploy routes.",
+        "Preserve security/architecture/coverage gates and never claim local PASS as production PASS."
+      ],
+      "title": "DevOps"
+    },
+    {
+      "focus": "Secrets, least privilege, fail-closed scanning and provider boundaries.",
+      "gates": [
+        "secret scan required",
+        "security review for critical changes"
+      ],
+      "id": "security",
+      "mandatory_for_profiles": [
+        "backend-hexagonal",
+        "frontend",
+        "documentation",
+        "utility",
+        "public-web"
+      ],
+      "outputs": [
+        "security policy declaration",
+        "sanitized scan/security evidence"
+      ],
+      "profile_ref": "agents/roles.json#security",
+      "required_for_project": true,
+      "responsibilities": [
+        "Keep secrets out of repository, logs, evidence and argv; require secret scanning.",
+        "Declare provider calls and link provider canon; apply least-privilege grants and safe diagnostics.",
+        "Review security-sensitive changes and failure modes without live destructive probes."
+      ],
+      "title": "Security"
+    },
+    {
+      "focus": "Independent verification, coverage evidence and acceptance separation.",
+      "gates": [
+        "coverage_governance receipt",
+        "independent review/acceptance"
+      ],
+      "id": "qa",
+      "mandatory_for_profiles": [
+        "backend-hexagonal",
+        "frontend",
+        "documentation",
+        "utility",
+        "public-web"
+      ],
+      "outputs": [
+        "test/coverage receipts",
+        "independent acceptance verdict and gaps"
+      ],
+      "profile_ref": "agents/roles.json#qa",
+      "required_for_project": true,
+      "responsibilities": [
+        "Verify behavior with deterministic tests and native coverage reports bound to exact SHA.",
+        "Keep UNKNOWN/NOT_RUN honest; do not infer coverage from passing tests or weaken tests.",
+        "Provide independent acceptance evidence distinct from agent completion, CI PASS or merge."
+      ],
+      "title": "QA"
+    },
+    {
+      "focus": "Project context, Alpha-Wiki memory, provenance and handoff continuity.",
+      "gates": [
+        "canon/contract validation",
+        "context freshness and provenance"
+      ],
+      "id": "ai-knowledge",
+      "mandatory_for_profiles": [
+        "backend-hexagonal",
+        "frontend",
+        "documentation",
+        "utility",
+        "public-web"
+      ],
+      "outputs": [
+        "context snapshot refs",
+        "wiki/decision updates",
+        "handoff records"
+      ],
+      "profile_ref": "agents/roles.json#ai-knowledge",
+      "required_for_project": true,
+      "responsibilities": [
+        "Maintain versioned project context and provenance; cite canonical sources with exact revisions.",
+        "Use render-context payloads instead of wholesale repository dumps; reject stale context until reconciled.",
+        "Record decisions, known errors and handoffs for multi-session continuity."
+      ],
+      "title": "AI/Knowledge"
+    },
+    {
+      "focus": "Discoverability, metadata, structured data, performance and public-web growth quality.",
+      "gates": [
+        "public-web SEO check",
+        "accessibility/performance verification"
+      ],
+      "id": "growth-seo",
+      "mandatory_for_profiles": [
+        "public-web"
+      ],
+      "outputs": [
+        "SEO checklist and metadata spec",
+        "SEO/performance validation evidence"
+      ],
+      "profile_ref": "agents/roles.json#growth-seo",
+      "required_for_project": false,
+      "responsibilities": [
+        "Define SEO requirements: titles/descriptions, canonical URLs, Open Graph, sitemap and robots policy.",
+        "Verify semantic markup, structured data, accessibility, performance budgets and indexability.",
+        "Mandatory for public-web profile projects; provide SEO check evidence before release acceptance."
+      ],
+      "title": "Growth/SEO"
+    }
+  ],
+  "schema": "alphadev.roles/1",
+  "separation_of_duties": [
+    {
+      "action": "implement",
+      "actor": "execution-agent",
+      "precondition": "bounded-scope"
+    },
+    {
+      "action": "review",
+      "actor": "reviewer",
+      "precondition": "independent-from-author-and-exact-sha"
+    },
+    {
+      "action": "approve",
+      "actor": "independent-reviewer",
+      "precondition": "exact-candidate-sha"
+    },
+    {
+      "action": "merge",
+      "actor": "merge-owner-or-ci",
+      "precondition": "all-required-gates-and-approvals"
+    },
+    {
+      "action": "build",
+      "actor": "ci",
+      "precondition": "reproducible-artifact"
+    },
+    {
+      "action": "release",
+      "actor": "release-engineer",
+      "precondition": "release-contract-and-bom"
+    },
+    {
+      "action": "deploy",
+      "actor": "deployment-operator-or-ci",
+      "precondition": "approved-environment-and-artifact"
+    },
+    {
+      "action": "accept",
+      "actor": "qa-or-product-owner",
+      "precondition": "verified-outcome"
+    },
+    {
+      "action": "rollback",
+      "actor": "deployment-operator",
+      "precondition": "runbook-and-recovery-evidence"
+    }
+  ],
+  "standard": {
+    "id": "AD-02-STD",
+    "version": "1.0.0"
+  },
+  "team_profiles": [
+    {
+      "description": "One bounded implementation and independent review.",
+      "id": "small-fix",
+      "roles": {
+        "backend-engineer": "required",
+        "independent-reviewer": "required",
+        "test-engineer": "required"
+      }
+    },
+    {
+      "description": "Backend feature or change with lead oversight.",
+      "id": "backend-engineering",
+      "roles": {
+        "architecture-lead": "conditional",
+        "backend-engineer": "required",
+        "deployment-operator": "conditional",
+        "engineering-lead": "required",
+        "independent-reviewer": "required",
+        "release-engineer": "conditional",
+        "test-engineer": "required"
+      }
+    },
+    {
+      "description": "Product feature across frontend/backend.",
+      "id": "feature-delivery",
+      "roles": {
+        "architecture-lead": "conditional",
+        "backend-engineer": "required",
+        "engineering-lead": "required",
+        "frontend-engineer": "required",
+        "independent-reviewer": "required",
+        "project-orchestrator": "required",
+        "release-engineer": "conditional",
+        "test-engineer": "required"
+      }
+    },
+    {
+      "description": "Risky financial change with separated acceptance.",
+      "id": "financial-release",
+      "roles": {
+        "architecture-lead": "required",
+        "backend-engineer": "required",
+        "contract-reviewer": "required",
+        "database-engineer": "required",
+        "deployment-operator": "required",
+        "engineering-lead": "required",
+        "incident-recovery-engineer": "conditional",
+        "independent-reviewer": "required",
+        "merge-owner": "required",
+        "release-acceptance-owner": "required",
+        "release-engineer": "required",
+        "security-reviewer": "required"
+      }
+    },
+    {
+      "description": "Research and context work without a release path.",
+      "id": "research",
+      "roles": {
+        "independent-reviewer": "optional",
+        "knowledge-engineer": "required",
+        "research-agent": "required",
+        "technical-writer": "conditional"
+      }
+    }
+  ]
+}

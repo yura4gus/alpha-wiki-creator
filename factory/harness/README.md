@@ -1,4 +1,4 @@
-# Temporal Agent Harness integration
+# Temporal Agent Kit integration
 
 Optional coordination surface over the factory's existing execution path. It is **not** a
 second executor and **not** an approval authority:
@@ -19,39 +19,40 @@ Operator runbook (launcher `--harness`, logs, troubleshooting): [../HARNESS.md](
 | Package | Version |
 |---|---|
 | Python | 3.12.13 (project requires `>=3.12`) |
-| temporal-agent-harness (extra `[ui]`) | 0.11.0 |
+| temporal-agent-kit (extra `[ui]`) | 0.17.0 |
 | temporalio | 1.36.1 |
 | pydantic | 2.14.3 |
 | fastapi | 0.163.1 |
 | uvicorn | 0.54.0 |
 | pyyaml | 6.0.3 |
 
-`temporal-agent-harness` 0.11.0 is the latest published release; every GitHub release is
-marked pre-release. Pin exact versions and upgrade deliberately.
+`temporal-agent-harness` was renamed to `temporal-agent-kit`; 0.17.0 is the pinned
+release used by this integration (the old 0.11.x package receives no further
+updates). Pin exact versions and upgrade deliberately.
 
 ## Install
 
 ```bash
 cd factory
 uv sync --python 3.12                 # base: TaskWorkflow, CLI, launcher; harness stays out
-uv sync --extra harness               # adds temporal-agent-harness[ui]==0.11.0
+uv sync --extra harness               # adds temporal-agent-kit[ui]==0.17.0
 ```
 
 The extra is declared as:
 
 ```toml
 [project.optional-dependencies]
-harness = ["temporal-agent-harness[ui]==0.11.0"]
+harness = ["temporal-agent-kit[ui]==0.17.0"]
 ```
 
-The base install imports neither `temporal_agent_harness` nor `pydantic`; the two harness test
-modules skip on `pytest.importorskip("temporal_agent_harness")`.
+The base install imports neither `temporal_agent_kit` nor `pydantic`; the harness test
+modules skip on `pytest.importorskip("temporal_agent_kit")`.
 
 ## Files
 
 | Path | Purpose |
 |---|---|
-| `agents.toml` | Registry for `temporal-agent-harness dev|serve|doctor` |
+| `agents.toml` | Registry for `temporal-agent-kit serve|doctor` |
 | `FactoryCoordinatorAgent.schema.json` | Generated typed surface (messages, handlers, `$defs`) |
 | `../src/agent_factory/harness/models.py` | Pydantic wire models (`FactoryTaskSpec`, four messages, `TaskStatus`) |
 | `../src/agent_factory/harness/tools.py` | Four `@agent.activity_tool_defn` tools; the only factory bridge |
@@ -62,13 +63,13 @@ Regenerate the schema after changing a message model or handler:
 
 ```bash
 cd factory
-uv run --extra harness temporal-agent-harness schema \
+uv run --extra harness temporal-agent-kit schema \
   agent_factory.harness.coordinator:FactoryCoordinatorAgent \
   -o harness/FactoryCoordinatorAgent.schema.json
 ```
 
-Current digests: `agents.toml` `f56d327b032647a5864212dbffdf7671d9d69dd45008da70838a3fb16cfb70c1`;
-schema `f9049d1561149c56db0cab30e131da641ac4cceb66ce4f148d84d6d6dd75be36`.
+Current digests: `agents.toml` `a22ea6be2eebae4c72224eef41575ebc31838972464db7b98491b67beaec0b2c`;
+schema `7c10b9c9d88e4cdb2bde84e6c3b7587f8abea8b600cbbdf524dd1c5ba7f1b18b`.
 
 ## Messages
 
@@ -85,7 +86,7 @@ real `tool_start` / `tool_end` events. Failures come back as `TaskStatus.error`;
 never fabricated. `TaskStatus.entries` lists receipt entry keys; `metrics` carries the recorded
 step/test metrics.
 
-`FactoryTaskSpec` mirrors `agent_factory.models.TaskSpec` field for field (25 fields); the
+`FactoryTaskSpec` mirrors `agent_factory.models.TaskSpec` field for field (49 fields); the
 conversion is `TaskSpec(**spec.model_dump())`. `test_harness_units.py` fails if the two
 definitions drift.
 
@@ -95,8 +96,8 @@ definitions drift.
 cd factory
 temporal server start-dev            # or reuse a running server
 
-# console/API + session manager (localhost:8000)
-uv run --extra harness temporal-agent-harness dev harness/agents.toml --host 127.0.0.1
+# console/API + registry worker (localhost:8000)
+uv run --extra harness temporal-agent-kit serve harness/agents.toml --host 127.0.0.1
 
 # coordinator worker (separate terminal; same Temporal namespace)
 TEMPORAL_ADDRESS=localhost:7233 FACTORY_HARNESS_TASK_QUEUE=factory-coordinator \
@@ -123,12 +124,11 @@ Connection environment:
 ## Verification (2026-11-15, macOS, local Temporal 1.32.2 dev server)
 
 ```bash
-uv run --extra harness temporal-agent-harness doctor --registry harness/agents.toml \
+uv run --extra harness temporal-agent-kit doctor --registry harness/agents.toml \
   --api-url http://127.0.0.1:8000
 # OK registry: 1 agents; referenced schemas loaded
 # OK temporal: namespace default
 # OK queue:factory-coordinator: ready
-# OK queue:session-manager: ready
 # OK api: 1 registered agents
 # OK worker:FactoryCoordinatorAgent: ready
 
@@ -165,14 +165,14 @@ fixture) and the `harness` extra; it makes no live model call.
 
 - The harness tool-approval gate is intentionally skipped; if a future tool ever needs its
   own approval, it must not become a second path for `TaskWorkflow.decide`.
-- The session manager caches `agents.toml` at first start. After editing the registry, restart
-  the stack and reset the local dev database (see [../HARNESS.md](../HARNESS.md)).
+- Agent Kit stores the registry in the `AgentKitRegistry` workflow and registers `agents.toml`
+  when `serve` starts. After editing the registry, restart the serve process (see [../HARNESS.md](../HARNESS.md)).
 - Changing a message model requires regenerating the schema file; `test_harness_units.py`
   compares the file with `agent_schema(FactoryCoordinatorAgent)` and fails on drift.
 - One coordinator worker per `factory-coordinator` queue is the supported topology. A second
   worker is harmless (Temporal load-balances workflow tasks) but does not add capacity for
   the factory work itself.
-- `AgentHarnessPlugin` defaults to local-filesystem large-payload offload. A multi-host
+- `AgentKitPlugin` defaults to local-filesystem large-payload offload. A multi-host
   deployment must pass a shared `ExternalStorage` (for example S3) to the plugin, or large
   tool payloads written by one host are unreadable by another.
 - The harness release is pre-release; API changes are expected on upgrade.

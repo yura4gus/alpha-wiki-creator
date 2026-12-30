@@ -1,0 +1,85 @@
+{
+  "flow": [
+    "validate",
+    "test",
+    "build",
+    "verify",
+    "deploy-manual-protected",
+    "receipt"
+  ],
+  "governance_gates": [
+    {
+      "applicable": true,
+      "command": "python3 -m tools.architecture_governance validate --repo . --profile architecture/profile.json --format json",
+      "id": "architecture",
+      "required": true,
+      "stage": "validate",
+      "validator": "tools.architecture_governance"
+    },
+    {
+      "applicable": true,
+      "command": "python3 -m tools.canon_registry validate --repo .",
+      "id": "contracts",
+      "required": true,
+      "stage": "validate",
+      "validator": "tools.canon_registry"
+    },
+    {
+      "applicable": false,
+      "command": "python3 -m tools.database_governance validate --profile generic-postgres --migrations-dir database/migrations --repo .",
+      "id": "database",
+      "required": true,
+      "stage": "validate",
+      "validator": "tools.database_governance"
+    },
+    {
+      "applicable": true,
+      "command": "python3 -m tools.coverage_governance --project-id alpha-wiki --repository-id alpha-wiki-creator --source-sha \"$ALPHADEV_SOURCE_SHA\" --policy quality/coverage-policy.json --repo-root . --report coverage.json",
+      "id": "coverage",
+      "required": true,
+      "stage": "test",
+      "validator": "tools.coverage_governance"
+    },
+    {
+      "applicable": true,
+      "command": "python3 -m tools.module_architecture check --root . --policy architecture/module-boundaries.json --baseline architecture/dependency-baseline.json --json",
+      "condition_path": "architecture/module-boundaries.json",
+      "id": "module-architecture",
+      "required": true,
+      "stage": "validate",
+      "validator": "tools.module_architecture"
+    },
+    {
+      "applicable": false,
+      "command": "python3 -m tools.release_bom validate --bom release-bom.json --mode draft --repo-root .",
+      "condition_path": "release-bom.json",
+      "id": "release-bom",
+      "required": true,
+      "stage": "release",
+      "validator": "tools.release_bom"
+    }
+  ],
+  "manual_protected_deploy_only": true,
+  "no_duplicate_deploy_routes": true,
+  "note": "Integration plan only: commands reference existing AlphaDev validators. Generation does not execute them; missing evidence is NOT_RUN/UNKNOWN, never PASS.",
+  "one_build_per_exact_sha": true,
+  "profile": "utility",
+  "project": "alpha-wiki",
+  "provider": "gitlab-first",
+  "rules": [
+    "Unified CI flow is GitLab-first: Validate -> Test -> Build -> Verify -> manual protected Deploy -> Receipt.",
+    "One reproducible build artifact per exact SHA; never build/deploy from a mutable or mismatched SHA.",
+    "Reuse existing runners and deployment routes; do not add duplicate deploy jobs or infrastructure.",
+    "CI gate commands are an integration plan referencing AlphaDev validators; generation never executes them and missing evidence is NOT_RUN/UNKNOWN, never PASS."
+  ],
+  "schema": "alphadev.ci-gates/1",
+  "security": {
+    "network_in_tests": false,
+    "secret_scan_required": true,
+    "secrets_in_repository": false
+  },
+  "standard": {
+    "id": "AD-02-STD",
+    "version": "1.0.0"
+  }
+}

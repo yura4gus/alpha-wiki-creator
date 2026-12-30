@@ -1,0 +1,149 @@
+{
+  "acceptance": {
+    "evidence_refs": [
+      "release/README.md",
+      "release/candidate-manifest.json",
+      "release/integration-receipt.json",
+      "release/release-bom.candidate.json",
+      "docs/architecture/V6-A11-RELEASE-BOM.md"
+    ],
+    "status": "NOT_RUN"
+  },
+  "candidate_sha": "8f81e15ead7072652f7c932d4c6e446f5be37a8f",
+  "compatibility": {
+    "contract_version": "1.0.0",
+    "database_revision": 2,
+    "integration_receipt": {
+      "candidate_sha": "8f81e15ead7072652f7c932d4c6e446f5be37a8f",
+      "component_shas": {
+        "agent_factory": "89e2e3bbe1f9b1b0bcc1a2d613bcbb763e227ea9",
+        "analytics": "5ce73277286c7ffcd2ca8f742c92832ce67bf248",
+        "console": "5ce73277286c7ffcd2ca8f742c92832ce67bf248",
+        "context": "5ce73277286c7ffcd2ca8f742c92832ce67bf248",
+        "contracts": "509857ec09c009c8e79d789f570e34999f6f5c18",
+        "core": "5ce73277286c7ffcd2ca8f742c92832ce67bf248",
+        "governance": "fac67661c5f796b2fa833fc66cba2a5adc51872a",
+        "integrations": "5ce73277286c7ffcd2ca8f742c92832ce67bf248",
+        "knowledge": "5ce73277286c7ffcd2ca8f742c92832ce67bf248",
+        "platform": "8f81e15ead7072652f7c932d4c6e446f5be37a8f",
+        "quality": "5ce73277286c7ffcd2ca8f742c92832ce67bf248"
+      },
+      "evidence_ref": "release/integration-receipt.json",
+      "receipt_id": "alphadev-v8-local-candidate-2026.12.28",
+      "status": "UNKNOWN"
+    }
+  },
+  "components": {
+    "agent_factory": {
+      "artifact_digest": "sha256:a732d71ac769f0c1ad49b43765224a0849e62cb21b5383bd32cb64db3a562390",
+      "artifact_file": "agent_factory.tar.gz",
+      "dependencies": {
+        "contracts": "==1.0.0"
+      },
+      "git_sha": "89e2e3bbe1f9b1b0bcc1a2d613bcbb763e227ea9",
+      "version": "0.1.0"
+    },
+    "analytics": {
+      "artifact_digest": "sha256:8725fa79bc37f5559d8f4762ddb07ec01e9f934aaaa7d2ebbfc52b912665b717",
+      "artifact_file": "analytics.tar.gz",
+      "dependencies": {
+        "contracts": "==1.0.0"
+      },
+      "git_sha": "5ce73277286c7ffcd2ca8f742c92832ce67bf248",
+      "version": "0.8.2"
+    },
+    "console": {
+      "artifact_digest": "sha256:b37d025ae198e8754dcfa7fa88566be61d5d56a5f806623e3af74aa23a893469",
+      "artifact_file": "console.tar.gz",
+      "dependencies": {
+        "analytics": "==0.8.2",
+        "contracts": "==1.0.0"
+      },
+      "git_sha": "5ce73277286c7ffcd2ca8f742c92832ce67bf248",
+      "version": "0.8.2"
+    },
+    "context": {
+      "artifact_digest": "sha256:7913521626d36beb09861ce19c077ab1dd1f72c3f1196ab932921d743216d6cf",
+      "artifact_file": "context.tar.gz",
+      "dependencies": {
+        "contracts": "==1.0.0",
+        "knowledge": "==0.8.2"
+      },
+      "git_sha": "5ce73277286c7ffcd2ca8f742c92832ce67bf248",
+      "version": "0.8.2"
+    },
+    "contracts": {
+      "artifact_digest": "sha256:35f9b35ddb5fdd7d34a7d0205f0df01070b28e3052cf0c5ed31301a5e85e9698",
+      "artifact_file": "contracts.tar.gz",
+      "dependencies": {},
+      "git_sha": "509857ec09c009c8e79d789f570e34999f6f5c18",
+      "version": "1.0.0"
+    },
+    "core": {
+      "artifact_digest": "sha256:a1ec281e4b515eedddf3214f7fb9ce6d52b4320f7779a319dd941769253953a5",
+      "artifact_file": "core.tar.gz",
+      "dependencies": {
+        "contracts": "==1.0.0"
+      },
+      "git_sha": "5ce73277286c7ffcd2ca8f742c92832ce67bf248",
+      "version": "0.8.2"
+    },
+    "governance": {
+      "artifact_digest": "sha256:91ee98ebe4a06bee123d00a35992a37288df118813525b4d21f9e941ecb30693",
+      "artifact_file": "governance.tar.gz",
+      "dependencies": {
+        "contracts": "==1.0.0"
+      },
+      "git_sha": "fac67661c5f796b2fa833fc66cba2a5adc51872a",
+      "version": "0.1.0"
+    },
+    "integrations": {
+      "artifact_digest": "sha256:0c546dbab4fb50728c0e6f239c3830638d926e5caa63b8e78037e7d2452335b3",
+      "artifact_file": "integrations.tar.gz",
+      "dependencies": {
+        "contracts": "==1.0.0"
+      },
+      "git_sha": "5ce73277286c7ffcd2ca8f742c92832ce67bf248",
+      "version": "0.8.2"
+    },
+    "knowledge": {
+      "artifact_digest": "sha256:c13523be8eeaee66a7136924edd2a6fe54966f6a25b9cfd0a5f2c0ed971bb617",
+      "artifact_file": "knowledge.tar.gz",
+      "dependencies": {
+        "contracts": "==1.0.0"
+      },
+      "git_sha": "5ce73277286c7ffcd2ca8f742c92832ce67bf248",
+      "version": "0.8.2"
+    },
+    "platform": {
+      "artifact_digest": "sha256:ffeea202b9be4fce0e6b70afc57f702d96895d9a3f62083b5d517481eaba8942",
+      "artifact_file": "platform.tar.gz",
+      "dependencies": {
+        "agent_factory": "==0.1.0",
+        "analytics": "==0.8.2",
+        "console": "==0.8.2",
+        "context": "==0.8.2",
+        "contracts": "==1.0.0",
+        "core": "==0.8.2",
+        "governance": "==0.1.0",
+        "integrations": "==0.8.2",
+        "knowledge": "==0.8.2",
+        "quality": "==0.8.2"
+      },
+      "git_sha": "8f81e15ead7072652f7c932d4c6e446f5be37a8f",
+      "version": "0.1.0"
+    },
+    "quality": {
+      "artifact_digest": "sha256:7b38db1d9b1d81be985d952de5a12d27c9d3787b623c45187d2273da27d87144",
+      "artifact_file": "quality.tar.gz",
+      "dependencies": {
+        "contracts": "==1.0.0",
+        "governance": "==0.1.0"
+      },
+      "git_sha": "5ce73277286c7ffcd2ca8f742c92832ce67bf248",
+      "version": "0.8.2"
+    }
+  },
+  "release_id": "alphadev-v8-local-candidate-2026.12.28",
+  "schema_version": "alphadev.release-bom/1"
+}

@@ -1,0 +1,9 @@
+{
+  "schema": "alpha-wiki.scip-lookup/v1",
+  "provenance": "scip",
+  "query": {
+    "kind": "file",
+    "path": "scripts/ci/publish-toolchain.py"
+  },
+  "fixture_note": "Compact test fixture placeholder; raw 396KB lookup file remains under benchmark evidence root."
+}

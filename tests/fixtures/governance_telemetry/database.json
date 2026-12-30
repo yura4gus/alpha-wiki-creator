@@ -1,0 +1,59 @@
+{
+  "schema": "alphadev-governance.database-receipt/1",
+  "source_id": "database-validator",
+  "project": "X2B",
+  "observed_at_utc": "2026-12-23T20:25:00Z",
+  "source_sha": "2222222222222222222222222222222222222222",
+  "candidate_sha": "1111111111111111111111111111111111111111",
+  "evidence": [
+    {
+      "kind": "report",
+      "reference": "evidence/database/schema-report.json"
+    }
+  ],
+  "schema_name": "public",
+  "expected_schema": {
+    "tables": {
+      "users": {
+        "columns": ["id", "email"]
+      }
+    }
+  },
+  "reproduced_schema": {
+    "tables": {
+      "users": {
+        "columns": ["id", "email"]
+      }
+    }
+  },
+  "actual_schema": {
+    "tables": {
+      "users": {
+        "columns": ["id", "email", "legacy_flag"]
+      }
+    }
+  },
+  "schema_observations": [
+    {
+      "observation_id": "runtime-drift-users",
+      "observation_scope": "runtime",
+      "subject": "users",
+      "drift_detected": true,
+      "drift_details": ["extra column legacy_flag"],
+      "status": "FAIL"
+    }
+  ],
+  "migrations": [
+    {
+      "migration_id": "m001-add-users",
+      "migration_path": "db/migrations/001_add_users.sql",
+      "from_version": "v0",
+      "to_version": "v1",
+      "reversible": true,
+      "forward_tested": true,
+      "rollback_tested": false,
+      "destructive": false,
+      "status": "PARTIAL"
+    }
+  ]
+}

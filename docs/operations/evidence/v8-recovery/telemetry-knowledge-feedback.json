@@ -1,0 +1,26 @@
+{
+  "claims": {
+    "knowledge_feedback_applied": false,
+    "live_telemetry_receipt_produced": false,
+    "quality_receipt_created": false
+  },
+  "knowledge_feedback": {
+    "accepted_task_id": null,
+    "document_worker_updates_applied": 0,
+    "reason": "No accepted real X2B/4Prime task or independent acceptance at current SHA; canonical Document Worker feedback from an accepted task cannot be produced without fabricating provenance.",
+    "status": "NOT_RUN",
+    "updated_documents": []
+  },
+  "live_telemetry": {
+    "accepted_real_task_id": null,
+    "historical_context": "Prior A07.3 normalized local snapshot (4 projects/65 tasks/6557 sessions/4679 runs/58 models/27 commits; quality receipts 0) predates V8 and is not live current-SHA telemetry or acceptance evidence.",
+    "live_telemetry_ingested": false,
+    "model_runs_attributed_to_accepted_task": 0,
+    "quality_receipts_created": 0,
+    "status": "NOT_RUN"
+  },
+  "observed_at": "2026-12-28T16:40:56Z",
+  "schema": "alphadev.v8-live-telemetry-knowledge-feedback/1",
+  "source_sha": "026b77337e0bda1dc57ab3ca6b70365a7ab29afb",
+  "status": "NOT_RUN_SOURCE_TASK_ABSENT"
+}

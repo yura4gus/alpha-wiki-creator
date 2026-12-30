@@ -1,0 +1,27 @@
+{
+  "modules": [
+    {
+      "migrations": [
+        "core/migrations/0001_init.sql"
+      ],
+      "name": "core",
+      "role": "alphadev_core",
+      "schema": "core",
+      "tables": [
+        {
+          "columns": [
+            "project_id"
+          ],
+          "name": "projects"
+        }
+      ],
+      "views": []
+    }
+  ],
+  "roles": {
+    "module_roles": {
+      "core": "alphadev_core"
+    }
+  },
+  "schema": "alphadev.data-ownership/v1"
+}

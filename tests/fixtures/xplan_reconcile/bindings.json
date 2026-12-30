@@ -1,0 +1,19 @@
+{
+  "bindings": [
+    {
+      "native": {
+        "issue_id": 637,
+        "identifier": "X2B-69",
+        "updated_at": "2026-11-20T23:09:07.414Z",
+        "column_id": 7
+      },
+      "alphadev": {
+        "task_id": "x2b-69",
+        "run_id": "run-fixture-1",
+        "session_id": "ses-fixture-1",
+        "evidence_refs": ["evidence/fixture/receipt.json"],
+        "candidate_sha": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa"
+      }
+    }
+  ]
+}

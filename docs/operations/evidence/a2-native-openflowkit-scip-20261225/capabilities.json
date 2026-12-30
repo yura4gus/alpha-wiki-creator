@@ -1,0 +1,87 @@
+{
+  "schema": "alpha-wiki.native-scip-capabilities/v1",
+  "framework_required": false,
+  "new_database_required": false,
+  "new_memory_system": false,
+  "mandatory_cloud_graph_database": false,
+  "available_without_new_framework": {
+    "native-search": {
+      "status": "AVAILABLE",
+      "tools": [
+        "git grep",
+        "rg",
+        "direct file read"
+      ],
+      "used_by": [
+        "FAST",
+        "fallback"
+      ],
+      "graph_calls": 0
+    },
+    "alpha-wiki": {
+      "status": "AVAILABLE",
+      "tools": [
+        "wiki/graph/context_brief.md",
+        "wiki/** markdown",
+        "tools.status",
+        "tools.lint",
+        "tools.document_worker"
+      ],
+      "used_by": [
+        "SMART",
+        "DEEP"
+      ]
+    },
+    "openflowkit": {
+      "status": "AVAILABLE",
+      "tools": [
+        "openflowkit 0.3.0 discover/map/render/validate/convert/drift/build",
+        "scripts/openflowkit_pilot.py",
+        "scripts/openflowkit_smoke.sh",
+        "factory read_openflowkit receipt reader"
+      ],
+      "used_by": [
+        "SMART",
+        "DEEP"
+      ]
+    },
+    "scip": {
+      "status": "AVAILABLE",
+      "tools": [
+        "scripts/scip_lookup.py direct protobuf reader",
+        "existing local .scip artifacts"
+      ],
+      "used_by": [
+        "SMART",
+        "DEEP"
+      ],
+      "cloud_required": false,
+      "call_graph_claim": false
+    },
+    "spannercg": {
+      "status": "OPTIONAL",
+      "tools": [
+        "optional injected provider interface (available/query; disabled by default)"
+      ],
+      "used_by": [
+        "DEEP when explicitly needed and available"
+      ],
+      "required": false,
+      "absence_behavior": "continue with SCIP and source verification; record EX-05 fallback"
+    }
+  },
+  "scip_capabilities": [
+    "definitions",
+    "symbol_identity",
+    "references",
+    "implementations",
+    "imports",
+    "cross_file_navigation",
+    "canonical_source_paths"
+  ],
+  "scip_limitations": {
+    "full_call_graph": false,
+    "note": "SCIP provides symbol definitions, references, implementations, import occurrences and cross-file navigation; it does not prove a complete runtime or static call graph."
+  },
+  "duplicate_architecture_map": false
+}

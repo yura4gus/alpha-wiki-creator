@@ -9,8 +9,9 @@ The adapter is deliberately small and write-free:
   ``tools.xplan_dry_run.plan_transition`` already understands;
 - `task_spec` produces a TaskSpec for the coordinator's ``submit_task`` tool
   (or the factory client); it refuses an unapproved issue;
-- `propose_transition` calls the project's own planner and returns its
-  ``dry_run`` receipt. There is no PATCH/PUT/POST path and no second backlog.
+- `propose_transition` accepts an injected ``TransitionPlanner`` port (or an
+  explicit CLI adapter) and returns its ``dry_run`` receipt. There is no
+  PATCH/PUT/POST path, no file-path module loading and no second backlog.
 
 The xPlan HTTP API is not called here. ``plan-api.value8.dev`` requires
 authentication; the public JSON snapshot is the single read boundary. See
@@ -20,12 +21,15 @@ authentication; the public JSON snapshot is the single read boundary. See
 from __future__ import annotations
 
 import argparse
-import importlib.util
 import json
 import re
+import subprocess
 import sys
+import tempfile
 from pathlib import Path
 from typing import Any, Mapping
+
+from .xplan_port import TransitionPlanner
 
 SNAPSHOT_SCHEMA = "agent-factory.xplan-snapshot/1"
 REQUIRED_COLUMNS = ("TODO", "IN_PROGRESS", "DONE", "REWORK")
@@ -76,6 +80,21 @@ def _dependencies(raw: Any) -> list[dict[str, str | None]]:
     return result
 
 
+def _acceptance_criteria(value: Any) -> list[str]:
+    if value is None:
+        return []
+    if not isinstance(value, list):
+        raise XPlanError("issue.acceptance_criteria must be a list of strings")
+    result: list[str] = []
+    for index, item in enumerate(value):
+        if not isinstance(item, str) or not item.strip():
+            raise XPlanError(f"issue.acceptance_criteria[{index}] must be a non-empty string")
+        if len(item) > 2000:
+            raise XPlanError(f"issue.acceptance_criteria[{index}] exceeds 2000 characters")
+        result.append(item.strip())
+    return result
+
+
 def validate_snapshot(doc: Any) -> dict:
     """Validate a read-only xPlan snapshot and return a normalised copy."""
     if not isinstance(doc, Mapping):
@@ -118,6 +137,8 @@ def validate_snapshot(doc: Any) -> dict:
         raise XPlanError("issue.required_delivery_level must be 1 through 6")
     worker = issue.get("worker") or doc.get("worker") or "opencode"
     worker = _text(worker, "issue.worker")
+    acceptance_criteria = _acceptance_criteria(
+        issue.get("acceptance_criteria", issue.get("acceptanceCriteria")))
 
     return {
         "schema": SNAPSHOT_SCHEMA,
@@ -137,6 +158,7 @@ def validate_snapshot(doc: Any) -> dict:
             "dependencies": _dependencies(issue.get("dependencies")),
             "required_delivery_level": required_level,
             "worker": worker,
+            "acceptance_criteria": acceptance_criteria,
         },
         "columns": normalised_columns,
         "run_id": _text(doc.get("run_id"), "run_id"),
@@ -202,6 +224,7 @@ def bind_issue(snapshot: Mapping[str, Any], *, task_id: str | None = None,
             "title": doc["issue"]["title"],
             "description": doc["issue"]["description"],
             "dependencies": doc["issue"]["dependencies"],
+            "acceptance_criteria": doc["issue"]["acceptance_criteria"],
             "revision": doc["issue"]["updatedAt"],
         },
         "binding": binding,
@@ -227,6 +250,9 @@ def task_spec(binding: Mapping[str, Any], *, repo: str, agent_steps: list[list[s
         "xplan": {"binding": binding["binding"], "observed": binding["observed"]},
         **overrides,
     }
+    criteria = (binding.get("requirements") or {}).get("acceptance_criteria") or []
+    if criteria and "acceptance_criteria" not in overrides:
+        spec["acceptance_criteria"] = list(criteria)
     if plugin_root:
         spec["plugin_root"] = plugin_root
     from .client import validate_batch
@@ -319,23 +345,72 @@ async def read_status(client: Any, task_id: str, state_dir: str | Path) -> dict:
     return view
 
 
-def _planner(plugin_root: str | Path):
-    path = Path(plugin_root) / "tools" / "xplan_dry_run.py"
-    if not path.is_file():
-        raise XPlanError(f"xPlan planner not found: {path}")
-    spec = importlib.util.spec_from_file_location("alpha_wiki_xplan_dry_run", path)
-    if spec is None or spec.loader is None:
-        raise XPlanError(f"cannot load xPlan planner: {path}")
-    module = importlib.util.module_from_spec(spec)
-    spec.loader.exec_module(module)
-    return module.plan_transition
+class _CliTransitionPlanner:
+    """Explicit CLI adapter for the plugin's read-only xplan planner tool.
+
+    The adapter invokes the documented ``tools.xplan_planner`` command contract
+    in the plugin root. It does not load or execute Python source files by path.
+    """
+
+    def __init__(self, plugin_root: str | Path) -> None:
+        self.root = Path(plugin_root)
+        self.script = self.root / "tools" / "xplan_planner.py"
+        if not self.script.is_file():
+            raise XPlanError(f"xPlan planner not found: {self.script}")
+
+    def plan_transition(self, binding: Mapping[str, Any], observed: Mapping[str, Any],
+                        event: Mapping[str, Any]) -> dict:
+        with tempfile.TemporaryDirectory(prefix="agent-factory-xplan-") as td:
+            payload = Path(td) / "xplan-input.json"
+            payload.write_text(json.dumps({
+                "binding": dict(binding),
+                "observed": dict(observed),
+                "event": dict(event),
+            }))
+            try:
+                proc = subprocess.run(
+                    [sys.executable, "-m", "tools.xplan_planner", str(payload)],
+                    cwd=str(self.root),
+                    capture_output=True,
+                    text=True,
+                    timeout=120,
+                    check=False,
+                )
+            except (OSError, subprocess.SubprocessError) as exc:
+                raise XPlanError(f"cannot run xPlan planner: {type(exc).__name__}: {exc}") from exc
+        if proc.returncode != 0:
+            detail = (proc.stderr or proc.stdout or "").strip()[-300:]
+            raise XPlanError(f"xPlan planner failed: {detail or f'exit {proc.returncode}'}")
+        try:
+            plan = json.loads(proc.stdout)
+        except ValueError as exc:
+            raise XPlanError(f"xPlan planner returned non-JSON output: {exc}") from exc
+        if not isinstance(plan, Mapping):
+            raise XPlanError("xPlan planner must return a JSON object")
+        return dict(plan)
+
+
+def _invoke_planner(planner: TransitionPlanner | Any, binding: Mapping[str, Any],
+                    observed: Mapping[str, Any], event: Mapping[str, Any]) -> dict:
+    method = getattr(planner, "plan_transition", None)
+    if callable(method):
+        result = method(binding, observed, event)
+    elif callable(planner):
+        result = planner(binding, observed, event)
+    else:
+        raise XPlanError("planner must implement TransitionPlanner.plan_transition or be callable")
+    if not isinstance(result, Mapping):
+        raise XPlanError("planner must return a mapping dry-run receipt")
+    return dict(result)
 
 
 def propose_transition(binding: Mapping[str, Any], event: Mapping[str, Any],
-                       plugin_root: str | Path = ".") -> dict:
-    """Call the existing planner; the result is always a dry-run receipt."""
-    plan = _planner(plugin_root)(dict(binding["binding"]), dict(binding["observed"]),
-                                 dict(event))
+                       plugin_root: str | Path = ".",
+                       planner: TransitionPlanner | Any | None = None) -> dict:
+    """Call an injected planner port or the explicit CLI adapter; always dry-run."""
+    selected = planner if planner is not None else _CliTransitionPlanner(plugin_root)
+    plan = _invoke_planner(selected, dict(binding["binding"]), dict(binding["observed"]),
+                           dict(event))
     if plan.get("mode") != "dry_run":
         raise XPlanError("planner did not return a dry-run receipt")
     return {**plan, "task_id": binding["task_id"], "workflow_id": binding["workflow_id"]}
@@ -365,7 +440,7 @@ def _cli(argv: list[str]) -> int:
     build.add_argument("--plugin-root", default=None)
     build.add_argument("--out", default=None, help="write the TaskSpec JSON here")
 
-    plan = sub.add_parser("plan", help="propose one transition with tools.xplan_dry_run")
+    plan = sub.add_parser("plan", help="propose one transition with the explicit xplan planner contract")
     plan.add_argument("snapshot")
     plan.add_argument("event", help="JSON lifecycle event")
     plan.add_argument("--task-id", default=None)

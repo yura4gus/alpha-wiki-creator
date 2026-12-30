@@ -1,0 +1,488 @@
+"""V7-A04 workflow/wrapper structural and local-entrypoint tests.
+
+These tests are read-only with respect to the repository under test. The
+wrapper evaluation tests use temporary git repositories and temporary
+evidence/ledger directories; they do not run the full test suite, touch the
+network, install packages or deploy anything.
+"""
+from __future__ import annotations
+
+import ast
+import json
+import os
+import re
+import shutil
+import subprocess
+import sys
+import tempfile
+import unittest
+from pathlib import Path
+
+try:
+    import yaml
+except Exception:  # pragma: no cover - PyYAML is a project dependency
+    yaml = None
+
+ROOT = Path(__file__).resolve().parents[2]
+WORKFLOW = ROOT / ".github" / "workflows" / "governance.yml"
+PLUGIN_CI = ROOT / ".github" / "workflows" / "plugin-ci.yml"
+PAGES = ROOT / ".github" / "workflows" / "pages.yml"
+WRAPPER = ROOT / "scripts" / "run_governance_local.sh"
+POLICY = ROOT / "quality" / "coverage-policy.json"
+README = ROOT / "ci" / "README.md"
+DOC = ROOT / "docs" / "architecture" / "V7-A04-COVERAGE-CI.md"
+BASE_SHA = "9e16934e7352be05a6cbf9a85d24c055b5b79e87"
+
+GIT_ENV = {
+    **os.environ,
+    "GIT_CONFIG_NOSYSTEM": "1",
+    "GIT_CONFIG_GLOBAL": os.devnull,
+    "GIT_TERMINAL_PROMPT": "0",
+    "GIT_OPTIONAL_LOCKS": "0",
+}
+
+
+def _git(repo: Path, *args: str) -> str:
+    proc = subprocess.run(
+        ["git", "-C", str(repo), *args],
+        capture_output=True,
+        text=True,
+        env={
+            **GIT_ENV,
+            "GIT_AUTHOR_NAME": "V7 A04 Test",
+            "GIT_AUTHOR_EMAIL": "v7-a04@example.invalid",
+            "GIT_COMMITTER_NAME": "V7 A04 Test",
+            "GIT_COMMITTER_EMAIL": "v7-a04@example.invalid",
+        },
+        check=False,
+    )
+    if proc.returncode != 0:
+        raise AssertionError(f"git {' '.join(args)} failed: {proc.stderr}")
+    return proc.stdout.strip()
+
+
+def _init_repo(repo: Path, files: dict[str, str]) -> str:
+    repo.mkdir(parents=True, exist_ok=True)
+    _git(repo, "init", "-q", "-b", "main")
+    _git(repo, "config", "user.name", "V7 A04 Test")
+    _git(repo, "config", "user.email", "v7-a04@example.invalid")
+    _git(repo, "config", "commit.gpgsign", "false")
+    for name, text in files.items():
+        path = repo / name
+        path.parent.mkdir(parents=True, exist_ok=True)
+        path.write_text(text, encoding="utf-8")
+    _git(repo, "add", "-A")
+    _git(repo, "commit", "-qm", "fixture baseline")
+    return _git(repo, "rev-parse", "HEAD")
+
+
+def _load_workflow() -> dict:
+    assert yaml is not None
+    data = yaml.safe_load(WORKFLOW.read_text(encoding="utf-8"))
+    assert isinstance(data, dict)
+    return data
+
+
+def _triggers(data: dict) -> dict:
+    if "on" in data:
+        return data["on"]
+    return data[True]
+
+
+def _job_runs(job: dict) -> str:
+    return "\n".join(str(step.get("run", "")) for step in job.get("steps", []))
+
+
+class WorkflowStructureTests(unittest.TestCase):
+    def test_workflow_yaml_jobs_triggers_and_permissions(self) -> None:
+        data = _load_workflow()
+        triggers = _triggers(data)
+        self.assertEqual(
+            set(triggers),
+            {"pull_request", "push", "schedule", "workflow_dispatch"},
+        )
+        self.assertEqual(triggers["push"]["branches"], ["main"])
+        self.assertEqual(triggers["push"]["tags"], ["v*", "alphadev-release-*"])
+        self.assertEqual(triggers["schedule"][0]["cron"], "0 3 * * 1")
+        self.assertEqual(data["permissions"], {"contents": "read"})
+        self.assertIn("concurrency", data)
+        self.assertEqual(data["env"]["PYTHONDONTWRITEBYTECODE"], "1")
+
+        jobs = data["jobs"]
+        self.assertEqual(
+            set(jobs),
+            {
+                "collect-evidence",
+                "governance-fast-mr",
+                "governance-full-qa",
+                "governance-release",
+            },
+        )
+        self.assertEqual(jobs["governance-fast-mr"]["needs"], "collect-evidence")
+        self.assertEqual(jobs["governance-full-qa"]["needs"], "collect-evidence")
+        self.assertEqual(
+            jobs["governance-release"]["needs"],
+            ["collect-evidence", "governance-full-qa"],
+        )
+        self.assertIn("pull_request", jobs["governance-fast-mr"]["if"])
+        self.assertIn("pull_request", jobs["governance-full-qa"]["if"])
+        self.assertIn("startsWith(github.ref, 'refs/tags/v')", jobs["governance-release"]["if"])
+        self.assertIn("always()", jobs["governance-release"]["if"])
+        for job in jobs.values():
+            self.assertEqual(job["runs-on"], "ubuntu-latest")
+            self.assertIn("timeout-minutes", job)
+            self.assertNotIn("environment", job)
+            self.assertNotIn("services", job)
+
+    def test_no_deploy_secret_or_network_surface(self) -> None:
+        data = _load_workflow()
+        text = WORKFLOW.read_text(encoding="utf-8")
+        non_comment = "\n".join(line.split("#", 1)[0] for line in text.splitlines())
+        self.assertNotIn("secrets.", text)
+        self.assertNotRegex(text, r"(?m)^\s*environment:\s*")
+        self.assertNotRegex(text, r"(?m)^\s*services:\s*")
+        self.assertNotRegex(non_comment, r"(?i)(curl\s|wget\s|https?://|git\s+push|kubectl\s|docker\s+push|ssh\s)")
+        for job_id, job in data["jobs"].items():
+            self.assertNotIn("deploy", job_id)
+            self.assertNotIn("deploy", str(job.get("name", "")).lower())
+        uses = [
+            step.get("uses")
+            for job in data["jobs"].values()
+            for step in job.get("steps", [])
+            if step.get("uses")
+        ]
+        self.assertTrue(set(uses))
+        for action in uses:
+            self.assertRegex(
+                action,
+                r"^actions/(checkout@v4|setup-python@v5|upload-artifact@v4|download-artifact@v4)$",
+            )
+        checkout_steps = [
+            step
+            for job in data["jobs"].values()
+            for step in job.get("steps", [])
+            if str(step.get("uses", "")).startswith("actions/checkout")
+        ]
+        self.assertGreaterEqual(len(checkout_steps), 4)
+        for step in checkout_steps:
+            self.assertIs(step.get("with", {}).get("persist-credentials"), False)
+
+    def test_workflow_invokes_real_commands_and_profiles(self) -> None:
+        data = _load_workflow()
+        jobs = data["jobs"]
+        collect = _job_runs(jobs["collect-evidence"])
+        for required in (
+            "uv sync --dev --locked",
+            "python -m coverage run --branch --source=tools,scripts --omit='tests/*' -m pytest -q",
+            "python -m coverage json",
+            "python -m tools.coverage_governance",
+            '--source-sha "$CANDIDATE_SHA"',
+            "python -m tools.canon_registry",
+            "python -m tools.module_architecture check",
+            "python -m tools.architecture_governance",
+            "python -m tools.data_boundaries validate",
+            "targeted-tests.json",
+            "test-exit-code.txt",
+        ):
+            self.assertIn(required, collect, required)
+        self.assertNotIn("TODO", collect)
+        self.assertNotIn("FIXME", collect)
+
+        fast = _job_runs(jobs["governance-fast-mr"])
+        for required in (
+            "python3 -m tools.ci_governance evaluate",
+            "--profile fast-mr",
+            "--baseline-sha \"$BASELINE_SHA\"",
+            "--candidate-sha \"$CANDIDATE_SHA\"",
+            "--evidence \"$EVIDENCE_DIR\"",
+            "--output governance-ledgers/fast-mr-ledger.json",
+            "test-exit-code.txt",
+        ):
+            self.assertIn(required, fast, required)
+
+        full = _job_runs(jobs["governance-full-qa"])
+        for required in (
+            "python3 -m tools.ci_governance evaluate",
+            "--profile full-qa",
+            "--candidate-sha \"$CANDIDATE_SHA\"",
+            "--evidence \"$EVIDENCE_DIR\"",
+            "--output governance-ledgers/full-qa-ledger.json",
+            "test-exit-code.txt",
+        ):
+            self.assertIn(required, full, required)
+
+        release = _job_runs(jobs["governance-release"])
+        for required in (
+            "python3 -m tools.ci_governance evaluate",
+            "--profile release",
+            "--candidate-sha \"$CANDIDATE_SHA\"",
+            "--evidence \"$EVIDENCE_DIR\"",
+            "--prior-ledger",
+            "--output governance-ledgers/release-ledger.json",
+            "test-exit-code.txt",
+        ):
+            self.assertIn(required, release, required)
+
+        # Every referenced Python tool module exists and answers --help.
+        for module in (
+            "coverage_governance",
+            "canon_registry",
+            "module_architecture",
+            "architecture_governance",
+            "data_boundaries",
+            "ci_governance",
+        ):
+            self.assertTrue((ROOT / "tools" / f"{module}.py").is_file(), module)
+            proc = subprocess.run(
+                [sys.executable, "-m", f"tools.{module}", "--help"],
+                cwd=ROOT,
+                capture_output=True,
+                text=True,
+                timeout=60,
+            )
+            self.assertEqual(proc.returncode, 0, (module, proc.stderr))
+
+    def test_run_blocks_bash_syntax_and_embedded_python_parse(self) -> None:
+        data = _load_workflow()
+        blocks: list[tuple[str, str]] = []
+        for job_id, job in data["jobs"].items():
+            for index, step in enumerate(job.get("steps", [])):
+                if step.get("run"):
+                    blocks.append((f"{job_id}:{index}", str(step["run"])))
+        self.assertEqual(len(blocks), 5)
+        for name, block in blocks:
+            proc = subprocess.run(
+                ["bash", "-n"],
+                input=block,
+                capture_output=True,
+                text=True,
+            )
+            self.assertEqual(proc.returncode, 0, f"{name}: {proc.stderr}")
+
+        collect = _job_runs(data["jobs"]["collect-evidence"])
+        match = re.search(r"<<'PY'\n(.*?)\nPY\n", collect, flags=re.DOTALL)
+        self.assertIsNotNone(match)
+        ast.parse(match.group(1))
+
+    def test_existing_workflows_and_policy_preserved(self) -> None:
+        plugin = PLUGIN_CI.read_text(encoding="utf-8")
+        pages = PAGES.read_text(encoding="utf-8")
+        self.assertIn("name: plugin-ci", plugin)
+        for job in ("test:", "openflowkit:", "factory:"):
+            self.assertIn(job, plugin)
+        self.assertNotIn("tools.ci_governance", plugin)
+        self.assertNotIn("tools.ci_governance", pages)
+        self.assertNotIn("plugin-ci.yml", WORKFLOW.read_text(encoding="utf-8"))
+        self.assertNotIn("pages.yml", WORKFLOW.read_text(encoding="utf-8"))
+
+        policy = json.loads(POLICY.read_text(encoding="utf-8"))
+        self.assertEqual(policy["thresholds"]["line_minimum"], 80)
+        self.assertEqual(policy["thresholds"]["branch_minimum"], 75)
+        self.assertEqual(policy["thresholds"]["changed_lines_minimum"], 90)
+        self.assertFalse(policy["thresholds"]["regression_allowed"])
+        self.assertEqual(policy["critical"]["thresholds"]["line_minimum"], 90)
+        self.assertEqual(policy["critical"]["thresholds"]["branch_minimum"], 85)
+        self.assertEqual(policy["critical"]["thresholds"]["changed_lines_minimum"], 95)
+        self.assertEqual(policy["exclusions"]["allowed_patterns"], [])
+        self.assertEqual(policy["exclusions"]["approved"], [])
+
+    def test_readme_documents_workflow_wrapper_and_honest_scope(self) -> None:
+        text = README.read_text(encoding="utf-8")
+        for required in (
+            ".github/workflows/governance.yml",
+            "scripts/run_governance_local.sh",
+            "collect-evidence",
+            "governance-fast-mr",
+            "governance-full-qa",
+            "governance-release",
+            "--policy quality/coverage-policy.json",
+            "NOT_RUN",
+            "hosted",
+        ):
+            self.assertIn(required, text, required)
+
+
+class LocalWrapperTests(unittest.TestCase):
+    def test_wrapper_script_surface_and_help(self) -> None:
+        self.assertTrue(WRAPPER.is_file())
+        self.assertTrue(os.access(WRAPPER, os.X_OK))
+        proc = subprocess.run(["bash", "-n", str(WRAPPER)], capture_output=True, text=True)
+        self.assertEqual(proc.returncode, 0, proc.stderr)
+        text = WRAPPER.read_text(encoding="utf-8")
+        self.assertIn("set -euo pipefail", text)
+        for forbidden in ("curl ", "wget ", "pip install", "git push", "https://", "http://"):
+            self.assertNotIn(forbidden, text, forbidden)
+        help_proc = subprocess.run(
+            [str(WRAPPER), "--help"], capture_output=True, text=True, cwd=ROOT
+        )
+        self.assertEqual(help_proc.returncode, 0, help_proc.stderr)
+        for word in ("validate", "collect", "evaluate", "all", "--evidence-dir", "--candidate-sha"):
+            self.assertIn(word, help_proc.stdout)
+
+        bad = subprocess.run(
+            [str(WRAPPER), "evaluate", "--repo-root", str(ROOT), "--profile", "invalid", "--evidence-dir", str(ROOT)],
+            capture_output=True,
+            text=True,
+            cwd=ROOT,
+        )
+        self.assertEqual(bad.returncode, 2)
+        self.assertIn("invalid profile", bad.stderr)
+
+        bad_sha = subprocess.run(
+            [
+                str(WRAPPER),
+                "evaluate",
+                "--repo-root",
+                str(ROOT),
+                "--candidate-sha",
+                "not-a-sha",
+                "--evidence-dir",
+                tempfile.mkdtemp(prefix="v7-a04-bad-sha-"),
+            ],
+            capture_output=True,
+            text=True,
+            cwd=ROOT,
+        )
+        self.assertEqual(bad_sha.returncode, 2)
+        self.assertIn("candidate SHA", bad_sha.stderr)
+
+    def test_wrapper_validate_reports_real_structure(self) -> None:
+        proc = subprocess.run(
+            [str(WRAPPER), "validate", "--python", sys.executable],
+            capture_output=True,
+            text=True,
+            cwd=ROOT,
+            timeout=120,
+        )
+        self.assertEqual(proc.returncode, 0, proc.stderr)
+        result = json.loads(proc.stdout)
+        self.assertEqual(result["schema"], "alphadev.governance-workflow-validation/1")
+        self.assertTrue(result["valid"], result["errors"])
+        self.assertEqual(result["errors"], [])
+        self.assertTrue(all(result["checks"].values()))
+        self.assertEqual(result["run_blocks"], 5)
+        self.assertIn("NOT_RUN", result["hosted_ci_run"])
+
+    def test_wrapper_evaluate_fails_closed_with_missing_evidence(self) -> None:
+        with tempfile.TemporaryDirectory(prefix="v7-a04-evaluate-") as tmp:
+            tmp_path = Path(tmp)
+            repo = tmp_path / "repo"
+            candidate = _init_repo(repo, {"README.md": "# fixture\n"})
+            evidence = tmp_path / "evidence"
+            evidence.mkdir()
+            ledgers = tmp_path / "ledgers"
+            proc = subprocess.run(
+                [
+                    str(WRAPPER),
+                    "evaluate",
+                    "--repo-root",
+                    str(repo),
+                    "--evidence-dir",
+                    str(evidence),
+                    "--ledger-dir",
+                    str(ledgers),
+                    "--profile",
+                    "full-qa",
+                    "--candidate-sha",
+                    candidate,
+                    "--observed-at",
+                    "2026-12-24T00:00:00Z",
+                    "--python",
+                    sys.executable,
+                ],
+                capture_output=True,
+                text=True,
+                cwd=ROOT,
+                timeout=120,
+            )
+            self.assertEqual(proc.returncode, 1, proc.stdout + proc.stderr)
+            ledger_path = ledgers / "full-qa-ledger.json"
+            self.assertTrue(ledger_path.is_file())
+            ledger = json.loads(ledger_path.read_text(encoding="utf-8"))
+            self.assertEqual(ledger["schema"], "alphadev.ci-governance-ledger/1")
+            self.assertEqual(ledger["profile"], "full-qa")
+            self.assertEqual(ledger["verdict"], "NOT_RUN")
+            self.assertEqual(ledger["exit_code"], 1)
+            summary = ledger["summary"]
+            self.assertEqual(summary["required_total"], 9)
+            self.assertEqual(summary["required_not_run"], 9)
+            self.assertEqual(summary["required_passed"], 0)
+            self.assertEqual(ledger["repository"]["candidate_sha"], candidate)
+            for gate in ledger["gates"]:
+                if gate["required"]:
+                    self.assertNotEqual(gate["status"], "PASS", gate["id"])
+
+    def test_wrapper_evaluate_fast_mr_uses_baseline_diff(self) -> None:
+        with tempfile.TemporaryDirectory(prefix="v7-a04-fast-mr-") as tmp:
+            tmp_path = Path(tmp)
+            repo = tmp_path / "repo"
+            baseline = _init_repo(repo, {"README.md": "# fixture\n"})
+            candidate_file = repo / "src" / "app.py"
+            candidate_file.parent.mkdir(parents=True, exist_ok=True)
+            candidate_file.write_text("def main():\n    return 0\n", encoding="utf-8")
+            _git(repo, "add", "-A")
+            _git(repo, "commit", "-qm", "fixture candidate")
+            candidate = _git(repo, "rev-parse", "HEAD")
+            evidence = tmp_path / "evidence"
+            evidence.mkdir()
+            ledgers = tmp_path / "ledgers"
+            proc = subprocess.run(
+                [
+                    str(WRAPPER),
+                    "evaluate",
+                    "--repo-root",
+                    str(repo),
+                    "--evidence-dir",
+                    str(evidence),
+                    "--ledger-dir",
+                    str(ledgers),
+                    "--profile",
+                    "fast-mr",
+                    "--baseline-sha",
+                    baseline,
+                    "--candidate-sha",
+                    candidate,
+                    "--observed-at",
+                    "2026-12-24T00:00:00Z",
+                    "--python",
+                    sys.executable,
+                ],
+                capture_output=True,
+                text=True,
+                cwd=ROOT,
+                timeout=120,
+            )
+            self.assertEqual(proc.returncode, 1, proc.stdout + proc.stderr)
+            ledger = json.loads((ledgers / "fast-mr-ledger.json").read_text(encoding="utf-8"))
+            self.assertEqual(ledger["profile"], "fast-mr")
+            self.assertEqual(ledger["verdict"], "NOT_RUN")
+            self.assertEqual(ledger["exit_code"], 1)
+            gate_ids = [gate["id"] for gate in ledger["gates"]]
+            self.assertEqual(gate_ids, ["architecture-dependency", "targeted-tests", "coverage"])
+            self.assertNotIn("module-boundary", gate_ids)
+            self.assertNotIn("database-migration", gate_ids)
+            required = [gate for gate in ledger["gates"] if gate["required"]]
+            self.assertTrue(required)
+            for gate in required:
+                self.assertEqual(gate["status"], "NOT_RUN", gate["id"])
+                self.assertTrue(gate["blockers"])
+
+    def test_docs_record_exact_sha_scope_and_blockers(self) -> None:
+        text = DOC.read_text(encoding="utf-8")
+        for required in (
+            BASE_SHA,
+            "docs/architecture/V7-A04-COVERAGE-CI.md",
+            "scripts/run_governance_local.sh",
+            "quality/coverage-policy.json",
+            "EVIDENCE_MANIFEST.json",
+            "hosted",
+            "NOT_RUN",
+            "Factory",
+            "X2B",
+            "4Prime",
+        ):
+            self.assertIn(required, text, required)
+
+
+if __name__ == "__main__":
+    unittest.main()

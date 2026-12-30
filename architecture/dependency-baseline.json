@@ -1,0 +1,218 @@
+{
+  "baseline_violations": [],
+  "generated_at": "2026-12-28T00:00:00Z",
+  "generated_by": "tools.module_architecture",
+  "generated_commit_sha": "7c62a6356c7ff08a71515c515a641da2fe16fe77",
+  "inventory_snapshot": {
+    "context_cycle_count": 0,
+    "entrypoint_count": 68,
+    "external_dependency_count": 14,
+    "external_import_occurrences": 98,
+    "file_count": 117,
+    "internal_import_occurrences": 596,
+    "lines_by_context": {
+      "agent_factory": 11341,
+      "alpha_wiki_knowledge": 4530,
+      "analytics": 18675,
+      "console": 9085,
+      "context_continuity": 2272,
+      "core_services": 602,
+      "engineering_governance": 29702,
+      "integrations": 2692,
+      "platform_composition": 11425,
+      "quality_intelligence": 13215
+    },
+    "module_count": 117,
+    "module_cycle_count": 0,
+    "module_edge_count": 198,
+    "modules_by_context": {
+      "agent_factory": 42,
+      "alpha_wiki_knowledge": 20,
+      "analytics": 5,
+      "console": 1,
+      "context_continuity": 2,
+      "core_services": 1,
+      "engineering_governance": 21,
+      "integrations": 5,
+      "platform_composition": 14,
+      "quality_intelligence": 6
+    },
+    "package_count": 5,
+    "path_groups": [
+      {
+        "bytes": 3006690,
+        "files": 60,
+        "id": "tools",
+        "paths": [
+          "tools"
+        ],
+        "present": true,
+        "python_files": 60
+      },
+      {
+        "bytes": 1102050,
+        "files": 17,
+        "id": "scripts",
+        "paths": [
+          "scripts"
+        ],
+        "present": true,
+        "python_files": 15
+      },
+      {
+        "bytes": 484522,
+        "files": 42,
+        "id": "factory_source",
+        "paths": [
+          "factory/src"
+        ],
+        "present": true,
+        "python_files": 42
+      },
+      {
+        "bytes": 319679,
+        "files": 27,
+        "id": "factory_tests",
+        "paths": [
+          "factory/tests"
+        ],
+        "present": true,
+        "python_files": 27
+      },
+      {
+        "bytes": 46628,
+        "files": 11,
+        "id": "factory_packaging",
+        "paths": [
+          "factory/pyproject.toml",
+          "factory/Dockerfile",
+          "factory/deploy",
+          "factory/docker",
+          "factory/harness"
+        ],
+        "present": true,
+        "python_files": 0
+      },
+      {
+        "bytes": 1912978,
+        "files": 519,
+        "id": "root_tests",
+        "paths": [
+          "tests"
+        ],
+        "present": true,
+        "python_files": 251
+      },
+      {
+        "bytes": 435425,
+        "files": 25,
+        "id": "contracts",
+        "paths": [
+          "contracts"
+        ],
+        "present": true,
+        "python_files": 0
+      },
+      {
+        "bytes": 111256,
+        "files": 32,
+        "id": "skills_commands",
+        "paths": [
+          "skills",
+          "commands"
+        ],
+        "present": true,
+        "python_files": 0
+      },
+      {
+        "bytes": 128367,
+        "files": 80,
+        "id": "assets_references",
+        "paths": [
+          "assets",
+          "references"
+        ],
+        "present": true,
+        "python_files": 2
+      },
+      {
+        "bytes": 195423,
+        "files": 81,
+        "id": "wiki",
+        "paths": [
+          "wiki"
+        ],
+        "present": true,
+        "python_files": 0
+      },
+      {
+        "bytes": 2314074,
+        "files": 140,
+        "id": "docs",
+        "paths": [
+          "docs"
+        ],
+        "present": true,
+        "python_files": 0
+      },
+      {
+        "bytes": 16755,
+        "files": 3,
+        "id": "workflows",
+        "paths": [
+          ".github/workflows"
+        ],
+        "present": true,
+        "python_files": 0
+      },
+      {
+        "bytes": 130183,
+        "files": 5,
+        "id": "architecture",
+        "paths": [
+          "architecture"
+        ],
+        "present": true,
+        "python_files": 0
+      },
+      {
+        "bytes": 32071,
+        "files": 4,
+        "id": "platform_config",
+        "paths": [
+          "pyproject.toml",
+          "AGENTS.md",
+          ".alpha-wiki/config.yaml",
+          ".alpha-wiki/run.py"
+        ],
+        "present": true,
+        "python_files": 1
+      }
+    ],
+    "scope_roots": [
+      "tools",
+      "scripts",
+      "factory/src"
+    ],
+    "stdlib_dependency_count": 47,
+    "total_lines": 103539,
+    "unresolved_internal_import_count": 0,
+    "violation_count": 0
+  },
+  "notes": [
+    "Existing violations are recorded debt for the ratchet; they are not accepted architecture.",
+    "Ratchet keys are stable violation keys; line numbers and paths may move without re-baselining.",
+    "Refresh this baseline only when deliberately accepting/reducing debt or changing the enforcement policy digest.",
+    "check PASS means no new violation keys beyond this baseline; it is not an architecture compliance score."
+  ],
+  "policy_digest_sha256": "04efd5c4219316c8b59ef8d3d39309aba8d6793747efa431038e6f9cbeb92798",
+  "policy_path": "architecture/module-boundaries.json",
+  "policy_schema": "alphadev.module-architecture-policy/v1",
+  "schema": "alphadev.module-architecture-baseline/v1",
+  "scope_roots": [
+    "tools",
+    "scripts",
+    "factory/src"
+  ],
+  "status": "MEASURED"
+}

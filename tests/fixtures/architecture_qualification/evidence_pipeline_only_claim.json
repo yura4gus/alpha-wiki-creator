@@ -1,0 +1,30 @@
+{
+  "schema": "alphadev.independent-evidence-manifest/1",
+  "manifest_id": "fixture-pipeline-only-claim",
+  "source_sha": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+  "observed_at": "2026-12-24T00:00:00Z",
+  "evidence": [
+    {
+      "id": "ev-pipeline",
+      "path": "tests/fixtures/architecture_qualification/evidence_target.txt",
+      "kind": "pipeline_result",
+      "sha256": "a0867675edd3c06663b948e029dfa37a23899a33e9d031ba6200494f836a411e",
+      "source_sha": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+      "observed_at": "2026-12-24T00:00:00Z",
+      "status": "PASS",
+      "independent": true,
+      "verification": "pipeline_only"
+    }
+  ],
+  "claims": [
+    {
+      "id": "claim-platform-qualified",
+      "statement": "Platform architecture qualification PASS based only on one pipeline.",
+      "scope": "platform",
+      "claimed_verdict": "PASS",
+      "basis": ["pipeline", "test_counts"],
+      "evidence_ids": ["ev-pipeline"],
+      "mode": "pipeline_only"
+    }
+  ]
+}

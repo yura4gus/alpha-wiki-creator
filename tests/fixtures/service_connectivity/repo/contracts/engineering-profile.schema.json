@@ -1,0 +1,9 @@
+{
+  "$id": "https://alpha-wiki.local/contracts/engineering-profile.schema.json",
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "Fixture engineering-profile.schema.json",
+  "x-schema-ids": [
+    "alphadev.engineering-profile/1",
+    "alphadev.project-standard-manifest/1"
+  ]
+}

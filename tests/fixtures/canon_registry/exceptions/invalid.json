@@ -1,0 +1,9 @@
+[
+  {
+    "exception_id": "EX-INVALID-1",
+    "owner": "standards-team",
+    "reason": "Missing approval reference must remain invalid.",
+    "scope": "contracts/api.yaml",
+    "expires_at": "2026-12-31T23:59:59Z"
+  }
+]

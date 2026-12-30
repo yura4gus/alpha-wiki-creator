@@ -1,0 +1,71 @@
+{
+  "auth": {
+    "codex": {
+      "logged_in": true,
+      "method": "native Codex device authorization on node (ChatGPT login; no token copied from local host)",
+      "quota_probe": "blocked: gpt-5.6-sol usage limit reached; retry window reported for Dec 26, 2026 2:46 PM"
+    },
+    "existing_provider_vibecode": "preexisting remote config only; probe returned HTTP 402 insufficient balance; not changed",
+    "opencode": {
+      "authenticated_integrations": 0,
+      "free_probe": "blocked: HTTP 429 free usage limit reached; no credentials copied",
+      "status": "none"
+    }
+  },
+  "observed_at_utc": "2026-12-25T11:39:14Z",
+  "persistent_execution": {
+    "direct_executor_ready": true,
+    "smoke_test": "imac-direct-smoke-c-20261225c PASSED",
+    "temporal_worker_ready": false,
+    "tmux_heartbeat_session": "alphadev-imac-heartbeat",
+    "worker_detail": "no Temporal worker session; copied Temporal key removed under security boundary"
+  },
+  "platform": {
+    "architecture": "arm64",
+    "os": "macOS 26.6.2 (25G83)",
+    "uname": "Darwin arm64"
+  },
+  "remote_tools_found": {
+    "existing_repositories": [
+      "$HOME/Dev/Alphawiki",
+      "$HOME/Documents/GitHub/event-graph",
+      "$HOME/Documents/GitHub/seldon-graph-marketplace",
+      "$HOME/Documents/GitHub/TradingAgenticChat",
+      "$HOME/Documents/GitHub/docs"
+    ],
+    "repo_notes": "No repo was overwritten; authorized canonical copy uses node bare repository under $HOME/.local/share/alphadev-imac/repos/alpha-wiki-creator.git"
+  },
+  "resource_limits": {
+    "adapter_sleep_seconds_max": 120,
+    "adapter_task_timeout_seconds_max": 900,
+    "concurrency_guidance": "bounded single-node direct adapter; no more than one active run per overlapping owned path; worker_ready false (Temporal not running) on this node",
+    "delegation_depth_max": 3
+  },
+  "resources": {
+    "capacity_status": "OBSERVED",
+    "cpu_cores": 10,
+    "memory_bytes": 17179869184,
+    "storage_available_bytes": 103931224064
+  },
+  "schema": "alphadev.imac-de02-inventory/1",
+  "security_boundary": {
+    "copied_credentials_removed": true,
+    "credentials_now_on_node": [
+      "native Codex ChatGPT device login stored at $HOME/.codex/auth.json mode 0600 (limited/cota exhausted)"
+    ],
+    "removed": [
+      "$HOME/.config/alphadev-imac/worker.env (Temporal API key)",
+      "$HOME/.config/alphadev-imac/worker.env etc",
+      "imported OpenCode credentials via auth logout (0 authenticated integrations)"
+    ]
+  },
+  "source_sha": "3885218752300b204392df0502a4f6394c97bb9b",
+  "tools": {
+    "codex": "0.147.0",
+    "git": "2.54.0 (Xcode developer git via ~/.local/bin/git wrapper)",
+    "node": "v25.5.0",
+    "opencode": "2.6.7 (existing bundled CLI, symlinked to ~/.local/bin/opencode)",
+    "python3": "3.12.12 (Homebrew; ~/.local/bin/python3)",
+    "tmux": "3.7b"
+  }
+}

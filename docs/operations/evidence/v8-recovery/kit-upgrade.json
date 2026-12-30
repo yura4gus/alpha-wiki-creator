@@ -1,0 +1,43 @@
+{
+  "checks": {
+    "full_factory_offline_suite": "PASS (live-flag tests skipped)",
+    "harness_console_live_http_test": "PASS (FACTORY_LIVE_HARNESS_CONSOLE=1)",
+    "harness_unit_integration_batch_launcher_acceptance": "PASS",
+    "model_routing_unit_workflow_tests": "PASS",
+    "schema_generation": "PASS identical to committed schema"
+  },
+  "code_commit": "429bd5611667a0a8843f244538f449574eaf7d46",
+  "compatibility": {
+    "handler_mid_turn_enqueue": true,
+    "handler_model_callable_false": true,
+    "legacy_session_manager_workflow": "not_adopted_by_kit_0.17; kit serve uses AgentKitRegistry workflow",
+    "legacy_task_spec_fields_preserved": true,
+    "restart_recovery_tested": true,
+    "task_workflow_unchanged": true,
+    "typed_coordinator_handlers": true
+  },
+  "coordinator_surface": [
+    "submit_task",
+    "get_status",
+    "approve_task",
+    "cancel_task",
+    "submit_batch",
+    "get_batch_status",
+    "cancel_batch"
+  ],
+  "deployment": {
+    "deployed_railway_image_version": "temporal-agent-harness 0.11.0 (old source 4a7d018)",
+    "kit_rollout": "PENDING rebuild/push/redeploy after owner-approved remote publication"
+  },
+  "limitations": [
+    "No live paid model call in kit console test (scripted fake agent).",
+    "No production deployment/release admission claimed."
+  ],
+  "lockfile_updated": true,
+  "new_pin": "temporal-agent-kit[ui]==0.17.0",
+  "observed_at": "2026-12-28T16:04:36Z",
+  "previous_pin": "temporal-agent-harness[ui]==0.11.0",
+  "schema": "alphadev.v8-kit-upgrade/1",
+  "schema_result": "IDENTICAL",
+  "schema_sha256": "7c10b9c9d88e4cdb2bde84e6c3b7587f8abea8b600cbbdf524dd1c5ba7f1b18b"
+}

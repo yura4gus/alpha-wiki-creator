@@ -1,0 +1,279 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://alpha-wiki.local/contracts/repository-extraction.schema.json",
+  "title": "AlphaDev Repository Extraction Spec, Receipts and Artifacts (V6-A03)",
+  "description": "Machine contract for tools.repo_extraction extraction specs, history-preservation receipts, overlay/manifest receipts and deterministic local artifact receipts. These contracts describe local candidate preparation only; they do not create remote repositories, publish packages or claim platform acceptance.",
+  "type": "object",
+  "oneOf": [
+    {"$ref": "#/$defs/extraction_spec"},
+    {"$ref": "#/$defs/extraction_receipt"},
+    {"$ref": "#/$defs/manifest_receipt"},
+    {"$ref": "#/$defs/artifact_receipt"}
+  ],
+  "$defs": {
+    "sha40": {"type": "string", "pattern": "^[0-9a-f]{40}$"},
+    "sha256_digest": {"type": "string", "pattern": "^sha256:[0-9a-f]{64}$"},
+    "relative_path": {
+      "type": "string",
+      "minLength": 1,
+      "pattern": "^(?!/)(?!.*(?:^|/)\\.\\.(?:/|$))[A-Za-z0-9._@+/-]+$"
+    },
+    "branch": {
+      "type": "string",
+      "minLength": 1,
+      "pattern": "^[A-Za-z0-9._/-]+$"
+    },
+    "semver": {
+      "type": "string",
+      "pattern": "^(0|[1-9][0-9]*)\\.(0|[1-9][0-9]*)\\.(0|[1-9][0-9]*)$"
+    },
+    "observed_at": {"type": "string", "pattern": "^\\d{4}-\\d{2}-\\d{2}T\\d{2}:\\d{2}:\\d{2}(?:\\.\\d+)?Z$"},
+    "check": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["id", "status", "detail"],
+      "properties": {
+        "id": {"type": "string", "minLength": 1},
+        "status": {"enum": ["PASS", "FAIL"]},
+        "detail": {"type": "string"}
+      }
+    },
+    "extraction_spec": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["repo_name", "source_paths"],
+      "properties": {
+        "schema": {"const": "alphadev.repository-extraction-spec/1"},
+        "repo_name": {"type": "string", "pattern": "^[a-z][a-z0-9-]*$"},
+        "component": {"type": "string", "minLength": 1},
+        "version": {"oneOf": [{"type": "null"}, {"$ref": "#/$defs/semver"}]},
+        "source_repository": {"type": "string", "minLength": 1},
+        "source_revision": {"type": "string", "minLength": 1},
+        "source_paths": {"type": "array", "minItems": 1, "items": {"$ref": "#/$defs/relative_path"}},
+        "branch": {"$ref": "#/$defs/branch"},
+        "overlay_dir": {"type": "string", "minLength": 1},
+        "overlay_commit_message": {"type": "string", "minLength": 1},
+        "allow_overwrite": {"type": "array", "items": {"$ref": "#/$defs/relative_path"}},
+        "relocations": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "additionalProperties": false,
+            "required": ["from", "to"],
+            "properties": {
+              "from": {"$ref": "#/$defs/relative_path"},
+              "to": {"oneOf": [{"const": "."}, {"$ref": "#/$defs/relative_path"}]}
+            }
+          }
+        },
+        "notes": {"type": "array", "items": {"type": "string"}}
+      }
+    },
+    "commit_mapping": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["source_sha", "source_subject", "candidate_sha", "candidate_subject"],
+      "properties": {
+        "source_sha": {"$ref": "#/$defs/sha40"},
+        "source_subject": {"type": "string"},
+        "candidate_sha": {"$ref": "#/$defs/sha40"},
+        "candidate_subject": {"type": "string"}
+      }
+    },
+    "relocated_file": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["source_path", "candidate_path", "blob_sha"],
+      "properties": {
+        "source_path": {"type": "string", "minLength": 1},
+        "candidate_path": {"type": "string", "minLength": 1},
+        "blob_sha": {"$ref": "#/$defs/sha40"}
+      }
+    },
+    "content_mismatch": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["path", "expected_sha", "actual_sha"],
+      "properties": {
+        "path": {"type": "string", "minLength": 1},
+        "expected_sha": {"$ref": "#/$defs/sha40"},
+        "actual_sha": {"$ref": "#/$defs/sha40"}
+      }
+    },
+    "claims": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "remote_repository_created",
+        "remote_push_performed",
+        "source_repository_mutated",
+        "platform_release_qualified",
+        "note"
+      ],
+      "properties": {
+        "remote_repository_created": {"const": false},
+        "remote_push_performed": {"const": false},
+        "source_repository_mutated": {"const": false},
+        "platform_release_qualified": {"const": false},
+        "note": {"type": "string"}
+      }
+    },
+    "extraction_receipt": {
+      "type": "object",
+      "additionalProperties": true,
+      "required": [
+        "schema",
+        "status",
+        "verdict",
+        "reason",
+        "repo_name",
+        "component",
+        "version",
+        "source_repository",
+        "source_revision",
+        "source_paths",
+        "source_branch",
+        "candidate_branch",
+        "source_commit_count",
+        "preserved_commit_count",
+        "candidate_commit_count",
+        "source_commit_messages",
+        "commit_messages_preserved",
+        "history_preserved",
+        "commit_mapping",
+        "overlay_commits",
+        "overlay_files",
+        "overlay_modified_source_files",
+        "relocated_files",
+        "source_unchanged",
+        "candidate_refs",
+        "candidate_refs_clean",
+        "candidate_working_tree_clean",
+        "candidate_old_source_commit_absent",
+        "source_file_count",
+        "candidate_file_count",
+        "preserved_source_file_count",
+        "content_mismatches",
+        "missing_source_files",
+        "checks",
+        "observed_at",
+        "claims"
+      ],
+      "properties": {
+        "schema": {"const": "alphadev.repository-extraction-receipt/1"},
+        "tool": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": ["name", "version", "stdlib_only"],
+          "properties": {
+            "name": {"const": "tools.repo_extraction"},
+            "version": {"type": "string", "minLength": 1},
+            "stdlib_only": {"const": true}
+          }
+        },
+        "status": {"enum": ["PASS", "FAIL", "NOT_RUN"]},
+        "verdict": {"enum": ["EXTRACTION_CANDIDATE_PRESERVED", "CANDIDATE_VERIFIED", "FAIL", "NOT_RUN"]},
+        "reason": {"type": ["string", "null"]},
+        "repo_name": {"type": ["string", "null"]},
+        "component": {"type": ["string", "null"]},
+        "version": {"oneOf": [{"type": "null"}, {"$ref": "#/$defs/semver"}]},
+        "source_repository": {"type": ["string", "null"]},
+        "source_revision": {"oneOf": [{"type": "null"}, {"$ref": "#/$defs/sha40"}]},
+        "source_paths": {"type": "array", "items": {"type": "string"}},
+        "source_branch": {"type": ["string", "null"]},
+        "candidate_branch": {"type": ["string", "null"]},
+        "candidate_head_sha": {"oneOf": [{"type": "null"}, {"$ref": "#/$defs/sha40"}]},
+        "source_commit_count": {"type": ["integer", "null"], "minimum": 0},
+        "preserved_commit_count": {"type": ["integer", "null"], "minimum": 0},
+        "candidate_commit_count": {"type": ["integer", "null"], "minimum": 0},
+        "source_commit_messages": {"type": "array", "items": {"type": "string"}},
+        "commit_messages_preserved": {"type": "boolean"},
+        "history_preserved": {"type": "boolean"},
+        "commit_mapping": {"type": "array", "items": {"$ref": "#/$defs/commit_mapping"}},
+        "overlay_commits": {"type": "array", "items": {"$ref": "#/$defs/sha40"}},
+        "overlay_files": {"type": "array", "items": {"type": "string"}},
+        "overlay_modified_source_files": {"type": "array", "items": {"type": "string"}},
+        "relocated_files": {"type": "array", "items": {"$ref": "#/$defs/relocated_file"}},
+        "source_unchanged": {"type": ["boolean", "null"]},
+        "candidate_refs": {"type": "array", "items": {"type": "string"}},
+        "candidate_refs_clean": {"type": ["boolean", "null"]},
+        "candidate_working_tree_clean": {"type": ["boolean", "null"]},
+        "candidate_old_source_commit_absent": {"type": ["boolean", "null"]},
+        "candidate_object_store_clean": {"type": ["boolean", "null"]},
+        "candidate_unreachable_object_count": {"type": ["integer", "null"], "minimum": 0},
+        "source_file_count": {"type": ["integer", "null"], "minimum": 0},
+        "candidate_file_count": {"type": ["integer", "null"], "minimum": 0},
+        "preserved_source_file_count": {"type": ["integer", "null"], "minimum": 0},
+        "content_mismatches": {"type": "array", "items": {"$ref": "#/$defs/content_mismatch"}},
+        "missing_source_files": {"type": "array", "items": {"type": "string"}},
+        "checks": {"type": "array", "items": {"$ref": "#/$defs/check"}},
+        "observed_at": {"$ref": "#/$defs/observed_at"},
+        "target_dir": {"type": "string"},
+        "claims": {"$ref": "#/$defs/claims"}
+      }
+    },
+    "manifest_receipt": {
+      "type": "object",
+      "additionalProperties": true,
+      "required": [
+        "schema",
+        "status",
+        "verdict",
+        "overlay_commit_sha",
+        "previous_head_sha",
+        "head_sha",
+        "overlay_files",
+        "observed_at"
+      ],
+      "properties": {
+        "schema": {"const": "alphadev.repository-extraction-manifest/1"},
+        "status": {"enum": ["PASS", "FAIL", "NOT_RUN"]},
+        "verdict": {"enum": ["OVERLAY_COMMITTED", "OVERLAY_UNCHANGED", "FAIL", "NOT_RUN"]},
+        "overlay_commit_sha": {"oneOf": [{"type": "null"}, {"$ref": "#/$defs/sha40"}]},
+        "previous_head_sha": {"oneOf": [{"type": "null"}, {"$ref": "#/$defs/sha40"}]},
+        "head_sha": {"oneOf": [{"type": "null"}, {"$ref": "#/$defs/sha40"}]},
+        "overlay_files": {"type": "array", "items": {"type": "string"}},
+        "working_tree_clean": {"type": "boolean"},
+        "observed_at": {"$ref": "#/$defs/observed_at"}
+      }
+    },
+    "artifact_receipt": {
+      "type": "object",
+      "additionalProperties": true,
+      "required": [
+        "schema",
+        "status",
+        "verdict",
+        "commit_sha",
+        "artifact_file",
+        "artifact_path",
+        "artifact_digest",
+        "artifact_size_bytes",
+        "entry_count",
+        "observed_at"
+      ],
+      "properties": {
+        "schema": {"const": "alphadev.extraction-artifact/1"},
+        "status": {"enum": ["PASS", "FAIL", "NOT_RUN"]},
+        "verdict": {"enum": ["ARTIFACT_CREATED", "FAIL", "NOT_RUN"]},
+        "commit_sha": {"oneOf": [{"type": "null"}, {"$ref": "#/$defs/sha40"}]},
+        "artifact_file": {"type": ["string", "null"]},
+        "artifact_path": {"type": ["string", "null"]},
+        "artifact_digest": {"oneOf": [{"type": "null"}, {"$ref": "#/$defs/sha256_digest"}]},
+        "artifact_size_bytes": {"type": ["integer", "null"], "minimum": 0},
+        "entry_count": {"type": ["integer", "null"], "minimum": 0},
+        "observed_at": {"$ref": "#/$defs/observed_at"},
+        "claims": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": ["published", "signed", "note"],
+          "properties": {
+            "published": {"const": false},
+            "signed": {"const": false},
+            "note": {"type": "string"}
+          }
+        }
+      }
+    }
+  }
+}

@@ -1,0 +1,44 @@
+{
+  "_fixture_notice": "TEST FIXTURE ONLY - synthetic partial coverage.py JSON data; NOT real project coverage",
+  "meta": {
+    "format": 3,
+    "version": "7.10.7",
+    "timestamp": "2026-12-23T10:00:00Z",
+    "branch_coverage": false,
+    "show_contexts": false
+  },
+  "files": {
+    "src/known.py": {
+      "executed_lines": [1, 2, 3, 4],
+      "missing_lines": [5],
+      "excluded_lines": [],
+      "summary": {
+        "covered_lines": 4,
+        "num_statements": 5,
+        "percent_covered": 80.0,
+        "percent_covered_display": "80",
+        "missing_lines": 1,
+        "excluded_lines": 0,
+        "num_branches": 0,
+        "covered_branches": 0,
+        "missing_branches": 0
+      }
+    },
+    "src/summary_only.py": {
+      "summary": {
+        "covered_lines": 3,
+        "num_statements": 4,
+        "percent_covered": 75.0,
+        "percent_covered_display": "75",
+        "missing_lines": 1,
+        "excluded_lines": 0,
+        "num_branches": 0,
+        "covered_branches": 0,
+        "missing_branches": 0
+      }
+    },
+    "src/unknown.py": {
+      "executed_lines": [1, 2]
+    }
+  }
+}

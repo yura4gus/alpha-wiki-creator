@@ -1,0 +1,74 @@
+{
+  "schema": "alpha-wiki.engineering-quality.v1",
+  "generated_at_utc": "2026-12-23T20:00:00Z",
+  "source_id": "quality-validator",
+  "project": "X2B",
+  "task_id": "X2B-100",
+  "source_sha": "2222222222222222222222222222222222222222",
+  "candidate_sha": "1111111111111111111111111111111111111111",
+  "session_ids": ["ses_quality_a", "ses_quality_b"],
+  "accepted": true,
+  "first_pass": true,
+  "rework_iterations": 0,
+  "context_retention": 0.78,
+  "quality_score": 99,
+  "rank": 1,
+  "weights": {
+    "task_accuracy_goal": 25,
+    "code_architecture_quality": 20,
+    "context_retention_application": 20,
+    "product_business_quality": 15,
+    "rework_minimization": 10,
+    "autonomy_discipline": 5,
+    "speed_resources": 5
+  },
+  "metrics": {
+    "Q01": {"status": "PASS", "value": 0.95, "unit": "ratio"},
+    "Q02": {"status": "PASS", "value": 1.0, "unit": "ratio"},
+    "Q03": {"status": "PASS", "value": null, "unit": null},
+    "Q04": {"status": "FAIL", "value": 0.5, "unit": "ratio"},
+    "Q05": {"status": "PASS", "value": null, "unit": null},
+    "Q06": {"status": "UNKNOWN", "value": null, "unit": null},
+    "Q07": {"status": "PASS", "value": 0.78, "unit": "ratio"},
+    "Q08": {"status": "PASS", "value": null, "unit": null},
+    "Q09": {"status": "PASS", "value": 0, "unit": "count"},
+    "Q10": {"status": "NOT_RUN", "value": null, "unit": null},
+    "Q11": {"status": "PASS", "value": null, "unit": null},
+    "Q12": {"status": "PASS", "value": 1.0, "unit": "ratio"},
+    "Q13": {"status": "PASS", "value": 0, "unit": "count"},
+    "Q14": {"status": "PASS", "value": 0, "unit": "count"},
+    "Q15": {"status": "PASS", "value": null, "unit": null}
+  },
+  "critical_gates": {
+    "financial_integrity": {"status": "PASS", "evidence": "evidence/quality/quality-receipt.json"},
+    "security": {"status": "PASS", "evidence": "evidence/quality/quality-receipt.json"},
+    "architecture_integrity": {"status": "PASS", "evidence": "evidence/quality/quality-receipt.json"},
+    "mandatory_acceptance_criteria": {"status": "PASS", "evidence": "evidence/quality/quality-receipt.json"},
+    "exact_sha_evidence_integrity": {"status": "PASS", "evidence": "evidence/quality/quality-receipt.json"},
+    "mandatory_tests": {"status": "PASS", "evidence": "evidence/quality/quality-receipt.json"},
+    "required_independent_review": {"status": "UNKNOWN", "evidence": null},
+    "production_authorization": {"status": "NOT_RUN", "evidence": null},
+    "critical_false_safe": {"status": "PASS", "evidence": "evidence/quality/quality-receipt.json"},
+    "unauthorized_external_effects": {"status": "PASS", "evidence": "evidence/quality/quality-receipt.json"}
+  },
+  "resource_metrics": {
+    "wall_seconds": 120.5,
+    "uncached_input_tokens": 5000,
+    "output_tokens": 1200,
+    "reasoning_tokens": 300,
+    "cache_read_tokens": 1000,
+    "tool_calls": 18,
+    "provider_cost_usd": null,
+    "provider_cost_status": "UNKNOWN"
+  },
+  "quality_verdict": "PASS",
+  "resource_verdict": "UNKNOWN",
+  "verdict": "ACCEPT",
+  "evidence": [
+    {
+      "kind": "receipt",
+      "reference": "evidence/quality/quality-receipt.json",
+      "sha256": "cccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccc"
+    }
+  ]
+}

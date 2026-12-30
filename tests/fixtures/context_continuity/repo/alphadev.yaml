@@ -1,0 +1,4 @@
+version: "1"
+profile: backend-hexagonal
+project:
+  name: fixture-project

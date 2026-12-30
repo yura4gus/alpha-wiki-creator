@@ -1,6 +1,6 @@
 # Harness operator runbook
 
-The Temporal Agent Harness layer is the **coordination surface** for the factory:
+The Temporal Agent Kit layer is the **coordination surface** for the factory:
 durable sessions, a browser console and the coordinator worker. It is not the
 executor and not the approval authority. `TaskWorkflow` still runs the pinned
 snapshot, agent steps, tests, review, approval and PR stages. Every model call
@@ -13,7 +13,7 @@ exactly as in [README.md](README.md).
 
 - Python 3.12+, `uv`, Git and the `temporal` CLI.
 - The `harness` extra declared in `factory/pyproject.toml` (the packaged
-  `temporal-agent-harness[ui]==0.11.0` dependency).
+  `temporal-agent-kit[ui]==0.17.0` dependency).
 - `factory/harness/agents.toml` (the agent registry) and the coordinator package
   `agent_factory.harness.worker`. If either is missing, `--harness` exits 2 with
   the missing path instead of starting a partial stack.
@@ -34,8 +34,8 @@ The launcher:
    `FACTORY_TEMPORAL_ADDRESS` is unreachable;
 2. opens the in-process factory `TaskWorkflow` worker on `FACTORY_TASK_QUEUE`
    (default `factory`) and on every task queue named by admitted tasks;
-3. starts the harness session manager, API and console with
-   `uv run --extra harness temporal-agent-harness dev <registry> --port <port>
+3. starts the Agent Kit API, console and registry worker with
+   `uv run --extra harness temporal-agent-kit serve <registry> --port <port>
    --host 127.0.0.1`;
 4. waits for Temporal, then for the console port to accept TCP connections;
 5. starts `python -m agent_factory.harness.worker` on
@@ -157,17 +157,17 @@ In the normal flow, stop the launcher and start it again; this restarts the
 factory worker, console and coordinator together. The console's session list is
 durable, so the old session can be resumed.
 
-The session manager caches the registry on first start. After changing
-`factory/harness/agents.toml`, stop the stack and either use a fresh
-`FACTORY_STATE_DIR` or remove the stopped dev database
-(`$FACTORY_STATE_DIR/temporal/temporal.db`) before restarting. This resets local
-Temporal history; receipts are separate files and are not removed.
+Agent Kit keeps the registry in the Temporal `AgentKitRegistry` workflow and
+`serve` registers `agents.toml` on startup. After changing
+`factory/harness/agents.toml`, restart the serve process so it registers the
+updated registry; durable task workflows and receipts are separate and are not
+removed.
 
 ## Logs and records
 
 ```text
 $FACTORY_STATE_DIR/
-  harness/harness.log       harness dev stdout/stderr (uv, session manager, API)
+  harness/harness.log       Agent Kit stdout/stderr (uv, API/console, registry worker)
   harness/coordinator.log   agent_factory.harness.worker stdout/stderr
   harness/stack.json        launcher record: state, pids, port, registry, queues
   temporal/temporal.log     launcher-started Temporal dev server
@@ -189,7 +189,7 @@ during startup, after the coordinator starts, and on stop/failure.
 | `coordinator exited during startup` | Read `harness/coordinator.log`. Common causes: missing coordinator module, import error, or a Temporal address mismatch. |
 | Console lists an agent but sessions never progress | The coordinator worker is not polling. Check `stack.json` process liveness and `temporal task-queue describe --task-queue factory-coordinator`. Restart the coordinator. |
 | Factory task waits in `AWAITING_APPROVAL` | This is the `TaskWorkflow` decision. Use the Console coordinator's `approve_task` handler or `decide <task> approve --by <name>` (or `--approve-by` at launch). A harness tool approval is not this decision. |
-| Console shows stale agents after a registry edit | The session manager cached the registry. Stop the stack and reset the dev database as described above. |
+| Console shows stale agents after a registry edit | The serve process registers the registry at startup. Restart the stack so the updated `agents.toml` is registered. |
 | Harness console works, factory tasks do not run | The in-process factory worker polls `FACTORY_TASK_QUEUE` and admitted task queues. Confirm the task's `task_queue` is in the `Factory queues` line. |
 
 ## cmux (manual, optional)

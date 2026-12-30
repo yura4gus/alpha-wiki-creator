@@ -1,0 +1,98 @@
+{
+  "schema": "bench00.scip-context/1",
+  "task": "X2B-69",
+  "source_sha": "46d46a847127ac7b65807cdd8cbedde67cf09688",
+  "source_tree": "a94497054c0333bf7c3ff1d87fc743ec3679ec2b",
+  "artifact": {
+    "path": "contexts/arm-c/scip/index.scip",
+    "sha256": "11ed228408666052e3403257c937646847eb119331053e9c7c16a17080830687",
+    "bytes": 31376173
+  },
+  "indexer": {
+    "package": "@sourcegraph/scip-python",
+    "version": "0.6.8",
+    "node": "v25.6.1",
+    "command": "scip-python index --project-name x2b-project --project-version 46d46a847127ac7b65807cdd8cbedde67cf09688 --cwd <worktree> --output contexts/arm-c/scip/index.scip --quiet",
+    "started_utc": "2026-12-23T17:33:33Z",
+    "finished_utc": "2026-12-23T17:35:24Z",
+    "elapsed_s": 111.492,
+    "exit": 0,
+    "stderr_note": "Pyproject file double-checked missing [tool.pyright] section; indexing still succeeded"
+  },
+  "artifact_metadata": {
+    "tool_name": "scip-python",
+    "tool_version": "0.6.8",
+    "documents": 304
+  },
+  "capabilities": {
+    "definitions": {
+      "available": true,
+      "count": 49779
+    },
+    "symbol_identity": {
+      "available": true,
+      "count": 28404
+    },
+    "references": {
+      "available": true,
+      "count": 253644
+    },
+    "implementations": {
+      "available": true,
+      "count": 456
+    },
+    "imports": {
+      "available": false,
+      "count": 0
+    },
+    "cross_file_navigation": {
+      "available": true,
+      "count": 25884
+    },
+    "canonical_source_paths": {
+      "available": true,
+      "count": 304
+    },
+    "full_call_graph": {
+      "available": false,
+      "count": 0
+    }
+  },
+  "qualification_decision": "NATIVE_SCIP_NOT_QUALIFIED",
+  "qualification_exception": {
+    "class": "EX-06",
+    "detail": "required capability imports unavailable in scip-python 0.6.8 artifact; direct definitions/references/implementations/cross-file navigation work"
+  },
+  "lookup_tool": {
+    "path": "tools/scip_lookup.py",
+    "sha256": "7df43db26eedfe49725ca7011e6b22d501c1e38ca37b31aca6bafb695e173310",
+    "source_path": "/private/var/folders/y8/615f29r920b7rjkmk6lz6lfh0000gn/T/opencode/openflowkit-scip-20261223/worktree/scripts/scip_lookup.py (uncommitted codex/openflowkit-scip-20261223 working tree)",
+    "note": "dependency-free read-only SCIP protobuf reader; copied verbatim for BENCH-00 C context; not claimed committed in Alpha-Wiki main"
+  },
+  "smoke_lookup": {
+    "kind": "symbol",
+    "query": "scip-python python x2b-project 46d46a84... `scripts.ci.publish-toolchain`/build_args().",
+    "found": true,
+    "symbols_len": 1,
+    "anchors_len": 0,
+    "occurrences_defined": 0
+  },
+  "limitations": [
+    "full_call_graph=false",
+    "imports role count=0 in scip-python 0.6.8; verify decision NATIVE_SCIP_NOT_QUALIFIED (EX-06) although lookup works",
+    "setup cost measured 111.492 s; npm cache/tool copy 73 MB under bench root"
+  ],
+  "setup_evidence": [
+    "evidence/scip-python-index.log",
+    "evidence/scip-verify.json",
+    "evidence/scip-verify.err",
+    "evidence/scip-lookup-file.json",
+    "evidence/scip-lookup-navigate.json"
+  ],
+  "smoke_lookup_navigate": {
+    "kind": "navigate",
+    "query": "scripts/ci/publish-toolchain.py:143",
+    "found": true,
+    "navigations_len": 8
+  }
+}

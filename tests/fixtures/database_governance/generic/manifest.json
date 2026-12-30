@@ -1,0 +1,31 @@
+{
+  "schema": "alphadev.migration-manifest/1",
+  "target_revision": "0002",
+  "schema_version": "2",
+  "migrations": [
+    {
+      "version": 1,
+      "path": "migrations/0001_init.sql",
+      "name": "init",
+      "revision_id": "0001",
+      "sha256": "a72888951c0296b9916ecf27b69c600a6bb006b1a9b86bc7e56c6934f69528e7"
+    },
+    {
+      "version": 2,
+      "path": "migrations/0002_add_index.sql",
+      "name": "add_index",
+      "revision_id": "0002",
+      "sha256": "55ccb2958771540c1b407eeac9e3883081c9e52b19cdaf36e954c104cb9eb309",
+      "affected_api_contracts": [
+        "api.accounts.v1"
+      ],
+      "affected_tasks": [
+        "AD-01-DB"
+      ],
+      "affected_agents": [
+        "alpha-wiki-agent"
+      ],
+      "evidence_ref": "fixture:generic:manifest-second-migration"
+    }
+  ]
+}

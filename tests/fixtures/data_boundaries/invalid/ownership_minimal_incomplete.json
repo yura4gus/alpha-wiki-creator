@@ -1,0 +1,5 @@
+{
+  "schema": "alphadev.data-ownership/v1",
+  "version": 1,
+  "dialect": "postgresql"
+}

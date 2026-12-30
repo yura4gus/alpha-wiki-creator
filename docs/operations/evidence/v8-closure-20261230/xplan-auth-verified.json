@@ -1,0 +1,72 @@
+{
+  "adapter_audit": {
+    "bearer_adapters_found": [],
+    "code_change_required_for_auth": false,
+    "existing_live_adapter": "scripts/alphadev_analytics.py invokes ~/.local/bin/itsaplan-4prime CLI; that CLI sends x-api-key from Keychain"
+  },
+  "claims": {
+    "4prime_xplan_project_present": false,
+    "bearer_not_used": true,
+    "x_api_key_verified": true,
+    "xplan_writes_performed": false
+  },
+  "latest_verified_network_note": "Network timeouts during an earlier 2026-12-30 attempt were transient; authenticated readback succeeded later same day.",
+  "method": {
+    "credential_logged": false,
+    "credential_source": "macOS Keychain service dev.value8.plan.4prime account itsaplan",
+    "header": "x-api-key"
+  },
+  "observed_at": "2026-12-29T11:16:49Z",
+  "pending": {
+    "x2b_snapshot_fetch": "network timeout/timeouts from this host on 2026-12-30; retry when network path restores; not an authentication failure"
+  },
+  "probes": {
+    "authorization_bearer_scheme": {
+      "http": 401,
+      "note": "wrong scheme; not used"
+    },
+    "docs": {
+      "http": 200
+    },
+    "no_auth": {
+      "http": 401
+    },
+    "project_X2B": {
+      "http": 200
+    },
+    "projects": {
+      "4prime_project_present": false,
+      "count": 4,
+      "http": 200,
+      "projects": [
+        "ratexai.DB",
+        "ratexai.H2REC",
+        "ratexai.TD",
+        "ratexai.X2B"
+      ]
+    },
+    "settings_version": {
+      "body": {
+        "version": "2.2.0"
+      },
+      "http": 200
+    },
+    "ui_login": {
+      "http": 200
+    },
+    "ui_root": {
+      "http": 307,
+      "location": "/login"
+    }
+  },
+  "recorded_at": "2026-12-30T14:16:21Z",
+  "schema": "alphadev.v8-xplan-auth-verified/1",
+  "snapshot_followup": "X2B snapshot completed after this auth receipt: xplan-x2b-snapshot-20261230.json (64/64 issues, boardRev 1580, verified complete).",
+  "status": "AUTHENTICATED_READ_ONLY",
+  "supersedes": [
+    "docs/operations/evidence/v8-recovery/xplan-auth.json",
+    "docs/operations/evidence/v8-recovery/xplan-reconciliation.json"
+  ],
+  "writes_attempted": 0,
+  "writes_performed": 0
+}

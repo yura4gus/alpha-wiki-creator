@@ -1,0 +1,17 @@
+{
+  "generated_at": "2026-12-24T11:30:00Z",
+  "live_calls_performed": false,
+  "network_used": false,
+  "planned_writes": [],
+  "receipt_id": "fixture-reconciliation",
+  "schema": "alphadev.xplan-reconciliation/1",
+  "summary": {
+    "decision_counts": {
+      "NO_CHANGE": 1
+    },
+    "items": 1,
+    "planned_write_count": 0
+  },
+  "version": 1,
+  "writes_performed": false
+}

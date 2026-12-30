@@ -1,0 +1,8 @@
+{
+  "$id": "https://alpha-wiki.local/contracts/release-bom.schema.json",
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "Fixture release-bom.schema.json",
+  "x-schema-ids": [
+    "alphadev.release-bom/1"
+  ]
+}

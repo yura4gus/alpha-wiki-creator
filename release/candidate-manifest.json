@@ -1,0 +1,352 @@
+{
+  "acceptance_evidence_refs": [
+    "release/README.md",
+    "release/candidate-manifest.json",
+    "release/integration-receipt.json",
+    "release/release-bom.candidate.json",
+    "docs/architecture/V6-A11-RELEASE-BOM.md"
+  ],
+  "candidate_sha": "8f81e15ead7072652f7c932d4c6e446f5be37a8f",
+  "components": {
+    "agent_factory": {
+      "artifact_file": "agent_factory.tar.gz",
+      "branch": "candidate/alphadev-agent-factory",
+      "candidate_dir": "candidate-alphadev-agent-factory",
+      "component": "agent_factory",
+      "dependencies": {
+        "contracts": "==1.0.0"
+      },
+      "git_sha": "89e2e3bbe1f9b1b0bcc1a2d613bcbb763e227ea9",
+      "kind": "extracted",
+      "repo_name": "alphadev-agent-factory",
+      "source_paths": [
+        "factory"
+      ],
+      "test": {
+        "command": [
+          "python3",
+          "tests/test_extraction_layout.py",
+          "-q"
+        ],
+        "env": {
+          "PYTHONDONTWRITEBYTECODE": "1",
+          "PYTHONPATH": "src"
+        }
+      },
+      "version": "0.1.0"
+    },
+    "analytics": {
+      "artifact_file": "analytics.tar.gz",
+      "candidate_dir": null,
+      "component": "analytics",
+      "dependencies": {
+        "contracts": "==1.0.0"
+      },
+      "git_sha": "5ce73277286c7ffcd2ca8f742c92832ce67bf248",
+      "kind": "co-located",
+      "source_paths": [
+        "scripts/alphadev_analytics.py",
+        "scripts/operator_dashboard.py",
+        "tools/governance_data.py",
+        "tools/governance_store.py",
+        "tests/unit/test_alphadev_analytics.py",
+        "tests/unit/test_operator_dashboard.py",
+        "tests/unit/test_governance_data.py",
+        "tests/unit/test_governance_store.py"
+      ],
+      "test": null,
+      "version": "0.8.2"
+    },
+    "console": {
+      "artifact_file": "console.tar.gz",
+      "candidate_dir": null,
+      "component": "console",
+      "dependencies": {
+        "analytics": "==0.8.2",
+        "contracts": "==1.0.0"
+      },
+      "git_sha": "5ce73277286c7ffcd2ca8f742c92832ce67bf248",
+      "kind": "co-located",
+      "source_paths": [
+        "console",
+        "scripts/alphadev_console.py",
+        "tests/unit/test_alphadev_console.py",
+        "docs/operations/CONTROL_CENTER.md",
+        "docs/operations/CONTROL_CENTER_MVP.md"
+      ],
+      "test": null,
+      "version": "0.8.2"
+    },
+    "context": {
+      "artifact_file": "context.tar.gz",
+      "candidate_dir": null,
+      "component": "context",
+      "dependencies": {
+        "contracts": "==1.0.0",
+        "knowledge": "==0.8.2"
+      },
+      "git_sha": "5ce73277286c7ffcd2ca8f742c92832ce67bf248",
+      "kind": "co-located",
+      "source_paths": [
+        "tools/wiki_engine.py",
+        "tools/wiki_search.py",
+        "tools/status.py",
+        "tools/ingest_pipeline.py",
+        "tools/lint.py",
+        "tools/doctor.py",
+        "tools/render_dot.py",
+        "tools/render_html.py",
+        "tools/render_mermaid.py",
+        "tools/orchestrate.py",
+        "tools/handoff.py",
+        "tools/prompt_library.py",
+        "tools/worktree_snapshot.py",
+        "tools/_agentops.py",
+        "scripts/bootstrap.py",
+        "scripts/bootstrap_cli.py",
+        "scripts/install_codex.py",
+        "scripts/install_opencode.py",
+        "scripts/add_entity_type.py",
+        "scripts/interview.py",
+        ".alpha-wiki"
+      ],
+      "test": null,
+      "version": "0.8.2"
+    },
+    "contracts": {
+      "artifact_file": "contracts.tar.gz",
+      "branch": "candidate/alphadev-contracts",
+      "candidate_dir": "candidate-alphadev-contracts",
+      "component": "contracts",
+      "dependencies": {},
+      "git_sha": "509857ec09c009c8e79d789f570e34999f6f5c18",
+      "kind": "extracted",
+      "repo_name": "alphadev-contracts",
+      "source_paths": [
+        "contracts"
+      ],
+      "test": {
+        "command": [
+          "./run-tests.sh"
+        ],
+        "env": {
+          "PYTHONDONTWRITEBYTECODE": "1"
+        }
+      },
+      "version": "1.0.0"
+    },
+    "core": {
+      "artifact_file": "core.tar.gz",
+      "candidate_dir": null,
+      "component": "core",
+      "dependencies": {
+        "contracts": "==1.0.0"
+      },
+      "git_sha": "5ce73277286c7ffcd2ca8f742c92832ce67bf248",
+      "kind": "co-located",
+      "source_paths": [
+        "tools/__init__.py",
+        "tools/_models.py",
+        "tools/classify.py",
+        "scripts/__init__.py",
+        "tests/__init__.py",
+        "tests/conftest.py"
+      ],
+      "test": null,
+      "version": "0.8.2"
+    },
+    "governance": {
+      "artifact_file": "governance.tar.gz",
+      "branch": "candidate/alphadev-governance",
+      "candidate_dir": "candidate-alphadev-governance",
+      "component": "governance",
+      "dependencies": {
+        "contracts": "==1.0.0"
+      },
+      "git_sha": "fac67661c5f796b2fa833fc66cba2a5adc51872a",
+      "kind": "extracted",
+      "repo_name": "alphadev-governance",
+      "source_paths": [
+        "tools/__init__.py",
+        "tools/architecture_governance.py",
+        "tools/canon_registry.py",
+        "tools/database_governance.py",
+        "tools/data_boundaries.py",
+        "tools/coverage_governance.py",
+        "tools/module_architecture.py",
+        "tools/solid_governance.py",
+        "tools/ci_governance.py",
+        "architecture",
+        "database/alphadev",
+        "docs/architecture/AD-01-DATA-BOUNDARIES.md",
+        "ci/governance-gates.gitlab-ci.yml",
+        "tests/__init__.py",
+        "tests/unit/__init__.py",
+        "tests/unit/test_architecture_governance.py",
+        "tests/unit/test_canon_registry.py",
+        "tests/unit/test_database_governance.py",
+        "tests/unit/test_data_boundaries.py",
+        "tests/unit/test_coverage_governance.py",
+        "tests/unit/test_module_architecture.py",
+        "tests/unit/test_solid_governance.py",
+        "tests/unit/test_ci_governance.py",
+        "tests/fixtures/architecture_governance",
+        "tests/fixtures/canon_registry",
+        "tests/fixtures/database_governance",
+        "tests/fixtures/data_boundaries",
+        "tests/fixtures/coverage_governance",
+        "tests/fixtures/module_architecture",
+        "tests/fixtures/solid_governance",
+        "tests/fixtures/ci_governance",
+        "tests/fixtures/release_bom"
+      ],
+      "test": {
+        "command": [
+          "./scripts/run_governance_tests.sh"
+        ],
+        "env": {
+          "ALPHADEV_CONTRACTS_ROOT": "$EVIDENCE/candidate-alphadev-contracts/schemas",
+          "PYTHONDONTWRITEBYTECODE": "1"
+        }
+      },
+      "version": "0.1.0"
+    },
+    "integrations": {
+      "artifact_file": "integrations.tar.gz",
+      "candidate_dir": null,
+      "component": "integrations",
+      "dependencies": {
+        "contracts": "==1.0.0"
+      },
+      "git_sha": "5ce73277286c7ffcd2ca8f742c92832ce67bf248",
+      "kind": "co-located",
+      "source_paths": [
+        "tools/_env.py",
+        "tools/xplan_dry_run.py",
+        "scripts/harness2_alpha_wiki.py",
+        "scripts/openflowkit_pilot.py",
+        "scripts/openflowkit_smoke.sh"
+      ],
+      "test": null,
+      "version": "0.8.2"
+    },
+    "knowledge": {
+      "artifact_file": "knowledge.tar.gz",
+      "candidate_dir": null,
+      "component": "knowledge",
+      "dependencies": {
+        "contracts": "==1.0.0"
+      },
+      "git_sha": "5ce73277286c7ffcd2ca8f742c92832ce67bf248",
+      "kind": "co-located",
+      "source_paths": [
+        "skills",
+        "commands",
+        "references",
+        "assets",
+        ".claude-plugin",
+        ".codex-plugin",
+        ".claude",
+        ".codex",
+        "wiki",
+        "raw",
+        "README.md",
+        "CHANGELOG.md",
+        "LICENSE",
+        "pyproject.toml",
+        "uv.lock"
+      ],
+      "test": null,
+      "version": "0.8.2"
+    },
+    "platform": {
+      "artifact_file": "platform.tar.gz",
+      "branch": "candidate/alphadev-platform",
+      "candidate_dir": "candidate-alphadev-platform",
+      "component": "platform",
+      "dependencies": {
+        "agent_factory": "==0.1.0",
+        "analytics": "==0.8.2",
+        "console": "==0.8.2",
+        "context": "==0.8.2",
+        "contracts": "==1.0.0",
+        "core": "==0.8.2",
+        "governance": "==0.1.0",
+        "integrations": "==0.8.2",
+        "knowledge": "==0.8.2",
+        "quality": "==0.8.2"
+      },
+      "git_sha": "8f81e15ead7072652f7c932d4c6e446f5be37a8f",
+      "kind": "extracted",
+      "repo_name": "alphadev-platform",
+      "source_paths": [
+        "tools/__init__.py",
+        "tools/release_bom.py",
+        "tests/__init__.py",
+        "tests/unit/__init__.py",
+        "tests/unit/test_release_bom.py",
+        "tests/fixtures/release_bom",
+        "docs/architecture/AD-03-MULTIREPO.md",
+        "tools/qualification_common.py",
+        "tools/release_policy.py"
+      ],
+      "test": {
+        "command": [
+          "./scripts/run_platform_tests.sh"
+        ],
+        "env": {
+          "ALPHADEV_CONTRACTS_ROOT": "$EVIDENCE/candidate-alphadev-contracts/schemas",
+          "PYTHONDONTWRITEBYTECODE": "1"
+        }
+      },
+      "version": "0.1.0"
+    },
+    "quality": {
+      "artifact_file": "quality.tar.gz",
+      "candidate_dir": null,
+      "component": "quality",
+      "dependencies": {
+        "contracts": "==1.0.0",
+        "governance": "==0.1.0"
+      },
+      "git_sha": "5ce73277286c7ffcd2ca8f742c92832ce67bf248",
+      "kind": "co-located",
+      "source_paths": [
+        "tools/release_audit.py",
+        "tools/release_check.py",
+        "tools/release_smoke.py",
+        "tests/unit/test_release_audit.py",
+        "tests/unit/test_release_guardrails.py",
+        "tests/unit/test_release_smoke.py",
+        "tests/unit/test_audit_docs.py",
+        "tests/unit/test_coverage_governance_v6.py",
+        "docs/operations/QUALITY_METRICS.md",
+        "docs/operations/BENCHMARK_PROTOCOL.md",
+        "docs/operations/LONGITUDINAL_BENCHMARK.md",
+        "docs/operations/BENCHMARK_RESULTS_X2B-69.md"
+      ],
+      "test": null,
+      "version": "0.8.2"
+    }
+  },
+  "contract_range": ">=1.0.0 <2.0.0",
+  "contract_version": "1.0.0",
+  "database": {
+    "latest_migration": "database/alphadev/analytics/migrations/0002_governance_read_model.sql",
+    "ownership_path": "database/alphadev/ownership.json",
+    "revision": 2
+  },
+  "integration_receipt_ref": "release/integration-receipt.json",
+  "notes": [
+    "V8 rebuild 2026-12-28 from source_sha on main: fresh local extraction candidates for contracts/governance/agent_factory/platform plus seven declared co-located source slices.",
+    "Database migrations verified from database/alphadev through analytics/0002_governance_read_model.sql; compatibility matrix is actual AlphaDev revision 2 (release_policy.py), not the external X2B baseline.",
+    "Co-located component version 0.8.2 is the alpha-wiki-creator package version; extracted candidate versions come from candidate metadata.",
+    "All artifacts are local deterministic archives; no remote repo, push, package publication, deployment or independent qualification was performed."
+  ],
+  "platform_metadata_sha": null,
+  "release_id": "alphadev-v8-local-candidate-2026.12.28",
+  "schema": "alphadev.platform-candidate-manifest/1",
+  "source_branch": "main",
+  "source_repository": "alpha-wiki-creator",
+  "source_sha": "5ce73277286c7ffcd2ca8f742c92832ce67bf248"
+}

@@ -1,0 +1,37 @@
+{
+  "schema": "agent-factory.xplan-snapshot/1",
+  "project": {
+    "id": 2,
+    "name": "X2B synthetic reconciliation fixture",
+    "revision": "2026-11-20T23:09:07.414Z"
+  },
+  "issue_id": "X2B-69",
+  "task_id": "x2b-69",
+  "workflow_id": "task-x2b-69",
+  "binding": {
+    "issue": {
+      "id": 637,
+      "identifier": "X2B-69",
+      "updatedAt": "2026-11-20T23:09:07.414Z",
+      "columnId": 7
+    },
+    "columns": {
+      "BACKLOG": 6,
+      "TODO": 7,
+      "IN_PROGRESS": 8,
+      "DONE": 9,
+      "CANCELED": 10,
+      "REWORK": 7
+    },
+    "run_id": "run-fixture-factory",
+    "required_delivery_level": 3,
+    "worker": "opencode"
+  },
+  "observed": {
+    "id": 637,
+    "identifier": "X2B-69",
+    "updatedAt": "2026-11-20T23:09:07.414Z",
+    "columnId": 7
+  },
+  "approved_by": null
+}

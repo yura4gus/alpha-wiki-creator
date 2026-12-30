@@ -1,0 +1,56 @@
+{
+  "limitations": [
+    "No remote model task benchmark executed: remote OpenCode is unauthenticated and remote Codex ChatGPT quota is exhausted; Temporal credential copying is prohibited. No accepted-task throughput/efficiency claim is made."
+  ],
+  "measurements": {
+    "doctor": {
+      "argv": [
+        "alphadev-imac",
+        "doctor",
+        "--json"
+      ],
+      "max_seconds": 0.687,
+      "median_seconds": 0.664,
+      "min_seconds": 0.56,
+      "runs_seconds": [
+        0.687,
+        0.664,
+        0.56
+      ]
+    },
+    "git_sync": {
+      "argv": [
+        "alphadev-imac",
+        "git",
+        "sync",
+        "--source-sha",
+        "3885218752300b204392df0502a4f6394c97bb9b"
+      ],
+      "max_seconds": 11.933,
+      "median_seconds": 11.933,
+      "min_seconds": 11.933,
+      "runs_seconds": [
+        11.933
+      ]
+    },
+    "status": {
+      "argv": [
+        "alphadev-imac",
+        "status",
+        "--json"
+      ],
+      "max_seconds": 0.688,
+      "median_seconds": 0.658,
+      "min_seconds": 0.574,
+      "runs_seconds": [
+        0.574,
+        0.658,
+        0.688
+      ]
+    }
+  },
+  "observed_at_utc": "2026-12-25T11:38:03Z",
+  "schema": "alphadev.imac-adapter-timings/1",
+  "scope": "direct SSH adapter/control-plane overhead only; NOT an A/B accepted-task efficiency benchmark",
+  "source_sha": "3885218752300b204392df0502a4f6394c97bb9b"
+}

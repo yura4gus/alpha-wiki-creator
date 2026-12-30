@@ -1215,6 +1215,8 @@ def main(argv: list[str] | None = None) -> int:
                         help="maximum age for live observations (default 24)")
     parser.add_argument("--no-artifacts", action="store_true",
                         help="do not hash artifact files (inspection only)")
+    parser.add_argument("--now", default=None,
+                        help="evaluate freshness at this UTC timestamp (deterministic replay)")
     args = parser.parse_args(argv)
 
     try:
@@ -1222,8 +1224,14 @@ def main(argv: list[str] | None = None) -> int:
     except (OSError, ValueError) as exc:
         print(f"acceptance: cannot read bundle: {exc}", file=sys.stderr)
         return 2
+    now = None
+    if args.now is not None:
+        now = _parse_time(args.now)
+        if now is None:
+            print("acceptance: --now must be an ISO-8601 timestamp", file=sys.stderr)
+            return 2
     try:
-        report = evaluate(bundle, max_age_hours=args.max_age_hours,
+        report = evaluate(bundle, now=now, max_age_hours=args.max_age_hours,
                           verify_artifacts=not args.no_artifacts,
                           bundle_dir=args.bundle.resolve().parent)
     except ValueError as exc:

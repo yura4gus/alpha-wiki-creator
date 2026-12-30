@@ -1,0 +1,16 @@
+{
+  "checked_at_utc": "2026-12-24T11:17:18Z",
+  "key_present": true,
+  "method": "GET only fixture",
+  "probes": {
+    "docs_json": {
+      "info_version": "1.15.0",
+      "openapi": "3.0.3",
+      "paths_count": 450,
+      "status": 200
+    },
+    "issue_69": {
+      "status": 200
+    }
+  }
+}

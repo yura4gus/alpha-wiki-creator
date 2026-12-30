@@ -1,0 +1,12 @@
+{
+  "schema": "alphadev.repository-extraction-spec/1",
+  "repo_name": "sample-component",
+  "component": "sample",
+  "version": "0.1.0",
+  "source_repository": "alpha-wiki-creator",
+  "source_paths": ["pkg", "docs"],
+  "branch": "candidate/sample-component",
+  "overlay_dir": "overlay",
+  "overlay_commit_message": "chore: add sample candidate overlay (fixture)",
+  "relocations": []
+}

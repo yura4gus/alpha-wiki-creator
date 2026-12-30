@@ -1,0 +1,552 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://alpha-wiki.local/contracts/alphadev-analytics.schema.json",
+  "title": "AlphaDev Analytics Normalized Telemetry Snapshot (v1)",
+  "description": "Draft read-only contract for AlphaDev Analytics (A07.3-A07.7). Normalizes existing sources into Project -> Task -> Agent Run -> Session -> Model -> Commit -> MR/CI -> Acceptance/Evidence without a new task manager, analytics database, event broker or microservice. Missing data is UNKNOWN or NOT_RUN, never zero; parent/child usage is not double-counted; quality is cross-cutting and separate from secondary resource metrics.",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "schema",
+    "generated_at_utc",
+    "filters",
+    "source_status",
+    "entities",
+    "lineage",
+    "metrics",
+    "quality",
+    "benchmarks",
+    "evidence"
+  ],
+  "properties": {
+    "schema": { "const": "alphadev-analytics.snapshot/v1" },
+    "generated_at_utc": { "type": "string", "format": "date-time" },
+    "snapshot_id": { "type": "string", "minLength": 1 },
+    "filters": { "$ref": "#/$defs/filters" },
+    "source_status": {
+      "type": "array",
+      "items": { "$ref": "#/$defs/source_status" }
+    },
+    "entities": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "projects",
+        "tasks",
+        "agent_runs",
+        "sessions",
+        "models",
+        "commits",
+        "merge_requests",
+        "pipelines",
+        "acceptance_evidence"
+      ],
+      "properties": {
+        "projects": { "type": "array", "items": { "$ref": "#/$defs/project" } },
+        "tasks": { "type": "array", "items": { "$ref": "#/$defs/task" } },
+        "agent_runs": { "type": "array", "items": { "$ref": "#/$defs/agent_run" } },
+        "sessions": { "type": "array", "items": { "$ref": "#/$defs/session" } },
+        "models": { "type": "array", "items": { "$ref": "#/$defs/model_profile" } },
+        "commits": { "type": "array", "items": { "$ref": "#/$defs/commit" } },
+        "merge_requests": { "type": "array", "items": { "$ref": "#/$defs/merge_request" } },
+        "pipelines": { "type": "array", "items": { "$ref": "#/$defs/pipeline" } },
+        "acceptance_evidence": { "type": "array", "items": { "$ref": "#/$defs/acceptance_evidence" } }
+      }
+    },
+    "lineage": {
+      "type": "array",
+      "description": "Typed directed edges realizing Project -> Task -> Agent Run -> Session -> Model -> Commit -> MR/CI -> Acceptance/Evidence. Unlinked records must be explicitly represented as UNKNOWN links, not invented.",
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": ["from_type", "from_id", "to_type", "to_id", "relation", "link_status"],
+        "properties": {
+          "from_type": { "$ref": "#/$defs/entity_type" },
+          "from_id": { "type": "string" },
+          "to_type": { "$ref": "#/$defs/entity_type" },
+          "to_id": { "type": "string" },
+          "relation": { "type": "string", "minLength": 1 },
+          "link_status": { "enum": ["EXPLICIT", "INFERRED", "UNKNOWN"] },
+          "provenance": { "$ref": "#/$defs/provenance" }
+        }
+      }
+    },
+    "metrics": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["overview", "code", "agents", "models"],
+      "properties": {
+        "overview": { "$ref": "#/$defs/metric_group" },
+        "code": { "$ref": "#/$defs/metric_group" },
+        "agents": { "$ref": "#/$defs/metric_group" },
+        "models": { "$ref": "#/$defs/metric_group" }
+      }
+    },
+    "quality": { "$ref": "#/$defs/quality_summary" },
+    "benchmarks": {
+      "type": "array",
+      "description": "Model Performance by task class datasets. Repeated comparable tasks required for conclusions; n=1 is screening only.",
+      "items": { "$ref": "#/$defs/benchmark_record" }
+    },
+    "evidence": {
+      "type": "array",
+      "items": { "$ref": "#/$defs/evidence_ref" }
+    }
+  },
+  "$defs": {
+    "entity_type": {
+      "enum": ["project", "task", "agent_run", "session", "model", "commit", "merge_request", "pipeline", "acceptance_evidence"]
+    },
+    "task_class": {
+      "enum": ["Backend", "Financial", "Frontend", "Architecture", "Refactoring", "DevOps", "Code review", "Long-running", "UNCLASSIFIED"]
+    },
+    "provenance": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["source_id", "source_path_or_endpoint", "extracted_at_utc", "method"],
+      "properties": {
+        "source_id": { "type": "string" },
+        "source_path_or_endpoint": { "type": "string" },
+        "source_record_id": { "type": ["string", "null"] },
+        "extracted_at_utc": { "type": "string", "format": "date-time" },
+        "observed_at_utc": { "type": ["string", "null"], "format": "date-time" },
+        "method": { "type": "string", "minLength": 1 },
+        "confidence": { "enum": ["EXACT", "PARSED", "INFERRED", "UNKNOWN"] }
+      }
+    },
+    "filters": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["projects", "period"],
+      "properties": {
+        "projects": { "type": "array", "items": { "type": "string" }, "minItems": 1 },
+        "repositories": { "type": "array", "items": { "type": "string" } },
+        "period": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": ["from_utc", "to_utc"],
+          "properties": {
+            "from_utc": { "type": ["string", "null"], "format": "date-time" },
+            "to_utc": { "type": ["string", "null"], "format": "date-time" }
+          }
+        },
+        "models": { "type": "array", "items": { "type": "string" } },
+        "agent_roles": { "type": "array", "items": { "$ref": "#/$defs/agent_role" } },
+        "task_classes": { "type": "array", "items": { "$ref": "#/$defs/task_class" } },
+        "engineering_modes": { "type": "array", "items": { "type": "string" } }
+      }
+    },
+    "source_status": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["source_id", "kind", "status", "observed_at_utc"],
+      "properties": {
+        "source_id": { "type": "string" },
+        "kind": { "type": "string" },
+        "path_or_endpoint": { "type": ["string", "null"] },
+        "status": { "enum": ["OK", "PARTIAL", "STALE", "MISSING", "BLOCKED", "UNKNOWN", "ERROR", "NOT_RUN", "NOT_APPLICABLE"] },
+        "auth_status": { "type": ["string", "null"] },
+        "observed_at_utc": { "type": "string", "format": "date-time" },
+        "freshness_seconds": { "type": ["integer", "null"], "minimum": 0 },
+        "detail": { "type": ["string", "null"] }
+      }
+    },
+    "metric_value": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["id", "status", "value", "unit", "definition", "evidence_refs"],
+      "properties": {
+        "id": { "type": "string", "minLength": 1 },
+        "label": { "type": ["string", "null"] },
+        "status": { "enum": ["VALUE", "PARTIAL", "UNKNOWN", "NOT_RUN", "NOT_APPLICABLE"] },
+        "value": { "type": ["number", "string", "null"] },
+        "unit": { "type": ["string", "null"] },
+        "sample_size": { "type": ["integer", "null"], "minimum": 0 },
+        "denominator": { "type": ["integer", "null"], "minimum": 0 },
+        "definition": { "type": "string", "minLength": 1 },
+        "secondary": { "type": "boolean", "default": false },
+        "evidence_refs": { "type": "array", "items": { "type": "string" } },
+        "notes": { "type": "array", "items": { "type": "string" } }
+      },
+      "allOf": [
+        {
+          "if": { "properties": { "status": { "enum": ["UNKNOWN", "NOT_RUN", "NOT_APPLICABLE"] } } },
+          "then": { "properties": { "value": { "type": "null" } } }
+        }
+      ]
+    },
+    "metric_group": {
+      "type": "object",
+      "additionalProperties": { "$ref": "#/$defs/metric_value" }
+    },
+    "gate_value": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["status"],
+      "properties": {
+        "status": { "enum": ["PASS", "FAIL", "UNKNOWN", "NOT_RUN", "NOT_APPLICABLE"] },
+        "evidence": { "type": ["string", "null"] }
+      }
+    },
+    "quality_summary": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["metrics", "critical_gates", "verdicts", "receipt_count"],
+      "properties": {
+        "receipt_count": { "type": "integer", "minimum": 0 },
+        "metrics": {
+          "type": "object",
+          "propertyNames": { "pattern": "^Q(0[1-9]|1[0-5])$" },
+          "additionalProperties": { "$ref": "#/$defs/metric_value" }
+        },
+        "critical_gates": {
+          "type": "object",
+          "additionalProperties": { "$ref": "#/$defs/gate_value" }
+        },
+        "verdicts": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": ["quality_verdict", "resource_verdict", "overall_verdict"],
+          "properties": {
+            "quality_verdict": { "enum": ["PASS", "PARTIAL", "FAIL", "INSUFFICIENT_EVIDENCE", "BLOCKED", "NOT_RUN", "UNKNOWN"] },
+            "resource_verdict": { "enum": ["PASS", "PARTIAL", "FAIL", "INSUFFICIENT_EVIDENCE", "UNKNOWN", "NOT_RUN"] },
+            "overall_verdict": { "enum": ["ACCEPT", "REWORK", "REJECT", "BLOCKED", "INSUFFICIENT_EVIDENCE", "NOT_RUN", "UNKNOWN"] }
+          }
+        }
+      }
+    },
+    "evidence_ref": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["kind", "reference"],
+      "properties": {
+        "kind": { "type": "string" },
+        "reference": { "type": "string", "minLength": 1 },
+        "sha256": { "type": ["string", "null"], "pattern": "^[0-9a-f]{64}$" },
+        "observed_at_utc": { "type": ["string", "null"], "format": "date-time" },
+        "status": { "enum": ["VERIFIED", "PRESENT", "MISSING", "STALE", "UNKNOWN"] }
+      }
+    },
+    "project": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["project_id", "name", "repositories", "provenance"],
+      "properties": {
+        "project_id": { "type": "string", "minLength": 1 },
+        "name": { "type": "string", "minLength": 1 },
+        "repositories": { "type": "array", "items": { "type": "string" } },
+        "workspace": { "type": ["string", "null"] },
+        "provenance": { "$ref": "#/$defs/provenance" }
+      }
+    },
+    "task": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["task_id", "project_id", "source", "state", "accepted", "provenance"],
+      "properties": {
+        "task_id": { "type": "string", "minLength": 1 },
+        "project_id": { "type": "string" },
+        "source": { "enum": ["xplan_snapshot", "itsplan_live", "backlog", "evidence_receipt", "benchmark", "UNKNOWN"] },
+        "external_id": { "type": ["string", "null"] },
+        "title": { "type": ["string", "null"] },
+        "state_raw": { "type": ["string", "null"] },
+        "state": { "enum": ["BACKLOG", "READY", "IN_PROGRESS", "IN_REVIEW", "VERIFIED", "ACCEPTED", "DONE", "CANCELED", "BLOCKED", "UNKNOWN"] },
+        "accepted": { "type": ["boolean", "null"] },
+        "acceptance_basis": { "type": ["string", "null"] },
+        "created_at": { "type": ["string", "null"], "format": "date-time" },
+        "updated_at": { "type": ["string", "null"], "format": "date-time" },
+        "completed_at": { "type": ["string", "null"], "format": "date-time" },
+        "labels": { "type": "array", "items": { "type": "string" } },
+        "parent_task_id": { "type": ["string", "null"] },
+        "task_class": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": ["primary", "source"],
+          "properties": {
+            "primary": { "$ref": "#/$defs/task_class" },
+            "secondary": { "type": "array", "items": { "$ref": "#/$defs/task_class" } },
+            "source": { "enum": ["manifest", "curated", "inferred_label", "UNKNOWN"] },
+            "confidence": { "enum": ["HIGH", "MEDIUM", "LOW", "UNKNOWN"] }
+          }
+        },
+        "links": {
+          "type": "object",
+          "additionalProperties": false,
+          "properties": {
+            "agent_run_ids": { "type": "array", "items": { "type": "string" } },
+            "session_ids": { "type": "array", "items": { "type": "string" } },
+            "commit_shas": { "type": "array", "items": { "type": "string", "pattern": "^[0-9a-f]{40}$" } },
+            "merge_request_iids": { "type": "array", "items": { "type": "string" } },
+            "pipeline_ids": { "type": "array", "items": { "type": "string" } },
+            "quality_receipts": { "type": "array", "items": { "type": "string" } },
+            "evidence_refs": { "type": "array", "items": { "type": "string" } }
+          }
+        },
+        "provenance": { "$ref": "#/$defs/provenance" }
+      }
+    },
+    "agent_role": {
+      "enum": ["executor", "reviewer", "planner", "orchestrator", "subagent", "unknown"]
+    },
+    "agent_run": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["run_id", "source", "status", "provenance"],
+      "properties": {
+        "run_id": { "type": "string", "minLength": 1 },
+        "source": { "enum": ["opencode", "codex", "agent_factory", "harness2", "benchmark_arm", "UNKNOWN"] },
+        "project_id": { "type": ["string", "null"] },
+        "task_id": { "type": ["string", "null"] },
+        "root_session_id": { "type": ["string", "null"] },
+        "parent_run_id": { "type": ["string", "null"] },
+        "agent_key": { "type": "string", "description": "source:agent_kind:model_profile_id; groups unique agents without inventing instances" },
+        "role": { "$ref": "#/$defs/agent_role" },
+        "status": { "enum": ["PLANNED", "RUNNING", "COMPLETED", "FAILED", "CANCELED", "UNKNOWN"] },
+        "started_at": { "type": ["string", "null"], "format": "date-time" },
+        "ended_at": { "type": ["string", "null"], "format": "date-time" },
+        "recovery": {
+          "type": "object",
+          "additionalProperties": false,
+          "properties": {
+            "attempts": { "type": ["integer", "null"], "minimum": 0 },
+            "resumed_from": { "type": ["string", "null"] },
+            "idle_outcome": { "type": ["string", "null"] },
+            "status": { "enum": ["RECOVERED", "RETRIED", "NOT_RECOVERED", "NOT_APPLICABLE", "UNKNOWN"] }
+          }
+        },
+        "provenance": { "$ref": "#/$defs/provenance" }
+      }
+    },
+    "usage": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["input_tokens", "output_tokens", "reasoning_tokens", "cache_read_tokens", "cache_write_tokens", "granularity", "dedupe_rule"],
+      "properties": {
+        "input_tokens": { "type": ["integer", "null"], "minimum": 0, "description": "Uncached input tokens where source distinguishes cache; see granularity/notes." },
+        "output_tokens": { "type": ["integer", "null"], "minimum": 0 },
+        "reasoning_tokens": { "type": ["integer", "null"], "minimum": 0 },
+        "cache_read_tokens": { "type": ["integer", "null"], "minimum": 0 },
+        "cache_write_tokens": { "type": ["integer", "null"], "minimum": 0 },
+        "total_tokens": { "type": ["integer", "null"], "minimum": 0 },
+        "granularity": { "enum": ["SESSION_RECORD", "TURN_USAGE_EVENT", "STEP_FINISH", "EXPORT_AGGREGATE", "UNKNOWN"] },
+        "dedupe_rule": { "type": "string", "minLength": 1 },
+        "notes": { "type": "array", "items": { "type": "string" } }
+      }
+    },
+    "reported_cost": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["value", "status"],
+      "properties": {
+        "value": { "type": ["number", "null"], "minimum": 0 },
+        "currency": { "type": "string", "default": "USD" },
+        "status": { "enum": ["REPORTED", "PARTIAL", "UNKNOWN"] },
+        "source_caveat": { "type": ["string", "null"] }
+      }
+    },
+    "session": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["session_id", "source", "relation", "started_at", "status", "usage", "reported_cost", "model_profile_id", "provenance"],
+      "properties": {
+        "session_id": { "type": "string", "minLength": 1 },
+        "source": { "enum": ["opencode", "codex", "agent_factory", "harness2", "UNKNOWN"] },
+        "root_session_id": { "type": ["string", "null"] },
+        "parent_session_id": { "type": ["string", "null"] },
+        "fork_of_session_id": { "type": ["string", "null"] },
+        "relation": { "enum": ["root", "child", "fork", "grandchild", "UNKNOWN"] },
+        "agent_kind": { "type": ["string", "null"] },
+        "agent_nickname": { "type": ["string", "null"] },
+        "model_profile_id": { "type": ["string", "null"] },
+        "role": { "$ref": "#/$defs/agent_role" },
+        "project_id": { "type": ["string", "null"] },
+        "task_id": { "type": ["string", "null"] },
+        "directory": { "type": ["string", "null"] },
+        "git_sha": { "type": ["string", "null"], "pattern": "^[0-9a-f]{40}$" },
+        "started_at": { "type": ["string", "null"], "format": "date-time" },
+        "updated_at": { "type": ["string", "null"], "format": "date-time" },
+        "status": { "enum": ["RUNNING", "IDLE", "ARCHIVED", "COMPLETED", "FAILED", "UNKNOWN"] },
+        "usage": { "$ref": "#/$defs/usage" },
+        "reported_cost": { "$ref": "#/$defs/reported_cost" },
+        "provenance": { "$ref": "#/$defs/provenance" }
+      }
+    },
+    "model_profile": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["profile_id", "provider", "model_id", "roles", "provenance"],
+      "properties": {
+        "profile_id": { "type": "string", "minLength": 1 },
+        "provider": { "type": ["string", "null"] },
+        "model_id": { "type": ["string", "null"] },
+        "variant": { "type": ["string", "null"] },
+        "reasoning_profile": { "type": ["string", "null"] },
+        "version": { "type": ["string", "null"] },
+        "roles": { "type": "array", "items": { "$ref": "#/$defs/agent_role" } },
+        "provenance": { "$ref": "#/$defs/provenance" }
+      }
+    },
+    "commit": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["commit_id", "repository", "sha", "committed_at", "files", "loc", "provenance"],
+      "properties": {
+        "commit_id": { "type": "string", "description": "repository + ':' + sha40 (dedupe across worktrees)" },
+        "repository": { "type": "string", "minLength": 1 },
+        "sha": { "type": "string", "pattern": "^[0-9a-f]{40}$" },
+        "parents": { "type": "array", "items": { "type": "string", "pattern": "^[0-9a-f]{40}$" } },
+        "branch": { "type": ["string", "null"] },
+        "worktrees": { "type": "array", "items": { "type": "string" }, "description": "Local worktree/checkout paths where this commit was observed; commit identity is deduped across them." },
+        "project_ids": { "type": "array", "items": { "type": "string" } },
+        "dirty_worktrees": { "type": ["integer", "null"], "minimum": 0 },
+        "committed_at": { "type": "string", "format": "date-time" },
+        "subject": { "type": ["string", "null"] },
+        "task_ids": { "type": "array", "items": { "type": "string" } },
+        "files": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": ["created", "modified", "deleted", "renamed", "total"],
+          "properties": {
+            "created": { "type": ["integer", "null"], "minimum": 0 },
+            "modified": { "type": ["integer", "null"], "minimum": 0 },
+            "deleted": { "type": ["integer", "null"], "minimum": 0 },
+            "renamed": { "type": ["integer", "null"], "minimum": 0 },
+            "total": { "type": ["integer", "null"], "minimum": 0 }
+          }
+        },
+        "loc": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": ["added", "deleted"],
+          "properties": {
+            "added": { "type": ["integer", "null"], "minimum": 0 },
+            "deleted": { "type": ["integer", "null"], "minimum": 0 },
+            "binary_files": { "type": ["integer", "null"], "minimum": 0 }
+          }
+        },
+        "category_breakdown": {
+          "type": "object",
+          "additionalProperties": false,
+          "properties": {
+            "source": { "$ref": "#/$defs/loc_pair" },
+            "tests": { "$ref": "#/$defs/loc_pair" },
+            "docs": { "$ref": "#/$defs/loc_pair" },
+            "ci_infra": { "$ref": "#/$defs/loc_pair" },
+            "generated": { "$ref": "#/$defs/loc_pair" },
+            "lockfiles": { "$ref": "#/$defs/loc_pair" },
+            "config": { "$ref": "#/$defs/loc_pair" },
+            "other": { "$ref": "#/$defs/loc_pair" }
+          }
+        },
+        "evidence_refs": { "type": "array", "items": { "type": "string" } },
+        "provenance": { "$ref": "#/$defs/provenance" }
+      }
+    },
+    "loc_pair": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["added", "deleted"],
+      "properties": {
+        "added": { "type": "integer", "minimum": 0 },
+        "deleted": { "type": "integer", "minimum": 0 }
+      }
+    },
+    "merge_request": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["project_id", "repository", "iid", "state", "draft", "head_sha", "created_at", "provenance"],
+      "properties": {
+        "project_id": { "type": "string" },
+        "repository": { "type": "string" },
+        "iid": { "type": "integer", "minimum": 1 },
+        "state": { "type": "string" },
+        "draft": { "type": "boolean" },
+        "source_branch": { "type": ["string", "null"] },
+        "target_branch": { "type": ["string", "null"] },
+        "head_sha": { "type": "string", "pattern": "^[0-9a-f]{40}$" },
+        "created_at": { "type": "string", "format": "date-time" },
+        "updated_at": { "type": ["string", "null"], "format": "date-time" },
+        "merged_at": { "type": ["string", "null"], "format": "date-time" },
+        "pipeline_id": { "type": ["string", "null"] },
+        "task_ids": { "type": "array", "items": { "type": "string" } },
+        "provenance": { "$ref": "#/$defs/provenance" }
+      }
+    },
+    "pipeline": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["project_id", "pipeline_id", "sha", "status", "provenance"],
+      "properties": {
+        "project_id": { "type": "string" },
+        "pipeline_id": { "type": "string" },
+        "sha": { "type": "string", "pattern": "^[0-9a-f]{40}$" },
+        "ref": { "type": ["string", "null"] },
+        "status": { "type": "string" },
+        "source": { "type": ["string", "null"] },
+        "created_at": { "type": ["string", "null"], "format": "date-time" },
+        "finished_at": { "type": ["string", "null"], "format": "date-time" },
+        "duration_seconds": { "type": ["integer", "null"], "minimum": 0 },
+        "mr_iid": { "type": ["integer", "null"] },
+        "provenance": { "$ref": "#/$defs/provenance" }
+      }
+    },
+    "acceptance_evidence": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["evidence_id", "task_id", "project_id", "kind", "status", "recorded_at", "evidence_refs", "provenance"],
+      "properties": {
+        "evidence_id": { "type": "string", "minLength": 1 },
+        "task_id": { "type": "string" },
+        "project_id": { "type": "string" },
+        "kind": { "enum": ["quality_receipt", "oracle", "blind_review", "benchmark_comparison", "evidence_manifest", "ci_snapshot", "exception_receipt", "other", "UNKNOWN"] },
+        "status": { "type": "string" },
+        "source_sha": { "type": ["string", "null"], "pattern": "^[0-9a-f]{40}$" },
+        "candidate_sha": { "type": ["string", "null"], "pattern": "^[0-9a-f]{40}$" },
+        "session_ids": { "type": "array", "items": { "type": "string" } },
+        "model_profile_ids": { "type": "array", "items": { "type": "string" } },
+        "reviewer": { "type": ["object", "null"] },
+        "quality_receipt": { "type": ["object", "null"], "description": "If present, must validate against contracts/engineering-quality.schema.json (alpha-wiki.engineering-quality.v1)." },
+        "oracle": { "type": ["object", "null"] },
+        "blind_review": { "type": ["object", "null"] },
+        "resource_metrics": { "type": ["object", "null"] },
+        "recorded_at": { "type": "string", "format": "date-time" },
+        "evidence_refs": { "type": "array", "items": { "type": "string" } },
+        "provenance": { "$ref": "#/$defs/provenance" }
+      }
+    },
+    "benchmark_record": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["dataset_id", "task_id", "task_class", "arm", "context_system", "model_profile_id", "n_per_arm", "metrics", "evidence_refs"],
+      "properties": {
+        "dataset_id": { "type": "string", "minLength": 1 },
+        "task_id": { "type": "string" },
+        "project_id": { "type": ["string", "null"] },
+        "task_class": { "$ref": "#/$defs/task_class" },
+        "secondary_task_classes": { "type": "array", "items": { "$ref": "#/$defs/task_class" } },
+        "arm": { "type": "string" },
+        "context_system": { "type": "string", "description": "e.g. Native, Alpha-Wiki Core, Alpha-Wiki+SCIP, Alpha-Wiki+SpannerCG" },
+        "model_profile_id": { "type": ["string", "null"] },
+        "baseline_sha": { "type": ["string", "null"], "pattern": "^[0-9a-f]{40}$" },
+        "candidate_sha": { "type": ["string", "null"], "pattern": "^[0-9a-f]{40}$" },
+        "session_ids": { "type": "array", "items": { "type": "string" } },
+        "role": { "$ref": "#/$defs/agent_role" },
+        "n_per_arm": { "type": "integer", "minimum": 1 },
+        "metrics": { "type": "object", "additionalProperties": { "$ref": "#/$defs/metric_value" } },
+        "oracle": {
+          "type": ["object", "null"],
+          "properties": {
+            "status": { "type": "string" },
+            "passed": { "type": ["integer", "null"] },
+            "total": { "type": ["integer", "null"] }
+          }
+        },
+        "blind_review": { "type": ["object", "null"] },
+        "quality_verdict": { "enum": ["PASS", "PARTIAL", "FAIL", "INSUFFICIENT_EVIDENCE", "BLOCKED", "NOT_RUN", "UNKNOWN"] },
+        "resource_verdict": { "enum": ["PASS", "PARTIAL", "FAIL", "INSUFFICIENT_EVIDENCE", "UNKNOWN", "NOT_RUN"] },
+        "overall_verdict": { "enum": ["ACCEPT", "REWORK", "REJECT", "BLOCKED", "INSUFFICIENT_EVIDENCE", "NOT_RUN", "UNKNOWN"] },
+        "caveats": { "type": "array", "items": { "type": "string" } },
+        "evidence_refs": { "type": "array", "items": { "type": "string" } }
+      }
+    }
+  }
+}

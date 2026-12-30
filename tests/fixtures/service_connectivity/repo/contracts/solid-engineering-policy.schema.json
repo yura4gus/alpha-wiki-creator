@@ -1,0 +1,11 @@
+{
+  "$id": "https://alpha-wiki.local/contracts/solid-engineering-policy.schema.json",
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "Fixture solid-engineering-policy.schema.json",
+  "x-schema-ids": [
+    "alphadev.solid-engineering-policy/v1",
+    "alphadev.solid-engineering-receipt/v1",
+    "alphadev.solid-adoption-baseline/v1",
+    "alphadev.adapter-contract-receipt/v1"
+  ]
+}

@@ -1,0 +1,31 @@
+{
+  "schema": "alphadev.migration-manifest/1",
+  "target_revision": "0002",
+  "schema_version": "2",
+  "migrations": [
+    {
+      "version": 1,
+      "path": "migrations/0001_ledger_core.sql",
+      "name": "ledger_core",
+      "revision_id": "0001",
+      "sha256": "c9c150263a5d5a084200e5dc00c803b4e59c375c93e7265d99b4cb0be7639d85"
+    },
+    {
+      "version": 2,
+      "path": "migrations/0002_add_hold_expiry.sql",
+      "name": "add_hold_expiry",
+      "revision_id": "0002",
+      "sha256": "aebc5484c42ffb3291edd043a0310b4876449e864184ec50caa215e62619d6ba",
+      "affected_api_contracts": [
+        "api.ledger.posting.v1"
+      ],
+      "affected_tasks": [
+        "AD-01-DB"
+      ],
+      "affected_agents": [
+        "alpha-wiki-agent"
+      ],
+      "evidence_ref": "fixture:financial:manifest-second-migration"
+    }
+  ]
+}

@@ -1,0 +1,111 @@
+{
+  "claims": {
+    "kit_017_deployed": false,
+    "live_deployment_performed": false,
+    "owner_authorization_required": true,
+    "rollback_executed": false
+  },
+  "live_readonly_probes": {
+    "harness2_live": "BLOCKED_AUTH: scoped Vault identity missing in approved local custody (historic auth evidence; not re-attempted to avoid repeating recovery)",
+    "imac_execution_node": {
+      "access": "SSH_PASS",
+      "auth": {
+        "codex": "logged_in",
+        "opencode": "authenticated (1 integration)"
+      },
+      "direct_executor_ready": true,
+      "last_heartbeat_at": "2026-12-30T14:39:13Z",
+      "notes": [
+        "temporal worker tmux session absent"
+      ],
+      "observed_at": "2026-12-30T14:39:16Z"
+    },
+    "postgres_live": "NOT_RUN_OWNER_DSN_REQUIRED (no authorized live DSN)",
+    "railway_latest_harness_deployment": {
+      "created_at": "2026-12-28T15:26:52.291Z",
+      "image_digest_recorded_in_v8_recovery": "sha256:8ac448f609d3d2b2ea8b32ada9f573e6a86aab92fa6a75995312c50332e4888c",
+      "source_identity": "old v0.8.2 pilot source 4a7d018; Kit 0.17.0 not deployed",
+      "status": "SUCCESS"
+    },
+    "railway_service_list": {
+      "environment": "pilot",
+      "note": "Existing services only; no new infrastructure; deployed source remains old pilot image pending owner-approved rollout.",
+      "project": "agent-factory-control",
+      "services": [
+        {
+          "name": "agent-factory-harness",
+          "replicas": {
+            "configured": 1,
+            "crashed": 0,
+            "exited": 0,
+            "running": 1,
+            "total": 1
+          },
+          "status": "SUCCESS"
+        },
+        {
+          "name": "agent-factory-runtime",
+          "replicas": {
+            "configured": 1,
+            "crashed": 0,
+            "exited": 0,
+            "running": 1,
+            "total": 1
+          },
+          "status": "SUCCESS"
+        }
+      ]
+    },
+    "temporal_pollers": {
+      "agent-kit-registry": {
+        "activity": 0,
+        "workflow": 0
+      },
+      "bsc-batch": {
+        "activity": 0,
+        "workflow": 0
+      },
+      "factory-code": {
+        "activity": 1,
+        "workflow": 1
+      },
+      "factory-coordinator": {
+        "activity": 1,
+        "workflow": 1
+      },
+      "observed_at": "2026-12-30T14:39:15Z",
+      "session-manager": {
+        "activity": 1,
+        "workflow": 1
+      }
+    }
+  },
+  "local_code": {
+    "dockerfile": "factory/Dockerfile copies agents/ and uses temporal-agent-kit serve; image build not performed in this closure pass",
+    "kit_compatibility": "offline Factory/Harness suite, live local Console HTTP, schema identity and workflow restart tests PASS (historic evidence at 429bd56; unchanged code in V8 closure)",
+    "kit_pin": "temporal-agent-kit[ui]==0.17.0 verified in factory/pyproject.toml and factory/uv.lock (prior evidence EV-V8-KIT-ROUTING)",
+    "model_routing": "local verification + live real OpenCode PR_OPEN smoke at 429bd56; models TARGET_UNQUALIFIED; no provider HTTP client"
+  },
+  "observed_at": "2026-12-30T14:45:45Z",
+  "rollout_prepared": {
+    "blocked_by": [
+      "Owner authorization to push source/merge PR #10 and rebuild/push/redeploy existing Railway service",
+      "Railway/Temporal live readback grant for post-deploy verification",
+      "Harness2 scoped Vault identity for independent validation",
+      "bsc-batch/rx-back decision (rx-back must not be restored)"
+    ],
+    "candidate_source_sha": "f63cb71bcf8bfca2fdb48306e76a65974b21f76a",
+    "pre_rollout_checks": [
+      "confirm accepted source SHA matches git rev-parse HEAD",
+      "verify factory/uv.lock temporal-agent-kit==0.17.0",
+      "run factory offline/harness tests and live local console test",
+      "build image from repo root with agents/ copied",
+      "set TEMPORAL_* existing secrets and FACTORY_SOURCE_SHA to accepted SHA",
+      "verify upload/health and queue pollers; no secret printing"
+    ],
+    "rollback_plan": "Redeploy previous existing Railway deployment/image for agent-factory-harness; no new service/project/resource. Verify /api/agents 200 and Temporal pollers after rollback."
+  },
+  "schema": "alphadev.v8-runtime-rollout-readiness/1",
+  "source_sha": "a2b4bd76afaad8ec89bbd7a6a0efa62f797c80ac",
+  "status": "LOCAL_READY_DEPLOYMENT_BLOCKED_OWNER_AUTHORIZATION"
+}

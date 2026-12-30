@@ -1,0 +1,873 @@
+{
+  "changed_lines_measurement": {
+    "base_sha": "98154928b8f6517ec06f4a8732bbb41a4850919a",
+    "baseline_receipt": "absent; not fabricated; regression NOT_APPLICABLE/NOT_RUN until comparable baseline receipt exists",
+    "diff_filter": "Python-only :(glob)tools/**/*.py :(glob)scripts/**/*.py added in f63cb71",
+    "merge_base_matches_base": true,
+    "policy_flag": "quality/coverage-policy.json (existing policy file) explicitly passed in workflow f63cb71; Python-only diff pathspec added in f63cb71",
+    "scope_legitimate": true,
+    "scope_reason": "124 commits ahead; 35 added +9 modified tools/scripts files; 40,224 changed executable lines = 89.08% of 45,158 total executable lines"
+  },
+  "claims": {
+    "baseline_fabricated": false,
+    "exclusion_policy_fixed_in_source": true,
+    "fresh_full_coverage_pass_claimed": false,
+    "thresholds_weakened": false
+  },
+  "exclusion_remediation_files": [
+    {
+      "line_numbers_historical": [
+        1151,
+        1152,
+        1153
+      ],
+      "new_test_files": [
+        "tests/unit/test_ad03b_script_coverage.py"
+      ],
+      "path": "scripts/alphadev_analytics.py",
+      "remediation_commit": "f440456",
+      "remediation_status": "PRAGMA_REMOVED_TESTS_ADDED",
+      "unauthorized_exclusion_lines_historical": 3
+    },
+    {
+      "line_numbers_historical": [
+        5504,
+        5505,
+        8998,
+        8999,
+        9000,
+        9040,
+        9041,
+        9042
+      ],
+      "new_test_files": [
+        "tests/unit/test_ad03b_script_coverage.py"
+      ],
+      "path": "scripts/alphadev_console.py",
+      "remediation_commit": "f440456",
+      "remediation_status": "PRAGMA_REMOVED_TESTS_ADDED",
+      "unauthorized_exclusion_lines_historical": 8
+    },
+    {
+      "line_numbers_historical": [
+        22,
+        23,
+        24,
+        25
+      ],
+      "new_test_files": [
+        "tests/unit/test_ad03b_script_coverage.py"
+      ],
+      "path": "scripts/architecture_routing.py",
+      "remediation_commit": "f440456",
+      "remediation_status": "PRAGMA_REMOVED_TESTS_ADDED",
+      "unauthorized_exclusion_lines_historical": 4
+    },
+    {
+      "line_numbers_historical": [
+        15,
+        16,
+        17,
+        18
+      ],
+      "new_test_files": [
+        "tests/unit/test_ad03b_script_coverage.py"
+      ],
+      "path": "scripts/openflowkit_pilot.py",
+      "remediation_commit": "f440456",
+      "remediation_status": "PRAGMA_REMOVED_TESTS_ADDED",
+      "unauthorized_exclusion_lines_historical": 4
+    },
+    {
+      "line_numbers_historical": [
+        473,
+        474,
+        500,
+        501
+      ],
+      "new_test_files": [
+        "tests/unit/test_ad03b_script_coverage.py"
+      ],
+      "path": "scripts/operator_dashboard.py",
+      "remediation_commit": "f440456",
+      "remediation_status": "PRAGMA_REMOVED_TESTS_ADDED",
+      "unauthorized_exclusion_lines_historical": 4
+    },
+    {
+      "line_numbers_historical": [
+        296,
+        297
+      ],
+      "new_test_files": [
+        "tests/unit/test_ad03c_tools_coverage.py"
+      ],
+      "path": "tools/architecture_governance.py",
+      "remediation_commit": "29a13ef",
+      "remediation_status": "PRAGMA_REMOVED_TESTS_ADDED",
+      "unauthorized_exclusion_lines_historical": 2
+    },
+    {
+      "line_numbers_historical": [
+        277,
+        278,
+        424,
+        425
+      ],
+      "new_test_files": [
+        "tests/unit/test_ad02_canon_exclusions.py",
+        "tests/unit/test_canon_registry.py"
+      ],
+      "path": "tools/canon_registry.py",
+      "remediation_commit": "ac61252",
+      "remediation_status": "PRAGMA_REMOVED_TESTS_ADDED",
+      "unauthorized_exclusion_lines_historical": 4
+    },
+    {
+      "line_numbers_historical": [
+        2476,
+        2477
+      ],
+      "new_test_files": [
+        "tests/unit/test_ad03c_tools_coverage.py"
+      ],
+      "path": "tools/data_boundaries.py",
+      "remediation_commit": "29a13ef",
+      "remediation_status": "PRAGMA_REMOVED_TESTS_ADDED",
+      "unauthorized_exclusion_lines_historical": 2
+    },
+    {
+      "line_numbers_historical": [
+        304,
+        305
+      ],
+      "new_test_files": [
+        "tests/unit/test_ad03c_tools_coverage.py"
+      ],
+      "path": "tools/doctor.py",
+      "remediation_commit": "29a13ef",
+      "remediation_status": "PRAGMA_REMOVED_TESTS_ADDED",
+      "unauthorized_exclusion_lines_historical": 2
+    },
+    {
+      "line_numbers_historical": [
+        39,
+        40,
+        44,
+        45,
+        968,
+        969
+      ],
+      "new_test_files": [
+        "tests/unit/test_ad03c_tools_coverage.py"
+      ],
+      "path": "tools/governance_store.py",
+      "remediation_commit": "29a13ef",
+      "remediation_status": "PRAGMA_REMOVED_TESTS_ADDED",
+      "unauthorized_exclusion_lines_historical": 6
+    },
+    {
+      "line_numbers_historical": [
+        43,
+        44,
+        45,
+        80,
+        81
+      ],
+      "new_test_files": [
+        "tests/unit/test_ad03c_tools_coverage.py"
+      ],
+      "path": "tools/platform_assemble.py",
+      "remediation_commit": "29a13ef",
+      "remediation_status": "PRAGMA_REMOVED_TESTS_ADDED",
+      "unauthorized_exclusion_lines_historical": 5
+    },
+    {
+      "line_numbers_historical": [
+        54,
+        55,
+        62,
+        368,
+        369
+      ],
+      "new_test_files": [
+        "tests/unit/test_ad03c_tools_coverage.py"
+      ],
+      "path": "tools/release_bom.py",
+      "remediation_commit": "29a13ef",
+      "remediation_status": "PRAGMA_REMOVED_TESTS_ADDED",
+      "unauthorized_exclusion_lines_historical": 5
+    },
+    {
+      "line_numbers_historical": [
+        2142,
+        2143,
+        3365,
+        3366,
+        3367
+      ],
+      "new_test_files": [
+        "tests/unit/test_ad03c_tools_coverage.py"
+      ],
+      "path": "tools/service_topology.py",
+      "remediation_commit": "29a13ef",
+      "remediation_status": "PRAGMA_REMOVED_TESTS_ADDED",
+      "unauthorized_exclusion_lines_historical": 5
+    },
+    {
+      "line_numbers_historical": [
+        2678,
+        2679,
+        2685,
+        2686
+      ],
+      "new_test_files": [
+        "tests/unit/test_ad03c_tools_coverage.py"
+      ],
+      "path": "tools/solid_governance.py",
+      "remediation_commit": "29a13ef",
+      "remediation_status": "PRAGMA_REMOVED_TESTS_ADDED",
+      "unauthorized_exclusion_lines_historical": 4
+    },
+    {
+      "line_numbers_historical": [
+        40,
+        41
+      ],
+      "new_test_files": [
+        "tests/unit/test_ad03c_tools_coverage.py"
+      ],
+      "path": "tools/xplan_reconcile.py",
+      "remediation_commit": "29a13ef",
+      "remediation_status": "PRAGMA_REMOVED_TESTS_ADDED",
+      "unauthorized_exclusion_lines_historical": 2
+    }
+  ],
+  "fresh_candidate_coverage": {
+    "baseline_delta": {
+      "baseline_percentage": null,
+      "baseline_source_sha": null,
+      "candidate_percentage": 70.56,
+      "comparable": false,
+      "delta_percentage_points": null,
+      "reason": "no baseline receipt or baseline SHA supplied",
+      "status": "NOT_RUN"
+    },
+    "branch": {
+      "covered": 13867,
+      "denominator": 21852,
+      "numerator": 13867,
+      "percentage": 63.46,
+      "status": "VALUE",
+      "total": 21852
+    },
+    "changed_lines": {
+      "changed_files": 43,
+      "covered": 27980,
+      "percentage": 68.85,
+      "status": "VALUE",
+      "total": 40639,
+      "unknown_files": []
+    },
+    "evidence_file": "coverage-receipt-a2b4bd7.json",
+    "exclusion_policy": "PASS",
+    "exclusions": 0,
+    "gate_checks": [
+      {
+        "actual": null,
+        "detail": "report bound to candidate a2b4bd76afaad8ec89bbd7a6a0efa62f797c80ac by explicit source_sha argument",
+        "id": "exact_sha_verification",
+        "status": "PASS",
+        "threshold": "a2b4bd76afaad8ec89bbd7a6a0efa62f797c80ac"
+      },
+      {
+        "actual": 0,
+        "detail": "report age 0s within max 86400s",
+        "id": "report_freshness",
+        "status": "PASS",
+        "threshold": 86400
+      },
+      {
+        "actual": 70.56,
+        "detail": "line coverage: 70.56% is below required minimum 80%",
+        "id": "line_threshold",
+        "status": "FAIL",
+        "threshold": 80
+      },
+      {
+        "actual": 63.46,
+        "detail": "branch coverage: 63.46% is below required minimum 75%",
+        "id": "branch_threshold",
+        "status": "FAIL",
+        "threshold": 75
+      },
+      {
+        "actual": 68.85,
+        "detail": "changed-lines coverage: 68.85% is below required minimum 90%",
+        "id": "changed_lines_threshold",
+        "status": "FAIL",
+        "threshold": 90
+      },
+      {
+        "actual": null,
+        "detail": "no baseline declared: no baseline receipt or baseline SHA supplied",
+        "id": "coverage_regression",
+        "status": "NOT_APPLICABLE",
+        "threshold": null
+      },
+      {
+        "actual": 0,
+        "detail": "0 excluded line(s); all authorized by policy patterns/approvals",
+        "id": "exclusion_policy",
+        "status": "PASS",
+        "threshold": 0
+      }
+    ],
+    "line": {
+      "covered": 32155,
+      "denominator": 45574,
+      "numerator": 32155,
+      "percentage": 70.56,
+      "status": "VALUE",
+      "total": 45574
+    },
+    "receipt_id": "cr-d1abee54a83899a5",
+    "source_sha": "a2b4bd76afaad8ec89bbd7a6a0efa62f797c80ac",
+    "status": "FAIL",
+    "test_exit_code": 0
+  },
+  "historical_diagnostic_receipt": "docs/operations/evidence/v8-recovery/hosted-coverage-receipt-5ee86f3.json",
+  "next_waves": [
+    {
+      "expected": "bounded; portable PG tests & small/medium in-process tests",
+      "scope": [
+        "tools/data_boundaries.py",
+        "tools/governance_store.py",
+        "tools/service_topology.py",
+        "tools/architecture_governance.py",
+        "scripts/alphadev_imac.py",
+        "tools/release_bom.py",
+        "tools/xplan_reconcile.py"
+      ],
+      "wave": "W1"
+    },
+    {
+      "expected": "major multi-wave test expansion or subprocess coverage harness decision",
+      "scope": [
+        "scripts/alphadev_console.py",
+        "tools/governance_qualification.py",
+        "tools/ci_governance.py",
+        "tools/database_governance.py",
+        "tools/architecture_qualification.py",
+        "tools/canon_registry.py"
+      ],
+      "wave": "W2"
+    },
+    {
+      "scope": "remaining changed files below 90% changed-lines; baseline coverage receipt + comparable regression policy decision",
+      "wave": "W3"
+    }
+  ],
+  "observed_at": "2026-12-30T14:46:06Z",
+  "per_file_coverage_matrix": [
+    {
+      "changed_covered": 2598,
+      "changed_denominator": 4194,
+      "changed_executable_lines": 9085,
+      "changed_percentage": 61.95,
+      "path": "scripts/alphadev_console.py",
+      "priority_class": "MAJOR",
+      "status": "VALUE",
+      "uncovered_changed_lines": 1596
+    },
+    {
+      "changed_covered": 152,
+      "changed_denominator": 1326,
+      "changed_executable_lines": 5199,
+      "changed_percentage": 11.46,
+      "path": "tools/governance_qualification.py",
+      "priority_class": "MAJOR",
+      "status": "VALUE",
+      "uncovered_changed_lines": 1174
+    },
+    {
+      "changed_covered": 144,
+      "changed_denominator": 1249,
+      "changed_executable_lines": 2697,
+      "changed_percentage": 11.53,
+      "path": "tools/ci_governance.py",
+      "priority_class": "MAJOR/SUBPROCESS",
+      "status": "VALUE",
+      "uncovered_changed_lines": 1105
+    },
+    {
+      "changed_covered": 2096,
+      "changed_denominator": 3155,
+      "changed_executable_lines": 5222,
+      "changed_percentage": 66.43,
+      "path": "tools/database_governance.py",
+      "priority_class": "MAJOR",
+      "status": "VALUE",
+      "uncovered_changed_lines": 1059
+    },
+    {
+      "changed_covered": 2042,
+      "changed_denominator": 2869,
+      "changed_executable_lines": 6340,
+      "changed_percentage": 71.17,
+      "path": "tools/canon_registry.py",
+      "priority_class": "MAJOR",
+      "status": "VALUE",
+      "uncovered_changed_lines": 827
+    },
+    {
+      "changed_covered": 2160,
+      "changed_denominator": 2830,
+      "changed_executable_lines": 5511,
+      "changed_percentage": 76.33,
+      "path": "scripts/alphadev_analytics.py",
+      "priority_class": "MODERATE",
+      "status": "VALUE",
+      "uncovered_changed_lines": 670
+    },
+    {
+      "changed_covered": 239,
+      "changed_denominator": 875,
+      "changed_executable_lines": 3271,
+      "changed_percentage": 27.31,
+      "path": "tools/architecture_qualification.py",
+      "priority_class": "MAJOR",
+      "status": "VALUE",
+      "uncovered_changed_lines": 636
+    },
+    {
+      "changed_covered": 1743,
+      "changed_denominator": 2367,
+      "changed_executable_lines": 4226,
+      "changed_percentage": 73.64,
+      "path": "scripts/operator_dashboard.py",
+      "priority_class": "MODERATE",
+      "status": "VALUE",
+      "uncovered_changed_lines": 624
+    },
+    {
+      "changed_covered": 1451,
+      "changed_denominator": 2016,
+      "changed_executable_lines": 4180,
+      "changed_percentage": 71.97,
+      "path": "tools/governance_data.py",
+      "priority_class": "MODERATE/MAJOR",
+      "status": "VALUE",
+      "uncovered_changed_lines": 565
+    },
+    {
+      "changed_covered": 1514,
+      "changed_denominator": 2076,
+      "changed_executable_lines": 4559,
+      "changed_percentage": 72.93,
+      "path": "tools/project_standard.py",
+      "priority_class": "MODERATE/MAJOR",
+      "status": "VALUE",
+      "uncovered_changed_lines": 562
+    },
+    {
+      "changed_covered": 1019,
+      "changed_denominator": 1544,
+      "changed_executable_lines": 2613,
+      "changed_percentage": 66.0,
+      "path": "tools/data_boundaries.py",
+      "priority_class": "QUICK_WIN_PORTABLE_TESTS",
+      "status": "VALUE",
+      "uncovered_changed_lines": 525
+    },
+    {
+      "changed_covered": 203,
+      "changed_denominator": 627,
+      "changed_executable_lines": 1225,
+      "changed_percentage": 32.38,
+      "path": "tools/platform_assemble.py",
+      "priority_class": "MODERATE",
+      "status": "VALUE",
+      "uncovered_changed_lines": 424
+    },
+    {
+      "changed_covered": 1591,
+      "changed_denominator": 1996,
+      "changed_executable_lines": 3422,
+      "changed_percentage": 79.71,
+      "path": "tools/service_topology.py",
+      "priority_class": "MODERATE/EASY",
+      "status": "VALUE",
+      "uncovered_changed_lines": 405
+    },
+    {
+      "changed_covered": 255,
+      "changed_denominator": 598,
+      "changed_executable_lines": 1336,
+      "changed_percentage": 42.64,
+      "path": "tools/governance_store.py",
+      "priority_class": "QUICK_WIN_PORTABLE_TESTS",
+      "status": "VALUE",
+      "uncovered_changed_lines": 343
+    },
+    {
+      "changed_covered": 826,
+      "changed_denominator": 1143,
+      "changed_executable_lines": 2137,
+      "changed_percentage": 72.27,
+      "path": "tools/context_continuity.py",
+      "priority_class": "MODERATE",
+      "status": "VALUE",
+      "uncovered_changed_lines": 317
+    },
+    {
+      "changed_covered": 949,
+      "changed_denominator": 1256,
+      "changed_executable_lines": 2691,
+      "changed_percentage": 75.56,
+      "path": "tools/solid_governance.py",
+      "priority_class": "MODERATE",
+      "status": "VALUE",
+      "uncovered_changed_lines": 307
+    },
+    {
+      "changed_covered": 844,
+      "changed_denominator": 1094,
+      "changed_executable_lines": 2222,
+      "changed_percentage": 77.15,
+      "path": "tools/architecture_governance.py",
+      "priority_class": "EASY/MODERATE",
+      "status": "VALUE",
+      "uncovered_changed_lines": 250
+    },
+    {
+      "changed_covered": 594,
+      "changed_denominator": 829,
+      "changed_executable_lines": 2255,
+      "changed_percentage": 71.65,
+      "path": "tools/release_bom.py",
+      "priority_class": "MODERATE",
+      "status": "VALUE",
+      "uncovered_changed_lines": 235
+    },
+    {
+      "changed_covered": 547,
+      "changed_denominator": 774,
+      "changed_executable_lines": 1406,
+      "changed_percentage": 70.67,
+      "path": "tools/repo_extraction.py",
+      "priority_class": "MODERATE",
+      "status": "VALUE",
+      "uncovered_changed_lines": 227
+    },
+    {
+      "changed_covered": 560,
+      "changed_denominator": 766,
+      "changed_executable_lines": 1572,
+      "changed_percentage": 73.11,
+      "path": "tools/xplan_reconcile.py",
+      "priority_class": "REMAINING",
+      "status": "VALUE",
+      "uncovered_changed_lines": 206
+    },
+    {
+      "changed_covered": 0,
+      "changed_denominator": 184,
+      "changed_executable_lines": 408,
+      "changed_percentage": 0.0,
+      "path": "scripts/alphadev_imac.py",
+      "priority_class": "SMALL_WIN",
+      "status": "VALUE",
+      "uncovered_changed_lines": 184
+    },
+    {
+      "changed_covered": 568,
+      "changed_denominator": 742,
+      "changed_executable_lines": 1233,
+      "changed_percentage": 76.55,
+      "path": "scripts/scip_lookup.py",
+      "priority_class": "REMAINING",
+      "status": "VALUE",
+      "uncovered_changed_lines": 174
+    },
+    {
+      "changed_covered": 407,
+      "changed_denominator": 572,
+      "changed_executable_lines": 870,
+      "changed_percentage": 71.15,
+      "path": "tools/tool_decisions.py",
+      "priority_class": "REMAINING",
+      "status": "VALUE",
+      "uncovered_changed_lines": 165
+    },
+    {
+      "changed_covered": 560,
+      "changed_denominator": 681,
+      "changed_executable_lines": 1487,
+      "changed_percentage": 82.23,
+      "path": "tools/module_architecture.py",
+      "priority_class": "REMAINING",
+      "status": "VALUE",
+      "uncovered_changed_lines": 121
+    },
+    {
+      "changed_covered": 276,
+      "changed_denominator": 391,
+      "changed_executable_lines": 642,
+      "changed_percentage": 70.59,
+      "path": "scripts/architecture_routing.py",
+      "priority_class": "REMAINING",
+      "status": "VALUE",
+      "uncovered_changed_lines": 115
+    },
+    {
+      "changed_covered": 2104,
+      "changed_denominator": 2182,
+      "changed_executable_lines": 4199,
+      "changed_percentage": 96.43,
+      "path": "tools/coverage_governance.py",
+      "priority_class": "REMAINING",
+      "status": "VALUE",
+      "uncovered_changed_lines": 78
+    },
+    {
+      "changed_covered": 441,
+      "changed_denominator": 514,
+      "changed_executable_lines": 860,
+      "changed_percentage": 85.8,
+      "path": "tools/prompt_library.py",
+      "priority_class": "REMAINING",
+      "status": "VALUE",
+      "uncovered_changed_lines": 73
+    },
+    {
+      "changed_covered": 147,
+      "changed_denominator": 216,
+      "changed_executable_lines": 527,
+      "changed_percentage": 68.06,
+      "path": "tools/role_standard.py",
+      "priority_class": "REMAINING",
+      "status": "VALUE",
+      "uncovered_changed_lines": 69
+    },
+    {
+      "changed_covered": 265,
+      "changed_denominator": 313,
+      "changed_executable_lines": 602,
+      "changed_percentage": 84.66,
+      "path": "tools/qualification_common.py",
+      "priority_class": "REMAINING",
+      "status": "VALUE",
+      "uncovered_changed_lines": 48
+    },
+    {
+      "changed_covered": 182,
+      "changed_denominator": 209,
+      "changed_executable_lines": 324,
+      "changed_percentage": 87.08,
+      "path": "tools/document_governance_core.py",
+      "priority_class": "REMAINING",
+      "status": "VALUE",
+      "uncovered_changed_lines": 27
+    },
+    {
+      "changed_covered": 146,
+      "changed_denominator": 170,
+      "changed_executable_lines": 305,
+      "changed_percentage": 85.88,
+      "path": "tools/document_validation.py",
+      "priority_class": "REMAINING",
+      "status": "VALUE",
+      "uncovered_changed_lines": 24
+    },
+    {
+      "changed_covered": 91,
+      "changed_denominator": 114,
+      "changed_executable_lines": 207,
+      "changed_percentage": 79.82,
+      "path": "tools/xplan_planner.py",
+      "priority_class": "REMAINING",
+      "status": "VALUE",
+      "uncovered_changed_lines": 23
+    },
+    {
+      "changed_covered": 216,
+      "changed_denominator": 225,
+      "changed_executable_lines": 382,
+      "changed_percentage": 96.0,
+      "path": "tools/document_primitives.py",
+      "priority_class": "REMAINING",
+      "status": "VALUE",
+      "uncovered_changed_lines": 9
+    },
+    {
+      "changed_covered": 25,
+      "changed_denominator": 29,
+      "changed_executable_lines": 78,
+      "changed_percentage": 86.21,
+      "path": "tools/wiki_engine.py",
+      "priority_class": "REMAINING",
+      "status": "VALUE",
+      "uncovered_changed_lines": 4
+    },
+    {
+      "changed_covered": 58,
+      "changed_denominator": 58,
+      "changed_executable_lines": 123,
+      "changed_percentage": 100.0,
+      "path": "scripts/openflowkit_pilot.py",
+      "priority_class": "REMAINING",
+      "status": "VALUE",
+      "uncovered_changed_lines": 0
+    },
+    {
+      "changed_covered": 1,
+      "changed_denominator": 1,
+      "changed_executable_lines": 1,
+      "changed_percentage": 100.0,
+      "path": "tools/_agentops.py",
+      "priority_class": "REMAINING",
+      "status": "VALUE",
+      "uncovered_changed_lines": 0
+    },
+    {
+      "changed_covered": 3,
+      "changed_denominator": 3,
+      "changed_executable_lines": 8,
+      "changed_percentage": 100.0,
+      "path": "tools/_models.py",
+      "priority_class": "REMAINING",
+      "status": "VALUE",
+      "uncovered_changed_lines": 0
+    },
+    {
+      "changed_covered": 6,
+      "changed_denominator": 6,
+      "changed_executable_lines": 9,
+      "changed_percentage": 100.0,
+      "path": "tools/document_maintenance.py",
+      "priority_class": "REMAINING",
+      "status": "VALUE",
+      "uncovered_changed_lines": 0
+    },
+    {
+      "changed_covered": 2,
+      "changed_denominator": 2,
+      "changed_executable_lines": 29,
+      "changed_percentage": 100.0,
+      "path": "tools/document_worker.py",
+      "priority_class": "REMAINING",
+      "status": "VALUE",
+      "uncovered_changed_lines": 0
+    },
+    {
+      "changed_covered": 6,
+      "changed_denominator": 6,
+      "changed_executable_lines": 24,
+      "changed_percentage": 100.0,
+      "path": "tools/lint.py",
+      "priority_class": "REMAINING",
+      "status": "VALUE",
+      "uncovered_changed_lines": 0
+    },
+    {
+      "changed_covered": 21,
+      "changed_denominator": 21,
+      "changed_executable_lines": 58,
+      "changed_percentage": 100.0,
+      "path": "tools/release_policy.py",
+      "priority_class": "REMAINING",
+      "status": "VALUE",
+      "uncovered_changed_lines": 0
+    },
+    {
+      "changed_covered": 1,
+      "changed_denominator": 1,
+      "changed_executable_lines": 1,
+      "changed_percentage": 100.0,
+      "path": "tools/xplan_dry_run.py",
+      "priority_class": "REMAINING",
+      "status": "VALUE",
+      "uncovered_changed_lines": 0
+    },
+    {
+      "changed_covered": null,
+      "changed_denominator": null,
+      "changed_executable_lines": 65,
+      "changed_percentage": null,
+      "path": "scripts/openflowkit_smoke.sh",
+      "priority_class": "REMAINING",
+      "status": "UNKNOWN",
+      "uncovered_changed_lines": null
+    },
+    {
+      "changed_covered": null,
+      "changed_denominator": null,
+      "changed_executable_lines": 488,
+      "changed_percentage": null,
+      "path": "scripts/run_governance_local.sh",
+      "priority_class": "REMAINING",
+      "status": "UNKNOWN",
+      "uncovered_changed_lines": null
+    }
+  ],
+  "remediation_actions": [
+    {
+      "commit": "f63cb71",
+      "id": "M0",
+      "status": "IMPLEMENTED_LOCAL_VERIFIED",
+      "summary": "workflow/local wrapper explicit policy flag + Python-only changed diff; portable test temp paths for data_boundaries/governance_store; targeted tests PASS"
+    },
+    {
+      "commits": [
+        "f440456",
+        "29a13ef",
+        "ac61252"
+      ],
+      "id": "M1",
+      "status": "IMPLEMENTED_PENDING_FRESH_COVERAGE",
+      "summary": "60 historical unauthorized exclusion lines from 15 files (26 pragma directives) removed; scripts/tools pragma count now 0; focused tests added and passing"
+    }
+  ],
+  "schema": "alphadev.v8-coverage-remediation-matrix/1",
+  "source_sha": "a2b4bd76afaad8ec89bbd7a6a0efa62f797c80ac",
+  "status": "EXCLUSIONS_REMEDIATED_FRESH_LOCAL_RECEIPT_COLLECTED; THRESHOLDS_NOT_CLOSED",
+  "threshold_gap": {
+    "branch": {
+      "branches_needed": 2678,
+      "covered": 13579,
+      "hosted_current": 62.65,
+      "required": 75,
+      "total": 21676
+    },
+    "changed_lines": {
+      "covered": 27053,
+      "fix_applied": "Python-only changed diff filter in f63cb71 removes 2 shell UNKNOWN files; denominator remains ~40k executable lines",
+      "hosted_current": 67.26,
+      "lines_needed": 9149,
+      "required": 90,
+      "status_historical": "PARTIAL",
+      "total": 40224
+    },
+    "fresh_candidate": {
+      "branch": 63.46,
+      "branch_gap_points": 11.54,
+      "changed_lines": 68.85,
+      "changed_lines_gap_points": 21.15,
+      "line": 70.56,
+      "line_gap_points": 9.44
+    },
+    "line": {
+      "covered": 31226,
+      "hosted_current": 69.15,
+      "lines_needed": 4901,
+      "required": 80,
+      "total": 45158
+    },
+    "unauthorized_exclusions": {
+      "current_pragma_directives_in_scripts_tools": 0,
+      "historical_files": 15,
+      "historical_lines": 60,
+      "remediation_status": "IMPLEMENTED tests added in f440456/29a13ef/ac61252; fresh full coverage receipt pending to confirm excluded_lines=0 and measured coverage"
+    }
+  }
+}

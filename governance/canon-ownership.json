@@ -1,0 +1,1467 @@
+{
+  "description": "Versioned ownership/consumer overlay for AlphaDev canon and contract records. Resolved from repository ownership maps (architecture/module-boundaries.json, database/alphadev/ownership.json) and actual code consumers; entries with no documented owner or consumer remain explicit UNKNOWN/UNRESOLVED. Each entry binds to the exact source content SHA-256; stale entries fail closed.",
+  "entries": [
+    {
+      "consumers": [
+        "tools/document_worker.py",
+        "tools/document_maintenance.py",
+        "tools/doctor.py",
+        "tools/lint.py",
+        "tools/review.py",
+        "tools/status.py",
+        "tools/ingest_pipeline.py",
+        "tools/release_check.py",
+        "scripts/bootstrap.py",
+        "scripts/add_entity_type.py",
+        "scripts/install_opencode.py"
+      ],
+      "consumers_status": "EXPLICIT",
+      "content_sha256": "a2ad2248917eae47eccb24108c49f2e390ea55d63eb3f98ed961c1f9c995ca6b",
+      "evidence_refs": [
+        "architecture/module-boundaries.json#bounded_contexts.alpha_wiki_knowledge.owned_paths",
+        "tools/document_worker.py",
+        "tools/doctor.py"
+      ],
+      "owner": "alpha_wiki_knowledge",
+      "owner_status": "EXPLICIT",
+      "rationale": "Alpha-Wiki config schema and wiki engine remain in the alpha_wiki_knowledge bounded context.",
+      "source_path": ".alpha-wiki/config.yaml"
+    },
+    {
+      "source_path": ".github/workflows/governance.yml",
+      "content_sha256": "35167a514a920aebff90040bff7f3d3e8934306fd872e5f5ad063cb6db39e0eb",
+      "owner": "platform_composition",
+      "owner_status": "EXPLICIT",
+      "consumers": [],
+      "consumers_status": "UNRESOLVED",
+      "evidence_refs": [
+        "architecture/module-boundaries.json#bounded_contexts.platform_composition.owned_paths",
+        ".github/workflows/governance.yml"
+      ],
+      "rationale": "GitHub Actions governance workflow; externally executed, repository code does not import it."
+    },
+    {
+      "consumers": [],
+      "consumers_status": "UNRESOLVED",
+      "content_sha256": "6137bbee0a13a02be45c3b43d030091b0b484cd6925a0cd3379f3acf09d4ab19",
+      "evidence_refs": [
+        "architecture/module-boundaries.json#bounded_contexts.platform_composition.owned_paths",
+        ".github/workflows/pages.yml"
+      ],
+      "owner": "platform_composition",
+      "owner_status": "EXPLICIT",
+      "rationale": "Workflow is executed by external GitHub Actions; no repository code reads it and CI adoption/review is pending.",
+      "source_path": ".github/workflows/pages.yml"
+    },
+    {
+      "consumers": [],
+      "consumers_status": "UNRESOLVED",
+      "content_sha256": "281d1140da544a1a2c4545061b2834ef07c95544342d6991d6e3aad1ac166445",
+      "evidence_refs": [
+        "architecture/module-boundaries.json#bounded_contexts.platform_composition.owned_paths",
+        ".github/workflows/plugin-ci.yml"
+      ],
+      "owner": "platform_composition",
+      "owner_status": "EXPLICIT",
+      "rationale": "Workflow is executed by external GitHub Actions; no repository code reads it and CI adoption/review is pending.",
+      "source_path": ".github/workflows/plugin-ci.yml"
+    },
+    {
+      "consumers": [
+        "tools/doctor.py",
+        "tools/project_standard.py",
+        "tools/canon_registry.py",
+        "factory/src/agent_factory/governance_context.py",
+        "factory/src/agent_factory/activities.py"
+      ],
+      "consumers_status": "EXPLICIT",
+      "content_sha256": "a184d3ad5e85c02aec9384309bd4473f5b609ea8e6cc653908843576a8953557",
+      "evidence_refs": [
+        "architecture/module-boundaries.json#bounded_contexts.platform_composition.owned_paths",
+        "tools/doctor.py",
+        "factory/src/agent_factory/governance_context.py"
+      ],
+      "owner": "platform_composition",
+      "owner_status": "EXPLICIT",
+      "source_path": "AGENTS.md"
+    },
+    {
+      "consumers": [
+        "tools/project_standard.py",
+        "factory/src/agent_factory/governance_context.py"
+      ],
+      "consumers_status": "EXPLICIT",
+      "content_sha256": "89f65b46341373d126da0ad68da62780c7fdcb890b0ad3cc5c3a571a3649d05e",
+      "evidence_refs": [
+        "architecture/module-boundaries.json#bounded_contexts.platform_composition.owned_module_patterns",
+        "tools/project_standard.py",
+        "factory/src/agent_factory/governance_context.py"
+      ],
+      "owner": "platform_composition",
+      "owner_status": "EXPLICIT",
+      "rationale": "Managed AD-02-STD engineering profile generated and validated by tools.project_standard; consumed by Factory context resolution.",
+      "source_path": "alphadev.yaml"
+    },
+    {
+      "consumers": [
+        "tools/module_architecture.py",
+        "tools/project_standard.py",
+        "tools/architecture_qualification.py",
+        "tools/governance_qualification.py"
+      ],
+      "consumers_status": "EXPLICIT",
+      "content_sha256": "12ba66c87ef0d9453a252011824d9eafe5dd7536bb0e817d7a9a72bfa32c986b",
+      "evidence_refs": [
+        "architecture/module-boundaries.json#bounded_contexts.engineering_governance.owned_paths",
+        "tools/module_architecture.py",
+        "tools/project_standard.py",
+        "tools/architecture_qualification.py",
+        "tools/governance_qualification.py"
+      ],
+      "owner": "engineering_governance",
+      "owner_status": "EXPLICIT",
+      "rationale": "Architecture policy/baseline lives under architecture/**, owned by the engineering_governance bounded context.",
+      "source_path": "architecture/dependency-baseline.json"
+    },
+    {
+      "consumers": [
+        "tools/module_architecture.py",
+        "tools/project_standard.py",
+        "tools/solid_governance.py",
+        "tools/architecture_qualification.py",
+        "tools/governance_qualification.py"
+      ],
+      "consumers_status": "EXPLICIT",
+      "content_sha256": "507b465a45fe1be6aa5c512d1dce8b5a5c1209483930da94c5fd025efda2fd53",
+      "evidence_refs": [
+        "architecture/module-boundaries.json#bounded_contexts.engineering_governance.owned_paths",
+        "tools/module_architecture.py",
+        "tools/project_standard.py",
+        "tools/solid_governance.py",
+        "tools/architecture_qualification.py",
+        "tools/governance_qualification.py"
+      ],
+      "owner": "engineering_governance",
+      "owner_status": "EXPLICIT",
+      "rationale": "Architecture policy/baseline lives under architecture/**, owned by the engineering_governance bounded context.",
+      "source_path": "architecture/module-boundaries.json"
+    },
+    {
+      "consumers": [
+        "tools/architecture_governance.py",
+        "tools/project_standard.py"
+      ],
+      "consumers_status": "EXPLICIT",
+      "content_sha256": "c1037a234cbf2c3a3848fc1a4e21a078247116519a64f043eb9d05dc1567de70",
+      "evidence_refs": [
+        "architecture/module-boundaries.json#bounded_contexts.engineering_governance.owned_paths",
+        "tools/architecture_governance.py",
+        "tools/project_standard.py"
+      ],
+      "owner": "engineering_governance",
+      "owner_status": "EXPLICIT",
+      "rationale": "Architecture policy/profile lives under architecture/**, owned by the engineering_governance bounded context; profile.json is generated by tools.project_standard and validated by tools.architecture_governance.",
+      "source_path": "architecture/profile.json"
+    },
+    {
+      "consumers": [
+        "tools/solid_governance.py",
+        "tools/governance_qualification.py"
+      ],
+      "consumers_status": "EXPLICIT",
+      "content_sha256": "47403b53f85fd484709885dea0616343a1a210267346d1c09a605e1ef7c46e21",
+      "evidence_refs": [
+        "architecture/module-boundaries.json#bounded_contexts.engineering_governance.owned_paths",
+        "tools/solid_governance.py",
+        "tools/governance_qualification.py"
+      ],
+      "owner": "engineering_governance",
+      "owner_status": "EXPLICIT",
+      "rationale": "Architecture policy/baseline lives under architecture/**, owned by the engineering_governance bounded context.",
+      "source_path": "architecture/solid-policy.json"
+    },
+    {
+      "consumers": [],
+      "consumers_status": "UNRESOLVED",
+      "content_sha256": "197faffab8c42365081a2ef67a350c2cf130d98a8d2241c62fa2291ac653a761",
+      "evidence_refs": [
+        "architecture/module-boundaries.json#bounded_contexts.alpha_wiki_knowledge.owned_paths",
+        "assets/frontmatter/area.yaml"
+      ],
+      "owner": "alpha_wiki_knowledge",
+      "owner_status": "EXPLICIT",
+      "rationale": "Owned with assets/**; current bootstrap writes merged config rather than reading these legacy frontmatter templates, so consumer confirmation remains unresolved.",
+      "source_path": "assets/frontmatter/area.yaml"
+    },
+    {
+      "consumers": [],
+      "consumers_status": "UNRESOLVED",
+      "content_sha256": "96a8ac1829386c6c531eb20e68324bf1c7452b98acd22f389eb0b67c52913762",
+      "evidence_refs": [
+        "architecture/module-boundaries.json#bounded_contexts.alpha_wiki_knowledge.owned_paths",
+        "assets/frontmatter/claim.yaml"
+      ],
+      "owner": "alpha_wiki_knowledge",
+      "owner_status": "EXPLICIT",
+      "rationale": "Owned with assets/**; current bootstrap writes merged config rather than reading these legacy frontmatter templates, so consumer confirmation remains unresolved.",
+      "source_path": "assets/frontmatter/claim.yaml"
+    },
+    {
+      "consumers": [],
+      "consumers_status": "UNRESOLVED",
+      "content_sha256": "a9b7cca20afa7e597425cc73dd3397d86479d0c56af932da686b949fa07343fc",
+      "evidence_refs": [
+        "architecture/module-boundaries.json#bounded_contexts.alpha_wiki_knowledge.owned_paths",
+        "assets/frontmatter/component.yaml"
+      ],
+      "owner": "alpha_wiki_knowledge",
+      "owner_status": "EXPLICIT",
+      "rationale": "Owned with assets/**; current bootstrap writes merged config rather than reading these legacy frontmatter templates, so consumer confirmation remains unresolved.",
+      "source_path": "assets/frontmatter/component.yaml"
+    },
+    {
+      "consumers": [],
+      "consumers_status": "UNRESOLVED",
+      "content_sha256": "b964b050a66f0bccb2bfe832f82b47446449bf7da09639d9358362fed21380bb",
+      "evidence_refs": [
+        "architecture/module-boundaries.json#bounded_contexts.alpha_wiki_knowledge.owned_paths",
+        "assets/frontmatter/concept.yaml"
+      ],
+      "owner": "alpha_wiki_knowledge",
+      "owner_status": "EXPLICIT",
+      "rationale": "Owned with assets/**; current bootstrap writes merged config rather than reading these legacy frontmatter templates, so consumer confirmation remains unresolved.",
+      "source_path": "assets/frontmatter/concept.yaml"
+    },
+    {
+      "consumers": [],
+      "consumers_status": "UNRESOLVED",
+      "content_sha256": "76746a63c96f5a6beaddad620d1f46d400da7ffbbfbb7d8f00ae60a3dcc9e399",
+      "evidence_refs": [
+        "architecture/module-boundaries.json#bounded_contexts.alpha_wiki_knowledge.owned_paths",
+        "assets/frontmatter/contract.yaml"
+      ],
+      "owner": "alpha_wiki_knowledge",
+      "owner_status": "EXPLICIT",
+      "rationale": "Owned with assets/**; current bootstrap writes merged config rather than reading these legacy frontmatter templates, so consumer confirmation remains unresolved.",
+      "source_path": "assets/frontmatter/contract.yaml"
+    },
+    {
+      "consumers": [],
+      "consumers_status": "UNRESOLVED",
+      "content_sha256": "26999cb156e318efab6b6ed9b64af9d107b06ec75ca93122da422eaa2d0e38fa",
+      "evidence_refs": [
+        "architecture/module-boundaries.json#bounded_contexts.alpha_wiki_knowledge.owned_paths",
+        "assets/frontmatter/decision.yaml"
+      ],
+      "owner": "alpha_wiki_knowledge",
+      "owner_status": "EXPLICIT",
+      "rationale": "Owned with assets/**; current bootstrap writes merged config rather than reading these legacy frontmatter templates, so consumer confirmation remains unresolved.",
+      "source_path": "assets/frontmatter/decision.yaml"
+    },
+    {
+      "consumers": [],
+      "consumers_status": "UNRESOLVED",
+      "content_sha256": "354ab527c4ac92d04cb85a9f24fba5ec7d9c7af517e671f16fe5e31c87daba26",
+      "evidence_refs": [
+        "architecture/module-boundaries.json#bounded_contexts.alpha_wiki_knowledge.owned_paths",
+        "assets/frontmatter/entity.yaml"
+      ],
+      "owner": "alpha_wiki_knowledge",
+      "owner_status": "EXPLICIT",
+      "rationale": "Owned with assets/**; current bootstrap writes merged config rather than reading these legacy frontmatter templates, so consumer confirmation remains unresolved.",
+      "source_path": "assets/frontmatter/entity.yaml"
+    },
+    {
+      "consumers": [],
+      "consumers_status": "UNRESOLVED",
+      "content_sha256": "887dfe3a05972ebdb395740aecec290bce04f7e800ba1b3cf769977c3895db35",
+      "evidence_refs": [
+        "architecture/module-boundaries.json#bounded_contexts.alpha_wiki_knowledge.owned_paths",
+        "assets/frontmatter/experiment.yaml"
+      ],
+      "owner": "alpha_wiki_knowledge",
+      "owner_status": "EXPLICIT",
+      "rationale": "Owned with assets/**; current bootstrap writes merged config rather than reading these legacy frontmatter templates, so consumer confirmation remains unresolved.",
+      "source_path": "assets/frontmatter/experiment.yaml"
+    },
+    {
+      "consumers": [],
+      "consumers_status": "UNRESOLVED",
+      "content_sha256": "dc3a2f2f813ea375cc222717e97019167db9fe443a56d50159e8c6ec23e74745",
+      "evidence_refs": [
+        "architecture/module-boundaries.json#bounded_contexts.alpha_wiki_knowledge.owned_paths",
+        "assets/frontmatter/feature.yaml"
+      ],
+      "owner": "alpha_wiki_knowledge",
+      "owner_status": "EXPLICIT",
+      "rationale": "Owned with assets/**; current bootstrap writes merged config rather than reading these legacy frontmatter templates, so consumer confirmation remains unresolved.",
+      "source_path": "assets/frontmatter/feature.yaml"
+    },
+    {
+      "consumers": [],
+      "consumers_status": "UNRESOLVED",
+      "content_sha256": "5b05bb3774cd9aa7c69dac550cf68bf57333df06a67e66c7fa06702fc4779f4e",
+      "evidence_refs": [
+        "architecture/module-boundaries.json#bounded_contexts.alpha_wiki_knowledge.owned_paths",
+        "assets/frontmatter/fleeting.yaml"
+      ],
+      "owner": "alpha_wiki_knowledge",
+      "owner_status": "EXPLICIT",
+      "rationale": "Owned with assets/**; current bootstrap writes merged config rather than reading these legacy frontmatter templates, so consumer confirmation remains unresolved.",
+      "source_path": "assets/frontmatter/fleeting.yaml"
+    },
+    {
+      "consumers": [],
+      "consumers_status": "UNRESOLVED",
+      "content_sha256": "76c4331e76057625fdb39b1c44b7c5b3a946defc97cb29073560036ddcc097cc",
+      "evidence_refs": [
+        "architecture/module-boundaries.json#bounded_contexts.alpha_wiki_knowledge.owned_paths",
+        "assets/frontmatter/flow.yaml"
+      ],
+      "owner": "alpha_wiki_knowledge",
+      "owner_status": "EXPLICIT",
+      "rationale": "Owned with assets/**; current bootstrap writes merged config rather than reading these legacy frontmatter templates, so consumer confirmation remains unresolved.",
+      "source_path": "assets/frontmatter/flow.yaml"
+    },
+    {
+      "consumers": [],
+      "consumers_status": "UNRESOLVED",
+      "content_sha256": "58e6e1eec65765041d6f91f698f2d2c93aafe36d4fceae3604aeb6e523ac1753",
+      "evidence_refs": [
+        "architecture/module-boundaries.json#bounded_contexts.alpha_wiki_knowledge.owned_paths",
+        "assets/frontmatter/idea.yaml"
+      ],
+      "owner": "alpha_wiki_knowledge",
+      "owner_status": "EXPLICIT",
+      "rationale": "Owned with assets/**; current bootstrap writes merged config rather than reading these legacy frontmatter templates, so consumer confirmation remains unresolved.",
+      "source_path": "assets/frontmatter/idea.yaml"
+    },
+    {
+      "consumers": [],
+      "consumers_status": "UNRESOLVED",
+      "content_sha256": "018ca591f46bb5a6383d8078ba1a3eabda97b886abf5b978399076be56d5e0fc",
+      "evidence_refs": [
+        "architecture/module-boundaries.json#bounded_contexts.alpha_wiki_knowledge.owned_paths",
+        "assets/frontmatter/metric.yaml"
+      ],
+      "owner": "alpha_wiki_knowledge",
+      "owner_status": "EXPLICIT",
+      "rationale": "Owned with assets/**; current bootstrap writes merged config rather than reading these legacy frontmatter templates, so consumer confirmation remains unresolved.",
+      "source_path": "assets/frontmatter/metric.yaml"
+    },
+    {
+      "consumers": [],
+      "consumers_status": "UNRESOLVED",
+      "content_sha256": "358e590ccf1e41c1790a812eac472c21f3e9de9bb249968c89074b2ab20a2a66",
+      "evidence_refs": [
+        "architecture/module-boundaries.json#bounded_contexts.alpha_wiki_knowledge.owned_paths",
+        "assets/frontmatter/module.yaml"
+      ],
+      "owner": "alpha_wiki_knowledge",
+      "owner_status": "EXPLICIT",
+      "rationale": "Owned with assets/**; current bootstrap writes merged config rather than reading these legacy frontmatter templates, so consumer confirmation remains unresolved.",
+      "source_path": "assets/frontmatter/module.yaml"
+    },
+    {
+      "consumers": [],
+      "consumers_status": "UNRESOLVED",
+      "content_sha256": "eba3b07593567626d2a460ec3726ca56485d2b044211d5dd29f6df84d052b413",
+      "evidence_refs": [
+        "architecture/module-boundaries.json#bounded_contexts.alpha_wiki_knowledge.owned_paths",
+        "assets/frontmatter/paper.yaml"
+      ],
+      "owner": "alpha_wiki_knowledge",
+      "owner_status": "EXPLICIT",
+      "rationale": "Owned with assets/**; current bootstrap writes merged config rather than reading these legacy frontmatter templates, so consumer confirmation remains unresolved.",
+      "source_path": "assets/frontmatter/paper.yaml"
+    },
+    {
+      "consumers": [],
+      "consumers_status": "UNRESOLVED",
+      "content_sha256": "376b03126b8760997c42eaecebb97b538638449d263d79b6bcaa61aff352e34a",
+      "evidence_refs": [
+        "architecture/module-boundaries.json#bounded_contexts.alpha_wiki_knowledge.owned_paths",
+        "assets/frontmatter/permanent.yaml"
+      ],
+      "owner": "alpha_wiki_knowledge",
+      "owner_status": "EXPLICIT",
+      "rationale": "Owned with assets/**; current bootstrap writes merged config rather than reading these legacy frontmatter templates, so consumer confirmation remains unresolved.",
+      "source_path": "assets/frontmatter/permanent.yaml"
+    },
+    {
+      "consumers": [],
+      "consumers_status": "UNRESOLVED",
+      "content_sha256": "ef8eadfed3c85dbba2a7d46d9ae8bbe749ca4e07f51cc6883d7d2f923d93acc6",
+      "evidence_refs": [
+        "architecture/module-boundaries.json#bounded_contexts.alpha_wiki_knowledge.owned_paths",
+        "assets/frontmatter/person.yaml"
+      ],
+      "owner": "alpha_wiki_knowledge",
+      "owner_status": "EXPLICIT",
+      "rationale": "Owned with assets/**; current bootstrap writes merged config rather than reading these legacy frontmatter templates, so consumer confirmation remains unresolved.",
+      "source_path": "assets/frontmatter/person.yaml"
+    },
+    {
+      "consumers": [],
+      "consumers_status": "UNRESOLVED",
+      "content_sha256": "ebb8b56d1aa2a148d60c2c74c5ebb2aa378be472c0e30e53cf411ccdfbfd44db",
+      "evidence_refs": [
+        "architecture/module-boundaries.json#bounded_contexts.alpha_wiki_knowledge.owned_paths",
+        "assets/frontmatter/persona.yaml"
+      ],
+      "owner": "alpha_wiki_knowledge",
+      "owner_status": "EXPLICIT",
+      "rationale": "Owned with assets/**; current bootstrap writes merged config rather than reading these legacy frontmatter templates, so consumer confirmation remains unresolved.",
+      "source_path": "assets/frontmatter/persona.yaml"
+    },
+    {
+      "consumers": [],
+      "consumers_status": "UNRESOLVED",
+      "content_sha256": "7a50f479cc8e0333055e4ed5bf97b82a9df002c6948dd83de1bed2a763e7f70f",
+      "evidence_refs": [
+        "architecture/module-boundaries.json#bounded_contexts.alpha_wiki_knowledge.owned_paths",
+        "assets/frontmatter/project.yaml"
+      ],
+      "owner": "alpha_wiki_knowledge",
+      "owner_status": "EXPLICIT",
+      "rationale": "Owned with assets/**; current bootstrap writes merged config rather than reading these legacy frontmatter templates, so consumer confirmation remains unresolved.",
+      "source_path": "assets/frontmatter/project.yaml"
+    },
+    {
+      "consumers": [],
+      "consumers_status": "UNRESOLVED",
+      "content_sha256": "becf374e76d946edf49da6af182589e95180ca44846f9e2a86b004e70ca6d92c",
+      "evidence_refs": [
+        "architecture/module-boundaries.json#bounded_contexts.alpha_wiki_knowledge.owned_paths",
+        "assets/frontmatter/resource.yaml"
+      ],
+      "owner": "alpha_wiki_knowledge",
+      "owner_status": "EXPLICIT",
+      "rationale": "Owned with assets/**; current bootstrap writes merged config rather than reading these legacy frontmatter templates, so consumer confirmation remains unresolved.",
+      "source_path": "assets/frontmatter/resource.yaml"
+    },
+    {
+      "consumers": [],
+      "consumers_status": "UNRESOLVED",
+      "content_sha256": "37ae71bab2500791ff270d00428a349b61ed5fcd6328464ae90582716766176e",
+      "evidence_refs": [
+        "architecture/module-boundaries.json#bounded_contexts.alpha_wiki_knowledge.owned_paths",
+        "assets/frontmatter/source.yaml"
+      ],
+      "owner": "alpha_wiki_knowledge",
+      "owner_status": "EXPLICIT",
+      "rationale": "Owned with assets/**; current bootstrap writes merged config rather than reading these legacy frontmatter templates, so consumer confirmation remains unresolved.",
+      "source_path": "assets/frontmatter/source.yaml"
+    },
+    {
+      "consumers": [],
+      "consumers_status": "UNRESOLVED",
+      "content_sha256": "b24cd561f6d123ac5d8cd994218e98c15ba081695fdfca359502ef5e1069c0bb",
+      "evidence_refs": [
+        "architecture/module-boundaries.json#bounded_contexts.alpha_wiki_knowledge.owned_paths",
+        "assets/frontmatter/spec.yaml"
+      ],
+      "owner": "alpha_wiki_knowledge",
+      "owner_status": "EXPLICIT",
+      "rationale": "Owned with assets/**; current bootstrap writes merged config rather than reading these legacy frontmatter templates, so consumer confirmation remains unresolved.",
+      "source_path": "assets/frontmatter/spec.yaml"
+    },
+    {
+      "consumers": [],
+      "consumers_status": "UNRESOLVED",
+      "content_sha256": "934697c3f93227a43cce337b1bd0b387360e4233446b1f74877efb133ab009a1",
+      "evidence_refs": [
+        "architecture/module-boundaries.json#bounded_contexts.alpha_wiki_knowledge.owned_paths",
+        "assets/frontmatter/task.yaml"
+      ],
+      "owner": "alpha_wiki_knowledge",
+      "owner_status": "EXPLICIT",
+      "rationale": "Owned with assets/**; current bootstrap writes merged config rather than reading these legacy frontmatter templates, so consumer confirmation remains unresolved.",
+      "source_path": "assets/frontmatter/task.yaml"
+    },
+    {
+      "consumers": [],
+      "consumers_status": "UNRESOLVED",
+      "content_sha256": "197faffab8c42365081a2ef67a350c2cf130d98a8d2241c62fa2291ac653a761",
+      "evidence_refs": [
+        "architecture/module-boundaries.json#bounded_contexts.alpha_wiki_knowledge.owned_paths",
+        "assets/frontmatter/topic.yaml"
+      ],
+      "owner": "alpha_wiki_knowledge",
+      "owner_status": "EXPLICIT",
+      "rationale": "Owned with assets/**; current bootstrap writes merged config rather than reading these legacy frontmatter templates, so consumer confirmation remains unresolved.",
+      "source_path": "assets/frontmatter/topic.yaml"
+    },
+    {
+      "consumers": [
+        "scripts/bootstrap.py"
+      ],
+      "consumers_status": "EXPLICIT",
+      "content_sha256": "af11e260a08c6d9105c06c131890cb5518aecd8251c22e97ff77271905d6a03b",
+      "evidence_refs": [
+        "architecture/module-boundaries.json#bounded_contexts.alpha_wiki_knowledge.owned_paths",
+        "scripts/bootstrap.py"
+      ],
+      "owner": "alpha_wiki_knowledge",
+      "owner_status": "EXPLICIT",
+      "rationale": "scripts.bootstrap copies assets/workflows into generated target projects when CI is enabled.",
+      "source_path": "assets/workflows/wiki-lint.yml"
+    },
+    {
+      "consumers": [
+        "scripts/bootstrap.py"
+      ],
+      "consumers_status": "EXPLICIT",
+      "content_sha256": "d31c252c808512a358a0a97b23a518369cf3180f8b4ee820e007fb33705bba21",
+      "evidence_refs": [
+        "architecture/module-boundaries.json#bounded_contexts.alpha_wiki_knowledge.owned_paths",
+        "scripts/bootstrap.py"
+      ],
+      "owner": "alpha_wiki_knowledge",
+      "owner_status": "EXPLICIT",
+      "rationale": "scripts.bootstrap copies assets/workflows into generated target projects when CI is enabled.",
+      "source_path": "assets/workflows/wiki-review.yml"
+    },
+    {
+      "consumers": [
+        "scripts/bootstrap.py"
+      ],
+      "consumers_status": "EXPLICIT",
+      "content_sha256": "eadf89083edef2b4a14bf13e9828caf29a078682e0f340f40b49f13486d95ae0",
+      "evidence_refs": [
+        "architecture/module-boundaries.json#bounded_contexts.alpha_wiki_knowledge.owned_paths",
+        "scripts/bootstrap.py"
+      ],
+      "owner": "alpha_wiki_knowledge",
+      "owner_status": "EXPLICIT",
+      "rationale": "scripts.bootstrap copies assets/workflows into generated target projects when CI is enabled.",
+      "source_path": "assets/workflows/wiki-rollup.yml"
+    },
+    {
+      "consumers": [],
+      "consumers_status": "UNRESOLVED",
+      "content_sha256": "b1bcb812913f355415171c13e0e9b5fedc39618c92617726acb450b9ae409767",
+      "evidence_refs": [
+        "architecture/module-boundaries.json#bounded_contexts.engineering_governance.owned_module_patterns",
+        "tools/ci_governance.py",
+        "docs/architecture/AD-03-CI.md"
+      ],
+      "owner": "engineering_governance",
+      "owner_status": "EXPLICIT",
+      "rationale": "Reusable GitLab CI template belongs to the CI governance tool surface; no connected project pipeline includes it yet.",
+      "source_path": "ci/governance-gates.gitlab-ci.yml"
+    },
+    {
+      "consumers": [
+        "factory/src/agent_factory/governance_context.py",
+        "tools/context_continuity.py"
+      ],
+      "consumers_status": "EXPLICIT",
+      "content_sha256": "3b74fdd2941bdfce0f283957dbca27d800d0f80ee7f8cbbe6ab0417f6eb19ea9",
+      "evidence_refs": [
+        "architecture/module-boundaries.json#bounded_contexts.shared_contracts.owned_paths",
+        "factory/src/agent_factory/governance_context.py",
+        "tools/context_continuity.py"
+      ],
+      "owner": "shared_contracts",
+      "owner_status": "EXPLICIT",
+      "source_path": "contracts/agent-context-binding.schema.json"
+    },
+    {
+      "consumers": [
+        "scripts/alphadev_analytics.py",
+        "scripts/alphadev_console.py",
+        "tools/governance_data.py"
+      ],
+      "consumers_status": "EXPLICIT",
+      "content_sha256": "2d620531a0e98a8b8d8ba4a7f4bbf6ab66ad764db45fccb0740aea29326861ea",
+      "evidence_refs": [
+        "architecture/module-boundaries.json#bounded_contexts.shared_contracts.owned_paths",
+        "scripts/alphadev_analytics.py",
+        "scripts/alphadev_console.py",
+        "tools/governance_data.py"
+      ],
+      "owner": "shared_contracts",
+      "owner_status": "EXPLICIT",
+      "source_path": "contracts/alphadev-analytics.schema.json"
+    },
+    {
+      "consumers": [
+        "tools/canon_registry.py",
+        "tools/project_standard.py",
+        "tools/ci_governance.py",
+        "tools/governance_qualification.py",
+        "tools/architecture_qualification.py"
+      ],
+      "consumers_status": "EXPLICIT",
+      "content_sha256": "ba86d92c381277f08214286b751eca1b50d2b74c6d8ea24e082823f7a126689b",
+      "evidence_refs": [
+        "architecture/module-boundaries.json#bounded_contexts.shared_contracts.owned_paths",
+        "tools/canon_registry.py",
+        "tools/project_standard.py",
+        "tools/ci_governance.py",
+        "tools/governance_qualification.py",
+        "tools/architecture_qualification.py"
+      ],
+      "owner": "shared_contracts",
+      "owner_status": "EXPLICIT",
+      "source_path": "contracts/canon-registry.schema.json"
+    },
+    {
+      "consumers": [
+        "tools/ci_governance.py",
+        "ci/governance-gates.gitlab-ci.yml"
+      ],
+      "consumers_status": "EXPLICIT",
+      "content_sha256": "b1f295ea2baa7c292e294cc0004e819cf410b2239509dcc0cb779dcf26dd656e",
+      "evidence_refs": [
+        "architecture/module-boundaries.json#bounded_contexts.shared_contracts.owned_paths",
+        "tools/ci_governance.py",
+        "ci/governance-gates.gitlab-ci.yml"
+      ],
+      "owner": "shared_contracts",
+      "owner_status": "EXPLICIT",
+      "source_path": "contracts/ci-governance.schema.json"
+    },
+    {
+      "consumers": [
+        "scripts/alphadev_console.py",
+        "console/app.js",
+        "tools/governance_qualification.py"
+      ],
+      "consumers_status": "EXPLICIT",
+      "content_sha256": "91d1a2094da423c84f52fbc9d9e7b68027f75c42a2ee6925fd1b3923f8efdf1d",
+      "evidence_refs": [
+        "architecture/module-boundaries.json#bounded_contexts.shared_contracts.owned_paths",
+        "scripts/alphadev_console.py",
+        "console/app.js",
+        "tools/governance_qualification.py"
+      ],
+      "owner": "shared_contracts",
+      "owner_status": "EXPLICIT",
+      "source_path": "contracts/console-view-model.schema.json"
+    },
+    {
+      "consumers": [
+        "tools/coverage_governance.py",
+        "tools/ci_governance.py",
+        "tools/project_standard.py",
+        "scripts/alphadev_console.py",
+        "tools/governance_qualification.py"
+      ],
+      "consumers_status": "EXPLICIT",
+      "content_sha256": "7ac88a0505edeb387867b65580c3c3c219fd04bfb6662ff1eaaefb51e19f3b85",
+      "evidence_refs": [
+        "architecture/module-boundaries.json#bounded_contexts.shared_contracts.owned_paths",
+        "tools/coverage_governance.py",
+        "tools/ci_governance.py",
+        "tools/project_standard.py",
+        "scripts/alphadev_console.py",
+        "tools/governance_qualification.py"
+      ],
+      "owner": "shared_contracts",
+      "owner_status": "EXPLICIT",
+      "source_path": "contracts/coverage-receipt.schema.json"
+    },
+    {
+      "consumers": [
+        "tools/data_boundaries.py",
+        "tools/architecture_qualification.py",
+        "tools/governance_qualification.py"
+      ],
+      "consumers_status": "EXPLICIT",
+      "content_sha256": "163ef6fa5a089253ccd849fa3e5d94445229b41aeb3bb35dbe3acebe2a704988",
+      "evidence_refs": [
+        "architecture/module-boundaries.json#bounded_contexts.shared_contracts.owned_paths",
+        "tools/data_boundaries.py",
+        "tools/architecture_qualification.py",
+        "tools/governance_qualification.py"
+      ],
+      "owner": "shared_contracts",
+      "owner_status": "EXPLICIT",
+      "source_path": "contracts/data-ownership.schema.json"
+    },
+    {
+      "consumers": [
+        "tools/database_governance.py",
+        "tools/ci_governance.py",
+        "tools/governance_qualification.py"
+      ],
+      "consumers_status": "EXPLICIT",
+      "content_sha256": "df32eb7faca475233d1f2853a9eadff1fd7131d3b03363c10ea944bda8cc8eb0",
+      "evidence_refs": [
+        "architecture/module-boundaries.json#bounded_contexts.shared_contracts.owned_paths",
+        "tools/database_governance.py",
+        "tools/ci_governance.py",
+        "tools/governance_qualification.py"
+      ],
+      "owner": "shared_contracts",
+      "owner_status": "EXPLICIT",
+      "source_path": "contracts/database-governance.schema.json"
+    },
+    {
+      "consumers": [
+        "tools/architecture_governance.py",
+        "tools/project_standard.py",
+        "tools/ci_governance.py",
+        "tools/solid_governance.py",
+        "tools/architecture_qualification.py",
+        "tools/governance_qualification.py"
+      ],
+      "consumers_status": "EXPLICIT",
+      "content_sha256": "ad797c9a3c6dc2e2ea1462cfe7236aae73d3f817bcb67f9d506225daaa5827d8",
+      "evidence_refs": [
+        "architecture/module-boundaries.json#bounded_contexts.shared_contracts.owned_paths",
+        "tools/architecture_governance.py",
+        "tools/project_standard.py",
+        "tools/ci_governance.py",
+        "tools/solid_governance.py",
+        "tools/architecture_qualification.py",
+        "tools/governance_qualification.py"
+      ],
+      "owner": "shared_contracts",
+      "owner_status": "EXPLICIT",
+      "source_path": "contracts/engineering-architecture.schema.json"
+    },
+    {
+      "consumers": [
+        "tools/project_standard.py",
+        "factory/src/agent_factory/governance_context.py",
+        "tools/governance_qualification.py"
+      ],
+      "consumers_status": "EXPLICIT",
+      "content_sha256": "3115599def3ed3341958bf6e75634a2119494ba07da1bb972ca61d2f00b94084",
+      "evidence_refs": [
+        "architecture/module-boundaries.json#bounded_contexts.shared_contracts.owned_paths",
+        "tools/project_standard.py",
+        "factory/src/agent_factory/governance_context.py",
+        "tools/governance_qualification.py"
+      ],
+      "owner": "shared_contracts",
+      "owner_status": "EXPLICIT",
+      "source_path": "contracts/engineering-profile.schema.json"
+    },
+    {
+      "consumers": [
+        "tools/governance_data.py",
+        "scripts/alphadev_console.py",
+        "scripts/alphadev_analytics.py",
+        "scripts/operator_dashboard.py",
+        "tools/project_standard.py"
+      ],
+      "consumers_status": "EXPLICIT",
+      "content_sha256": "9c8f0bc03da1af811691d10ad1a1fb6892eb9ae65f052de427d76ebe97f3ddca",
+      "evidence_refs": [
+        "architecture/module-boundaries.json#bounded_contexts.shared_contracts.owned_paths",
+        "tools/governance_data.py",
+        "scripts/alphadev_console.py",
+        "scripts/alphadev_analytics.py",
+        "scripts/operator_dashboard.py",
+        "tools/project_standard.py"
+      ],
+      "owner": "shared_contracts",
+      "owner_status": "EXPLICIT",
+      "source_path": "contracts/engineering-quality.schema.json"
+    },
+    {
+      "consumers": [
+        "tools/governance_qualification.py"
+      ],
+      "consumers_status": "EXPLICIT",
+      "content_sha256": "fff74e548a8af4baf8f52bf8a527d7f86b9186f37e44247d09ad142f9c7b2816",
+      "evidence_refs": [
+        "architecture/module-boundaries.json#bounded_contexts.shared_contracts.owned_paths",
+        "tools/governance_qualification.py"
+      ],
+      "owner": "shared_contracts",
+      "owner_status": "EXPLICIT",
+      "source_path": "contracts/governance-qualification.schema.json"
+    },
+    {
+      "consumers": [
+        "tools/governance_data.py",
+        "scripts/alphadev_console.py",
+        "tools/ci_governance.py"
+      ],
+      "consumers_status": "EXPLICIT",
+      "content_sha256": "ca3b4bb551e1e34d6e667d5bb744a73312a2dde716a8887aa98efde6f16f0ee8",
+      "evidence_refs": [
+        "architecture/module-boundaries.json#bounded_contexts.shared_contracts.owned_paths",
+        "tools/governance_data.py",
+        "scripts/alphadev_console.py",
+        "tools/ci_governance.py"
+      ],
+      "owner": "shared_contracts",
+      "owner_status": "EXPLICIT",
+      "source_path": "contracts/governance-telemetry.schema.json"
+    },
+    {
+      "consumers": [
+        "tools/architecture_qualification.py"
+      ],
+      "consumers_status": "EXPLICIT",
+      "content_sha256": "a27d1962ccab836bcaa6cbd30c6188dcef25691d7670d912735eeff6b9fb4314",
+      "evidence_refs": [
+        "architecture/module-boundaries.json#bounded_contexts.shared_contracts.owned_paths",
+        "tools/architecture_qualification.py"
+      ],
+      "owner": "shared_contracts",
+      "owner_status": "EXPLICIT",
+      "source_path": "contracts/independent-qualification.schema.json"
+    },
+    {
+      "consumers": [
+        "tools/module_architecture.py",
+        "tools/ci_governance.py",
+        "tools/solid_governance.py",
+        "tools/project_standard.py",
+        "tools/architecture_qualification.py",
+        "tools/governance_qualification.py"
+      ],
+      "consumers_status": "EXPLICIT",
+      "content_sha256": "bed3aa55e1aeaed63a7c5b35a083ed7a114ebfa883d30fb02f5eb7d0d1f43bd8",
+      "evidence_refs": [
+        "architecture/module-boundaries.json#bounded_contexts.shared_contracts.owned_paths",
+        "tools/module_architecture.py",
+        "tools/ci_governance.py",
+        "tools/solid_governance.py",
+        "tools/project_standard.py",
+        "tools/architecture_qualification.py",
+        "tools/governance_qualification.py"
+      ],
+      "owner": "shared_contracts",
+      "owner_status": "EXPLICIT",
+      "source_path": "contracts/module-architecture.schema.json"
+    },
+    {
+      "source_path": "contracts/platform-integration.schema.json",
+      "content_sha256": "8d93d142f4c6303c88516bda6f6ed73582817784e290327d2a9494f3c72b11ab",
+      "owner": "shared_contracts",
+      "owner_status": "EXPLICIT",
+      "consumers": [
+        "tools/platform_assemble.py",
+        "tests/unit/test_platform_release.py"
+      ],
+      "consumers_status": "EXPLICIT",
+      "evidence_refs": [
+        "architecture/module-boundaries.json#bounded_contexts.shared_contracts.owned_paths",
+        "tools/platform_assemble.py",
+        "tests/unit/test_platform_release.py"
+      ],
+      "rationale": "Shared platform integration receipt schema consumed by assembler and tests."
+    },
+    {
+      "consumers": [
+        "tools/release_bom.py",
+        "tools/ci_governance.py",
+        "tools/project_standard.py",
+        "tools/governance_qualification.py",
+        "tools/architecture_qualification.py"
+      ],
+      "consumers_status": "EXPLICIT",
+      "content_sha256": "fb308b2018416b4fe1717e81c01ffdf22bee991e016048b888030916fc2d2bbe",
+      "evidence_refs": [
+        "architecture/module-boundaries.json#bounded_contexts.shared_contracts.owned_paths",
+        "tools/release_bom.py",
+        "tools/ci_governance.py",
+        "tools/project_standard.py",
+        "tools/governance_qualification.py",
+        "tools/architecture_qualification.py"
+      ],
+      "owner": "shared_contracts",
+      "owner_status": "EXPLICIT",
+      "source_path": "contracts/release-bom.schema.json"
+    },
+    {
+      "source_path": "contracts/repository-extraction.schema.json",
+      "content_sha256": "8c8c4e695ca6e6a22d925474a4bd1ef25edd57974146a6a6efac16fbc482e1bc",
+      "owner": "shared_contracts",
+      "owner_status": "EXPLICIT",
+      "consumers": [
+        "tools/repo_extraction.py",
+        "tests/unit/test_repo_extraction.py"
+      ],
+      "consumers_status": "EXPLICIT",
+      "evidence_refs": [
+        "architecture/module-boundaries.json#bounded_contexts.shared_contracts.owned_paths",
+        "tools/repo_extraction.py",
+        "tests/unit/test_repo_extraction.py"
+      ],
+      "rationale": "Shared extraction schema consumed by repository extraction tool and its tests."
+    },
+    {
+      "source_path": "contracts/service-connectivity.schema.json",
+      "content_sha256": "e5b3843db1d897e848544061982dd7983d2b7a933ebde97c38306eaa0c287f5b",
+      "owner": "shared_contracts",
+      "owner_status": "EXPLICIT",
+      "consumers": [
+        "tools/service_topology.py",
+        "scripts/alphadev_console.py",
+        "tests/unit/test_service_topology.py"
+      ],
+      "consumers_status": "EXPLICIT",
+      "evidence_refs": [
+        "architecture/module-boundaries.json#bounded_contexts.shared_contracts.owned_paths",
+        "tools/service_topology.py",
+        "scripts/alphadev_console.py",
+        "tests/unit/test_service_topology.py"
+      ],
+      "rationale": "Shared service connectivity schema consumed by topology collector, console view model and tests."
+    },
+    {
+      "consumers": [
+        "tools/solid_governance.py",
+        "tools/governance_qualification.py"
+      ],
+      "consumers_status": "EXPLICIT",
+      "content_sha256": "454c62e63d3738d24a297df984f58a2186653f0d2c333c3193e9e7825773c534",
+      "evidence_refs": [
+        "architecture/module-boundaries.json#bounded_contexts.shared_contracts.owned_paths",
+        "tools/solid_governance.py",
+        "tools/governance_qualification.py"
+      ],
+      "owner": "shared_contracts",
+      "owner_status": "EXPLICIT",
+      "source_path": "contracts/solid-engineering-policy.schema.json"
+    },
+    {
+      "source_path": "contracts/tool-decision.schema.json",
+      "content_sha256": "bf47533648e2112042941dcfd32270dc7488a8282ba4dcc6f2411b0b25402ac8",
+      "owner": "shared_contracts",
+      "owner_status": "EXPLICIT",
+      "consumers": [
+        "tools/tool_decisions.py",
+        "tests/unit/test_tool_decisions.py",
+        "governance/tool-decisions.json"
+      ],
+      "consumers_status": "EXPLICIT",
+      "evidence_refs": [
+        "architecture/module-boundaries.json#bounded_contexts.shared_contracts.owned_paths",
+        "tools/tool_decisions.py",
+        "tests/unit/test_tool_decisions.py"
+      ],
+      "rationale": "Shared tool decision schema consumed by validator/tests and decision register."
+    },
+    {
+      "source_path": "contracts/xplan-sync.schema.json",
+      "content_sha256": "73beb208e77faeb4b58c0b9003feef9875f4cafecc768d732e8521594433e841",
+      "owner": "shared_contracts",
+      "owner_status": "EXPLICIT",
+      "consumers": [
+        "tools/xplan_reconcile.py"
+      ],
+      "consumers_status": "EXPLICIT",
+      "evidence_refs": [
+        "architecture/module-boundaries.json#bounded_contexts.shared_contracts.owned_paths"
+      ],
+      "rationale": "Added during V6 integration; ownership follows module boundary and actual consumer references."
+    },
+    {
+      "consumers": [
+        "tools/data_boundaries.py",
+        "tools/governance_qualification.py"
+      ],
+      "consumers_status": "EXPLICIT",
+      "content_sha256": "74154a6e13e2dfbb6645e1841ed3ceeca5a6591890d4d49cc06679e98b4c9c87",
+      "evidence_refs": [
+        "database/alphadev/ownership.json#modules.analytics.role",
+        "database/alphadev/ownership.json#modules.analytics.tables",
+        "database/alphadev/README.md",
+        "tools/data_boundaries.py"
+      ],
+      "owner": "alphadev_analytics",
+      "owner_status": "EXPLICIT",
+      "rationale": "Module-owned PostgreSQL schema/migration; runtime role and DDL ownership are declared in database/alphadev/ownership.json.",
+      "source_path": "database/alphadev/analytics/migrations/0001_init.sql"
+    },
+    {
+      "source_path": "database/alphadev/analytics/migrations/0002_governance_read_model.sql",
+      "content_sha256": "9557bebb3f2b02ee5fc232ae46efa61c6776ce51be32d6dd4d13cb823f4dc09d",
+      "owner": "alphadev_analytics",
+      "owner_status": "EXPLICIT",
+      "consumers": [
+        "tools/governance_store.py",
+        "tools/data_boundaries.py",
+        "tools/governance_qualification.py"
+      ],
+      "consumers_status": "EXPLICIT",
+      "evidence_refs": [
+        "database/alphadev/ownership.json#modules.analytics.role",
+        "database/alphadev/ownership.json#modules.analytics.tables",
+        "database/alphadev/README.md",
+        "tools/governance_store.py"
+      ],
+      "rationale": "Added during V6 integration; ownership follows module boundary and actual consumer references."
+    },
+    {
+      "consumers": [
+        "tools/data_boundaries.py",
+        "tools/governance_qualification.py"
+      ],
+      "consumers_status": "EXPLICIT",
+      "content_sha256": "ff49a3b4fdbd3d1f8c01381048bd21b8290d60337c993eccb3283c3ad07f56cb",
+      "evidence_refs": [
+        "database/alphadev/ownership.json#modules.context.role",
+        "database/alphadev/ownership.json#modules.context.tables",
+        "database/alphadev/README.md",
+        "tools/data_boundaries.py"
+      ],
+      "owner": "alphadev_context",
+      "owner_status": "EXPLICIT",
+      "rationale": "Module-owned PostgreSQL schema/migration; runtime role and DDL ownership are declared in database/alphadev/ownership.json.",
+      "source_path": "database/alphadev/context/migrations/0001_init.sql"
+    },
+    {
+      "consumers": [
+        "tools/data_boundaries.py",
+        "tools/governance_qualification.py"
+      ],
+      "consumers_status": "EXPLICIT",
+      "content_sha256": "0082061a7ea00cfe081209fd79db260964cb59e667177c0449599d9fbf2f2fd8",
+      "evidence_refs": [
+        "database/alphadev/ownership.json#modules.core.role",
+        "database/alphadev/ownership.json#modules.core.tables",
+        "database/alphadev/README.md",
+        "tools/data_boundaries.py"
+      ],
+      "owner": "alphadev_core",
+      "owner_status": "EXPLICIT",
+      "rationale": "Module-owned PostgreSQL schema/migration; runtime role and DDL ownership are declared in database/alphadev/ownership.json.",
+      "source_path": "database/alphadev/core/migrations/0001_init.sql"
+    },
+    {
+      "consumers": [
+        "tools/data_boundaries.py",
+        "tools/governance_qualification.py"
+      ],
+      "consumers_status": "EXPLICIT",
+      "content_sha256": "25a2d7274511d3111d9c18722af532f751fdfcc48c5395d265e250405d78b6c7",
+      "evidence_refs": [
+        "database/alphadev/ownership.json#modules.factory.role",
+        "database/alphadev/ownership.json#modules.factory.tables",
+        "database/alphadev/README.md",
+        "tools/data_boundaries.py"
+      ],
+      "owner": "alphadev_factory",
+      "owner_status": "EXPLICIT",
+      "rationale": "Module-owned PostgreSQL schema/migration; runtime role and DDL ownership are declared in database/alphadev/ownership.json.",
+      "source_path": "database/alphadev/factory/migrations/0001_init.sql"
+    },
+    {
+      "consumers": [
+        "tools/data_boundaries.py",
+        "tools/governance_qualification.py"
+      ],
+      "consumers_status": "EXPLICIT",
+      "content_sha256": "dbd7a586dbc000c3787085858022bb287e7abdb9217c9229246bb689d72064f8",
+      "evidence_refs": [
+        "database/alphadev/ownership.json#modules.governance.role",
+        "database/alphadev/ownership.json#modules.governance.tables",
+        "database/alphadev/README.md",
+        "tools/data_boundaries.py"
+      ],
+      "owner": "alphadev_governance",
+      "owner_status": "EXPLICIT",
+      "rationale": "Module-owned PostgreSQL schema/migration; runtime role and DDL ownership are declared in database/alphadev/ownership.json.",
+      "source_path": "database/alphadev/governance/migrations/0001_init.sql"
+    },
+    {
+      "consumers": [
+        "tools/data_boundaries.py",
+        "tools/governance_qualification.py"
+      ],
+      "consumers_status": "EXPLICIT",
+      "content_sha256": "de24dbb2758da9bae2766eb0deeb12fa55ab9524cdba2b8ca2996ac81c2eac64",
+      "evidence_refs": [
+        "architecture/module-boundaries.json#bounded_contexts.engineering_governance.owned_module_patterns",
+        "database/alphadev/ownership.json#roles",
+        "tools/data_boundaries.py"
+      ],
+      "owner": "engineering_governance",
+      "owner_status": "EXPLICIT",
+      "rationale": "Shared schema/role/grant DDL belongs to the database governance design validated by tools.data_boundaries; no per-module role owns global grants.",
+      "source_path": "database/alphadev/grants/0001_module_grants.sql"
+    },
+    {
+      "consumers": [
+        "tools/data_boundaries.py",
+        "tools/governance_qualification.py"
+      ],
+      "consumers_status": "EXPLICIT",
+      "content_sha256": "2a9bd1a7dd544bd977a2ed925f248f49c2215f0b6498d696a9940a290a7a2b20",
+      "evidence_refs": [
+        "database/alphadev/ownership.json#modules.integrations.role",
+        "database/alphadev/ownership.json#modules.integrations.tables",
+        "database/alphadev/README.md",
+        "tools/data_boundaries.py"
+      ],
+      "owner": "alphadev_integrations",
+      "owner_status": "EXPLICIT",
+      "rationale": "Module-owned PostgreSQL schema/migration; runtime role and DDL ownership are declared in database/alphadev/ownership.json.",
+      "source_path": "database/alphadev/integrations/migrations/0001_init.sql"
+    },
+    {
+      "consumers": [
+        "tools/data_boundaries.py",
+        "tools/governance_qualification.py"
+      ],
+      "consumers_status": "EXPLICIT",
+      "content_sha256": "ab8be3e9be955355416267e25001916cb50ab79918e4c97d64d3e00823ca8b7e",
+      "evidence_refs": [
+        "database/alphadev/ownership.json#modules.knowledge.role",
+        "database/alphadev/ownership.json#modules.knowledge.tables",
+        "database/alphadev/README.md",
+        "tools/data_boundaries.py"
+      ],
+      "owner": "alphadev_knowledge",
+      "owner_status": "EXPLICIT",
+      "rationale": "Module-owned PostgreSQL schema/migration; runtime role and DDL ownership are declared in database/alphadev/ownership.json.",
+      "source_path": "database/alphadev/knowledge/migrations/0001_init.sql"
+    },
+    {
+      "consumers": [
+        "tools/data_boundaries.py",
+        "tools/governance_qualification.py"
+      ],
+      "consumers_status": "EXPLICIT",
+      "content_sha256": "eace4a6e9b5a05593739670c4814bf9d5bfad3681fd5827fcf3e9e235f53695f",
+      "evidence_refs": [
+        "database/alphadev/ownership.json#modules.quality.role",
+        "database/alphadev/ownership.json#modules.quality.tables",
+        "database/alphadev/README.md",
+        "tools/data_boundaries.py"
+      ],
+      "owner": "alphadev_quality",
+      "owner_status": "EXPLICIT",
+      "rationale": "Module-owned PostgreSQL schema/migration; runtime role and DDL ownership are declared in database/alphadev/ownership.json.",
+      "source_path": "database/alphadev/quality/migrations/0001_init.sql"
+    },
+    {
+      "consumers": [
+        "tools/data_boundaries.py",
+        "tools/governance_qualification.py"
+      ],
+      "consumers_status": "EXPLICIT",
+      "content_sha256": "fd025958dad091d58c075c57d85aa00828a9731b3a032325eea39fff6e3ff4b7",
+      "evidence_refs": [
+        "architecture/module-boundaries.json#bounded_contexts.engineering_governance.owned_module_patterns",
+        "database/alphadev/ownership.json#roles",
+        "tools/data_boundaries.py"
+      ],
+      "owner": "engineering_governance",
+      "owner_status": "EXPLICIT",
+      "rationale": "Shared schema/role/grant DDL belongs to the database governance design validated by tools.data_boundaries; no per-module role owns global grants.",
+      "source_path": "database/alphadev/roles/0001_roles.sql"
+    },
+    {
+      "consumers": [
+        "tools/data_boundaries.py",
+        "tools/governance_qualification.py"
+      ],
+      "consumers_status": "EXPLICIT",
+      "content_sha256": "52402e9ef5e2b954f2f3282bd12faa4daf917fd49bde2b9f21ce19770cdef877",
+      "evidence_refs": [
+        "architecture/module-boundaries.json#bounded_contexts.engineering_governance.owned_module_patterns",
+        "database/alphadev/ownership.json#roles",
+        "tools/data_boundaries.py"
+      ],
+      "owner": "engineering_governance",
+      "owner_status": "EXPLICIT",
+      "rationale": "Shared schema/role/grant DDL belongs to the database governance design validated by tools.data_boundaries; no per-module role owns global grants.",
+      "source_path": "database/alphadev/roles/0002_schemas.sql"
+    },
+    {
+      "consumers": [],
+      "consumers_status": "UNRESOLVED",
+      "content_sha256": "26d39deabaa3cdb2914574abac63a516f287588d2d11dee28e4b807037078a06",
+      "evidence_refs": [],
+      "owner": "UNKNOWN",
+      "owner_status": "UNKNOWN",
+      "rationale": "No explicit canonical owner/consumer metadata exists in the ADR or ownership maps; kept UNKNOWN/UNRESOLVED rather than inventing an owner.",
+      "source_path": "docs/ADR-001-alpha-wiki-agentops-boundary.md"
+    },
+    {
+      "consumers": [],
+      "consumers_status": "UNRESOLVED",
+      "content_sha256": "463e70468add0f1e168876be5df5fb267947ba03d31718f14f3f1844ec61885d",
+      "evidence_refs": [],
+      "owner": "UNKNOWN",
+      "owner_status": "UNKNOWN",
+      "rationale": "No explicit canonical owner/consumer metadata exists in the ADR or ownership maps; kept UNKNOWN/UNRESOLVED rather than inventing an owner.",
+      "source_path": "docs/ADR-002-superpowers-adapter-not-fork.md"
+    },
+    {
+      "consumers": [],
+      "consumers_status": "UNRESOLVED",
+      "content_sha256": "4ae152abbaed713d42f7bb85e59d2b957a383684572834d0f121c7874ba665d3",
+      "evidence_refs": [],
+      "owner": "UNKNOWN",
+      "owner_status": "UNKNOWN",
+      "rationale": "No explicit canonical owner/consumer metadata exists in the ADR or ownership maps; kept UNKNOWN/UNRESOLVED rather than inventing an owner.",
+      "source_path": "docs/ADR-003-no-embeddings-mvp.md"
+    },
+    {
+      "consumers": [],
+      "consumers_status": "UNRESOLVED",
+      "content_sha256": "5a53c916a4d3938c7d223b5b738968380d2c6ec6e05e013866a189595fc4ce8e",
+      "evidence_refs": [],
+      "owner": "UNKNOWN",
+      "owner_status": "UNKNOWN",
+      "rationale": "No explicit canonical owner/consumer metadata exists in the ADR or ownership maps; kept UNKNOWN/UNRESOLVED rather than inventing an owner.",
+      "source_path": "docs/ADR-004-state-backend-abstraction.md"
+    },
+    {
+      "consumers": [],
+      "consumers_status": "UNRESOLVED",
+      "content_sha256": "5942006822fd2d5288176fdc5bfb22548729b10d6d900d1090709402d8fa224b",
+      "evidence_refs": [],
+      "owner": "UNKNOWN",
+      "owner_status": "UNKNOWN",
+      "rationale": "No explicit canonical owner/consumer metadata exists in the ADR or ownership maps; kept UNKNOWN/UNRESOLVED rather than inventing an owner.",
+      "source_path": "docs/ADR-005-marketplace-topology-deferred.md"
+    },
+    {
+      "consumers": [],
+      "consumers_status": "UNRESOLVED",
+      "content_sha256": "927977832997d787725fa4ee79163e485327cf94fca701ce6031ddd775840a5c",
+      "evidence_refs": [],
+      "owner": "UNKNOWN",
+      "owner_status": "UNKNOWN",
+      "rationale": "No explicit canonical owner/consumer metadata exists in the ADR or ownership maps; kept UNKNOWN/UNRESOLVED rather than inventing an owner.",
+      "source_path": "docs/ADR-006-spawn-agent-boundary.md"
+    },
+    {
+      "consumers": [],
+      "consumers_status": "UNRESOLVED",
+      "content_sha256": "2e37f4925f30a8f6b4bd7273d5f8aa9e1688c156b62f724ef44535b8b0a862c4",
+      "evidence_refs": [],
+      "owner": "UNKNOWN",
+      "owner_status": "UNKNOWN",
+      "rationale": "No explicit canonical owner/consumer metadata exists in the ADR or ownership maps; kept UNKNOWN/UNRESOLVED rather than inventing an owner.",
+      "source_path": "docs/ADR-007-optional-agentops-control-layer.md"
+    },
+    {
+      "source_path": "docs/operations/evidence/v7/collector-coverage-receipt.json",
+      "content_sha256": "c3a98af7ee77d550e27d9559be7b9b394543f87c628446c23a9e1fbcb5a1cde6",
+      "owner": "alphadev_quality",
+      "owner_status": "EXPLICIT",
+      "consumers": [
+        "tools/governance_qualification.py",
+        "tools/coverage_governance.py",
+        "docs/operations/evidence/v7/README.md"
+      ],
+      "consumers_status": "EXPLICIT",
+      "evidence_refs": [
+        "docs/operations/evidence/v7/README.md",
+        "tests/unit/test_coverage_governance.py",
+        "tests/unit/test_coverage_governance_v6.py"
+      ],
+      "rationale": "Durable V7 coverage evidence generated from real module coverage and consumed by qualification/coverage tools."
+    },
+    {
+      "source_path": "docs/operations/evidence/v7/collector-coverage-report.json",
+      "content_sha256": "7b2320f458b14ca701f261adb2615ea70ecd1f4d6d3b850dc3084d3d45e490c5",
+      "owner": "alphadev_quality",
+      "owner_status": "EXPLICIT",
+      "consumers": [
+        "tools/governance_qualification.py",
+        "tools/coverage_governance.py",
+        "docs/operations/evidence/v7/README.md"
+      ],
+      "consumers_status": "EXPLICIT",
+      "evidence_refs": [
+        "docs/operations/evidence/v7/README.md",
+        "tests/unit/test_coverage_governance.py",
+        "tests/unit/test_coverage_governance_v6.py"
+      ],
+      "rationale": "Durable V7 coverage evidence generated from real module coverage and consumed by qualification/coverage tools."
+    },
+    {
+      "consumers": [
+        "factory/src/agent_factory/harness/coordinator.py",
+        "factory/tests/test_harness_units.py"
+      ],
+      "consumers_status": "EXPLICIT",
+      "content_sha256": "7c10b9c9d88e4cdb2bde84e6c3b7587f8abea8b600cbbdf524dd1c5ba7f1b18b",
+      "evidence_refs": [
+        "architecture/module-boundaries.json#bounded_contexts.agent_factory.owned_paths",
+        "factory/src/agent_factory/harness/coordinator.py",
+        "factory/tests/test_harness_units.py"
+      ],
+      "owner": "agent_factory",
+      "owner_status": "EXPLICIT",
+      "source_path": "factory/harness/FactoryCoordinatorAgent.schema.json"
+    },
+    {
+      "consumers": [
+        "tools/canon_registry.py",
+        "governance/canon-ownership.json"
+      ],
+      "consumers_status": "EXPLICIT",
+      "content_sha256": "93bebc32a4c0f347c8cebc4fbb15e23a16b5171890188a631d7c2b9017aaaccc",
+      "evidence_refs": [
+        "architecture/module-boundaries.json#bounded_contexts.engineering_governance.owned_module_patterns",
+        "tools/canon_registry.py",
+        "governance/canon-ownership.json"
+      ],
+      "owner": "engineering_governance",
+      "owner_status": "EXPLICIT",
+      "rationale": "Overlay schema is consumed by tools.canon_registry (owned by engineering_governance); architecture map path registration for governance/** is a follow-up for the controller.",
+      "source_path": "governance/canon-ownership.schema.json"
+    },
+    {
+      "consumers": [
+        "tools/project_standard.py",
+        "tools/coverage_governance.py"
+      ],
+      "consumers_status": "EXPLICIT",
+      "content_sha256": "eea3ab78c073a1fabca2181d8109c446f347a991f44265bb87fb77128aebca6b",
+      "evidence_refs": [
+        "architecture/module-boundaries.json#bounded_contexts.platform_composition.owned_module_patterns",
+        "architecture/module-boundaries.json#bounded_contexts.quality_intelligence.owned_module_patterns",
+        "tools/project_standard.py",
+        "tools/coverage_governance.py"
+      ],
+      "owner": "platform_composition",
+      "owner_status": "EXPLICIT",
+      "rationale": "Managed coverage policy generated/validated by tools.project_standard and consumed by tools.coverage_governance.",
+      "source_path": "quality/coverage-policy.json"
+    },
+    {
+      "consumers": [
+        "scripts/bootstrap.py",
+        "tools/project_standard.py"
+      ],
+      "consumers_status": "EXPLICIT",
+      "content_sha256": "0e9f8d478555fe10c875073efa934d5dd78c819dcc40c6aba8c5332f3bef160c",
+      "evidence_refs": [
+        "architecture/module-boundaries.json#bounded_contexts.alpha_wiki_knowledge.owned_paths",
+        "scripts/bootstrap.py",
+        "tools/project_standard.py"
+      ],
+      "owner": "alpha_wiki_knowledge",
+      "owner_status": "EXPLICIT",
+      "source_path": "references/overlays/clean.yaml"
+    },
+    {
+      "consumers": [
+        "scripts/bootstrap.py",
+        "tools/project_standard.py"
+      ],
+      "consumers_status": "EXPLICIT",
+      "content_sha256": "d9368c518c68c9d2aae3a75279ab3953ef6305d6bafd99d35eaa403f379c1e7f",
+      "evidence_refs": [
+        "architecture/module-boundaries.json#bounded_contexts.alpha_wiki_knowledge.owned_paths",
+        "scripts/bootstrap.py",
+        "tools/project_standard.py"
+      ],
+      "owner": "alpha_wiki_knowledge",
+      "owner_status": "EXPLICIT",
+      "source_path": "references/overlays/ddd.yaml"
+    },
+    {
+      "consumers": [
+        "scripts/bootstrap.py",
+        "tools/project_standard.py"
+      ],
+      "consumers_status": "EXPLICIT",
+      "content_sha256": "f966879cdb8a9a21026eda0e6980b51c86cca75c53c40386c4630e1da617936b",
+      "evidence_refs": [
+        "architecture/module-boundaries.json#bounded_contexts.alpha_wiki_knowledge.owned_paths",
+        "scripts/bootstrap.py",
+        "tools/project_standard.py"
+      ],
+      "owner": "alpha_wiki_knowledge",
+      "owner_status": "EXPLICIT",
+      "source_path": "references/overlays/hexagonal.yaml"
+    },
+    {
+      "consumers": [
+        "scripts/bootstrap.py",
+        "tools/project_standard.py"
+      ],
+      "consumers_status": "EXPLICIT",
+      "content_sha256": "2733ff209932bc6bc9a77134aad8fcdafe3271fe3a84fe31b577f91082f7c5e8",
+      "evidence_refs": [
+        "architecture/module-boundaries.json#bounded_contexts.alpha_wiki_knowledge.owned_paths",
+        "scripts/bootstrap.py",
+        "tools/project_standard.py"
+      ],
+      "owner": "alpha_wiki_knowledge",
+      "owner_status": "EXPLICIT",
+      "source_path": "references/overlays/layered.yaml"
+    },
+    {
+      "consumers": [
+        "scripts/bootstrap.py"
+      ],
+      "consumers_status": "EXPLICIT",
+      "content_sha256": "fdd91704420c7a142c3654fb24f21fd861473a4243a5d98cf12e08e53f426c3f",
+      "evidence_refs": [
+        "architecture/module-boundaries.json#bounded_contexts.alpha_wiki_knowledge.owned_paths",
+        "scripts/bootstrap.py"
+      ],
+      "owner": "alpha_wiki_knowledge",
+      "owner_status": "EXPLICIT",
+      "source_path": "references/presets/knowledge-base.yaml"
+    },
+    {
+      "consumers": [
+        "scripts/bootstrap.py"
+      ],
+      "consumers_status": "EXPLICIT",
+      "content_sha256": "788990bf4f9ae6d9db84288a9265eac4ea877202c8a33e8bb78fac0ffe6432b2",
+      "evidence_refs": [
+        "architecture/module-boundaries.json#bounded_contexts.alpha_wiki_knowledge.owned_paths",
+        "scripts/bootstrap.py"
+      ],
+      "owner": "alpha_wiki_knowledge",
+      "owner_status": "EXPLICIT",
+      "source_path": "references/presets/personal.yaml"
+    },
+    {
+      "consumers": [
+        "scripts/bootstrap.py"
+      ],
+      "consumers_status": "EXPLICIT",
+      "content_sha256": "e0db389eecd5d26dc008b08a042548246f4a1089483db6a6c929b9b6b9601c9d",
+      "evidence_refs": [
+        "architecture/module-boundaries.json#bounded_contexts.alpha_wiki_knowledge.owned_paths",
+        "scripts/bootstrap.py"
+      ],
+      "owner": "alpha_wiki_knowledge",
+      "owner_status": "EXPLICIT",
+      "source_path": "references/presets/product.yaml"
+    },
+    {
+      "consumers": [
+        "scripts/bootstrap.py"
+      ],
+      "consumers_status": "EXPLICIT",
+      "content_sha256": "440f31a40d7d2f2f14288913a509a723ebdb828dc8eef972be2bafd623208e1a",
+      "evidence_refs": [
+        "architecture/module-boundaries.json#bounded_contexts.alpha_wiki_knowledge.owned_paths",
+        "scripts/bootstrap.py"
+      ],
+      "owner": "alpha_wiki_knowledge",
+      "owner_status": "EXPLICIT",
+      "source_path": "references/presets/research.yaml"
+    },
+    {
+      "consumers": [
+        "scripts/bootstrap.py"
+      ],
+      "consumers_status": "EXPLICIT",
+      "content_sha256": "a0b824cc8127b0c3da5cca8c4caf4ff5a8629ad7e3fb733cdb921b259d04c12f",
+      "evidence_refs": [
+        "architecture/module-boundaries.json#bounded_contexts.alpha_wiki_knowledge.owned_paths",
+        "scripts/bootstrap.py"
+      ],
+      "owner": "alpha_wiki_knowledge",
+      "owner_status": "EXPLICIT",
+      "source_path": "references/presets/software-project.yaml"
+    }
+  ],
+  "schema": "alphadev.canon-ownership/1",
+  "version": 1
+}

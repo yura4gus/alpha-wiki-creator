@@ -1,0 +1,30 @@
+{
+  "schema": "alphadev.independent-evidence-manifest/1",
+  "manifest_id": "fixture-stale-evidence",
+  "source_sha": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+  "observed_at": "2020-01-01T00:00:00Z",
+  "evidence": [
+    {
+      "id": "ev-stale",
+      "path": "tests/fixtures/architecture_qualification/evidence_target.txt",
+      "kind": "local_tool_output",
+      "sha256": "a0867675edd3c06663b948e029dfa37a23899a33e9d031ba6200494f836a411e",
+      "source_sha": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+      "observed_at": "2020-01-01T00:00:00Z",
+      "status": "PASS",
+      "independent": true,
+      "verification": "independent_local_tool"
+    }
+  ],
+  "claims": [
+    {
+      "id": "claim-stale",
+      "statement": "Historical evidence claimed as current.",
+      "scope": "component",
+      "claimed_verdict": "PASS",
+      "basis": ["local_tool_run", "exact_sha_evidence"],
+      "evidence_ids": ["ev-stale"],
+      "mode": "independent"
+    }
+  ]
+}

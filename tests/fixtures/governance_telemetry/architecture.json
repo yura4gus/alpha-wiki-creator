@@ -1,0 +1,45 @@
+{
+  "schema": "alphadev-governance.architecture-receipt/1",
+  "source_id": "architecture-validator",
+  "project": "X2B",
+  "observed_at_utc": "2026-12-23T20:30:00Z",
+  "source_sha": "2222222222222222222222222222222222222222",
+  "candidate_sha": "1111111111111111111111111111111111111111",
+  "evidence": [
+    {
+      "kind": "report",
+      "reference": "evidence/architecture/layer-report.json",
+      "sha256": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa"
+    }
+  ],
+  "checks": [
+    {
+      "check_id": "arch-layer-boundaries",
+      "check_type": "layer_boundary",
+      "rule": "no-ui-to-db",
+      "subject": "apps/web",
+      "status": "PASS",
+      "severity": "INFO",
+      "files_checked": 42,
+      "findings": []
+    },
+    {
+      "check_id": "arch-forbidden-import",
+      "check_type": "forbidden_import",
+      "rule": "no-domain-to-sdk",
+      "subject": "src/domain",
+      "status": "FAIL",
+      "severity": "ERROR",
+      "files_checked": 42,
+      "findings": [
+        {
+          "rule": "no-domain-to-sdk",
+          "severity": "error",
+          "message": "domain imports database sdk",
+          "path": "src/domain/order.ts",
+          "line": 12
+        }
+      ]
+    }
+  ]
+}

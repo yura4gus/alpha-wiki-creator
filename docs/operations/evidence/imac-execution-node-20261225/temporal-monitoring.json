@@ -1,0 +1,142 @@
+{
+  "agent_factory_cli_views": {
+    "imac-exec-calc-20261225b": {
+      "client_status": {
+        "rc": 0,
+        "stderr": "",
+        "stdout": "{\"state\": \"PR_OPEN\", \"status\": \"COMPLETED\"}\n"
+      },
+      "launcher_receipt": {
+        "rc": 0,
+        "stderr": "",
+        "stdout": "{\n  \"entries\": [\n    \"context\",\n    \"evidence\",\n    \"pinned\",\n    \"pr\",\n    \"review\",\n    \"step-0\",\n    \"step-1\",\n    \"tests\",\n    \"xplan_dry_run\"\n  ],\n  \"path\": \"$HOME/.agent-factory/state/receipts/task-imac-exec-calc-20261225b.json\",\n  \"problems\": [],\n  \"status\": \"PR_OPEN\",\n  \"summary\": {\n    \"digest\": \"196e499facf526e2\",\n    \"entries\": 9,\n    \"measured_step_seconds\": 18.86,\n    \"review\": \"APPROVE\",\n    \"reviewer\": \"opencode:opencode-go/deepseek-v4.1-flash\",\n    \"status\": \"PR_OPEN\",\n    \"wall_seconds\": 37.0\n  },\n  \"valid\": true\n}\n"
+      }
+    },
+    "imac-exec-stats-20261225b": {
+      "client_status": {
+        "rc": 0,
+        "stderr": "",
+        "stdout": "{\"state\": \"PR_OPEN\", \"status\": \"COMPLETED\"}\n"
+      },
+      "launcher_receipt": {
+        "rc": 0,
+        "stderr": "",
+        "stdout": "{\n  \"entries\": [\n    \"context\",\n    \"evidence\",\n    \"pinned\",\n    \"pr\",\n    \"review\",\n    \"step-0\",\n    \"tests\",\n    \"xplan_dry_run\"\n  ],\n  \"path\": \"$HOME/.agent-factory/state/receipts/task-imac-exec-stats-20261225b.json\",\n  \"problems\": [],\n  \"status\": \"PR_OPEN\",\n  \"summary\": {\n    \"digest\": \"16cebf27728994a5\",\n    \"entries\": 8,\n    \"measured_step_seconds\": 6.1,\n    \"review\": \"APPROVE\",\n    \"reviewer\": \"opencode:opencode-go/deepseek-v4.1-flash\",\n    \"status\": \"PR_OPEN\",\n    \"wall_seconds\": 26.0\n  },\n  \"valid\": true\n}\n"
+      }
+    }
+  },
+  "authority": "Existing Temporal Cloud (namespace alpha-dev.n3kw9) and existing Agent Factory CLI/receipt/launcher views; no parallel monitoring stack.",
+  "observed_at_utc": "2026-12-25T09:41:29Z",
+  "queue": {
+    "activity_last_access_time_utc": "2026-12-25T09:40:47.110413Z",
+    "activity_pollers": 1,
+    "name": "imac-code",
+    "poller_identity_sha256_12": "788d08c89270",
+    "pollers": {
+      "activity": {
+        "poller_count": 1,
+        "pollers": [
+          {
+            "has_last_access_time": true,
+            "identity_sha256_12": "788d08c89270",
+            "last_access_time_utc": "2026-12-25T09:40:47.110413Z"
+          }
+        ]
+      },
+      "workflow": {
+        "poller_count": 1,
+        "pollers": [
+          {
+            "has_last_access_time": true,
+            "identity_sha256_12": "788d08c89270",
+            "last_access_time_utc": "2026-12-25T09:40:53.751342Z"
+          }
+        ]
+      }
+    },
+    "workflow_last_access_time_utc": "2026-12-25T09:40:53.751342Z",
+    "workflow_pollers": 1
+  },
+  "raw_history_sha256": "0b8061d46d394678776b1bba0c5f94fa7027f357e4e6f9e507d68bae1c168f6e",
+  "schema": "alphadev.imac-existing-monitoring/1",
+  "workflows": {
+    "imac-exec-calc-20261225b": {
+      "activity_interval_count": 20,
+      "history_event_counts": {
+        "EVENT_TYPE_ACTIVITY_TASK_COMPLETED": 20,
+        "EVENT_TYPE_ACTIVITY_TASK_SCHEDULED": 20,
+        "EVENT_TYPE_ACTIVITY_TASK_STARTED": 20,
+        "EVENT_TYPE_WORKFLOW_EXECUTION_COMPLETED": 1,
+        "EVENT_TYPE_WORKFLOW_EXECUTION_STARTED": 1,
+        "EVENT_TYPE_WORKFLOW_TASK_COMPLETED": 21,
+        "EVENT_TYPE_WORKFLOW_TASK_SCHEDULED": 21,
+        "EVENT_TYPE_WORKFLOW_TASK_STARTED": 21
+      },
+      "result": {
+        "base_sha": "934b8078b39ce0dfcb983e59e25522231232c511",
+        "error": "",
+        "head_sha": "938bfd18156b0716be9ac99fbf8287f034d87f1f",
+        "pr": {
+          "base": "main",
+          "head": "factory/imac-exec-calc-20261225b",
+          "head_sha": "938bfd18156b0716be9ac99fbf8287f034d87f1f",
+          "number": 2,
+          "state": "open",
+          "title": "factory: remote calculation fix and delegated multiplication subtask"
+        },
+        "receipt_digest": "196e499facf526e2990f07ae47c7b923cec38e6fdd2482d30484305ba6baafc9",
+        "review": {
+          "diff_sha256": "f8765bf430b4b06608287621b9f044aa8ced3b61850f1e747cfab3e322a85d55",
+          "head_sha": "938bfd18156b0716be9ac99fbf8287f034d87f1f",
+          "prompt_sha256": "99ac7c8c7c2e4413a4a0a9c722839dfedf269b0dd391e6ffb2f54bcbcc4a5d88",
+          "reviewer": "opencode:opencode-go/deepseek-v4.1-flash",
+          "verdict": "APPROVE"
+        },
+        "status": "PR_OPEN"
+      },
+      "workflow_close": "2026-12-25T09:38:04.642839Z",
+      "workflow_id": "task-imac-exec-calc-20261225b",
+      "workflow_start": "2026-12-25T09:37:25.651750Z",
+      "workflow_status": "COMPLETED"
+    },
+    "imac-exec-stats-20261225b": {
+      "activity_interval_count": 18,
+      "history_event_counts": {
+        "EVENT_TYPE_ACTIVITY_TASK_COMPLETED": 18,
+        "EVENT_TYPE_ACTIVITY_TASK_SCHEDULED": 18,
+        "EVENT_TYPE_ACTIVITY_TASK_STARTED": 18,
+        "EVENT_TYPE_WORKFLOW_EXECUTION_COMPLETED": 1,
+        "EVENT_TYPE_WORKFLOW_EXECUTION_STARTED": 1,
+        "EVENT_TYPE_WORKFLOW_TASK_COMPLETED": 19,
+        "EVENT_TYPE_WORKFLOW_TASK_SCHEDULED": 19,
+        "EVENT_TYPE_WORKFLOW_TASK_STARTED": 19
+      },
+      "result": {
+        "base_sha": "934b8078b39ce0dfcb983e59e25522231232c511",
+        "error": "",
+        "head_sha": "6b2ee5c15e30ad2419bba4ac9dcaa98493991310",
+        "pr": {
+          "base": "main",
+          "head": "factory/imac-exec-stats-20261225b",
+          "head_sha": "6b2ee5c15e30ad2419bba4ac9dcaa98493991310",
+          "number": 1,
+          "state": "open",
+          "title": "factory: remote statistics mean fix"
+        },
+        "receipt_digest": "16cebf27728994a5ebc7a7199ae2f2f9a2842d3b5ba1635f1f5fb9541696358b",
+        "review": {
+          "diff_sha256": "713ec6c64d6a12876c968761ae7829b7c153d45e4c4497689d2bb191f21d4e77",
+          "head_sha": "6b2ee5c15e30ad2419bba4ac9dcaa98493991310",
+          "prompt_sha256": "b0f7e003897111bec0a825de07119ce7fc70baf44f14588b72b11a79abaee772",
+          "reviewer": "opencode:opencode-go/deepseek-v4.1-flash",
+          "verdict": "APPROVE"
+        },
+        "status": "PR_OPEN"
+      },
+      "workflow_close": "2026-12-25T09:37:54.133394Z",
+      "workflow_id": "task-imac-exec-stats-20261225b",
+      "workflow_start": "2026-12-25T09:37:26.000940Z",
+      "workflow_status": "COMPLETED"
+    }
+  }
+}

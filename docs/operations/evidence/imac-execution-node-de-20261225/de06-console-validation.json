@@ -1,0 +1,50 @@
+{
+  "active_runs": 1,
+  "execution_nodes_state": "OK",
+  "explicit_states": {
+    "imac": {
+      "availability": "SSH_PASS",
+      "capacity_status": "OBSERVED",
+      "ssh_reachable": true,
+      "worker_ready": false
+    },
+    "macbook-pro": {
+      "availability": "LOCAL",
+      "capacity_status": "NOT_MEASURED",
+      "ssh_reachable": null,
+      "worker_ready": null
+    }
+  },
+  "node_ids": [
+    "macbook-pro",
+    "imac"
+  ],
+  "node_labels": [
+    "MacBook Pro",
+    "iMac"
+  ],
+  "observed_at_utc": "2026-12-25T11:41:08Z",
+  "provenance_source_paths": [
+    "$HOME/Documents/GitLab/alpha-wiki-creator/docs/operations/evidence/imac-execution-node-de-20261225/execution-nodes.json"
+  ],
+  "recent_run_statuses": [
+    "CANCELED",
+    "FAILED",
+    "PASSED",
+    "RUNNING"
+  ],
+  "recent_runs": 6,
+  "schema": "alphadev.imac-de06-console-validation/1",
+  "schema_validation_errors": [],
+  "screens": [
+    "overview",
+    "code",
+    "agents",
+    "models"
+  ],
+  "source_sha": "UNKNOWN",
+  "ui_markers": [
+    false
+  ],
+  "view_model_sha256": "ec6e62b7bcfb794e342bb0679cdc5f8aaa5536e657a21a3462e72f3b6d08bb24"
+}

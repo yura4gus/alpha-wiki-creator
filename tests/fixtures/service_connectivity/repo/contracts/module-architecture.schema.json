@@ -1,0 +1,10 @@
+{
+  "$id": "https://alpha-wiki.local/contracts/module-architecture.schema.json",
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "Fixture module-architecture.schema.json",
+  "x-schema-ids": [
+    "alphadev.module-architecture-policy/v1",
+    "alphadev.module-architecture-baseline/v1",
+    "alphadev.module-architecture-receipt/v1"
+  ]
+}

@@ -1,0 +1,16 @@
+# TEST FIXTURE ONLY - synthetic unified diff for unit tests; NOT real project change data
+diff --git a/src/module_a.py b/src/module_a.py
+index 1111111..2222222 100644
+--- a/src/module_a.py
++++ b/src/module_a.py
+@@ -1,0 +2,1 @@
++added line two
+@@ -9,0 +10,1 @@
++added line ten
+diff --git a/src/module_b.py b/src/module_b.py
+index 3333333..4444444 100644
+--- a/src/module_b.py
++++ b/src/module_b.py
+@@ -2,0 +3,2 @@
++added line three
++added line four

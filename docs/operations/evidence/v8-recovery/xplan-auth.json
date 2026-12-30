@@ -1,0 +1,34 @@
+{
+  "api": {
+    "projects_http": 401,
+    "settings_version_http": 401
+  },
+  "blocks": [
+    "ITSPLAN_TASK_BINDING_PASS",
+    "X-Plan reconciliation write path"
+  ],
+  "browser": {
+    "authenticated_session": false,
+    "plan_ui_redirected_to_login": true
+  },
+  "historical_context": {
+    "4prime_project_present": false,
+    "known_projects": [
+      "DB",
+      "H2REC",
+      "TD",
+      "X2B"
+    ],
+    "known_workspace": "ratexai",
+    "x2b_69_conflict": "open draft MR !449"
+  },
+  "keychain_credential_present": true,
+  "observed_at": "2026-12-28T16:04:36Z",
+  "readback_status": "BLOCKED_AUTH_401",
+  "schema": "alphadev.v8-xplan-auth/1",
+  "superseded": true,
+  "superseded_by": "EV-V8-CLOSURE-XPLAN-AUTH",
+  "superseded_reason": "Earlier probe used an unsupported Authorization Bearer header and returned 401; the API requires x-api-key and verified read-only access returns 200 (API 2.2.0).",
+  "writes_attempted": 0,
+  "writes_performed": 0
+}

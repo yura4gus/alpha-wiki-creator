@@ -17,13 +17,13 @@ import tempfile
 
 import yaml
 
-from tools.document_worker import (
-    ADD_OPERATIONS, DocumentChange, DocumentPolicy, _added_log_entries,
-    _entry_identifiers, _git, _has_head, _operation, _posix, _required_identifiers, load_policy,
+from tools.document_governance_core import (
+    ADD_OPERATIONS, STATE_DIR, DocumentChange, DocumentPolicy, _added_log_entries,
+    _atomic_text, _digest, _entry_identifiers, _git, _has_head, _operation,
+    _posix, _required_identifiers, _safe, _sha, _write_json, load_policy,
 )
 
 
-STATE_DIR = Path(".alpha-wiki/maintenance")
 PROTECTED_SECTIONS = {
     "requirements", "constraints", "invariants", "contracts", "acceptance",
     "acceptance criteria", "decisions", "risks", "open questions", "provenance",
@@ -34,32 +34,6 @@ PROTECTED_SECTIONS = {
 
 class LegacySourceBindingError(ValueError):
     """A moved/external absolute binding is a gap, not a hierarchy failure."""
-
-
-def _digest(value: object) -> str:
-    return hashlib.sha256(json.dumps(value, sort_keys=True, ensure_ascii=False).encode()).hexdigest()
-
-
-def _sha(path: Path) -> str:
-    return hashlib.sha256(path.read_bytes()).hexdigest()
-
-
-def _safe(root: Path, value: str | Path) -> Path:
-    root = root.resolve()
-    path = Path(value)
-    if path.is_absolute():
-        try:
-            path = path.relative_to(root)
-        except ValueError:
-            # Resolve root aliases such as macOS /var, retaining the final name
-            # so a symlink file itself is still rejected below.
-            path = path.parent.resolve().relative_to(root) / path.name
-    relative = _posix(path)
-    target = root / relative
-    target.resolve().relative_to(root)
-    if any(candidate.is_symlink() for candidate in (target, *target.parents) if candidate != root.parent):
-        raise ValueError(f"symlink paths are not supported for maintenance: {relative}")
-    return target
 
 
 def _document(root: Path, policy: DocumentPolicy, value: str | Path) -> Path:
@@ -149,7 +123,7 @@ def _sources(root: Path, policy: DocumentPolicy, metadata: dict) -> list[str]:
 
 
 def hierarchy_findings(root: Path, config_path: Path, *, staged: bool = False) -> list[str]:
-    from tools.wiki_engine import _coerce_targets
+    from tools.document_primitives import _coerce_targets
     rows = inventory(root, config_path, staged=staged)
     by_slug: dict[str, str] = {}
     findings = []
@@ -264,27 +238,6 @@ def plan_maintenance(root: Path, config_path: Path, documents: tuple[Path, ...] 
             "gaps": sorted(gaps), "hierarchy_findings": hierarchy_findings(root, config_path)}
 
 
-def _atomic_text(path: Path, text: str) -> None:
-    if path.exists() and path.read_bytes() == text.encode():
-        return
-    descriptor, temporary = tempfile.mkstemp(prefix=".alpha-wiki-", dir=path.parent)
-    try:
-        with os.fdopen(descriptor, "w", encoding="utf-8", newline="") as stream:
-            stream.write(text)
-            stream.flush()
-            os.fsync(stream.fileno())
-        if path.exists():
-            os.chmod(temporary, path.stat().st_mode & 0o777)
-        os.replace(temporary, path)
-    finally:
-        if os.path.exists(temporary):
-            os.unlink(temporary)
-
-
-def _write_json(path: Path, data: dict) -> None:
-    _atomic_text(path, json.dumps(data, indent=2, sort_keys=True, ensure_ascii=False) + "\n")
-
-
 @contextmanager
 def _lock(root: Path):
     directory = _safe(root, STATE_DIR)
@@ -330,8 +283,8 @@ def _validate_replacement(old: str, new: str, mode: str) -> None:
 
 
 def _validate_preview(root: Path, config_path: Path, policy: DocumentPolicy, updates: list[dict]) -> None:
-    from tools._models import LintSeverity
-    from tools.lint import _load_config, run_all_checks
+    from tools.document_primitives import LintSeverity
+    from tools.document_validation import _load_config, run_all_checks
 
     wiki = _safe(root, str(policy.global_log.parent))
     if not wiki.is_dir():
@@ -459,11 +412,9 @@ def _finish(root: Path, config: Path, policy: DocumentPolicy, transaction: dict)
         _atomic_text(_document(root, policy, item["document"]), item["text"])
     if transaction["updates"]:
         _atomic_text(log, transaction["log_after"])
-        from tools.wiki_engine import rebuild_context_brief, rebuild_edges, rebuild_open_questions
+        from tools.document_primitives import refresh_document_graph
         wiki = _safe(root, str(policy.global_log.parent))
-        rebuild_edges(wiki)
-        rebuild_context_brief(wiki)
-        rebuild_open_questions(wiki)
+        refresh_document_graph(wiki)
     if _sha(config) != transaction["config_sha256"]:
         raise ValueError("configuration changed before checkpoint; pending transaction preserved")
     for source, expected in transaction["inputs"].items():

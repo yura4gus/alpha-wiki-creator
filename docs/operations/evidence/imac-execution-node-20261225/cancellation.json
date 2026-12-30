@@ -1,0 +1,105 @@
+{
+  "cancel_requested_at_utc": "2026-12-25T09:44:15.727939Z",
+  "final_workflow_status": "CANCELED",
+  "note": "Existing Agent Factory/Temporal cancellation path: cancel update delivered cancel to the TaskWorkflow; active remote activity process group was terminated; receipt finalized CANCELED; no commit/branch pushed; worker remained polling.",
+  "queue": "imac-code",
+  "queue_after_cancel": {
+    "activity": {
+      "identity_sha256_12": [
+        "788d08c89270"
+      ],
+      "poller_count": 1
+    },
+    "observed_at_utc": "2026-12-25T09:44:42Z",
+    "queue": "imac-code",
+    "workflow": {
+      "identity_sha256_12": [
+        "788d08c89270"
+      ],
+      "poller_count": 1
+    }
+  },
+  "receipt": {
+    "digest": "b684e1267f8eaff4159c6de580c86bf7a5b273ddd4d8777579b367320dc61188",
+    "entries": {
+      "canceled": {
+        "at_state": "AGENT_STEP_0"
+      },
+      "context": {
+        "sources": [
+          {
+            "path": "AGENTS.md",
+            "sha256": "f9d05aa86b7ce8413ffc4ac95cd6b7fa15ec4d5ef170165691764a4130b5d282"
+          },
+          {
+            "path": "wiki/graph/context_brief.md",
+            "sha256": "576244d496383d480b4694848dc0d2e1f1ab33ff8db343e993927ae4ddbb8d38"
+          }
+        ]
+      },
+      "pinned": {
+        "base_ref": "main",
+        "base_sha": "934b8078b39ce0dfcb983e59e25522231232c511"
+      }
+    },
+    "finalized_at": "2026-12-25T09:44:16+00:00",
+    "metrics": {},
+    "recorded_at": "2026-12-25T09:44:07+00:00",
+    "schema": "agent-factory.receipt/1",
+    "status": "CANCELED",
+    "task_id": "imac-exec-cancel-20261225b",
+    "workflow_id": "task-imac-exec-cancel-20261225b"
+  },
+  "receipt_sha256": "9f516fce45b5f260cf131862c0b2e1b4fa6d0a9e172d6e6e532cfe2968769589",
+  "remote_checks": {
+    "cancel_branch_present": false,
+    "sleep_120_processes": [],
+    "step_log_bytes": 0,
+    "step_log_exists": true
+  },
+  "result_exception": {
+    "message": "Workflow execution failed",
+    "type": "WorkflowFailureError"
+  },
+  "schema": "alphadev.imac-cancellation-evidence/1",
+  "spec": {
+    "agent_steps": [
+      [
+        "/bin/sleep",
+        "120"
+      ]
+    ],
+    "base_ref": "main",
+    "heartbeat_timeout_seconds": 15,
+    "max_attempts": 1,
+    "max_step_seconds": 300,
+    "owned_paths": [
+      "app/calc.py"
+    ],
+    "pr_backend": "local",
+    "repo": "$HOME/.local/share/alphadev-imac/fixtures/engineering-fixture-20261225/origin.git",
+    "require_approval": false,
+    "reviewer": "stub",
+    "task_id": "imac-exec-cancel-20261225b",
+    "task_queue": "imac-code",
+    "test_command": [
+      "$HOME/.local/bin/python3",
+      "-m",
+      "unittest",
+      "tests.test_calc",
+      "-q"
+    ],
+    "test_timeout_seconds": 60
+  },
+  "task_id": "imac-exec-cancel-20261225b",
+  "workflow_close_utc": "2026-12-25T09:44:16.932300Z",
+  "workflow_id": "task-imac-exec-cancel-20261225b",
+  "workflow_observations": [
+    {
+      "at_utc": "2026-12-25T09:44:15.727593Z",
+      "state": "AGENT_STEP_0",
+      "workflow_status": "RUNNING"
+    }
+  ],
+  "workflow_start_utc": "2026-12-25T09:44:07.088946Z"
+}

@@ -1,0 +1,76 @@
+{
+  "schema": "alphadev-governance.contract-receipt/1",
+  "source_id": "contract-validator",
+  "project": "X2B",
+  "observed_at_utc": "2026-12-23T20:20:00Z",
+  "source_sha": "2222222222222222222222222222222222222222",
+  "candidate_sha": "1111111111111111111111111111111111111111",
+  "evidence": [
+    {
+      "kind": "report",
+      "reference": "evidence/contracts/lineage.json"
+    }
+  ],
+  "canons": [
+    {
+      "canon_id": "docs/roadmap-execution.md",
+      "path": "docs/roadmap-execution.md",
+      "title": "Roadmap execution",
+      "version": "v1",
+      "status": "ACTIVE",
+      "belongs_to": "Alpha-Wiki",
+      "sha256": "bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb"
+    },
+    {
+      "canon_id": "docs/roadmap-execution.md",
+      "path": "docs/roadmap-execution.md",
+      "title": "Duplicate canon entry",
+      "version": "v1",
+      "status": "ACTIVE"
+    }
+  ],
+  "contracts": [
+    {
+      "contract_id": "contracts/engineering-quality.schema.json",
+      "path": "contracts/engineering-quality.schema.json",
+      "name": "Engineering Quality Receipt",
+      "version": "v1",
+      "revisions": [
+        {
+          "revision_id": "v1",
+          "version": "v1",
+          "previous_version": "v0",
+          "change_type": "MODIFIED",
+          "breaking": false,
+          "migration_required": false
+        }
+      ],
+      "consumers": [
+        {
+          "consumer_id": "scripts/operator_dashboard.py",
+          "path": "scripts/operator_dashboard.py",
+          "relation": "CONSUMES",
+          "declared": true,
+          "reverse_link": false
+        },
+        {
+          "consumer_id": "scripts/operator_dashboard.py",
+          "path": "scripts/operator_dashboard.py",
+          "relation": "CONSUMES",
+          "declared": true,
+          "reverse_link": false
+        }
+      ]
+    },
+    {
+      "contract_id": "contracts/engineering-quality.schema.json",
+      "path": "contracts/engineering-quality.schema.json",
+      "name": "Duplicate contract entry",
+      "version": "v1"
+    },
+    {
+      "contract_id": "contracts/unresolved-ghost.json",
+      "name": "Contract without resolvable git path"
+    }
+  ]
+}

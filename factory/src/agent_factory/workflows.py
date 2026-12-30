@@ -10,7 +10,7 @@ from __future__ import annotations
 
 import asyncio
 import json
-from dataclasses import asdict
+from dataclasses import asdict, replace
 from datetime import timedelta
 
 from temporalio import workflow
@@ -88,7 +88,23 @@ class TaskWorkflow:
 
         self._state = "CONTEXT"
         ctx = await workflow.execute_activity(act.build_context, args=[spec, base], **SHORT)
-        await self._rec("context", {"sources": ctx.sources})
+        # Pre-V6 history compatibility: old ContextResult payloads lack
+        # binding_receipt and keep the exact legacy {"sources": ...} entry.
+        binding_receipt = getattr(ctx, "binding_receipt", None)
+        context_entry = {"sources": ctx.sources}
+        if binding_receipt:
+            context_entry["binding"] = binding_receipt
+            result.context_binding = binding_receipt
+        await self._rec("context", context_entry)
+
+        if spec.model_policy is not None:
+            # Conditional activity keeps legacy TaskWorkflow histories replay-compatible.
+            routing = await workflow.execute_activity(act.resolve_model_routing, spec, **SHORT)
+            summary = {key: value for key, value in routing.items()
+                       if key not in {"routed_agent_steps", "routed_review_model"}}
+            await self._rec("model_routing", summary)
+            spec = replace(spec, agent_steps=routing["routed_agent_steps"],
+                           review_model=routing["routed_review_model"])
 
         checkpoint = base
         for index in range(len(spec.agent_steps)):

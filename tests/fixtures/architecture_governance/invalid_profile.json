@@ -1,0 +1,5 @@
+{
+  "schema_version": "alphadev.engineering-architecture/1",
+  "profile": "backend-hexagonal",
+  "project_id": "fixture-invalid-profile"
+}

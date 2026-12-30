@@ -1,0 +1,54 @@
+{
+  "blocking_evidence": [
+    "X-Plan/ITSPlan API 401 and browser login absent; 4Prime X-Plan project absent (xplan-auth.json, xplan-reconciliation.json)",
+    "Harness2 live independent acceptance blocked: Vault identity missing (harness2-auth.json)",
+    "Hosted governance fast-mr at 5ee86f381665be43e7da92f6151fc5129b72c497 failed coverage gate and required contract-compatibility evidence (hosted-ci.json, hosted-coverage-receipt-5ee86f3.json)",
+    "Railway deployed image still old 0.8.2 pilot source; Kit 0.17.0 rollout not performed; bsc-batch 0/0 pollers (operational-recovery.json, kit-upgrade.json)",
+    "Live PostgreSQL read-only probe not authorized/available; local default PostgreSQL not running (postgres-readonly.json)",
+    "No current-SHA real X2B/4Prime task accepted, no Native-vs-AlphaDev benchmark run, no live telemetry/quality receipt or Document Worker knowledge feedback from accepted task (native-vs-alphadev-qualification.json, telemetry-knowledge-feedback.json)",
+    "Release integration remains PARTIAL / LOCAL_CANDIDATE_ASSEMBLED with 7 co-located components and live DB/coverage/independent acceptance NOT_RUN (release-bom-v8.json)"
+  ],
+  "claims": {
+    "any_live_write_performed_in_this_verdict": false,
+    "controlled_operational_ready": false,
+    "independent_e2e_accepted": false,
+    "release_admission_granted": false
+  },
+  "controlled_operational_ready": false,
+  "deliverable_status": {
+    "canonical_backlog": "UPDATED_LOCAL_NO_XPLAN_WRITE",
+    "factory_harness_compatibility": "LOCAL_VERIFIED_DEPLOYMENT_PENDING (Temporal Agent Kit 0.17.0; schema identical; suite + live console test PASS; Railway image still old 0.11.0 source)",
+    "fresh_coverage": "FAIL_HOSTED_AND_LOCAL (hosted cr-c774dc9298167c05 line 69.15%, branch 62.65%, changed 67.26%, 60 unauthorized exclusions)",
+    "hosted_ci": "PLUGIN_CI_PASS_AT_5ee86f3 / GOVERNANCE_FAST_MR_FAIL_COVERAGE_AND_CONTRACT_COMPATIBILITY_EVIDENCE_MISSING (database-migration timestamp fix verified PASS)",
+    "independent_e2e_acceptance": "NOT_ACCEPTED_BLOCKED",
+    "live_runtime_auth_receipts": "PARTIAL_RECOVERED (Railway harness API 200; Temporal pollers 1/1 for factory-code/factory-coordinator/session-manager; bsc-batch 0/0; Harness2 Vault BLOCKED; X-Plan 401; iMac ready but worker absent; live DB NOT_RUN)",
+    "live_telemetry_knowledge_feedback": "NOT_RUN_SOURCE_TASK_ABSENT (0 quality receipts; no Document Worker feedback from accepted task)",
+    "model_routing_escalation": "LOCAL_VERIFIED_TARGET_UNQUALIFIED (OpenCode -m injection/fail-closed/non-empty escalation_reason enforced; live local PR_OPEN smoke; models remain TARGET_UNQUALIFIED)",
+    "native_vs_alphadev_qualification": "NOT_RUN_BLOCKED (no score/ranking)",
+    "release_bom_validation": "DRAFT_VALID_LOCAL_CANDIDATE_NOT_ADMITTED (11/11 artifacts; reproducibility PASS; 7 co-located slices; integration PARTIAL)",
+    "xplan_reconciliation": "BLOCKED_AUTH_NOT_RUN (snapshot absent; writes 0)"
+  },
+  "evidence_refs": [
+    "docs/operations/evidence/v8-recovery/coverage-receipt.json",
+    "docs/operations/evidence/v8-recovery/execution-node-imac.json",
+    "docs/operations/evidence/v8-recovery/harness2-auth.json",
+    "docs/operations/evidence/v8-recovery/hosted-ci.json",
+    "docs/operations/evidence/v8-recovery/hosted-coverage-receipt-5ee86f3.json",
+    "docs/operations/evidence/v8-recovery/hosted-fast-mr-ledger-5ee86f3.json",
+    "docs/operations/evidence/v8-recovery/kit-upgrade.json",
+    "docs/operations/evidence/v8-recovery/model-routing-live.json",
+    "docs/operations/evidence/v8-recovery/native-vs-alphadev-qualification.json",
+    "docs/operations/evidence/v8-recovery/operational-recovery.json",
+    "docs/operations/evidence/v8-recovery/postgres-readonly.json",
+    "docs/operations/evidence/v8-recovery/release-bom-v8.json",
+    "docs/operations/evidence/v8-recovery/telemetry-knowledge-feedback.json",
+    "docs/operations/evidence/v8-recovery/xplan-auth.json",
+    "docs/operations/evidence/v8-recovery/xplan-reconciliation.json"
+  ],
+  "observed_at": "2026-12-28T16:56:58Z",
+  "release_admission": "RELEASE_ADMISSION_NOT_GRANTED",
+  "schema": "alphadev.v8-independent-e2e-acceptance/1",
+  "source_sha": "5ee86f381665be43e7da92f6151fc5129b72c497",
+  "status": "NOT_ACCEPTED / BLOCKED",
+  "verdict": "NOT_ACCEPTED"
+}

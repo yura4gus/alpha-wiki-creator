@@ -1,0 +1,11 @@
+command=/private/var/folders/y8/615f29r920b7rjkmk6lz6lfh0000gn/T/opencode/scip-tool-inspect/py/node_modules/.bin/scip-python index --project-name x2b-project --project-version 46d46a847127ac7b65807cdd8cbedde67cf09688 --cwd /private/var/folders/y8/615f29r920b7rjkmk6lz6lfh0000gn/T/opencode/bench-x2b-69-20261223/worktrees/arm-c --output /private/var/folders/y8/615f29r920b7rjkmk6lz6lfh0000gn/T/opencode/bench-x2b-69-20261223/contexts/arm-c/scip/index.scip --quiet
+started_utc=2026-12-23T17:33:33Z
+finished_utc=2026-12-23T17:35:24Z
+elapsed_s=111.492
+timeout_s=150
+timed_out=False
+exit=0
+--- stdout ---
+
+--- stderr ---
+Pyproject file "/private/var/folders/y8/615f29r920b7rjkmk6lz6lfh0000gn/T/opencode/bench-x2b-69-20261223/worktrees/arm-c/pyproject.toml" is missing "[tool.pyright]" section.

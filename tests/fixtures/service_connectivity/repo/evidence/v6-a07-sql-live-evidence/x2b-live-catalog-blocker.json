@@ -1,0 +1,11 @@
+{
+  "blocker": {
+    "code": "OWNER_DSN_AUTHORIZATION_REQUIRED",
+    "detail": "fixture owner DSN authorization absent"
+  },
+  "connection_attempted": false,
+  "mutated": false,
+  "observed_at_utc": "2026-12-24T11:37:35Z",
+  "schema": "alphadev.v6-a07-x2b-live-catalog-blocker/1",
+  "x2b_live_catalog_status": "BLOCKED"
+}

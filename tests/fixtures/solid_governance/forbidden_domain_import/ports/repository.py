@@ -1,0 +1,6 @@
+from typing import Protocol
+
+
+class OrderRepository(Protocol):
+    def get(self, order_id: str) -> object | None: ...
+    def save(self, order: object) -> None: ...

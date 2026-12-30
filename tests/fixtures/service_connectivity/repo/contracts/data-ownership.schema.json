@@ -1,0 +1,8 @@
+{
+  "$id": "https://alpha-wiki.local/contracts/data-ownership.schema.json",
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "Fixture data-ownership.schema.json",
+  "x-schema-ids": [
+    "alphadev.data-ownership/v1"
+  ]
+}

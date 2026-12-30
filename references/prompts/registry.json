@@ -1,0 +1,575 @@
+{
+  "schema": "alphadev.prompt-registry/1",
+  "version": 1,
+  "updated": "2026-12-23",
+  "description": "Versioned lifecycle prompt index. Sources are repo-relative paths pinned by SHA-256; no prompt bodies are copied.",
+  "stages": [
+    "startup",
+    "plan",
+    "implement",
+    "review",
+    "test",
+    "release",
+    "handoff",
+    "recover"
+  ],
+  "assembly_slots": [
+    "Base prompt",
+    "Project Standard",
+    "Task Specification",
+    "Alpha-Wiki context",
+    "Repo state",
+    "Acceptance criteria"
+  ],
+  "gaps": [
+    {
+      "id": "GAP-01",
+      "stage": "plan",
+      "kind": "no_canonical_prompt",
+      "status": "MITIGATED",
+      "note": "No canonical lifecycle prompt existed; thin wrapper references orchestrate, backlog and subagent contracts.",
+      "mitigation": "references/prompts/stages/plan.md"
+    },
+    {
+      "id": "GAP-02",
+      "stage": "implement",
+      "kind": "no_canonical_prompt",
+      "status": "MITIGATED",
+      "note": "No canonical lifecycle prompt existed; thin wrapper references AGENTS.md and Factory contracts.",
+      "mitigation": "references/prompts/stages/implement.md"
+    },
+    {
+      "id": "GAP-03",
+      "stage": "test",
+      "kind": "no_canonical_prompt",
+      "status": "MITIGATED",
+      "note": "No canonical lifecycle prompt existed; thin wrapper references QUALITY_METRICS.md and repo test config.",
+      "mitigation": "references/prompts/stages/test.md"
+    },
+    {
+      "id": "GAP-04",
+      "stage": "recover",
+      "kind": "no_canonical_prompt",
+      "status": "MITIGATED",
+      "note": "No canonical lifecycle prompt existed; thin wrapper references Factory recovery and harness troubleshooting.",
+      "mitigation": "references/prompts/stages/recover.md"
+    },
+    {
+      "id": "GAP-05",
+      "stage": "review",
+      "kind": "code_owned_prompt",
+      "status": "OPEN",
+      "note": "Reviewer PROMPT is code-owned in reviewer.py; only the PROMPT constant is hash-indexed, not review logic.",
+      "mitigation": "factory/src/agent_factory/reviewer.py::PROMPT"
+    },
+    {
+      "id": "GAP-06",
+      "stage": "all",
+      "kind": "standard_pending",
+      "status": "OPEN",
+      "note": "Unified Project Standard (AD-02) is not yet defined; AGENTS.md is the baseline pointer.",
+      "mitigation": "AGENTS.md"
+    },
+    {
+      "id": "GAP-07",
+      "stage": "all",
+      "kind": "assembly_not_wired",
+      "status": "OPEN",
+      "note": "Bundle output is metadata and pointers only; Factory build_context (AD-04.3) is not yet wired to this registry.",
+      "mitigation": "tools/prompt_library.py"
+    },
+    {
+      "id": "GAP-08",
+      "stage": "all",
+      "kind": "live_binding_unverified",
+      "status": "OPEN",
+      "note": "No live X-Plan task binding or acceptance-criteria propagation into TaskSpec exists yet.",
+      "mitigation": "AD-04.3 / AD-04.4"
+    }
+  ],
+  "entries": [
+    {
+      "stage": "startup",
+      "version": 1,
+      "description": "Operational startup reading order and read-only preflight; index only, no new prompt text.",
+      "owner": "AD-04 / AD-02",
+      "side_effects": "none",
+      "primary": {
+        "path": "docs/operations/STARTUP.md",
+        "sha256": "7234c51f9a07970d0bc3e43b1e0541e8ad4b7860606aeebfa72091c0e8dd554a",
+        "source_type": "doc",
+        "description": "Operational startup reading order and read-only preflight"
+      },
+      "supports": [
+        {
+          "path": "AGENTS.md",
+          "sha256": "a184d3ad5e85c02aec9384309bd4473f5b609ea8e6cc653908843576a8953557",
+          "source_type": "contract",
+          "description": "Repository agent contract and AlphaDev V1 execution rules"
+        },
+        {
+          "path": "references/concept.md",
+          "sha256": "e4d3badab1f4bb1df111cd639478115b5c9ac493ef9da4b95dd48a4ca2626653",
+          "source_type": "reference",
+          "description": "Shared execution discipline, engineering writing and release decisions"
+        }
+      ],
+      "project_slots": {
+        "Project Standard": [
+          "AGENTS.md",
+          ".alpha-wiki/config.yaml"
+        ],
+        "Task Specification": [
+          "owner goal or X-Plan issue binding (read-only)"
+        ],
+        "Alpha-Wiki context": [
+          "wiki/graph/context_brief.md",
+          "docs/operations/STARTUP.md reading order"
+        ],
+        "Repo state": [
+          "git HEAD, status and worktrees (read-only)",
+          "runtime registry and preflight state"
+        ],
+        "Acceptance criteria": [
+          "requested task scope and existing gate requirements"
+        ]
+      },
+      "inputs": [
+        "task request or operator goal",
+        "AGENTS.md, context brief and STARTUP.md reading order",
+        "read-only preflight results"
+      ],
+      "outputs": [
+        "startup verdict READY, DEGRADED or BLOCKED_* with scope",
+        "preflight evidence, blockers and one next action"
+      ]
+    },
+    {
+      "stage": "plan",
+      "version": 1,
+      "description": "Thin stage wrapper for bounded planning; references orchestrate, backlog and subagent contracts.",
+      "owner": "AD-04 / AD-07",
+      "side_effects": "none",
+      "primary": {
+        "path": "references/prompts/stages/plan.md",
+        "sha256": "8ccd02ebf0e6dd1f60cebe4b64dddd5acfda72327cf30d89781befbf2d7320cd",
+        "source_type": "stage_wrapper",
+        "description": "Thin plan stage wrapper with slots and forbidden actions"
+      },
+      "supports": [
+        {
+          "path": "skills/orchestrate/SKILL.md",
+          "sha256": "4a9afd5c6b5bd75b2e69e8e407e74eff276d8abb72f20c34e73c61f43a8857fd",
+          "source_type": "skill",
+          "description": "Optional controlled execution-wave planning workflow"
+        },
+        {
+          "path": "skills/backlog/SKILL.md",
+          "sha256": "7779edae21271c7e8b5ca78827e866e592abf76bc8b5e9f48baa76db6c76a13b",
+          "source_type": "skill",
+          "description": "Optional AgentOps markdown backlog workflow; not a second tracker"
+        },
+        {
+          "path": "references/codex-subagent-orchestration.md",
+          "sha256": "17fe5c6a9025dc54d2b9794dbfc626d4c7c2388b968a7badedf406436af2795d",
+          "source_type": "reference",
+          "description": "Subagent prompt contract, pinned snapshot and result envelope"
+        },
+        {
+          "path": "references/concept.md",
+          "sha256": "e4d3badab1f4bb1df111cd639478115b5c9ac493ef9da4b95dd48a4ca2626653",
+          "source_type": "reference",
+          "description": "Shared execution discipline, engineering writing and release decisions"
+        }
+      ],
+      "project_slots": {
+        "Project Standard": [
+          "AGENTS.md",
+          "approved project standard files (AD-02)"
+        ],
+        "Task Specification": [
+          "X-Plan issue binding: identifier, requirements, acceptance criteria, dependencies, owned paths"
+        ],
+        "Alpha-Wiki context": [
+          "wiki/graph/context_brief.md",
+          "task-relevant wiki pages"
+        ],
+        "Repo state": [
+          "pinned base_sha and worktree snapshot digest"
+        ],
+        "Acceptance criteria": [
+          "frozen acceptance criteria, test_command and evidence path"
+        ]
+      },
+      "inputs": [
+        "owner goal or X-Plan issue",
+        "pinned Alpha-Wiki context and repository snapshot",
+        "existing contracts, decisions, risks and backlog"
+      ],
+      "outputs": [
+        "bounded plan with scope, owners, dependencies, write ownership and acceptance mapping",
+        "risks, unknowns and one next action"
+      ]
+    },
+    {
+      "stage": "implement",
+      "version": 1,
+      "description": "Thin stage wrapper for scoped implementation in an assigned Factory worktree/branch.",
+      "owner": "AD-04 / AD-02",
+      "side_effects": "none",
+      "primary": {
+        "path": "references/prompts/stages/implement.md",
+        "sha256": "59d24a7a47abd1254a432ba9a72a2e9b8ba3be5d964bada25cbe6528f54133d3",
+        "source_type": "stage_wrapper",
+        "description": "Thin implement stage wrapper with slots and forbidden actions"
+      },
+      "supports": [
+        {
+          "path": "AGENTS.md",
+          "sha256": "a184d3ad5e85c02aec9384309bd4473f5b609ea8e6cc653908843576a8953557",
+          "source_type": "contract",
+          "description": "Repository agent contract and AlphaDev V1 execution rules"
+        },
+        {
+          "path": "factory/README.md",
+          "sha256": "285a7b41eec553001a30f0d7bd30fdc47533829fd1fcb378a6d881ce505f524a",
+          "source_type": "doc",
+          "description": "Factory flow, review, evidence, recovery and test contracts"
+        },
+        {
+          "path": "factory/TELEMETRY.md",
+          "sha256": "548000b7c41dec46f4144125cd65c210408de051f68c8ef92082fa59a43d2bde",
+          "source_type": "doc",
+          "description": "OpenCode telemetry boundary and session/PWD rules"
+        },
+        {
+          "path": "references/concept.md",
+          "sha256": "e4d3badab1f4bb1df111cd639478115b5c9ac493ef9da4b95dd48a4ca2626653",
+          "source_type": "reference",
+          "description": "Shared execution discipline, engineering writing and release decisions"
+        }
+      ],
+      "project_slots": {
+        "Project Standard": [
+          "AGENTS.md",
+          "factory/README.md",
+          "factory/TELEMETRY.md"
+        ],
+        "Task Specification": [
+          "TaskSpec: task_id, task_brief, owned_paths, base_ref, context_files"
+        ],
+        "Alpha-Wiki context": [
+          "wiki/graph/context_brief.md",
+          "spec.context_files (pinned)"
+        ],
+        "Repo state": [
+          "pinned base_sha and factory/<task_id> worktree/branch",
+          "frozen repository facts from context assembly"
+        ],
+        "Acceptance criteria": [
+          "acceptance_criteria, test_command and owned_paths"
+        ]
+      },
+      "inputs": [
+        "pinned task context and TaskSpec",
+        "base_sha, owned_paths and assigned worktree/branch",
+        "frozen acceptance criteria"
+      ],
+      "outputs": [
+        "scoped diff or checkpoint commit(s) inside owned_paths",
+        "checks run, exact failures, gaps and terminal status"
+      ]
+    },
+    {
+      "stage": "review",
+      "version": 1,
+      "description": "Code-owned independent reviewer prompt; review semantics stay unchanged and are hash-indexed via selector.",
+      "owner": "AD-04 / Factory",
+      "side_effects": "none",
+      "primary": {
+        "path": "factory/src/agent_factory/reviewer.py",
+        "selector": "PROMPT",
+        "sha256": "233e32735a91e8ff685b78d1e25689ebc1c0cd77f38551f6037a7747654f3b80",
+        "source_type": "code_prompt",
+        "description": "Independent code reviewer prompt constant; review semantics frozen"
+      },
+      "supports": [
+        {
+          "path": "factory/README.md",
+          "sha256": "285a7b41eec553001a30f0d7bd30fdc47533829fd1fcb378a6d881ce505f524a",
+          "source_type": "doc",
+          "description": "Factory flow, review, evidence, recovery and test contracts"
+        },
+        {
+          "path": "docs/operations/QUALITY_METRICS.md",
+          "sha256": "cd956e1d3bfd9f72aa1fbb36e572d43d2b99a2e3fb364176f6338c9f8c879c93",
+          "source_type": "doc",
+          "description": "Quality First metrics, critical rejection and verdict rules"
+        }
+      ],
+      "project_slots": {
+        "Project Standard": [
+          "AGENTS.md",
+          "factory/README.md",
+          "docs/operations/QUALITY_METRICS.md"
+        ],
+        "Task Specification": [
+          "task contract/context text and owned_paths"
+        ],
+        "Alpha-Wiki context": [
+          "pinned context text passed to the reviewer"
+        ],
+        "Repo state": [
+          "base_sha, head_sha and diff_sha256"
+        ],
+        "Acceptance criteria": [
+          "tests_passed summary, test_command and independent review verdict contract"
+        ]
+      },
+      "inputs": [
+        "task contract/context",
+        "test result summary",
+        "diff and optional evidence refs"
+      ],
+      "outputs": [
+        "JSON verdict APPROVE or CHANGES with findings",
+        "prompt_sha256 and diff_sha256 provenance"
+      ]
+    },
+    {
+      "stage": "test",
+      "version": 1,
+      "description": "Thin stage wrapper for acceptance-tied verification and exact test evidence.",
+      "owner": "AD-04 / AD-06",
+      "side_effects": "none",
+      "primary": {
+        "path": "references/prompts/stages/test.md",
+        "sha256": "96080cb330a6b0e765330885a0ecf2e1e6d092597105993031d0588dddcfd08d",
+        "source_type": "stage_wrapper",
+        "description": "Thin test stage wrapper with slots and forbidden actions"
+      },
+      "supports": [
+        {
+          "path": "docs/operations/QUALITY_METRICS.md",
+          "sha256": "cd956e1d3bfd9f72aa1fbb36e572d43d2b99a2e3fb364176f6338c9f8c879c93",
+          "source_type": "doc",
+          "description": "Quality First metrics, critical rejection and verdict rules"
+        },
+        {
+          "path": "pyproject.toml",
+          "sha256": "93b1d06c18633021080ca2bdf55b279ddf4968bb3169047268b5d7b909b695ef",
+          "source_type": "config",
+          "description": "Package test configuration and repository test entrypoint"
+        },
+        {
+          "path": "factory/README.md",
+          "sha256": "285a7b41eec553001a30f0d7bd30fdc47533829fd1fcb378a6d881ce505f524a",
+          "source_type": "doc",
+          "description": "Factory flow, review, evidence, recovery and test contracts"
+        }
+      ],
+      "project_slots": {
+        "Project Standard": [
+          "AGENTS.md",
+          "pyproject.toml",
+          "factory/README.md"
+        ],
+        "Task Specification": [
+          "TaskSpec test_command and task brief"
+        ],
+        "Alpha-Wiki context": [
+          "pinned task context from build_context"
+        ],
+        "Repo state": [
+          "pinned base_sha and candidate/checkpoint SHA"
+        ],
+        "Acceptance criteria": [
+          "frozen acceptance_criteria, mandatory tests and evidence path"
+        ]
+      },
+      "inputs": [
+        "acceptance criteria and test_command",
+        "repository test configuration",
+        "candidate SHA and changed paths"
+      ],
+      "outputs": [
+        "commands, exit codes and pass/fail/skip results",
+        "regressions, evidence paths and remaining gaps"
+      ]
+    },
+    {
+      "stage": "release",
+      "version": 1,
+      "description": "Existing release-check skill and delivery-gate references; no new prompt text.",
+      "owner": "AD-04 / AD-03",
+      "side_effects": "none",
+      "primary": {
+        "path": "skills/release-check/SKILL.md",
+        "sha256": "8b892129a8df408919b060034c5b7275b785cb19a5d3d8c769d15000762aad2c",
+        "source_type": "skill",
+        "description": "Project delivery-gate workflow for evidence-based release verdicts"
+      },
+      "supports": [
+        {
+          "path": "docs/operations/READINESS_GATES.md",
+          "sha256": "318e17b5705540f51b56f24f9f20ba374451763eded8d847850a6b0cd1638eb2",
+          "source_type": "doc",
+          "description": "Operational readiness and G01-G15/AlphaDev gate ledger"
+        },
+        {
+          "path": "references/concept.md",
+          "sha256": "e4d3badab1f4bb1df111cd639478115b5c9ac493ef9da4b95dd48a4ca2626653",
+          "source_type": "reference",
+          "description": "Shared execution discipline, engineering writing and release decisions"
+        },
+        {
+          "path": "tools/release_check.py",
+          "sha256": "4e047c0a6328db448f47f879c6554b5071019edd4cacf89090abc3acbe8b2c6b",
+          "source_type": "tool",
+          "description": "Deterministic AgentOps release-check backend"
+        }
+      ],
+      "project_slots": {
+        "Project Standard": [
+          "AGENTS.md",
+          "docs/operations/READINESS_GATES.md"
+        ],
+        "Task Specification": [
+          "release target and scope (version, environment)"
+        ],
+        "Alpha-Wiki context": [
+          "wiki/graph/context_brief.md",
+          "release evidence index (read-only)"
+        ],
+        "Repo state": [
+          "exact source/candidate SHA and CI/pipeline evidence"
+        ],
+        "Acceptance criteria": [
+          "applicable release gates, owner approvals and Release Decisions"
+        ]
+      },
+      "inputs": [
+        "release target and scope",
+        "exact SHA, CI and acceptance evidence",
+        "open blockers and exceptions"
+      ],
+      "outputs": [
+        "verdict GREEN, WARNING or BLOCKED with scoped evidence",
+        "blockers with requirement, failure, affected step and smallest fix"
+      ]
+    },
+    {
+      "stage": "handoff",
+      "version": 1,
+      "description": "Existing handoff skill and tool references; concise role/agent transfer.",
+      "owner": "AD-04 / AD-05",
+      "side_effects": "none",
+      "primary": {
+        "path": "skills/handoff/SKILL.md",
+        "sha256": "f218d40ed19a8fbca27890fee04b55178a82eb12ffcf5da804d0943cf769a7ea",
+        "source_type": "skill",
+        "description": "Concise AgentOps handoff workflow for role or agent transfer"
+      },
+      "supports": [
+        {
+          "path": "tools/handoff.py",
+          "sha256": "17c828463d059f315434f180f6295bc9e928352d3aa4c5017cbd9e710653c413",
+          "source_type": "tool",
+          "description": "Deterministic handoff create and validate backend"
+        },
+        {
+          "path": "references/agentops-control-layer.md",
+          "sha256": "fe314b2f0566dc6deb98beb9d172670a29b7b19c2b8307b859e5f2d9e58b5fcd",
+          "source_type": "reference",
+          "description": "Optional AgentOps markdown control-layer contracts"
+        },
+        {
+          "path": "references/codex-subagent-orchestration.md",
+          "sha256": "17fe5c6a9025dc54d2b9794dbfc626d4c7c2388b968a7badedf406436af2795d",
+          "source_type": "reference",
+          "description": "Subagent prompt contract, pinned snapshot and result envelope"
+        }
+      ],
+      "project_slots": {
+        "Project Standard": [
+          "AGENTS.md",
+          "references/agentops-control-layer.md"
+        ],
+        "Task Specification": [
+          "from/to role, completed and unfinished work, files and contracts"
+        ],
+        "Alpha-Wiki context": [
+          "wiki/graph/context_brief.md",
+          "linked session summary and evidence paths"
+        ],
+        "Repo state": [
+          "source/candidate SHA and branch/worktree state"
+        ],
+        "Acceptance criteria": [
+          "single executable next action and verification evidence"
+        ]
+      },
+      "inputs": [
+        "source/destination roles or agent sessions",
+        "completed and unfinished work with evidence"
+      ],
+      "outputs": [
+        "concise handoff with facts, unknowns, risks and one next action"
+      ]
+    },
+    {
+      "stage": "recover",
+      "version": 1,
+      "description": "Thin stage wrapper for durable checkpoint/workflow recovery through existing Factory contracts.",
+      "owner": "AD-04 / Factory",
+      "side_effects": "none",
+      "primary": {
+        "path": "references/prompts/stages/recover.md",
+        "sha256": "b33fa52b6b91603bdd15f182cf8abf7afa2692400fb1d0235df92c70373988d0",
+        "source_type": "stage_wrapper",
+        "description": "Thin recover stage wrapper with slots and forbidden actions"
+      },
+      "supports": [
+        {
+          "path": "factory/README.md",
+          "sha256": "285a7b41eec553001a30f0d7bd30fdc47533829fd1fcb378a6d881ce505f524a",
+          "source_type": "doc",
+          "description": "Factory flow, review, evidence, recovery and test contracts"
+        },
+        {
+          "path": "factory/HARNESS.md",
+          "sha256": "57ec12ca35710f45b8686582423c94f3d1f174f6c3509d61204175ddba0eb7e7",
+          "source_type": "doc",
+          "description": "Harness runbook, troubleshooting and operator recovery notes"
+        }
+      ],
+      "project_slots": {
+        "Project Standard": [
+          "AGENTS.md",
+          "factory/README.md"
+        ],
+        "Task Specification": [
+          "task_id, workflow_id and original acceptance criteria"
+        ],
+        "Alpha-Wiki context": [
+          "pinned task context file and relevant wiki pages"
+        ],
+        "Repo state": [
+          "receipt entries, Factory-Step checkpoint SHAs, origin branch, approval state"
+        ],
+        "Acceptance criteria": [
+          "remaining gates and evidence required to close the task"
+        ]
+      },
+      "inputs": [
+        "durable receipt and workflow state",
+        "pushed checkpoints and origin branch",
+        "approval state and original acceptance criteria"
+      ],
+      "outputs": [
+        "recovery verdict and evidence paths/SHAs",
+        "reused versus rerun steps, remaining blocker and next action"
+      ]
+    }
+  ]
+}

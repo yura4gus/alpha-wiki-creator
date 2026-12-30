@@ -1,0 +1,12 @@
+{
+  "schema": "alphadev.destructive-change-approvals/1",
+  "approvals": [
+    {
+      "migration_version": 2,
+      "codes": ["DESTRUCTIVE_DROP_COLUMN"],
+      "approved_by": "owner",
+      "approval_ref": "CR-2026-001",
+      "reason": "drop unused legacy_note after backfill"
+    }
+  ]
+}

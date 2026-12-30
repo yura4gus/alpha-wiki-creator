@@ -25,11 +25,11 @@ import pytest_asyncio
 from temporalio.client import Client
 from temporalio.worker import Worker
 
-pytest.importorskip("temporal_agent_harness")
+pytest.importorskip("temporal_agent_kit")
 
-from temporal_agent_harness.harness.agent_client import AgentClient, AgentTurnError, AgentTurnTimeout
-from temporal_agent_harness.harness.agent_protocol import AgentConfig, AgentEvent, AgentEventType
-from temporal_agent_harness.plugin import AgentHarnessPlugin
+from temporal_agent_kit.agent_client import AgentClient, AgentTurnError, AgentTurnTimeout
+from temporal_agent_kit.agent_protocol import AgentConfig, AgentEvent, AgentEventType
+from temporal_agent_kit.plugin import AgentKitPlugin
 
 from agent_factory import receipts
 from agent_factory.harness import (ALL_TOOLS, FactoryCoordinatorAgent, FactoryTaskSpec,
@@ -61,7 +61,7 @@ async def harness(env, monkeypatch):
     address = env.client.service_client.config.target_host
     monkeypatch.setenv("FACTORY_TEMPORAL_ADDRESS", address)
     client = await Client.connect(address, namespace=env.client.namespace,
-                                  plugins=[AgentHarnessPlugin(tools=ALL_TOOLS)])
+                                  plugins=[AgentKitPlugin(tools=ALL_TOOLS)])
     yield client
 
 

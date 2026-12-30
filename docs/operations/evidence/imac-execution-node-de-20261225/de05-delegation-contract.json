@@ -1,0 +1,171 @@
+{
+  "contract_files": [
+    "factory/src/agent_factory/models.py",
+    "factory/src/agent_factory/client.py",
+    "factory/src/agent_factory/activities.py",
+    "factory/src/agent_factory/execution_node.py"
+  ],
+  "live_model_parent_child": {
+    "reason": "Remote model auth unavailable (OpenCode unauthenticated / 429; Codex ChatGPT quota exhausted); no copied credentials permitted.",
+    "status": "NOT_RUN_BLOCKED_AUTH"
+  },
+  "note": "Existing Agent Factory multi-step sessions previously demonstrated bounded subtask separation in historical evidence, but that run used copied credentials and is NOT_ACCEPTED under the current security boundary.",
+  "rejection_checks": [
+    {
+      "case": "depth_exceeds_max",
+      "error": "deleg-child-20261225: delegation_depth exceeds max_delegation_depth",
+      "rejected": true
+    },
+    {
+      "case": "missing_parent",
+      "error": "deleg-child-20261225: delegated task requires valid parent_task_id",
+      "rejected": true
+    },
+    {
+      "case": "local_node_for_delegated",
+      "error": "deleg-child-20261225: delegated task requires explicit execution_node",
+      "rejected": true
+    }
+  ],
+  "schema": "alphadev.imac-de05-delegation-contract/1",
+  "source_sha": "3885218752300b204392df0502a4f6394c97bb9b",
+  "task_spec_fields": [
+    "source_sha",
+    "execution_node",
+    "parent_task_id",
+    "parent_run_id",
+    "delegation_depth",
+    "max_delegation_depth",
+    "result_destination",
+    "agent_id",
+    "role_id",
+    "run_id",
+    "session_id",
+    "parent_session_id",
+    "acceptance_criteria",
+    "owned_paths",
+    "max_step_seconds"
+  ],
+  "validated_parent_child_fixture": {
+    "child": {
+      "acceptance_criteria": [
+        "child tests pass"
+      ],
+      "agent_id": "remote-agent",
+      "agent_steps": [
+        [
+          "true"
+        ]
+      ],
+      "allow_free_review": false,
+      "approval_timeout_seconds": 86400,
+      "authorization": null,
+      "base_ref": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+      "candidate_sha": null,
+      "canon_refs": [],
+      "checkpoint_ref": null,
+      "context_files": [],
+      "delegation_depth": 1,
+      "env_passthrough": [],
+      "execution_node": "imac",
+      "handoff_ref": null,
+      "harness2_evaluation": null,
+      "heartbeat_timeout_seconds": 30,
+      "max_attempts": 2,
+      "max_delegation_depth": 2,
+      "max_step_seconds": 900,
+      "openflowkit_report": null,
+      "owned_paths": [
+        "app/b.py"
+      ],
+      "parent_run_id": "run-parent",
+      "parent_session_id": "ses-parent",
+      "parent_task_id": "deleg-parent-20261225",
+      "plugin_root": null,
+      "pr_backend": "local",
+      "pr_repo": null,
+      "pr_title": "",
+      "project_profile": null,
+      "prompt_stage": "implement",
+      "repo": "/tmp/fixture",
+      "require_approval": true,
+      "required_tests": [],
+      "result_destination": "local-integration",
+      "review_model": "opencode-go/deepseek-v4.1-flash",
+      "reviewer": "stub",
+      "role_id": "AD-04",
+      "run_id": "run-child",
+      "session_id": "ses-child",
+      "source_sha": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+      "task_brief": "",
+      "task_id": "deleg-child-20261225",
+      "task_queue": "factory",
+      "team_id": null,
+      "test_command": [
+        "true"
+      ],
+      "test_timeout_seconds": 600,
+      "xplan": null
+    },
+    "parent": {
+      "acceptance_criteria": [
+        "parent tests pass"
+      ],
+      "agent_id": "local-master",
+      "agent_steps": [
+        [
+          "true"
+        ]
+      ],
+      "allow_free_review": false,
+      "approval_timeout_seconds": 86400,
+      "authorization": null,
+      "base_ref": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+      "candidate_sha": null,
+      "canon_refs": [],
+      "checkpoint_ref": null,
+      "context_files": [],
+      "delegation_depth": 0,
+      "env_passthrough": [],
+      "execution_node": "local",
+      "handoff_ref": null,
+      "harness2_evaluation": null,
+      "heartbeat_timeout_seconds": 30,
+      "max_attempts": 2,
+      "max_delegation_depth": 2,
+      "max_step_seconds": 900,
+      "openflowkit_report": null,
+      "owned_paths": [
+        "app/a.py"
+      ],
+      "parent_run_id": null,
+      "parent_session_id": null,
+      "parent_task_id": null,
+      "plugin_root": null,
+      "pr_backend": "local",
+      "pr_repo": null,
+      "pr_title": "",
+      "project_profile": null,
+      "prompt_stage": "implement",
+      "repo": "/tmp/fixture",
+      "require_approval": true,
+      "required_tests": [],
+      "result_destination": "local-integration",
+      "review_model": "opencode-go/deepseek-v4.1-flash",
+      "reviewer": "stub",
+      "role_id": "AD-04",
+      "run_id": "run-parent",
+      "session_id": "ses-parent",
+      "source_sha": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+      "task_brief": "",
+      "task_id": "deleg-parent-20261225",
+      "task_queue": "factory",
+      "team_id": null,
+      "test_command": [
+        "true"
+      ],
+      "test_timeout_seconds": 600,
+      "xplan": null
+    }
+  }
+}

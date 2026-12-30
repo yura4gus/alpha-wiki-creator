@@ -1,0 +1,1559 @@
+{
+  "schema": "alphadev.module-architecture-policy/v1",
+  "policy_id": "alphadev-modular-v5",
+  "version": 1,
+  "status": "PROPOSED_TARGET_WITH_ZERO_DEBT_BASELINE",
+  "created_for": "AD-01-MODULAR V5 \u2014 Bounded Contexts & Repository Decomposition",
+  "base_commit": "dbbcb71822effe3149379c2e00f9b9238343a04a",
+  "decision_reference": "docs/architecture/AD-01-MODULAR.md#adr-ad-01-modular-001",
+  "physical_repository_split_performed": false,
+  "external_writes_performed": false,
+  "architecture_compliance_claimed": false,
+  "solid_compliance_percentage": null,
+  "scope_roots": [
+    "tools",
+    "scripts",
+    "factory/src"
+  ],
+  "inventory_groups": [
+    {
+      "id": "tools",
+      "paths": [
+        "tools"
+      ]
+    },
+    {
+      "id": "scripts",
+      "paths": [
+        "scripts"
+      ]
+    },
+    {
+      "id": "factory_source",
+      "paths": [
+        "factory/src"
+      ]
+    },
+    {
+      "id": "factory_tests",
+      "paths": [
+        "factory/tests"
+      ]
+    },
+    {
+      "id": "factory_packaging",
+      "paths": [
+        "factory/pyproject.toml",
+        "factory/Dockerfile",
+        "factory/deploy",
+        "factory/docker",
+        "factory/harness"
+      ]
+    },
+    {
+      "id": "root_tests",
+      "paths": [
+        "tests"
+      ]
+    },
+    {
+      "id": "contracts",
+      "paths": [
+        "contracts"
+      ]
+    },
+    {
+      "id": "skills_commands",
+      "paths": [
+        "skills",
+        "commands"
+      ]
+    },
+    {
+      "id": "assets_references",
+      "paths": [
+        "assets",
+        "references"
+      ]
+    },
+    {
+      "id": "wiki",
+      "paths": [
+        "wiki"
+      ]
+    },
+    {
+      "id": "docs",
+      "paths": [
+        "docs"
+      ]
+    },
+    {
+      "id": "workflows",
+      "paths": [
+        ".github/workflows"
+      ]
+    },
+    {
+      "id": "architecture",
+      "paths": [
+        "architecture"
+      ]
+    },
+    {
+      "id": "platform_config",
+      "paths": [
+        "pyproject.toml",
+        "AGENTS.md",
+        ".alpha-wiki/config.yaml",
+        ".alpha-wiki/run.py"
+      ]
+    }
+  ],
+  "layers": [
+    {
+      "layer": 0,
+      "name": "shared_contracts",
+      "contexts": [
+        "shared_contracts"
+      ],
+      "rule": "Most foundational layer. Shared schemas/contracts may not import runtime contexts; all contexts may depend on contracts."
+    },
+    {
+      "layer": 1,
+      "name": "core_services",
+      "contexts": [
+        "core_services"
+      ],
+      "rule": "Shared identity/SHA/evidence primitives when proven; may depend only on shared_contracts and itself."
+    },
+    {
+      "layer": 2,
+      "name": "bounded_contexts",
+      "contexts": [
+        "engineering_governance",
+        "agent_factory",
+        "context_continuity",
+        "alpha_wiki_knowledge",
+        "quality_intelligence",
+        "analytics",
+        "integrations"
+      ],
+      "rule": "Domain bounded contexts. A context may import only itself, lower layers, and explicitly allowed peer contexts."
+    },
+    {
+      "layer": 3,
+      "name": "composition_and_console",
+      "contexts": [
+        "platform_composition",
+        "console"
+      ],
+      "rule": "Composition root/release smoke and future console may depend on lower layers, never the reverse. Console is absent/deferred."
+    }
+  ],
+  "rules": {
+    "module_ownership": "Every Python module under scope_roots must match exactly one bounded context. Unmapped or ambiguous modules are policy violations.",
+    "allowed_dependencies": "A module may import another module in the same context or a context listed in its context's allowed_dependencies.",
+    "layer_rule": "A cross-context import must target a layer number less than or equal to the source layer number. Layer 0 is foundational; layer 3 is composition.",
+    "cycle_rule": "No new directed module import cycles or bounded-context dependency cycles may be introduced. Existing cycles are recorded explicitly in architecture/dependency-baseline.json.",
+    "baseline_ratchet": "check fails when any current violation key is not present in the baseline, or when the enforcement-policy digest differs from the baseline digest. Existing baseline debt remains visible in every receipt.",
+    "status_semantics": "check PASS means only 'no new unauthorized dependency violation beyond baseline for this policy digest'. It is not an architecture compliance verdict, a SOLID score, or production acceptance.",
+    "rule_ids": [
+      "FORBIDDEN_CROSS_CONTEXT",
+      "LAYER_VIOLATION",
+      "MODULE_CYCLE",
+      "CONTEXT_CYCLE",
+      "UNMAPPED_MODULE",
+      "AMBIGUOUS_MODULE_OWNERSHIP",
+      "UNRESOLVED_INTERNAL_IMPORT"
+    ],
+    "cycles": {
+      "module_import_cycles": true,
+      "context_dependency_cycles": true
+    },
+    "forbidden_dependency_prefixes": [
+      {
+        "rule_id": "NO_WIKI_TO_FACTORY",
+        "source_contexts": [
+          "alpha_wiki_knowledge"
+        ],
+        "target_prefixes": [
+          "agent_factory"
+        ],
+        "rationale": "Alpha-Wiki must remain independently usable and must not import Agent Factory runtime modules."
+      },
+      {
+        "rule_id": "NO_FACTORY_TO_WIKI_GOVERNANCE",
+        "source_contexts": [
+          "agent_factory"
+        ],
+        "target_prefixes": [
+          "tools",
+          "scripts"
+        ],
+        "rationale": "Agent Factory is a self-contained package; its X-Plan/tool boundaries must become explicit contracts, not Python imports into the plugin monorepo."
+      },
+      {
+        "rule_id": "NO_ANALYTICS_TO_FACTORY_RUNTIME",
+        "source_contexts": [
+          "analytics"
+        ],
+        "target_prefixes": [
+          "agent_factory"
+        ],
+        "rationale": "Analytics is a read-only telemetry read model consuming contracts/evidence, not a runtime dependency on Agent Factory internals."
+      }
+    ]
+  },
+  "bounded_contexts": [
+    {
+      "id": "platform_composition",
+      "name": "Platform Composition",
+      "target_repo": "alphadev-platform",
+      "layer": 3,
+      "presence": "partial",
+      "status": "partial_in_monorepo",
+      "responsibilities": [
+        "Monorepo root packaging, workflow composition, and runtime install/bootstrap entry surfaces",
+        "Alpha-Wiki target-project bootstrap/interview pipeline and fresh-project release smoke composition",
+        "Future unified AlphaDev CLI/setup/config composition root (not implemented; alphadev.yaml is unapproved)"
+      ],
+      "owned_module_patterns": [
+        "tools",
+        "tools._env",
+        "tools.release_smoke",
+        "scripts",
+        "scripts.bootstrap",
+        "scripts.bootstrap_cli",
+        "scripts.interview",
+        "tools.release_bom",
+        "tools.project_standard",
+        "tools.role_standard",
+        "tools.repo_extraction",
+        "tools.platform_assemble",
+        "tools.release_policy",
+        "scripts.alphadev_imac"
+      ],
+      "owned_paths": [
+        "pyproject.toml",
+        "AGENTS.md",
+        ".github/workflows/**",
+        ".alpha-wiki/run.py",
+        "scripts/bootstrap.py",
+        "scripts/bootstrap_cli.py",
+        "scripts/interview.py",
+        "tools/release_smoke.py",
+        "tools/_env.py",
+        "scripts/alphadev_imac.py"
+      ],
+      "allowed_dependencies": [
+        "platform_composition",
+        "shared_contracts",
+        "core_services",
+        "engineering_governance",
+        "agent_factory",
+        "context_continuity",
+        "alpha_wiki_knowledge",
+        "quality_intelligence",
+        "analytics",
+        "console",
+        "integrations"
+      ],
+      "public_interfaces": [
+        "scripts.bootstrap.bootstrap",
+        "scripts.bootstrap_cli CLI",
+        "scripts.interview.InterviewConfig",
+        "tools.release_smoke CLI",
+        "scripts.alphadev_imac CLI"
+      ],
+      "notes": "Composition layer may compose other contexts. tools._env is currently unreferenced by any scanned module. No unified AlphaDev platform service/CLI exists yet."
+    },
+    {
+      "id": "shared_contracts",
+      "name": "Shared Contracts",
+      "target_repo": "alphadev-contracts",
+      "layer": 0,
+      "presence": "partial",
+      "status": "json_schemas_only",
+      "responsibilities": [
+        "Versioned machine-readable contracts/schemas shared across contexts",
+        "Engineering quality receipt, analytics snapshot, and module architecture receipt/baseline/policy schemas"
+      ],
+      "owned_module_patterns": [],
+      "owned_paths": [
+        "contracts/**"
+      ],
+      "allowed_dependencies": [
+        "shared_contracts"
+      ],
+      "public_interfaces": [
+        "contracts/engineering-quality.schema.json",
+        "contracts/alphadev-analytics.schema.json",
+        "contracts/module-architecture.schema.json"
+      ],
+      "notes": "No Python modules exist in this context today; no shared typed SDK or runtime validator is present. Schema integrity is exercised by tests/stdlib checks rather than a new service."
+    },
+    {
+      "id": "core_services",
+      "name": "Core Services",
+      "target_repo": "alphadev-core",
+      "layer": 1,
+      "presence": "absent",
+      "status": "not_present_deferred",
+      "responsibilities": [
+        "Proposed shared identity, exact-SHA, evidence, and lineage primitives only if duplication is proven",
+        "Project \u2192 Task \u2192 Agent Run \u2192 Session \u2192 Model \u2192 Commit \u2192 MR/CI \u2192 Acceptance/Evidence identity helpers"
+      ],
+      "owned_module_patterns": [
+        "tools.qualification_common"
+      ],
+      "owned_paths": [],
+      "allowed_dependencies": [
+        "shared_contracts",
+        "core_services"
+      ],
+      "public_interfaces": [],
+      "notes": "No core service/package exists. Do not create an empty service repository; current identity/evidence primitives are co-located in Alpha-Wiki tools and Agent Factory models/receipts."
+    },
+    {
+      "id": "engineering_governance",
+      "name": "Engineering Governance",
+      "target_repo": "alphadev-governance",
+      "layer": 2,
+      "presence": "present",
+      "status": "present_in_monorepo_zero_baseline_debt",
+      "responsibilities": [
+        "Canonical document governance (plan/apply/check/record) and source-pinned maintenance",
+        "Versioned prompt registry/index and read-only bundle resolution",
+        "Read-only X-Plan transition planner and optional AgentOps markdown state (backlog, handoff, orchestration)",
+        "Architecture boundary policy, dependency graph inventory and ratchet tooling"
+      ],
+      "owned_module_patterns": [
+        "tools._agentops",
+        "tools.backlog",
+        "tools.document_governance_core",
+        "tools.document_maintenance",
+        "tools.document_primitives",
+        "tools.document_validation",
+        "tools.document_worker",
+        "tools.handoff",
+        "tools.module_architecture",
+        "tools.orchestrate",
+        "tools.prompt_library",
+        "tools.xplan_dry_run",
+        "tools.xplan_planner",
+        "tools.architecture_governance",
+        "tools.database_governance",
+        "tools.data_boundaries",
+        "tools.canon_registry",
+        "tools.ci_governance",
+        "tools.solid_governance",
+        "tools.xplan_reconcile",
+        "tools.tool_decisions"
+      ],
+      "owned_paths": [
+        "architecture/**",
+        "references/prompts/**",
+        "references/agentops-control-layer.md",
+        "references/codex-subagent-orchestration.md",
+        "tools/document_worker.py",
+        "tools/document_maintenance.py",
+        "tools/prompt_library.py",
+        "tools/xplan_dry_run.py",
+        "tools/_agentops.py",
+        "tools/backlog.py",
+        "tools/handoff.py",
+        "tools/orchestrate.py",
+        "tools/module_architecture.py"
+      ],
+      "allowed_dependencies": [
+        "engineering_governance",
+        "shared_contracts",
+        "core_services",
+        "context_continuity"
+      ],
+      "public_interfaces": [
+        "python -m tools.document_worker {plan,apply,check,record}",
+        "references/prompts/registry.json (alphadev.prompt-registry/1)",
+        "tools.prompt_library CLI and bundle/verify/list JSON",
+        "tools.xplan_dry_run.plan_transition",
+        "tools.module_architecture {inventory,check,baseline} CLI and importable API",
+        "AgentOps markdown entities/backlog/handoff/orchestrate CLIs"
+      ],
+      "notes": "V6-A02 removed all governance \u2192 Alpha-Wiki imports and the document_maintenance \u2194 document_worker cycle via shared document primitives/validation in this context; baseline is zero-debt. AgentOps is kept here provisionally; context_continuity is the alternate owner after AD-04/05 clarification."
+    },
+    {
+      "id": "agent_factory",
+      "name": "Agent Factory",
+      "target_repo": "alphadev-agent-factory",
+      "layer": 2,
+      "presence": "present",
+      "status": "present_in_monorepo_self_contained_package",
+      "responsibilities": [
+        "Temporal TaskWorkflow/BatchWorkflow execution, worker/launcher/connection configuration",
+        "Git operations, receipts, review adapters, remote acceptance gates, OpenCode telemetry parsing",
+        "Harness coordinator/tools/models and co-located X-Plan/Alpha-Wiki/OpenFlowKit integration boundaries"
+      ],
+      "owned_module_patterns": [
+        "agent_factory.*"
+      ],
+      "owned_paths": [
+        "factory/src/agent_factory/**",
+        "factory/tests/**",
+        "factory/pyproject.toml",
+        "factory/Dockerfile",
+        "factory/deploy/**",
+        "factory/docker/**",
+        "factory/harness/**",
+        "factory/*.md"
+      ],
+      "allowed_dependencies": [
+        "agent_factory",
+        "shared_contracts",
+        "core_services"
+      ],
+      "public_interfaces": [
+        "agent_factory.TaskSpec/Decision/Config/connect",
+        "agent_factory.client.start_task/decide/validate_batch",
+        "agent_factory.batch package and BatchWorkflow",
+        "agent_factory.harness models/tools/coordinator/worker",
+        "agent-factory.receipt/1, agent-factory.opencode-telemetry/1, agent-factory.remote-acceptance-bundle/1"
+      ],
+      "co_located_extraction_candidates": {
+        "integrations": [
+          "agent_factory.xplan",
+          "agent_factory.integrations",
+          "agent_factory.prs",
+          "agent_factory.gitops"
+        ],
+        "analytics": [
+          "agent_factory.telemetry"
+        ],
+        "quality_intelligence": [
+          "agent_factory.acceptance",
+          "agent_factory.reviewer"
+        ]
+      },
+      "notes": "Factory has its own pyproject/tests/Docker and zero static Python imports from tools/scripts. V6-A02 replaced the dynamic xplan file-path loader with agent_factory.xplan_port.TransitionPlanner plus an injected planner contract and an explicit CLI adapter contract. Live workers are blocked per prior M0 audit (EX-02); not re-probed here."
+    },
+    {
+      "id": "context_continuity",
+      "name": "Context & Continuity",
+      "target_repo": "alphadev-context",
+      "layer": 2,
+      "presence": "partial",
+      "status": "snapshot_primitive_only",
+      "responsibilities": [
+        "Reproducible worktree snapshot identity for agent sessions and evidence binding",
+        "Future task-bound context assembly, parent/child session continuity, handoff and recovery context (AD-04/05; not wired)"
+      ],
+      "owned_module_patterns": [
+        "tools.worktree_snapshot",
+        "tools.context_continuity"
+      ],
+      "owned_paths": [
+        "tools/worktree_snapshot.py",
+        "wiki/agentops/** (absent in this repo)"
+      ],
+      "allowed_dependencies": [
+        "context_continuity",
+        "shared_contracts",
+        "core_services"
+      ],
+      "public_interfaces": [
+        "tools.worktree_snapshot.build_snapshot / WorktreeSnapshot",
+        "python -m tools.worktree_snapshot --json-output"
+      ],
+      "notes": "Only the snapshot primitive exists. Prompt assembly is metadata/pointers only (GAP-07); automatic context assembly is not implemented. AgentOps markdown state currently lives in engineering_governance."
+    },
+    {
+      "id": "alpha_wiki_knowledge",
+      "name": "Alpha-Wiki Knowledge",
+      "target_repo": "alpha-wiki-creator",
+      "layer": 2,
+      "presence": "present",
+      "status": "existing_plugin_repository",
+      "responsibilities": [
+        "Alpha-Wiki markdown memory engine, schema/config, ingest, lint, claims/contracts/contradiction checks, security memory scaffolding",
+        "Status/review/rollup/search/render and existing-project audit; wiki skill/command/asset surface",
+        "Generated graph artifacts and canonical project wiki content"
+      ],
+      "owned_module_patterns": [
+        "tools._models",
+        "tools.classify",
+        "tools.claims_check",
+        "tools.contracts_check",
+        "tools.contradiction_detector",
+        "tools.doctor",
+        "tools.ingest_pipeline",
+        "tools.init_audit",
+        "tools.lint",
+        "tools.project_audit",
+        "tools.render_dot",
+        "tools.render_html",
+        "tools.render_mermaid",
+        "tools.review",
+        "tools.rollup",
+        "tools.security",
+        "tools.status",
+        "tools.wiki_engine",
+        "tools.wiki_search",
+        "scripts.add_entity_type"
+      ],
+      "owned_paths": [
+        "skills/**",
+        "commands/**",
+        "assets/**",
+        "wiki/**",
+        "raw/**",
+        ".alpha-wiki/config.yaml",
+        ".alpha-wiki/bootstrap-report.md",
+        ".alpha-wiki/maintenance/**",
+        "references/classifier.md",
+        "references/concept.md",
+        "references/cross-reference-rules.md",
+        "references/hooks-design.md",
+        "references/opencode-adapter.md",
+        "references/schema-evolution.md",
+        "references/examples/**",
+        "references/overlays/**",
+        "references/presets/**",
+        "scripts/add_entity_type.py"
+      ],
+      "allowed_dependencies": [
+        "alpha_wiki_knowledge",
+        "shared_contracts",
+        "core_services",
+        "context_continuity",
+        "engineering_governance"
+      ],
+      "public_interfaces": [
+        "python -m tools.{doctor,lint,ingest_pipeline,status,review,rollup,wiki_search,render_dot,render_mermaid,render_html,project_audit,claims_check,contracts_check,contradiction_detector,security}",
+        ".alpha-wiki/config.yaml page schema and cross-reference rules",
+        "skills/*/SKILL.md and commands/*.md plugin surface",
+        "wiki/graph/{edges.jsonl,context_brief.md,open_questions.md,graph.mmd,graph.dot}"
+      ],
+      "notes": "This is the existing alpha-wiki-creator repository and product surface (v0.8.2 per project docs). Target repo boundary is proposed; no plugin rename or physical split is performed."
+    },
+    {
+      "id": "quality_intelligence",
+      "name": "Quality Intelligence",
+      "target_repo": "alphadev-quality",
+      "layer": 2,
+      "presence": "partial",
+      "status": "local_release_audits_and_offline_harness_adapter",
+      "responsibilities": [
+        "Release readiness checks/audits for Alpha-Wiki and optional AgentOps state",
+        "Harness\u00b2 offline evidence replay adapter and future independent verification/quality receipts",
+        "Future longitudinal benchmark, quality gate evidence and model-performance quality attribution"
+      ],
+      "owned_module_patterns": [
+        "tools.release_check",
+        "tools.release_audit",
+        "scripts.harness2_alpha_wiki",
+        "tools.coverage_governance",
+        "tools.architecture_qualification",
+        "tools.governance_qualification"
+      ],
+      "owned_paths": [
+        "tools/release_check.py",
+        "tools/release_audit.py",
+        "scripts/harness2_alpha_wiki.py"
+      ],
+      "allowed_dependencies": [
+        "quality_intelligence",
+        "shared_contracts",
+        "core_services",
+        "engineering_governance",
+        "agent_factory",
+        "context_continuity",
+        "alpha_wiki_knowledge",
+        "integrations"
+      ],
+      "public_interfaces": [
+        "python -m tools.release_check",
+        "python -m tools.release_audit",
+        "scripts.harness2_alpha_wiki CLI (requires optional harness2 package)",
+        "contracts/engineering-quality.schema.json (consumed; zero receipts exist)"
+      ],
+      "notes": "Partial: deterministic local checks and an offline replay script exist; Harness\u00b2 is an optional external dependency, live auth/runtime was BLOCKED per prior audit, and no quality receipts exist under docs/operations/quality."
+    },
+    {
+      "id": "analytics",
+      "name": "Analytics",
+      "target_repo": "alphadev-analytics",
+      "layer": 2,
+      "presence": "partial",
+      "status": "local_cli_prototype_and_snapshot_collector",
+      "responsibilities": [
+        "Normalized read-only engineering telemetry snapshot alphadev-analytics.snapshot/v1 with provenance/UNKNOWN rules",
+        "Provisional local operator_dashboard CLI prototype (quality-first view); not a control plane",
+        "Future AlphaDev Analytics four screens (P1) over existing read models; no new analytics DB/broker/service"
+      ],
+      "owned_module_patterns": [
+        "scripts.operator_dashboard",
+        "scripts.alphadev_analytics",
+        "tools.governance_data",
+        "tools.governance_store",
+        "tools.service_topology"
+      ],
+      "owned_paths": [
+        "scripts/operator_dashboard.py",
+        "scripts/alphadev_analytics.py"
+      ],
+      "allowed_dependencies": [
+        "analytics",
+        "shared_contracts",
+        "core_services"
+      ],
+      "public_interfaces": [
+        "python3 scripts/operator_dashboard.py [--project ...] [--json]",
+        "python3 scripts/alphadev_analytics.py (snapshot alphadev-analytics.snapshot/v1)",
+        "contracts/alphadev-analytics.schema.json (consumed)"
+      ],
+      "notes": "Partial/provisional: stdlib-only read-only scripts; large files (4226 and 5511 lines). Live APIs partially NOT_RUN; no analytics UI or standalone console exists. No static internal imports from other contexts."
+    },
+    {
+      "id": "console",
+      "name": "Console",
+      "target_repo": "alphadev-console",
+      "layer": 3,
+      "presence": "absent",
+      "status": "not_present_deferred_p2",
+      "responsibilities": [
+        "Future standalone Control Center UI only if proven necessary (P2 deferred)",
+        "No console service, frontend, or duplicate control-plane backend is present"
+      ],
+      "owned_module_patterns": [
+        "scripts.alphadev_console"
+      ],
+      "owned_paths": [],
+      "allowed_dependencies": [
+        "console",
+        "shared_contracts",
+        "core_services",
+        "engineering_governance",
+        "agent_factory",
+        "context_continuity",
+        "alpha_wiki_knowledge",
+        "quality_intelligence",
+        "analytics",
+        "integrations",
+        "platform_composition"
+      ],
+      "public_interfaces": [],
+      "notes": "Absent. X-Plan is the operator control plane; scripts/operator_dashboard.py is a provisional local analytics prototype, not a console. Do not create a console repo/service now."
+    },
+    {
+      "id": "integrations",
+      "name": "Integrations",
+      "target_repo": "alphadev-integrations",
+      "layer": 2,
+      "presence": "partial",
+      "status": "standalone_pilots_and_installers_with_colocated_factory_adapters",
+      "responsibilities": [
+        "External tool pilots/installers: OpenFlowKit architecture pilot, Codex/OpenCode runtime installers",
+        "Future extracted adapters for X-Plan, Git/GitHub, OpenFlowKit, Harness\u00b2, OpenCode/Codex, Temporal, Railway, PostgreSQL",
+        "Read-only boundaries; no external writes or credentials in repository code"
+      ],
+      "owned_module_patterns": [
+        "scripts.openflowkit_pilot",
+        "scripts.scip_lookup",
+        "scripts.architecture_routing",
+        "scripts.install_codex",
+        "scripts.install_opencode"
+      ],
+      "owned_paths": [
+        "scripts/openflowkit_pilot.py",
+        "scripts/scip_lookup.py",
+        "scripts/architecture_routing.py",
+        "scripts/install_codex.py",
+        "scripts/install_opencode.py",
+        "docs/alphawiki-openflowkit-v1/**"
+      ],
+      "allowed_dependencies": [
+        "integrations",
+        "shared_contracts",
+        "core_services"
+      ],
+      "public_interfaces": [
+        "scripts/openflowkit_pilot CLI (requires npx/OpenFlowKit 0.3.0; optional additive --scip)",
+        "scripts.scip_lookup CLI (dependency-free direct SCIP lookup/verify)",
+        "scripts.architecture_routing CLI (adaptive FAST/SMART/DEEP evidence routing)",
+        "scripts.install_codex.install_codex / CLI",
+        "scripts.install_opencode CLI",
+        "Co-located future candidates: agent_factory.xplan, agent_factory.integrations, agent_factory.prs, agent_factory.gitops"
+      ],
+      "notes": "Partial. Factory adapter candidates remain owned by agent_factory until port interfaces exist; copying them into a new context now would introduce a context cycle. External tool versions and runtime status are documented in prior audit/ops docs, not re-probed here."
+    }
+  ],
+  "responsibility_matrix": [
+    {
+      "component": "Alpha-Wiki memory/plugin core",
+      "paths": [
+        "tools/_models.py",
+        "tools/wiki_engine.py",
+        "tools/lint.py",
+        "tools/ingest_pipeline.py",
+        "tools/doctor.py",
+        "tools/status.py",
+        "tools/review.py",
+        "wiki/**",
+        "skills/**",
+        "commands/**",
+        "assets/**"
+      ],
+      "bounded_context": "alpha_wiki_knowledge",
+      "target_repo": "alpha-wiki-creator",
+      "runtime_status": "available_local_tools",
+      "notes": "Existing plugin/repository surface; keep standalone usability. Direct imports into governance shared document primitives/validation are allowed via wiki -> governance; V6-A02 removed reverse governance -> wiki imports."
+    },
+    {
+      "component": "Document Worker / canonical document governance",
+      "paths": [
+        "tools/document_worker.py",
+        "tools/document_maintenance.py",
+        ".alpha-wiki/config.yaml"
+      ],
+      "bounded_context": "engineering_governance",
+      "target_repo": "alphadev-governance",
+      "runtime_status": "available_local_cli",
+      "notes": "V6-A02 extracted shared path/git/policy/journal and document validation primitives into governance modules (document_governance_core, document_primitives, document_validation); module cycle and governance -> wiki edges removed; baseline zero-debt."
+    },
+    {
+      "component": "Prompt library and architecture policy",
+      "paths": [
+        "tools/prompt_library.py",
+        "tools/module_architecture.py",
+        "references/prompts/registry.json",
+        "architecture/module-boundaries.json",
+        "architecture/dependency-baseline.json",
+        "contracts/module-architecture.schema.json"
+      ],
+      "bounded_context": "engineering_governance",
+      "target_repo": "alphadev-governance",
+      "runtime_status": "available_local_cli",
+      "notes": "Prompt bundle assembly is not wired into Factory context build (GAP-07). Architecture tooling is local ratchet only; no physical repo split."
+    },
+    {
+      "component": "AgentOps optional markdown control layer",
+      "paths": [
+        "tools/_agentops.py",
+        "tools/backlog.py",
+        "tools/handoff.py",
+        "tools/orchestrate.py",
+        "tools/release_check.py"
+      ],
+      "bounded_context": "engineering_governance",
+      "target_repo": "alphadev-governance (provisional; possibly context_continuity)",
+      "runtime_status": "tools_present_not_instantiated_in_repo",
+      "notes": "wiki/agentops is absent in this repository; legacy AgentOps state elsewhere duplicates X-Plan backlog and must not become a second task authority."
+    },
+    {
+      "component": "Agent Factory execution/runtime package",
+      "paths": [
+        "factory/src/agent_factory/**",
+        "factory/tests/**",
+        "factory/pyproject.toml",
+        "factory/Dockerfile",
+        "factory/harness/**"
+      ],
+      "bounded_context": "agent_factory",
+      "target_repo": "alphadev-agent-factory",
+      "runtime_status": "code_present_runtime_blocked_prior_audit",
+      "notes": "Self-contained hatchling package (agent-factory 0.1.0) with temporalio dependency and optional harness extra. Zero static Python imports from tools/scripts; V6-A02 replaced the dynamic xplan file-path loader with an explicit TransitionPlanner port/injected contract and CLI adapter."
+    },
+    {
+      "component": "Factory co-located integration/quality/analytics candidates",
+      "paths": [
+        "factory/src/agent_factory/xplan.py",
+        "factory/src/agent_factory/integrations.py",
+        "factory/src/agent_factory/prs.py",
+        "factory/src/agent_factory/gitops.py",
+        "factory/src/agent_factory/telemetry.py",
+        "factory/src/agent_factory/acceptance.py",
+        "factory/src/agent_factory/reviewer.py"
+      ],
+      "bounded_context": "agent_factory",
+      "target_repo": "alphadev-agent-factory (future extraction candidates: integrations/quality/analytics)",
+      "runtime_status": "co_located",
+      "notes": "Do not pretend these are separate contexts today. Extract only after contracts/ports decouple factory runtime from adapter/reviewer/telemetry internals."
+    },
+    {
+      "component": "Shared contracts",
+      "paths": [
+        "contracts/engineering-quality.schema.json",
+        "contracts/alphadev-analytics.schema.json",
+        "contracts/module-architecture.schema.json"
+      ],
+      "bounded_context": "shared_contracts",
+      "target_repo": "alphadev-contracts",
+      "runtime_status": "schema_files_only",
+      "notes": "No Python package/runtime service; schemas are consumed by quality, analytics, and architecture governance."
+    },
+    {
+      "component": "Core services (identity/SHA/evidence)",
+      "paths": [],
+      "bounded_context": "core_services",
+      "target_repo": "alphadev-core",
+      "runtime_status": "absent",
+      "notes": "No core service exists. Unified identity gaps from prior audit remain: project/task/run/session/model/commit/evidence are not linked by one shared primitive."
+    },
+    {
+      "component": "Context/continuity",
+      "paths": [
+        "tools/worktree_snapshot.py"
+      ],
+      "bounded_context": "context_continuity",
+      "target_repo": "alphadev-context",
+      "runtime_status": "snapshot_primitive_only",
+      "notes": "Automatic task context assembly and session continuity wiring are not implemented; snapshot is consumed by AgentOps orchestrate."
+    },
+    {
+      "component": "Analytics read model and provisional dashboard",
+      "paths": [
+        "scripts/operator_dashboard.py",
+        "scripts/alphadev_analytics.py"
+      ],
+      "bounded_context": "analytics",
+      "target_repo": "alphadev-analytics",
+      "runtime_status": "local_cli_prototype_collector",
+      "notes": "Read-only stdlib scripts; no analytics UI/screens/service/DB. Live source coverage partial/UNKNOWN per prior docs; no new service created."
+    },
+    {
+      "component": "Standalone console / Control Center UI",
+      "paths": [],
+      "bounded_context": "console",
+      "target_repo": "alphadev-console",
+      "runtime_status": "absent_deferred_p2",
+      "notes": "X-Plan is the operator control plane; no separate console is built. operator_dashboard CLI is a provisional analytics prototype, not console."
+    },
+    {
+      "component": "External integrations/pilots",
+      "paths": [
+        "scripts/openflowkit_pilot.py",
+        "scripts/scip_lookup.py",
+        "scripts/architecture_routing.py",
+        "scripts/install_codex.py",
+        "scripts/install_opencode.py"
+      ],
+      "bounded_context": "integrations",
+      "target_repo": "alphadev-integrations",
+      "runtime_status": "standalone_scripts_partial",
+      "notes": "OpenFlowKit pilot requires npx/network when run (not run here); installers write to user runtime targets only when invoked. No external writes in this task."
+    },
+    {
+      "component": "Tests and CI workflows",
+      "paths": [
+        "tests/**",
+        "factory/tests/**",
+        ".github/workflows/plugin-ci.yml",
+        ".github/workflows/pages.yml"
+      ],
+      "bounded_context": "cross_cutting_quality_gates",
+      "target_repo": "owned by each providing repository; CI templates follow AD-03",
+      "runtime_status": "local_test_suites_and_github_actions",
+      "notes": "Tests are co-located with the repository, not a separate bounded context. plugin-ci.yml runs root pytest/cov, document governance check, openflowkit smoke, and factory pytest with harness extra on Python 3.12."
+    },
+    {
+      "component": "External runtime services and control planes",
+      "paths": [
+        "docs/operations/RUNTIME_REGISTRY.md",
+        "docs/operations/ACTIVE_PROJECTS.md",
+        "docs/operations/READINESS_GATES.md"
+      ],
+      "bounded_context": "external_services_not_owned_by_monorepo",
+      "target_repo": "reuse existing services via integrations/contracts",
+      "runtime_status": "documented_not_reverified_here",
+      "notes": "X-Plan, Temporal Cloud, Railway, Harness\u00b2, OpenFlowKit, PostgreSQL, GitLab/GitHub, OpenFlowKit/SCIP/SpannerCG remain external; prior audit records EX-02 runtime blockers and ITSPlan auth blocker. No live probe or write performed in this task."
+    }
+  ],
+  "target_repositories": [
+    {
+      "repo": "alphadev-contracts",
+      "status": "proposed_not_created",
+      "exists_today": false,
+      "created_by_this_task": false,
+      "extraction_phase": "phase_1_contracts_first",
+      "extraction_order": 1,
+      "source_paths": [
+        "contracts/**"
+      ],
+      "responsibility": "Versioned shared JSON schemas/contracts: engineering quality receipts, analytics snapshot, module architecture receipt/baseline/policy; future shared identity/evidence types.",
+      "public_contracts": [
+        "contracts/engineering-quality.schema.json",
+        "contracts/alphadev-analytics.schema.json",
+        "contracts/module-architecture.schema.json"
+      ],
+      "depends_on_repos": [],
+      "keep_co_located_or_extract_later_rationale": "Lowest-risk first extraction because it is schema files only with no runtime imports; keep in monorepo until versioning/ownership approval and consumers switch to contract references. Do not invent a Python runtime service.",
+      "risks": [
+        "Schema version drift or duplicate definitions across consumers",
+        "Relative path references from docs/tests/tools break if moved before packaging/versioning",
+        "No automated JSON-Schema validator dependency; stdlib structural checks only"
+      ]
+    },
+    {
+      "repo": "alphadev-agent-factory",
+      "status": "proposed_not_created",
+      "exists_today": false,
+      "created_by_this_task": false,
+      "extraction_phase": "phase_2_self_contained_runtime",
+      "extraction_order": 2,
+      "source_paths": [
+        "factory/src/agent_factory/**",
+        "factory/tests/**",
+        "factory/pyproject.toml",
+        "factory/Dockerfile",
+        "factory/deploy/**",
+        "factory/docker/**",
+        "factory/harness/**",
+        "factory/*.md"
+      ],
+      "responsibility": "Temporal-powered Agent Factory runtime: task/batch workflows, workers/launcher, receipts, review/acceptance, telemetry parser, harness coordinator, co-located external boundaries.",
+      "public_contracts": [
+        "Python package agent_factory (hatchling wheel, requires-python >=3.12, temporalio >=1.9)",
+        "agent_factory.TaskSpec / Decision / Config / connect",
+        "agent_factory.client admission APIs and agent_factory.batch package",
+        "agent_factory.harness tools/models/coordinator/worker",
+        "agent-factory.receipt/1; agent-factory.opencode-telemetry/1; agent-factory.remote-acceptance-bundle/1"
+      ],
+      "depends_on_repos": [
+        "alphadev-contracts",
+        "alphadev-core (only when proven; not required today)"
+      ],
+      "keep_co_located_or_extract_later_rationale": "Already a separate installable package with own pyproject, tests, Dockerfile and no static imports into tools/scripts, so it is the earliest runtime extraction candidate. Keep adapter/reviewer/telemetry/acceptance code co-located until stable ports exist; the xplan dynamic file-path load is replaced by an explicit planner port contract.",
+      "risks": [
+        "Explicit xplan planner port/CLI adapter contract replaces the former dynamic file-path load",
+        "Co-located integration/quality/analytics candidates blur bounded contexts",
+        "Runtime blocked per prior audit (EX-02: 0 pollers, expired Temporal JWT); extraction is structural only, not runtime validation",
+        "External dependency temporalio and optional temporal-agent-harness versions"
+      ]
+    },
+    {
+      "repo": "alpha-wiki-creator",
+      "status": "existing_repository_target_scope_proposed",
+      "exists_today": true,
+      "created_by_this_task": false,
+      "extraction_phase": "phase_3_wiki_and_governance_decoupling",
+      "extraction_order": 3,
+      "source_paths": [
+        "tools/{_models,classify,claims_check,contracts_check,contradiction_detector,doctor,ingest_pipeline,init_audit,lint,project_audit,render_dot,render_html,render_mermaid,review,rollup,security,status,wiki_engine,wiki_search}.py",
+        "scripts/add_entity_type.py",
+        "skills/**",
+        "commands/**",
+        "assets/**",
+        "wiki/**",
+        "raw/**",
+        ".alpha-wiki/config.yaml",
+        ".alpha-wiki/run.py (launcher; composition coupling)",
+        "references/{presets,overlays,examples}/**"
+      ],
+      "responsibility": "Existing Alpha-Wiki plugin/repository: markdown memory engine, page schema/config, ingest/lint/status/review/rollup/render/search, skill/command/asset surface, wiki knowledge.",
+      "public_contracts": [
+        "Alpha-Wiki CLI modules and generated graph artifacts",
+        ".alpha-wiki/config.yaml schema and cross-reference rules",
+        "skills/*/SKILL.md and commands/*.md user surface",
+        "wiki page types/frontmatter schema"
+      ],
+      "depends_on_repos": [
+        "alphadev-contracts",
+        "alphadev-core (future)",
+        "alphadev-governance",
+        "alphadev-context (future)"
+      ],
+      "keep_co_located_or_extract_later_rationale": "This repository already exists (v0.8.2) and remains the home of Alpha-Wiki memory/plugin surface. Do not rename or physically split it in this wave. Keep install/bootstrap launcher coupling until governance/document-worker contract and platform composition are stable; remove governance -> wiki back-imports before extracting governance.",
+      "risks": [
+        "Bidirectional bounded-context cycle with engineering_governance (baseline debt)",
+        "31 wiki pages older than freshness threshold per prior status evidence",
+        "Plugin runtime launcher/assets packaging coupling with scripts/bootstrap installers",
+        "Python 3.12 declared in pyproject vs local Python 3.15.2 test environment"
+      ]
+    },
+    {
+      "repo": "alphadev-governance",
+      "status": "proposed_not_created",
+      "exists_today": false,
+      "created_by_this_task": false,
+      "extraction_phase": "phase_3_wiki_and_governance_decoupling",
+      "extraction_order": 4,
+      "source_paths": [
+        "tools/document_worker.py",
+        "tools/document_maintenance.py",
+        "tools/prompt_library.py",
+        "tools/xplan_dry_run.py",
+        "tools/_agentops.py",
+        "tools/backlog.py",
+        "tools/handoff.py",
+        "tools/orchestrate.py",
+        "tools/module_architecture.py",
+        "architecture/**",
+        "references/prompts/**",
+        "references/agentops-control-layer.md",
+        "references/codex-subagent-orchestration.md"
+      ],
+      "responsibility": "Standards/document canon governance, prompt registry, X-Plan read-only transition planning, optional AgentOps markdown state, architecture dependency policy/ratchet.",
+      "public_contracts": [
+        "document_worker plan/apply/check/record CLI + journal JSON",
+        "alphadev.prompt-registry/1, prompt-bundle/stage/verification/list schemas",
+        "tools.xplan_dry_run.plan_transition dry-run receipt",
+        "module_architecture receipt/baseline/policy schemas and CLI",
+        "AgentOps markdown entity schemas (backlog_item, handoff, orchestrator)"
+      ],
+      "depends_on_repos": [
+        "alphadev-contracts",
+        "alphadev-core (future)",
+        "alphadev-context"
+      ],
+      "keep_co_located_or_extract_later_rationale": "Extract only after breaking governance -> Alpha-Wiki imports (document_maintenance -> wiki_engine/lint and _agentops -> wiki_engine) and the document_maintenance <-> document_worker module cycle. Keep AgentOps co-located provisionally until AD-04/05 decides context_continuity ownership; do not create a second backlog authority.",
+      "risks": [
+        "Existing module cycle document_maintenance <-> document_worker",
+        "Existing cross-context debt governance -> alpha_wiki_knowledge (4 edge pairs)",
+        "AgentOps state duplicates X-Plan tasks if activated without reconciliation",
+        "Prompt registry bundle is pointers/metadata only; Factory context build not wired (GAP-07)"
+      ]
+    },
+    {
+      "repo": "alphadev-quality",
+      "status": "proposed_not_created",
+      "exists_today": false,
+      "created_by_this_task": false,
+      "extraction_phase": "phase_4_read_models_and_edges",
+      "extraction_order": 5,
+      "source_paths": [
+        "tools/release_check.py",
+        "tools/release_audit.py",
+        "scripts/harness2_alpha_wiki.py",
+        "contracts/engineering-quality.schema.json (consumed from contracts)"
+      ],
+      "responsibility": "Release readiness checks/audits, Harness\u00b2 offline verification adapter, quality receipt schema consumer, future independent verification and benchmark/quality gates.",
+      "public_contracts": [
+        "engineering-quality.schema.json consumer",
+        "release_check and release_audit CLI outputs",
+        "Harness\u00b2 replay script CLI (optional harness2 dependency)"
+      ],
+      "depends_on_repos": [
+        "alphadev-contracts",
+        "alphadev-core (future)",
+        "alphadev-governance",
+        "alphadev-context (future)",
+        "alpha-wiki-creator",
+        "alphadev-integrations"
+      ],
+      "keep_co_located_or_extract_later_rationale": "Release checks currently read wiki/AgentOps layout directly; extract after governance/wiki contracts stabilize and quality receipts exist. Keep Harness\u00b2 adapter small and contract-bound; do not create a separate verification service before quality data is real.",
+      "risks": [
+        "Zero quality receipts exist today -> quality verdicts NOT_RUN",
+        "Harness\u00b2 package is optional/external; live auth blocked per prior audit (EX-02/BLOCKED_AUTH)",
+        "Release checks coupled to Alpha-Wiki repo layout and AgentOps markdown state",
+        "Risk of claiming quality PASS from local checks or CI alone"
+      ]
+    },
+    {
+      "repo": "alphadev-analytics",
+      "status": "proposed_not_created",
+      "exists_today": false,
+      "created_by_this_task": false,
+      "extraction_phase": "phase_4_read_models_and_edges",
+      "extraction_order": 6,
+      "source_paths": [
+        "scripts/operator_dashboard.py",
+        "scripts/alphadev_analytics.py",
+        "contracts/alphadev-analytics.schema.json (consumed from contracts)"
+      ],
+      "responsibility": "Read-only normalized telemetry snapshot collector (alphadev-analytics.snapshot/v1), provisional operator dashboard CLI prototype, future AlphaDev Analytics four-screen read models.",
+      "public_contracts": [
+        "alphadev-analytics.snapshot/v1",
+        "operator_dashboard CLI/JSON output",
+        "scripts.alphadev_analytics CLI snapshot collector"
+      ],
+      "depends_on_repos": [
+        "alphadev-contracts",
+        "alphadev-core (future)"
+      ],
+      "keep_co_located_or_extract_later_rationale": "Extract after analytics snapshot schema stabilizes and P1 four-screen read model is defined; keep local stdlib-only collector/dashboard in monorepo for now. Reuse existing read models; do not add analytics DB/broker/microservice.",
+      "risks": [
+        "Large complex scripts (5511 and 4226 lines) increase refactor risk",
+        "Live APIs/provenance/freshness partial; UNKNOWN must not become zero",
+        "operator_dashboard must not be mistaken for a control plane or console",
+        "Data provenance/dedupe of parent-child session usage remains critical"
+      ]
+    },
+    {
+      "repo": "alphadev-integrations",
+      "status": "proposed_not_created",
+      "exists_today": false,
+      "created_by_this_task": false,
+      "extraction_phase": "phase_4_read_models_and_edges",
+      "extraction_order": 7,
+      "source_paths": [
+        "scripts/openflowkit_pilot.py",
+        "scripts/scip_lookup.py",
+        "scripts/architecture_routing.py",
+        "scripts/install_codex.py",
+        "scripts/install_opencode.py",
+        "factory/src/agent_factory/{xplan,integrations,prs,gitops,telemetry}.py (co-located candidates, owned by agent_factory until extracted)"
+      ],
+      "responsibility": "External tool adapters/pilots and runtime installers (OpenFlowKit, Codex, OpenCode; future X-Plan/Git/GitHub/Temporal/Railway/PostgreSQL ports).",
+      "public_contracts": [
+        "openflowkit_pilot CLI (pinned OpenFlowKit 0.3.0)",
+        "install_codex / install_opencode entrypoints",
+        "Future integration ports/contracts; no stable adapter port for factory modules yet"
+      ],
+      "depends_on_repos": [
+        "alphadev-contracts",
+        "alphadev-core (future)",
+        "alphadev-agent-factory (until ports extracted)"
+      ],
+      "keep_co_located_or_extract_later_rationale": "Keep factory adapters co-located until ports exist; standalone pilots/installers are low-coupling but tied to plugin asset layout. Extract after contracts/factory to avoid context cycles and duplicated adapter logic.",
+      "risks": [
+        "Co-located integration candidates inside agent_factory depend on factory models",
+        "Explicit planner port/CLI adapter contract replaces former dynamic file-path coupling",
+        "External tool drift/version pinning and uncommitted OpenFlowKit\u00d7SCIP work in other worktrees per prior audit",
+        "No network/secrets/writes permitted in this task"
+      ]
+    },
+    {
+      "repo": "alphadev-context",
+      "status": "proposed_not_created",
+      "exists_today": false,
+      "created_by_this_task": false,
+      "extraction_phase": "phase_4_read_models_and_edges",
+      "extraction_order": 8,
+      "source_paths": [
+        "tools/worktree_snapshot.py"
+      ],
+      "responsibility": "Reproducible worktree snapshots, future task-bound context assembly, parent/child session continuity, handoff/recovery context.",
+      "public_contracts": [
+        "tools.worktree_snapshot.build_snapshot / WorktreeSnapshot snapshot ID",
+        "Future context assembly bundle contract (not yet implemented)"
+      ],
+      "depends_on_repos": [
+        "alphadev-contracts",
+        "alphadev-core (future)",
+        "alpha-wiki-creator (read-only context via contract)"
+      ],
+      "keep_co_located_or_extract_later_rationale": "Only a snapshot primitive exists; keep co-located until AD-04/05 defines automatic context assembly and task binding. Moving worktree_snapshot alone would create a tiny premature repo and break orchestrate import without new boundary value.",
+      "risks": [
+        "Automatic context assembly missing (prompt registry GAP-07)",
+        "Session/handoff continuity status duplicated across OpenCode/Factory/AgentOps",
+        "Snapshot used by engineering_governance.orchestrate; extraction requires stable contract"
+      ]
+    },
+    {
+      "repo": "alphadev-platform",
+      "status": "proposed_not_created",
+      "exists_today": false,
+      "created_by_this_task": false,
+      "extraction_phase": "phase_5_composition_and_deferred",
+      "extraction_order": 9,
+      "source_paths": [
+        "pyproject.toml",
+        "scripts/bootstrap.py",
+        "scripts/bootstrap_cli.py",
+        "scripts/interview.py",
+        "tools/release_smoke.py",
+        "tools/_env.py",
+        "tools/__init__.py",
+        ".github/workflows/**",
+        ".alpha-wiki/run.py (launcher)"
+      ],
+      "responsibility": "Composition root: plugin bootstrap/install, release smoke spanning contexts, root packaging/workflows, future unified AlphaDev CLI/config.",
+      "public_contracts": [
+        "scripts.bootstrap.bootstrap / bootstrap_cli",
+        "InterviewConfig",
+        "release smoke CLI",
+        "Future alphadev.yaml standard (unapproved; AD-02)"
+      ],
+      "depends_on_repos": [
+        "alphadev-contracts",
+        "alphadev-core (future)",
+        "alphadev-governance",
+        "alphadev-context",
+        "alpha-wiki-creator",
+        "alphadev-quality",
+        "alphadev-analytics",
+        "alphadev-integrations",
+        "alphadev-agent-factory"
+      ],
+      "keep_co_located_or_extract_later_rationale": "Extract last as composition root. bootstrap currently imports tools.doctor and tools.document_maintenance and release_smoke composes nine contexts; premature extraction would break plugin install paths and create a mega-dependency repo before lower context contracts exist.",
+      "risks": [
+        "Composition coupling to wiki/governance internals",
+        "Root pyproject currently packages tools+scripts as alpha-wiki 0.8.2; package relocation affects plugin launcher/assets",
+        "No unified AlphaDev CLI/setup standard exists; do not claim alphadev.yaml is approved",
+        "Release smoke is broad integration test; keep it explicit composition, not a new core service"
+      ]
+    },
+    {
+      "repo": "alphadev-core",
+      "status": "proposed_not_created",
+      "exists_today": false,
+      "created_by_this_task": false,
+      "extraction_phase": "phase_5_composition_and_deferred",
+      "extraction_order": 10,
+      "source_paths": [],
+      "responsibility": "Proposed shared project/task/run/session/model/commit/mr-ci/evidence identity, exact-SHA, hashing, and lineage primitives (currently absent; do not build empty service).",
+      "public_contracts": [],
+      "depends_on_repos": [
+        "alphadev-contracts"
+      ],
+      "keep_co_located_or_extract_later_rationale": "Keep uncreated. No implementation exists; current primitives are duplicated in tools/_models.py, agent_factory/models.py/receipts.py, prompt_library and analytics scripts. Extract only when contracts define shared identity/evidence API and at least two consumers prove need.",
+      "risks": [
+        "Premature empty repository/service violates reuse/simplify",
+        "Unified identity gaps remain across X-Plan/Factory/OpenCode/Git/evidence",
+        "Extraction could centralize state accidentally and create a second source of truth"
+      ]
+    },
+    {
+      "repo": "alphadev-console",
+      "status": "proposed_not_created",
+      "exists_today": false,
+      "created_by_this_task": false,
+      "extraction_phase": "phase_5_composition_and_deferred",
+      "extraction_order": 11,
+      "source_paths": [],
+      "responsibility": "Deferred P2 standalone Control Center UI (four screens: Overview/Code/Agents/Models) if proven necessary; no service exists.",
+      "public_contracts": [],
+      "depends_on_repos": [
+        "alphadev-contracts",
+        "alphadev-analytics"
+      ],
+      "keep_co_located_or_extract_later_rationale": "Stay absent/deferred. X-Plan is the operator control plane; operator_dashboard CLI is a provisional local analytics prototype and must not be relabeled console. Create only after approved need and proven analytics read model.",
+      "risks": [
+        "Creating console now would duplicate X-Plan control plane and analytics surfaces",
+        "No UI/service code exists; fabricated readiness/percentage claims must be avoided",
+        "P2 deferred; do not introduce new service/DB/broker without proven need"
+      ]
+    }
+  ],
+  "extraction_phases": [
+    {
+      "phase": 0,
+      "id": "phase_0_ratchet_in_monorepo",
+      "name": "Boundary map, policy and ratchet inside existing monorepo",
+      "status": "LOCAL_ENFORCEMENT_ACTIVE",
+      "repositories": [],
+      "actions": [
+        "Inventory Python modules/imports/cycles/external deps and non-Python repository assets",
+        "Map all scanned modules to 11 bounded contexts and publish measured baseline",
+        "Enforce dependency policy/cycle ratchet via tools/module_architecture.py"
+      ],
+      "preconditions": [
+        "AD-01-MODULAR task branch from dbbcb71"
+      ],
+      "exit_criteria": [
+        "inventory/check/baseline CLI and unit tests pass; existing debt visible in dependency-baseline.json"
+      ],
+      "physical_repo_creation": false
+    },
+    {
+      "phase": 1,
+      "id": "phase_1_contracts_first",
+      "name": "Extract shared contracts",
+      "status": "PROPOSED_NOT_STARTED",
+      "repositories": [
+        "alphadev-contracts"
+      ],
+      "actions": [
+        "Move/version JSON schemas with contract tests and stdlib validation; update consumers by versioned reference"
+      ],
+      "preconditions": [
+        "Schema ownership/versioning approval; AD-02/AD-07 align contract registry"
+      ],
+      "exit_criteria": [
+        "Consumers resolve schemas without relative monorepo leakage; contract tests pass"
+      ],
+      "physical_repo_creation": false
+    },
+    {
+      "phase": 2,
+      "id": "phase_2_self_contained_runtime",
+      "name": "Extract Agent Factory runtime package",
+      "status": "PROPOSED_NOT_STARTED",
+      "repositories": [
+        "alphadev-agent-factory"
+      ],
+      "actions": [
+        "Replace factory.xplan file-path load of tools/xplan_dry_run.py with versioned contract/port",
+        "Keep adapter/reviewer/telemetry/acceptance co-located or split after ports exist",
+        "Extract factory package/pyproject/tests/Docker only after runtime/owner approval"
+      ],
+      "preconditions": [
+        "Contracts phase 1",
+        "Dynamic boundary fixed",
+        "No physical split/release without owner approval"
+      ],
+      "exit_criteria": [
+        "Factory builds/tests from standalone package; zero file-path coupling to tools/scripts"
+      ],
+      "physical_repo_creation": false
+    },
+    {
+      "phase": 3,
+      "id": "phase_3_wiki_and_governance_decoupling",
+      "name": "Decouple Alpha-Wiki and governance; preserve existing wiki repo",
+      "status": "PROPOSED_NOT_STARTED",
+      "repositories": [
+        "alpha-wiki-creator",
+        "alphadev-governance"
+      ],
+      "actions": [
+        "Launcher/assets and user-facing plugin surface stay in existing alpha-wiki-creator repo",
+        "Break governance -> wiki imports (document_maintenance -> wiki_engine/lint, _agentops -> wiki_engine) via contracts/ports",
+        "Break document_maintenance <-> document_worker module cycle",
+        "Resolve AgentOps ownership (governance vs context_continuity) before extraction"
+      ],
+      "preconditions": [
+        "Contracts/agent-factory phases",
+        "Cycle/dependency debt plan accepted",
+        "No plugin publishing/split without approval"
+      ],
+      "exit_criteria": [
+        "No governance <-> wiki context cycle; baselined debt removed/rebaselined explicitly"
+      ],
+      "physical_repo_creation": false
+    },
+    {
+      "phase": 4,
+      "id": "phase_4_read_models_and_edges",
+      "name": "Quality, analytics, integrations and context boundaries",
+      "status": "PROPOSED_NOT_STARTED",
+      "repositories": [
+        "alphadev-quality",
+        "alphadev-analytics",
+        "alphadev-integrations",
+        "alphadev-context"
+      ],
+      "actions": [
+        "Define quality receipt producer/consumer integration; keep Harness\u00b2 external and optional",
+        "Stabilize analytics snapshot contract and four-screen read model without new DB/broker/service",
+        "Define integration ports before extracting co-located factory adapters",
+        "Define task-bound context assembly contract (AD-04/05) before extracting context"
+      ],
+      "preconditions": [
+        "Contracts/factory/wiki/governance stable",
+        "No duplicate state/control plane"
+      ],
+      "exit_criteria": [
+        "Each boundary has stable contracts, tests, and no new cross-context cycles"
+      ],
+      "physical_repo_creation": false
+    },
+    {
+      "phase": 5,
+      "id": "phase_5_composition_and_deferred",
+      "name": "Composition root and deferred core/console decisions",
+      "status": "PROPOSED_NOT_STARTED",
+      "repositories": [
+        "alphadev-platform",
+        "alphadev-core",
+        "alphadev-console"
+      ],
+      "actions": [
+        "Extract platform composition root last after context APIs stabilize",
+        "Keep alphadev-core uncreated until shared identity need is proven",
+        "Keep alphadev-console deferred P2 unless owner approves standalone console need"
+      ],
+      "preconditions": [
+        "Prior phases complete",
+        "Explicit owner approval for any repo creation",
+        "AD-02 standard/config decisions"
+      ],
+      "exit_criteria": [
+        "Composition composes stable contexts; core/console remain intentionally absent unless proven"
+      ],
+      "physical_repo_creation": false
+    }
+  ],
+  "runtime_services": [
+    {
+      "id": "local-cli-tools",
+      "kind": "local_process_and_library",
+      "paths": [
+        "tools/**",
+        "scripts/**"
+      ],
+      "status": "present_local",
+      "notes": "No long-running local core/console service exists. CLI/library entry points are listed in receipt.entrypoints."
+    },
+    {
+      "id": "temporal-cloud",
+      "kind": "external_orchestration",
+      "paths": [
+        "factory/src/agent_factory/connection.py",
+        "factory/src/agent_factory/worker.py",
+        "factory/src/agent_factory/batch_worker.py"
+      ],
+      "status": "external_documented_runtime_blocked_prior_audit",
+      "notes": "Temporal Cloud/client dependency temporalio>=1.9; prior audit reported 0 pollers/EX-02. Not probed or changed here."
+    },
+    {
+      "id": "agent-factory-runtime",
+      "kind": "external_deployment",
+      "paths": [
+        "factory/Dockerfile",
+        "factory/docker/**",
+        "factory/deploy/**",
+        "factory/RAILWAY.md"
+      ],
+      "status": "external_documented_runtime_blocked_prior_audit",
+      "notes": "Railway deployment of factory worker/harness; prior audit reported crash-loop/expired JWT. No deploy or external write in this task."
+    },
+    {
+      "id": "harness2",
+      "kind": "external_verification_package",
+      "paths": [
+        "scripts/harness2_alpha_wiki.py"
+      ],
+      "status": "optional_external_dependency",
+      "notes": "Requires harness2 Python package outside stdlib; prior audit reported BLOCKED_AUTH/not installed in system Python. No quality receipts exist."
+    },
+    {
+      "id": "xplan",
+      "kind": "external_control_plane",
+      "paths": [
+        "tools/xplan_dry_run.py",
+        "factory/src/agent_factory/xplan.py"
+      ],
+      "status": "read_only_adapter_external_authority",
+      "notes": "X-Plan/ITSPlan is the primary Engineering Control Center; repository code only plans dry-run transitions from snapshots and never writes. API auth blocker recorded in prior audit (EX-01)."
+    },
+    {
+      "id": "openflowkit",
+      "kind": "external_architecture_tool",
+      "paths": [
+        "scripts/openflowkit_pilot.py",
+        "scripts/openflowkit_smoke.sh",
+        "scripts/scip_lookup.py",
+        "scripts/architecture_routing.py",
+        "docs/alphawiki-openflowkit-v1/**"
+      ],
+      "status": "optional_pilot_not_run_here",
+      "notes": "Pinned openflowkit@0.3.0 npx pilot; requires network/npx when invoked. Prior audit notes uncommitted A2 work in other worktrees; not touched here."
+    },
+    {
+      "id": "postgresql",
+      "kind": "external_data_store",
+      "paths": [
+        "docs/operations/RUNTIME_REGISTRY.md",
+        "docs/operations/CONTROL_CENTER.md"
+      ],
+      "status": "external_existing_product_read_models",
+      "notes": "No engineering analytics DB schema or new database in this repo; final spec says reuse existing PostgreSQL/backend/API/CLI read models without new DB/service/broker."
+    },
+    {
+      "id": "core-service",
+      "kind": "service",
+      "paths": [],
+      "status": "absent_not_created",
+      "notes": "No alphadev-core service exists; deferred until shared identity/evidence duplication is proven."
+    },
+    {
+      "id": "console-service",
+      "kind": "ui_service",
+      "paths": [],
+      "status": "absent_deferred_p2",
+      "notes": "No standalone console service/UI exists; operator_dashboard CLI remains provisional analytics prototype."
+    }
+  ],
+  "active_git_repositories": [
+    {
+      "name": "alpha-wiki-creator",
+      "role": "current_repository_under_decomposition",
+      "path_scope": "this worktree",
+      "base_commit": "dbbcb71822effe3149379c2e00f9b9238343a04a",
+      "branch_hint": "codex/v5-ad-01-modular-20261223",
+      "notes": "Sole repository edited by this task. Existing repo v0.8.2; target 11-repo map does not create or push repositories."
+    },
+    {
+      "name": "connected-projects-documented",
+      "role": "read_only_external_context",
+      "source": "docs/operations/ACTIVE_PROJECTS.md",
+      "repositories": [
+        "yura4gus/alpha-wiki-creator",
+        "x2b-group/x2b-project",
+        "4prime-app",
+        "4prime-design-system",
+        "4prime-site"
+      ],
+      "notes": "External/connected project repos are documented read-only context; not inspected or modified in this task."
+    }
+  ],
+  "migration_risks": [
+    {
+      "id": "RISK-01",
+      "risk": "Governance <-> Alpha-Wiki bidirectional coupling and duplicate knowledge/doc state",
+      "impact": "Cannot extract governance cleanly while document_maintenance imports wiki engine/lint and Wiki tools import Document Worker/AgentOps state.",
+      "mitigation": "Keep existing baseline debt visible; decouple via contracts/ports; break module cycle before any repo split.",
+      "related_contexts": [
+        "engineering_governance",
+        "alpha_wiki_knowledge"
+      ]
+    },
+    {
+      "id": "RISK-02",
+      "risk": "Explicit planner port/CLI adapter contract required for Agent Factory X-Plan integration (dynamic file-path load removed)",
+      "impact": "Static import graph shows factory isolated, but agent_factory.xplan._planner loads tools/xplan_dry_run.py by path; factory extraction could break xPlan dry-run.",
+      "mitigation": "Replace file-path load with versioned contract/port; add contract test before extracting factory repo.",
+      "related_contexts": [
+        "agent_factory",
+        "engineering_governance",
+        "integrations"
+      ]
+    },
+    {
+      "id": "RISK-03",
+      "risk": "Factory package co-locates integration, quality and analytics concerns",
+      "impact": "Naive split would create circular context dependencies (e.g., activities -> integrations, integrations -> factory models).",
+      "mitigation": "Keep co-located until explicit ports/models contract extracted; extract integrations/quality/analytics pieces only after contracts phase.",
+      "related_contexts": [
+        "agent_factory",
+        "integrations",
+        "quality_intelligence",
+        "analytics"
+      ]
+    },
+    {
+      "id": "RISK-04",
+      "risk": "Absent core service and console invite premature infrastructure",
+      "impact": "Creating empty core/console repos or services would duplicate responsibility/states and violate REUSE/SIMPLIFY and P2 deferral.",
+      "mitigation": "Keep both contexts explicitly absent; require proven need/owner approval and contracts first.",
+      "related_contexts": [
+        "core_services",
+        "console"
+      ]
+    },
+    {
+      "id": "RISK-05",
+      "risk": "Composition/bootstrap coupling to many contexts",
+      "impact": "scripts.bootstrap and tools.release_smoke import wiki/governance/integration modules; extracting platform early would create a mega-dependency composition repo and break plugin install paths.",
+      "mitigation": "Extract platform last after lower-context contracts stabilize; keep launcher/assets in existing repo until then.",
+      "related_contexts": [
+        "platform_composition",
+        "alpha_wiki_knowledge",
+        "engineering_governance",
+        "integrations"
+      ]
+    },
+    {
+      "id": "RISK-06",
+      "risk": "New modules from concurrent V5 tasks are unmapped or add violations",
+      "impact": "The ratchet fails new unauthorized imports and unmapped modules; integration must classify new tools rather than bypass policy.",
+      "mitigation": "Map every new Python module in architecture/module-boundaries.json, resolve violations or explicitly refresh baseline under review; never weaken rule silently.",
+      "related_contexts": [
+        "engineering_governance",
+        "platform_composition"
+      ]
+    },
+    {
+      "id": "RISK-07",
+      "risk": "Quality/runtime evidence remains UNKNOWN or blocked",
+      "impact": "Architecture report could be mistaken for runtime qualification; prior audit records EX-02 pollers 0, Harness\u00b2 BLOCKED_AUTH, zero quality receipts.",
+      "mitigation": "Keep claims scoped; report local inventory/ratchet only; do not convert UNKNOWN/NOT_RUN into PASS or fabricate SOLID percentages.",
+      "related_contexts": [
+        "quality_intelligence",
+        "agent_factory",
+        "console"
+      ]
+    }
+  ]
+}

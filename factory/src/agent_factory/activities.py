@@ -20,7 +20,7 @@ from pathlib import Path
 from temporalio import activity
 from temporalio.exceptions import ApplicationError
 
-from . import faults, gitops, integrations, receipts, reviewer, telemetry
+from . import faults, gitops, governance_context, integrations, model_routing, receipts, reviewer, telemetry
 from .config import Config
 from .models import (ContextResult, EvidenceResult, PRRequest, ReviewRequest, ReviewResult,
                      StepResult, TaskSpec, TestResult)
@@ -83,14 +83,46 @@ def _tail(path: Path, size: int = 2000) -> str:
 
 @activity.defn
 async def pin_snapshot(spec: TaskSpec) -> str:
-    return await asyncio.to_thread(gitops.resolve_base, spec.repo, spec.base_ref)
+    base = await asyncio.to_thread(gitops.resolve_base, spec.repo, spec.base_ref)
+    if spec.source_sha is not None and base != spec.source_sha:
+        raise ApplicationError(
+            f"stale source SHA: base {spec.base_ref!r} resolves to {base}, expected {spec.source_sha}",
+            type="StaleSourceSha",
+            non_retryable=True,
+        )
+    return base
 
 
 @activity.defn
 async def build_context(spec: TaskSpec, base_sha: str) -> ContextResult:
-    """Alpha-Wiki context at the pinned SHA: contract + brief + requested files."""
+    """Pinned task context at the base SHA.
+
+    Legacy TaskSpecs without AD-04/05 fields keep the original minimal
+    composition (AGENTS.md + Alpha-Wiki brief + context_files). When the
+    optional context fields are populated, the canon-aware resolver composes
+    Base prompt/stage, Project Standard, Task Specification, Acceptance
+    criteria, historical Alpha-Wiki context, Repo state and Governance refs
+    with pinned source hashes and a validated binding.
+    """
     cfg = Config.from_env()
     cache = await asyncio.to_thread(gitops.ensure_cache, cfg.work_root, spec.repo)
+    if governance_context.uses_governance_context(spec):
+        plugin_root = spec.plugin_root or os.environ.get("FACTORY_PLUGIN_ROOT")
+        resolved = await asyncio.to_thread(
+            governance_context.resolve_context,
+            spec,
+            repo_path=cache,
+            plugin_root=plugin_root,
+            base_sha=base_sha,
+        )
+        body = resolved["rendered"]
+        binding = resolved["binding"]
+        receipt = governance_context.binding_receipt(binding, spec=spec)
+        out = cfg.work_root / spec.task_id / "context.md"
+        out.parent.mkdir(parents=True, exist_ok=True)
+        out.write_text(body)
+        return ContextResult(text=body, sources=resolved["sources"], binding=binding,
+                             binding_receipt=receipt)
     sources, parts = [], []
     for path in ["AGENTS.md", "wiki/graph/context_brief.md", *spec.context_files]:
         text = await asyncio.to_thread(gitops.show_file, cache, base_sha, path)
@@ -103,6 +135,21 @@ async def build_context(spec: TaskSpec, base_sha: str) -> ContextResult:
     out.parent.mkdir(parents=True, exist_ok=True)
     out.write_text(body)
     return ContextResult(text=body, sources=sources)
+
+
+@activity.defn
+async def resolve_model_routing(spec: TaskSpec) -> dict:
+    """Resolve TaskSpec.model_policy to a concrete OpenCode model and enforce it.
+
+    The canonical policy/registry are read-only Git artifacts; no model or
+    provider is called here. Policy violations fail non-retryably so a task
+    cannot silently bypass escalation or model selection.
+    """
+    try:
+        return await asyncio.to_thread(model_routing.resolve_model_routing, spec)
+    except model_routing.RoutingError as exc:
+        raise ApplicationError(str(exc), type="ModelPolicyViolation",
+                               non_retryable=True) from exc
 
 
 @activity.defn
@@ -264,5 +311,6 @@ async def cleanup_worktree(spec: TaskSpec) -> bool:
     return await asyncio.to_thread(gitops.remove_worktree, cfg.work_root, spec.repo, spec.task_id)
 
 
-ALL = [pin_snapshot, build_context, collect_evidence, agent_step, run_tests, review, open_pr,
-       reconcile_dry_run, record_step, finalize_receipt, cleanup_worktree]
+ALL = [pin_snapshot, build_context, resolve_model_routing, collect_evidence, agent_step,
+       run_tests, review, open_pr, reconcile_dry_run, record_step, finalize_receipt,
+       cleanup_worktree]

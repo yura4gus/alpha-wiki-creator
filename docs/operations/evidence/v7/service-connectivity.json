@@ -1,0 +1,2794 @@
+{
+  "candidate_sha": "92b6f63a693c07c0fcb96cfb7508844f52e964e2",
+  "notes": [
+    "Read-only derived service connectivity records from existing Runtime Registry, architecture ownership, contracts, release evidence and sanitized evidence receipts; not a manual registry and no network/live probes performed by this tool.",
+    "Dependency PASS is scoped to cited local contract/release pin or local read-only probe evidence; it is not deployment, live integration or end-to-end runtime acceptance.",
+    "Performance metrics stay null because no latency/error/recovery measurement exists in local evidence; live performance probes are NOT_RUN.",
+    "Evidence bound to an older SHA or older than max_age_seconds is marked STALE/candidate_match=false; original statuses are preserved but are not current-HEAD credit.",
+    "Live runtime/E2E remains BLOCKED/NOT_RUN where evidence records EX-02 runtime, Harness² auth, live PostgreSQL DSN authorization, X-Plan write authorization or hosted CI gaps.",
+    "New tools/service_topology.py module mapping/baseline registration is orchestrator-owned; architecture policy/baseline files were not modified by this tool."
+  ],
+  "observed_at": "2026-12-25T00:00:00Z",
+  "repository": {
+    "branch": "main",
+    "dirty": false,
+    "git_sha": "92b6f63a693c07c0fcb96cfb7508844f52e964e2",
+    "head_subject": "test: handle missing ephemeral evidence honestly in qualification tests",
+    "ref": "alpha-wiki-creator"
+  },
+  "schema": "alphadev.service-connectivity/1",
+  "services": [
+    {
+      "artifact_digest": "sha256:b21308c7154e150c561e3bf0b45ab1f67eec9a0eab0ade7740f6d3c1d6d72174",
+      "bounded_context": "shared_contracts",
+      "component": "shared_contracts",
+      "contracts": {
+        "consumed": [],
+        "provided": [
+          "alpha-wiki.engineering-quality.v1",
+          "alphadev-analytics.snapshot/v1",
+          "alphadev.adapter-contract-receipt/v1",
+          "alphadev.agent-context-binding/1",
+          "alphadev.canon-registry-receipt/1",
+          "alphadev.canon-registry/1",
+          "alphadev.ci-evidence/1",
+          "alphadev.ci-governance-config/1",
+          "alphadev.ci-governance-ledger/1",
+          "alphadev.ci-governance-plan/1",
+          "alphadev.console-view-model/1",
+          "alphadev.coverage-receipt/1",
+          "alphadev.data-ownership/v1",
+          "alphadev.database-governance/1",
+          "alphadev.engineering-architecture/1",
+          "alphadev.engineering-profile/1",
+          "alphadev.extraction-artifact/1",
+          "alphadev.governance-evidence-manifest/1",
+          "alphadev.governance-evidence-verification/1",
+          "alphadev.governance-qualification/1",
+          "alphadev.governance-telemetry/1",
+          "alphadev.independent-evidence-manifest/1",
+          "alphadev.independent-evidence-verification/1",
+          "alphadev.independent-qualification/1",
+          "alphadev.module-architecture-baseline/v1",
+          "alphadev.module-architecture-policy/v1",
+          "alphadev.module-architecture-receipt/v1",
+          "alphadev.platform-integration/1",
+          "alphadev.postgres-catalog/1",
+          "alphadev.project-standard-manifest/1",
+          "alphadev.release-bom/1",
+          "alphadev.repository-extraction-manifest/1",
+          "alphadev.repository-extraction-receipt/1",
+          "alphadev.repository-extraction-spec/1",
+          "alphadev.service-connectivity/1",
+          "alphadev.solid-adoption-baseline/v1",
+          "alphadev.solid-engineering-policy/v1",
+          "alphadev.solid-engineering-receipt/v1",
+          "alphadev.tool-decision/1",
+          "alphadev.xplan-native-binding/1",
+          "alphadev.xplan-reconciliation/1"
+        ]
+      },
+      "dependencies": [],
+      "description": "Versioned shared JSON schemas/contracts under contracts/.",
+      "evidence_refs": [
+        "architecture/module-boundaries.json#bounded_contexts.shared_contracts",
+        "release/integration-receipt.json#checks.component_test.contracts",
+        "contracts/*.schema.json",
+        "release/integration-receipt.json#components.contracts",
+        "release/integration-receipt.json#checks.contract_pins",
+        "release/integration-receipt.json#checks.dependency_graph",
+        "release/candidate-manifest.json#components.contracts",
+        "release/release-bom.candidate.json#components.contracts"
+      ],
+      "git_sha": "047b09df8785b81d849058b2c003a58452bd90d3",
+      "id": "contracts",
+      "name": "Shared Contracts",
+      "notes": [
+        "Mapped source paths checked read-only; static PASS means local files/schemas parsed or present, not runtime proof.",
+        "Release component test contracts: PASS (exit=0; Ran 4 tests OK).",
+        "Parsed 22 contract schema file(s); invalid=0."
+      ],
+      "performance": {
+        "error_rate": null,
+        "latency_p50_ms": null,
+        "latency_p95_ms": null,
+        "measurement_status": "NOT_RUN",
+        "reason": "No latency/error/recovery measurement recorded in local evidence; live performance probes were not run.",
+        "recovery_time_ms": null
+      },
+      "provenance": {
+        "bound_sha": "047b09df8785b81d849058b2c003a58452bd90d3",
+        "candidate_match": null,
+        "freshness": "CURRENT",
+        "observed_at": "2026-12-24T00:00:00Z",
+        "reason": null
+      },
+      "qualification": {
+        "end_to_end": "NOT_RUN",
+        "live_integration": "NOT_RUN",
+        "local_integration": "PASS",
+        "static": "PASS"
+      },
+      "release_component": "contracts",
+      "repository_ref": "alphadev-contracts",
+      "required": true,
+      "runtime": {
+        "evidence_ref": "contracts/*.schema.json",
+        "evidence_refs": [
+          "architecture/module-boundaries.json#bounded_contexts.shared_contracts",
+          "contracts/*.schema.json",
+          "release/integration-receipt.json#checks.component_test.contracts",
+          "release/integration-receipt.json#checks.contract_pins",
+          "release/integration-receipt.json#checks.dependency_graph",
+          "release/integration-receipt.json#components.contracts"
+        ],
+        "health": "LOCAL_SCHEMA_CANDIDATE_VERIFIED",
+        "observed_at": "2026-12-24T00:00:00Z",
+        "readiness": "DEGRADED",
+        "reason": "Schema files parsed locally; release candidate only (not published/runtime deployment)."
+      },
+      "source_paths": [
+        "contracts"
+      ],
+      "source_refs": [
+        "architecture/module-boundaries.json#bounded_contexts.shared_contracts",
+        "release/candidate-manifest.json#components.contracts",
+        "release/release-bom.candidate.json#components.contracts",
+        "release/integration-receipt.json#components.contracts",
+        "contracts/*.schema.json",
+        "contracts"
+      ]
+    },
+    {
+      "artifact_digest": "sha256:3b086d317388704b7523058bd3b9de0b58fc5fa00bc5be24d00fb29f99268b5d",
+      "bounded_context": "engineering_governance",
+      "component": "engineering_governance",
+      "contracts": {
+        "consumed": [
+          "agent-factory.opencode-telemetry/1",
+          "agent-factory.receipt/1",
+          "agent-factory.remote-acceptance-bundle/1",
+          "alpha-wiki.engineering-quality.v1",
+          "alphadev-analytics.snapshot/v1",
+          "alphadev.canon-ownership/1",
+          "alphadev.canon-registry-diff/1",
+          "alphadev.ci-governance-error/1",
+          "alphadev.console-view-model/1",
+          "alphadev.destructive-change-approvals/1",
+          "alphadev.governance-qualification-error/1",
+          "alphadev.governance-telemetry/1",
+          "alphadev.migration-manifest/1",
+          "alphadev.project-context/1",
+          "alphadev.prompt-registry/1",
+          "alphadev.release-bom-validation/1",
+          "alphadev.release-bom/1"
+        ],
+        "provided": [
+          "alphadev.adapter-contract-receipt/v1",
+          "alphadev.canon-registry-receipt/1",
+          "alphadev.canon-registry/1",
+          "alphadev.ci-evidence/1",
+          "alphadev.ci-governance-config/1",
+          "alphadev.ci-governance-ledger/1",
+          "alphadev.ci-governance-plan/1",
+          "alphadev.coverage-receipt/1",
+          "alphadev.data-boundaries.receipt/v1",
+          "alphadev.data-ownership/v1",
+          "alphadev.database-governance/1",
+          "alphadev.engineering-architecture/1",
+          "alphadev.engineering-profile/1",
+          "alphadev.governance-evidence-manifest/1",
+          "alphadev.governance-evidence-verification/1",
+          "alphadev.governance-qualification/1",
+          "alphadev.independent-evidence-manifest/1",
+          "alphadev.independent-evidence-verification/1",
+          "alphadev.independent-qualification/1",
+          "alphadev.module-architecture-baseline/v1",
+          "alphadev.module-architecture-policy/v1",
+          "alphadev.module-architecture-receipt/v1",
+          "alphadev.postgres-catalog/1",
+          "alphadev.project-standard-manifest/1",
+          "alphadev.solid-adoption-baseline/v1",
+          "alphadev.solid-engineering-policy/v1",
+          "alphadev.solid-engineering-receipt/v1"
+        ]
+      },
+      "dependencies": [
+        {
+          "connectivity": "PASS",
+          "evidence_ref": "release/integration-receipt.json#checks.dependency_graph",
+          "evidence_refs": [
+            "release/integration-receipt.json#checks.dependency_graph",
+            "release/release-bom.candidate.json#components.governance.dependencies",
+            "release/integration-receipt.json#checks.contract_pins"
+          ],
+          "kind": "build",
+          "observed_at": "2026-12-24T00:00:00Z",
+          "owner": null,
+          "reason": "Release candidate BOM pins build dependency governance->contracts (dependency graph PASS; candidate source SHA 53e20de9f85f3313f8a805ceca89bd032d95464f); scoped local release pin, not runtime connectivity or release admission.",
+          "required": true,
+          "service_id": "contracts",
+          "verification": {
+            "kind": "local_test",
+            "owner": null,
+            "reason": "Release candidate BOM pins build dependency governance->contracts (dependency graph PASS; candidate source SHA 53e20de9f85f3313f8a805ceca89bd032d95464f); scoped local release pin, not runtime connectivity or release admission.",
+            "ref": "python3 -m unittest tests.unit.test_service_topology.ServiceTopologyTests.test_release_links_trace_to_bom_and_integration -q",
+            "status": "PASS"
+          }
+        },
+        {
+          "connectivity": "PASS",
+          "evidence_ref": "local-probe:git.readonly",
+          "evidence_refs": [
+            "local-probe:git.readonly",
+            "docs/operations/RUNTIME_REGISTRY.md#services-and-endpoints"
+          ],
+          "kind": "runtime",
+          "observed_at": "2026-12-25T00:00:00Z",
+          "owner": null,
+          "reason": "Local read-only git probe succeeded (rev-parse/status); scoped local dependency only; no remote fetch/push.",
+          "required": true,
+          "service_id": "git",
+          "verification": {
+            "kind": "local_test",
+            "owner": null,
+            "reason": "Local read-only git probe succeeded (rev-parse/status); scoped local dependency only; no remote fetch/push.",
+            "ref": "python3 -m unittest tests.unit.test_service_topology.ServiceTopologyTests.test_local_git_links_use_readonly_probe -q",
+            "status": "PASS"
+          }
+        },
+        {
+          "connectivity": "UNKNOWN",
+          "evidence_ref": "EVIDENCE_INDEX:EV-V6-A07-SQL-LIVE:evidence-summary.json",
+          "evidence_refs": [
+            "EVIDENCE_INDEX:EV-V6-A07-SQL-LIVE:evidence-summary.json",
+            "EVIDENCE_INDEX:EV-V6-A07-SQL-LIVE:x2b-live-catalog-blocker.json"
+          ],
+          "kind": "data",
+          "observed_at": null,
+          "owner": "Owner/Data",
+          "reason": "SQL/DB evidence missing; live PostgreSQL connectivity UNKNOWN/NOT_RUN (not PASS).",
+          "required": true,
+          "service_id": "postgresql",
+          "verification": {
+            "kind": "local_test",
+            "owner": "Owner/Data",
+            "reason": "SQL/DB evidence missing; live PostgreSQL connectivity UNKNOWN/NOT_RUN (not PASS).",
+            "ref": "python3 -m unittest tests.unit.test_service_topology.ServiceTopologyTests.test_data_store_links_trace_to_sql_evidence_and_blocker -q",
+            "status": "UNKNOWN"
+          }
+        }
+      ],
+      "description": "Local governance validators, canon/contract registry, SQL/architecture/quality tools and governance store.",
+      "evidence_refs": [
+        "docs/operations/RUNTIME_REGISTRY.md#services-and-endpoints",
+        "architecture/module-boundaries.json#bounded_contexts.engineering_governance",
+        "release/integration-receipt.json#checks.component_test.governance",
+        "release/integration-receipt.json#components.governance",
+        "release/candidate-manifest.json#components.governance",
+        "release/release-bom.candidate.json#components.governance"
+      ],
+      "git_sha": "4f13648ea10218cde0a62a303db206d0f77f0137",
+      "id": "governance",
+      "name": "Engineering Governance Core",
+      "notes": [
+        "Mapped source paths checked read-only; static PASS means local files/schemas parsed or present, not runtime proof.",
+        "Release component test governance: PASS (exit=0; Ran 139 tests OK (skipped=1))."
+      ],
+      "performance": {
+        "error_rate": null,
+        "latency_p50_ms": null,
+        "latency_p95_ms": null,
+        "measurement_status": "NOT_RUN",
+        "reason": "No latency/error/recovery measurement recorded in local evidence; live performance probes were not run.",
+        "recovery_time_ms": null
+      },
+      "provenance": {
+        "bound_sha": "4f13648ea10218cde0a62a303db206d0f77f0137",
+        "candidate_match": null,
+        "freshness": "CURRENT",
+        "observed_at": "2026-12-24T00:00:00Z",
+        "reason": null
+      },
+      "qualification": {
+        "end_to_end": "NOT_RUN",
+        "live_integration": "NOT_RUN",
+        "local_integration": "PASS",
+        "static": "PASS"
+      },
+      "release_component": "governance",
+      "repository_ref": "alphadev-governance",
+      "required": true,
+      "runtime": {
+        "evidence_ref": "release/integration-receipt.json#components.governance",
+        "evidence_refs": [
+          "architecture/module-boundaries.json#bounded_contexts.engineering_governance",
+          "docs/operations/RUNTIME_REGISTRY.md#services-and-endpoints",
+          "release/integration-receipt.json#checks.component_test.governance",
+          "release/integration-receipt.json#components.governance"
+        ],
+        "health": "LOCAL_TOOLS_RELEASE_CANDIDATE_ONLY",
+        "observed_at": "2026-12-24T00:00:00Z",
+        "readiness": "DEGRADED",
+        "reason": "Local governance tools and release candidate test evidence only; live DB link blocked and real-repo qualification not achieved."
+      },
+      "source_paths": [
+        "tools/architecture_governance.py",
+        "tools/canon_registry.py",
+        "tools/database_governance.py",
+        "tools/data_boundaries.py",
+        "tools/coverage_governance.py",
+        "tools/module_architecture.py",
+        "tools/solid_governance.py",
+        "tools/ci_governance.py",
+        "tools/governance_qualification.py",
+        "architecture",
+        "database/alphadev"
+      ],
+      "source_refs": [
+        "docs/operations/RUNTIME_REGISTRY.md#services-and-endpoints",
+        "architecture/module-boundaries.json#bounded_contexts.engineering_governance",
+        "release/candidate-manifest.json#components.governance",
+        "release/release-bom.candidate.json#components.governance",
+        "release/integration-receipt.json#components.governance",
+        "contracts/*.schema.json",
+        "tools/architecture_governance.py",
+        "tools/canon_registry.py",
+        "tools/database_governance.py",
+        "tools/data_boundaries.py"
+      ]
+    },
+    {
+      "artifact_digest": "sha256:3a55c88e1e7da29bf2b2a12a900a3fe9a18cd48b58f5986685d354b06d34c0b3",
+      "bounded_context": "agent_factory",
+      "component": "agent_factory",
+      "contracts": {
+        "consumed": [
+          "alphadev.agent-context-binding-receipt/1",
+          "alphadev.agent-context-binding/1",
+          "alphadev.prompt-registry/1"
+        ],
+        "provided": [
+          "agent-factory.batch-checkpoint/1",
+          "agent-factory.batch-job/1",
+          "agent-factory.harness-stack/1",
+          "agent-factory.opencode-telemetry/1",
+          "agent-factory.receipt/1",
+          "agent-factory.remote-acceptance-bundle/1",
+          "agent-factory.remote-acceptance-report/1",
+          "agent-factory.remote-acceptance/1",
+          "agent-factory.xplan-snapshot/1"
+        ]
+      },
+      "dependencies": [
+        {
+          "connectivity": "UNKNOWN",
+          "evidence_ref": "docs/operations/RUNTIME_REGISTRY.md#services-and-endpoints",
+          "evidence_refs": [
+            "docs/operations/RUNTIME_REGISTRY.md#services-and-endpoints",
+            "EVIDENCE_INDEX:EV-V6-A04-RUNTIME:runtime-status-receipt.json"
+          ],
+          "kind": "runtime",
+          "observed_at": null,
+          "owner": "Owner/DevOps",
+          "reason": "Runtime probe receipt missing; Temporal Cloud connectivity evidence UNKNOWN/NOT_RUN (not PASS).",
+          "required": true,
+          "service_id": "temporal",
+          "verification": {
+            "kind": "local_test",
+            "owner": "Owner/DevOps",
+            "reason": "Runtime probe receipt missing; Temporal Cloud connectivity evidence UNKNOWN/NOT_RUN (not PASS).",
+            "ref": "python3 -m unittest tests.unit.test_service_topology.ServiceTopologyTests.test_runtime_links_stay_blocked_and_reasons_present -q",
+            "status": "UNKNOWN"
+          }
+        },
+        {
+          "connectivity": "UNKNOWN",
+          "evidence_ref": "docs/operations/RUNTIME_REGISTRY.md#services-and-endpoints",
+          "evidence_refs": [
+            "docs/operations/RUNTIME_REGISTRY.md#services-and-endpoints",
+            "EVIDENCE_INDEX:EV-V6-A04-RUNTIME:runtime-status-receipt.json"
+          ],
+          "kind": "runtime",
+          "observed_at": null,
+          "owner": "Owner/DevOps",
+          "reason": "Runtime probe receipt missing; Railway connectivity evidence UNKNOWN/NOT_RUN (not PASS).",
+          "required": true,
+          "service_id": "railway",
+          "verification": {
+            "kind": "local_test",
+            "owner": "Owner/DevOps",
+            "reason": "Runtime probe receipt missing; Railway connectivity evidence UNKNOWN/NOT_RUN (not PASS).",
+            "ref": "python3 -m unittest tests.unit.test_service_topology.ServiceTopologyTests.test_runtime_links_stay_blocked_and_reasons_present -q",
+            "status": "UNKNOWN"
+          }
+        },
+        {
+          "connectivity": "UNKNOWN",
+          "evidence_ref": "EVIDENCE_INDEX:EV-V6-A04-RUNTIME:runtime-status-receipt.json#local_tools.opencode",
+          "evidence_refs": [
+            "EVIDENCE_INDEX:EV-V6-A04-RUNTIME:runtime-status-receipt.json#local_tools.opencode",
+            "docs/operations/RUNTIME_REGISTRY.md#services-and-endpoints"
+          ],
+          "kind": "runtime",
+          "observed_at": null,
+          "owner": "Owner/AgentEngineering",
+          "reason": "OpenCode local CLI evidence missing; connectivity UNKNOWN/NOT_RUN (not PASS).",
+          "required": true,
+          "service_id": "opencode",
+          "verification": {
+            "kind": "local_test",
+            "owner": "Owner/AgentEngineering",
+            "reason": "OpenCode local CLI evidence missing; connectivity UNKNOWN/NOT_RUN (not PASS).",
+            "ref": "python3 -m unittest tests.unit.test_service_topology.ServiceTopologyTests.test_runtime_links_stay_blocked_and_reasons_present -q",
+            "status": "UNKNOWN"
+          }
+        },
+        {
+          "connectivity": "UNKNOWN",
+          "evidence_ref": "EVIDENCE_INDEX:EV-V6-A04-RUNTIME:runtime-status-receipt.json#local_tools.codex",
+          "evidence_refs": [
+            "EVIDENCE_INDEX:EV-V6-A04-RUNTIME:runtime-status-receipt.json#local_tools.codex",
+            "docs/operations/RUNTIME_REGISTRY.md#services-and-endpoints"
+          ],
+          "kind": "runtime",
+          "observed_at": null,
+          "owner": "Owner/AgentEngineering",
+          "reason": "Codex local CLI evidence missing; connectivity UNKNOWN/NOT_RUN (not PASS).",
+          "required": false,
+          "service_id": "codex",
+          "verification": {
+            "kind": "local_test",
+            "owner": "Owner/AgentEngineering",
+            "reason": "Codex local CLI evidence missing; connectivity UNKNOWN/NOT_RUN (not PASS).",
+            "ref": "python3 -m unittest tests.unit.test_service_topology.ServiceTopologyTests.test_runtime_links_stay_blocked_and_reasons_present -q",
+            "status": "UNKNOWN"
+          }
+        },
+        {
+          "connectivity": "PASS",
+          "evidence_ref": "release/integration-receipt.json#checks.dependency_graph",
+          "evidence_refs": [
+            "release/integration-receipt.json#checks.dependency_graph",
+            "release/release-bom.candidate.json#components.agent_factory.dependencies",
+            "release/integration-receipt.json#checks.contract_pins"
+          ],
+          "kind": "build",
+          "observed_at": "2026-12-24T00:00:00Z",
+          "owner": null,
+          "reason": "Release candidate BOM pins build dependency agent_factory->contracts (dependency graph PASS; candidate source SHA 53e20de9f85f3313f8a805ceca89bd032d95464f); scoped local release pin, not runtime connectivity or release admission.",
+          "required": true,
+          "service_id": "contracts",
+          "verification": {
+            "kind": "local_test",
+            "owner": null,
+            "reason": "Release candidate BOM pins build dependency agent_factory->contracts (dependency graph PASS; candidate source SHA 53e20de9f85f3313f8a805ceca89bd032d95464f); scoped local release pin, not runtime connectivity or release admission.",
+            "ref": "python3 -m unittest tests.unit.test_service_topology.ServiceTopologyTests.test_release_links_trace_to_bom_and_integration -q",
+            "status": "PASS"
+          }
+        },
+        {
+          "connectivity": "PASS",
+          "evidence_ref": "local-probe:git.readonly",
+          "evidence_refs": [
+            "local-probe:git.readonly",
+            "docs/operations/RUNTIME_REGISTRY.md#services-and-endpoints"
+          ],
+          "kind": "runtime",
+          "observed_at": "2026-12-25T00:00:00Z",
+          "owner": null,
+          "reason": "Local read-only git probe succeeded (rev-parse/status); scoped local dependency only; no remote fetch/push.",
+          "required": true,
+          "service_id": "git",
+          "verification": {
+            "kind": "local_test",
+            "owner": null,
+            "reason": "Local read-only git probe succeeded (rev-parse/status); scoped local dependency only; no remote fetch/push.",
+            "ref": "python3 -m unittest tests.unit.test_service_topology.ServiceTopologyTests.test_local_git_links_use_readonly_probe -q",
+            "status": "PASS"
+          }
+        }
+      ],
+      "description": "Temporal-powered task/batch workflows, workers, launcher, harness coordinator and review/acceptance adapters.",
+      "evidence_refs": [
+        "docs/operations/RUNTIME_REGISTRY.md#services-and-endpoints",
+        "architecture/module-boundaries.json#bounded_contexts.agent_factory",
+        "architecture/module-boundaries.json#runtime_services.agent-factory-runtime",
+        "release/integration-receipt.json#checks.component_test.agent_factory",
+        "EVIDENCE_INDEX:EV-V6-A04-RUNTIME:runtime-status-receipt.json",
+        "release/integration-receipt.json#components.agent_factory",
+        "release/candidate-manifest.json#components.agent_factory",
+        "release/release-bom.candidate.json#components.agent_factory"
+      ],
+      "git_sha": "4720ebbc05fa3f1d4d226cffdf05b7b322c42d0a",
+      "id": "agent-factory",
+      "name": "Agent Factory",
+      "notes": [
+        "Mapped source paths checked read-only; static PASS means local files/schemas parsed or present, not runtime proof.",
+        "Release component test agent_factory: PASS (exit=0; Ran 3 tests OK).",
+        "Release component layout tests PASS; factory_full_offline_sync/full harness tests NOT_RUN (offline dependency gap)."
+      ],
+      "performance": {
+        "error_rate": null,
+        "latency_p50_ms": null,
+        "latency_p95_ms": null,
+        "measurement_status": "NOT_RUN",
+        "reason": "No latency/error/recovery measurement recorded in local evidence; live performance probes were not run.",
+        "recovery_time_ms": null
+      },
+      "provenance": {
+        "bound_sha": null,
+        "candidate_match": null,
+        "freshness": "CURRENT",
+        "observed_at": "2026-12-24T00:00:00Z",
+        "reason": null
+      },
+      "qualification": {
+        "end_to_end": "NOT_RUN",
+        "live_integration": "NOT_RUN",
+        "local_integration": "PARTIAL",
+        "static": "PASS"
+      },
+      "release_component": "agent_factory",
+      "repository_ref": "alphadev-agent-factory",
+      "required": true,
+      "runtime": {
+        "evidence_ref": "EVIDENCE_INDEX:EV-V6-A04-RUNTIME:runtime-status-receipt.json",
+        "evidence_refs": [
+          "EVIDENCE_INDEX:EV-V6-A04-RUNTIME:runtime-status-receipt.json",
+          "architecture/module-boundaries.json#bounded_contexts.agent_factory",
+          "architecture/module-boundaries.json#runtime_services.agent-factory-runtime",
+          "docs/operations/RUNTIME_REGISTRY.md#services-and-endpoints",
+          "release/integration-receipt.json#checks.component_test.agent_factory",
+          "release/integration-receipt.json#components.agent_factory"
+        ],
+        "health": "NO_LIVE_RUNTIME_EVIDENCE",
+        "observed_at": null,
+        "readiness": "UNKNOWN",
+        "reason": "Runtime receipt missing; live runtime remains UNKNOWN/NOT_RUN."
+      },
+      "source_paths": [
+        "factory/pyproject.toml",
+        "factory/src/agent_factory",
+        "factory/harness",
+        "factory/Dockerfile",
+        "factory/README.md",
+        "factory/HARNESS.md"
+      ],
+      "source_refs": [
+        "docs/operations/RUNTIME_REGISTRY.md#services-and-endpoints",
+        "architecture/module-boundaries.json#bounded_contexts.agent_factory",
+        "architecture/module-boundaries.json#runtime_services.agent-factory-runtime",
+        "release/candidate-manifest.json#components.agent_factory",
+        "release/release-bom.candidate.json#components.agent_factory",
+        "release/integration-receipt.json#components.agent_factory",
+        "contracts/*.schema.json",
+        "EVIDENCE_INDEX:EV-V6-A04-RUNTIME:runtime-status-receipt.json",
+        "factory/pyproject.toml",
+        "factory/src/agent_factory",
+        "factory/harness",
+        "factory/Dockerfile"
+      ]
+    },
+    {
+      "artifact_digest": null,
+      "bounded_context": null,
+      "component": "temporal-cloud",
+      "contracts": {
+        "consumed": [],
+        "provided": []
+      },
+      "dependencies": [],
+      "description": "External durable execution service and task queues used by Agent Factory.",
+      "evidence_refs": [
+        "docs/operations/RUNTIME_REGISTRY.md#services-and-endpoints",
+        "architecture/module-boundaries.json#runtime_services.temporal-cloud",
+        "EVIDENCE_INDEX:EV-V6-A04-RUNTIME:runtime-status-receipt.json"
+      ],
+      "git_sha": "UNKNOWN",
+      "id": "temporal",
+      "name": "Temporal Cloud",
+      "notes": [],
+      "performance": {
+        "error_rate": null,
+        "latency_p50_ms": null,
+        "latency_p95_ms": null,
+        "measurement_status": "NOT_RUN",
+        "reason": "No latency/error/recovery measurement recorded in local evidence; live performance probes were not run.",
+        "recovery_time_ms": null
+      },
+      "provenance": {
+        "bound_sha": null,
+        "candidate_match": null,
+        "freshness": "UNKNOWN",
+        "observed_at": null,
+        "reason": "no observed_at timestamp in source/evidence"
+      },
+      "qualification": {
+        "end_to_end": "NOT_RUN",
+        "live_integration": "UNKNOWN",
+        "local_integration": "NOT_RUN",
+        "static": "UNKNOWN"
+      },
+      "release_component": null,
+      "repository_ref": null,
+      "required": true,
+      "runtime": {
+        "evidence_ref": "EVIDENCE_INDEX:EV-V6-A04-RUNTIME:runtime-status-receipt.json",
+        "evidence_refs": [
+          "EVIDENCE_INDEX:EV-V6-A04-RUNTIME:runtime-status-receipt.json",
+          "architecture/module-boundaries.json#runtime_services.temporal-cloud",
+          "docs/operations/RUNTIME_REGISTRY.md#services-and-endpoints"
+        ],
+        "health": "NO_LIVE_PROBE_EVIDENCE",
+        "observed_at": null,
+        "readiness": "UNKNOWN",
+        "reason": "Runtime probe receipt missing; Temporal Cloud live state UNKNOWN."
+      },
+      "source_paths": [],
+      "source_refs": [
+        "docs/operations/RUNTIME_REGISTRY.md#services-and-endpoints",
+        "architecture/module-boundaries.json#runtime_services.temporal-cloud",
+        "EVIDENCE_INDEX:EV-V6-A04-RUNTIME:runtime-status-receipt.json"
+      ]
+    },
+    {
+      "artifact_digest": null,
+      "bounded_context": null,
+      "component": "railway-control-plane",
+      "contracts": {
+        "consumed": [],
+        "provided": []
+      },
+      "dependencies": [],
+      "description": "External deployment control plane hosting agent-factory-runtime and agent-factory-harness.",
+      "evidence_refs": [
+        "docs/operations/RUNTIME_REGISTRY.md#services-and-endpoints",
+        "architecture/module-boundaries.json#runtime_services.agent-factory-runtime",
+        "EVIDENCE_INDEX:EV-V6-A04-RUNTIME:runtime-status-receipt.json"
+      ],
+      "git_sha": "UNKNOWN",
+      "id": "railway",
+      "name": "Railway control plane",
+      "notes": [
+        "Mapped source paths checked read-only; static PASS means local files/schemas parsed or present, not runtime proof."
+      ],
+      "performance": {
+        "error_rate": null,
+        "latency_p50_ms": null,
+        "latency_p95_ms": null,
+        "measurement_status": "NOT_RUN",
+        "reason": "No latency/error/recovery measurement recorded in local evidence; live performance probes were not run.",
+        "recovery_time_ms": null
+      },
+      "provenance": {
+        "bound_sha": null,
+        "candidate_match": null,
+        "freshness": "UNKNOWN",
+        "observed_at": null,
+        "reason": "no observed_at timestamp in source/evidence"
+      },
+      "qualification": {
+        "end_to_end": "NOT_RUN",
+        "live_integration": "UNKNOWN",
+        "local_integration": "NOT_RUN",
+        "static": "PASS"
+      },
+      "release_component": null,
+      "repository_ref": null,
+      "required": true,
+      "runtime": {
+        "evidence_ref": "EVIDENCE_INDEX:EV-V6-A04-RUNTIME:runtime-status-receipt.json",
+        "evidence_refs": [
+          "EVIDENCE_INDEX:EV-V6-A04-RUNTIME:runtime-status-receipt.json",
+          "architecture/module-boundaries.json#runtime_services.agent-factory-runtime",
+          "docs/operations/RUNTIME_REGISTRY.md#services-and-endpoints"
+        ],
+        "health": "NO_LIVE_PROBE_EVIDENCE",
+        "observed_at": null,
+        "readiness": "UNKNOWN",
+        "reason": "Runtime probe receipt missing; Railway live state UNKNOWN."
+      },
+      "source_paths": [
+        "factory/RAILWAY.md",
+        "factory/Dockerfile",
+        "factory/docker"
+      ],
+      "source_refs": [
+        "docs/operations/RUNTIME_REGISTRY.md#services-and-endpoints",
+        "architecture/module-boundaries.json#runtime_services.agent-factory-runtime",
+        "EVIDENCE_INDEX:EV-V6-A04-RUNTIME:runtime-status-receipt.json",
+        "factory/RAILWAY.md",
+        "factory/Dockerfile",
+        "factory/docker"
+      ]
+    },
+    {
+      "artifact_digest": null,
+      "bounded_context": "integrations",
+      "component": "harness2",
+      "contracts": {
+        "consumed": [],
+        "provided": []
+      },
+      "dependencies": [
+        {
+          "connectivity": "PASS",
+          "evidence_ref": "local-probe:git.readonly",
+          "evidence_refs": [
+            "local-probe:git.readonly",
+            "docs/operations/RUNTIME_REGISTRY.md#services-and-endpoints"
+          ],
+          "kind": "build",
+          "observed_at": "2026-12-25T00:00:00Z",
+          "owner": null,
+          "reason": "Local read-only git probe succeeded (rev-parse/status); scoped local dependency only; no remote fetch/push.",
+          "required": true,
+          "service_id": "git",
+          "verification": {
+            "kind": "local_test",
+            "owner": null,
+            "reason": "Local read-only git probe succeeded (rev-parse/status); scoped local dependency only; no remote fetch/push.",
+            "ref": "python3 -m unittest tests.unit.test_service_topology.ServiceTopologyTests.test_local_git_links_use_readonly_probe -q",
+            "status": "PASS"
+          }
+        }
+      ],
+      "description": "External verification package/profile; offline check available, live auth requires SSH transport/Vault identity.",
+      "evidence_refs": [
+        "docs/operations/RUNTIME_REGISTRY.md#services-and-endpoints",
+        "architecture/module-boundaries.json#bounded_contexts.integrations",
+        "architecture/module-boundaries.json#runtime_services.harness2",
+        "EVIDENCE_INDEX:EV-V6-A04-RUNTIME:runtime-status-receipt.json",
+        "scripts/harness2_alpha_wiki.py"
+      ],
+      "git_sha": "92b6f63a693c07c0fcb96cfb7508844f52e964e2",
+      "id": "harness2",
+      "name": "Harness²",
+      "notes": [
+        "Mapped source paths checked read-only; static PASS means local files/schemas parsed or present, not runtime proof."
+      ],
+      "performance": {
+        "error_rate": null,
+        "latency_p50_ms": null,
+        "latency_p95_ms": null,
+        "measurement_status": "NOT_RUN",
+        "reason": "No latency/error/recovery measurement recorded in local evidence; live performance probes were not run.",
+        "recovery_time_ms": null
+      },
+      "provenance": {
+        "bound_sha": null,
+        "candidate_match": null,
+        "freshness": "CURRENT",
+        "observed_at": "2026-12-24T21:34:04Z",
+        "reason": null
+      },
+      "qualification": {
+        "end_to_end": "NOT_RUN",
+        "live_integration": "UNKNOWN",
+        "local_integration": "NOT_RUN",
+        "static": "PASS"
+      },
+      "release_component": null,
+      "repository_ref": "alpha-wiki-creator",
+      "required": true,
+      "runtime": {
+        "evidence_refs": [
+          "EVIDENCE_INDEX:EV-V6-A04-RUNTIME:runtime-status-receipt.json",
+          "architecture/module-boundaries.json#bounded_contexts.integrations",
+          "architecture/module-boundaries.json#runtime_services.harness2",
+          "docs/operations/RUNTIME_REGISTRY.md#services-and-endpoints",
+          "scripts/harness2_alpha_wiki.py"
+        ],
+        "health": "NO_LIVE_PROBE_EVIDENCE",
+        "observed_at": null,
+        "readiness": "UNKNOWN",
+        "reason": "Runtime receipt missing; Harness² live state UNKNOWN."
+      },
+      "source_paths": [
+        "scripts/harness2_alpha_wiki.py"
+      ],
+      "source_refs": [
+        "docs/operations/RUNTIME_REGISTRY.md#services-and-endpoints",
+        "architecture/module-boundaries.json#bounded_contexts.integrations",
+        "architecture/module-boundaries.json#runtime_services.harness2",
+        "local-probe:git.readonly",
+        "scripts/harness2_alpha_wiki.py"
+      ]
+    },
+    {
+      "artifact_digest": null,
+      "bounded_context": "engineering_governance",
+      "component": "xplan",
+      "contracts": {
+        "consumed": [
+          "agent-factory.xplan-snapshot/1"
+        ],
+        "provided": [
+          "alphadev.xplan-native-binding/1",
+          "alphadev.xplan-reconciliation/1"
+        ]
+      },
+      "dependencies": [
+        {
+          "connectivity": "UNKNOWN",
+          "evidence_ref": "EVIDENCE_INDEX:EV-V6-A09-XPLAN-OPERATIONAL:gitlab-live-readonly.json",
+          "evidence_refs": [
+            "EVIDENCE_INDEX:EV-V6-A09-XPLAN-OPERATIONAL:gitlab-live-readonly.json",
+            "docs/operations/RUNTIME_REGISTRY.md#services-and-endpoints"
+          ],
+          "kind": "control_plane",
+          "observed_at": null,
+          "owner": "Owner/Operations",
+          "reason": "GitLab live evidence missing; connectivity UNKNOWN/NOT_RUN (not PASS).",
+          "required": true,
+          "service_id": "gitlab",
+          "verification": {
+            "kind": "local_test",
+            "owner": "Owner/Operations",
+            "reason": "GitLab live evidence missing; connectivity UNKNOWN/NOT_RUN (not PASS).",
+            "ref": "python3 -m unittest tests.unit.test_service_topology.ServiceTopologyTests.test_control_plane_links_trace_to_live_readonly_evidence -q",
+            "status": "UNKNOWN"
+          }
+        },
+        {
+          "connectivity": "PASS",
+          "evidence_ref": "local-probe:git.readonly",
+          "evidence_refs": [
+            "local-probe:git.readonly",
+            "docs/operations/RUNTIME_REGISTRY.md#services-and-endpoints"
+          ],
+          "kind": "control_plane",
+          "observed_at": "2026-12-25T00:00:00Z",
+          "owner": null,
+          "reason": "Local read-only git probe succeeded (rev-parse/status); scoped local dependency only; no remote fetch/push.",
+          "required": true,
+          "service_id": "git",
+          "verification": {
+            "kind": "local_test",
+            "owner": null,
+            "reason": "Local read-only git probe succeeded (rev-parse/status); scoped local dependency only; no remote fetch/push.",
+            "ref": "python3 -m unittest tests.unit.test_service_topology.ServiceTopologyTests.test_local_git_links_use_readonly_probe -q",
+            "status": "PASS"
+          }
+        }
+      ],
+      "description": "External Engineering Control Center; read-only API access verified via existing credential, writes not authorized.",
+      "evidence_refs": [
+        "docs/operations/RUNTIME_REGISTRY.md#services-and-endpoints",
+        "architecture/module-boundaries.json#bounded_contexts.engineering_governance",
+        "architecture/module-boundaries.json#bounded_contexts.integrations",
+        "architecture/module-boundaries.json#runtime_services.xplan",
+        "EVIDENCE_INDEX:EV-V6-A09-XPLAN-OPERATIONAL:xplan-live-auth-readonly.json",
+        "tools/xplan_reconcile.py",
+        "contracts/xplan-sync.schema.json"
+      ],
+      "git_sha": "92b6f63a693c07c0fcb96cfb7508844f52e964e2",
+      "id": "x-plan",
+      "name": "ITSPlan / X-Plan",
+      "notes": [
+        "Mapped source paths checked read-only; static PASS means local files/schemas parsed or present, not runtime proof."
+      ],
+      "performance": {
+        "error_rate": null,
+        "latency_p50_ms": null,
+        "latency_p95_ms": null,
+        "measurement_status": "NOT_RUN",
+        "reason": "No latency/error/recovery measurement recorded in local evidence; live performance probes were not run.",
+        "recovery_time_ms": null
+      },
+      "provenance": {
+        "bound_sha": null,
+        "candidate_match": null,
+        "freshness": "UNKNOWN",
+        "observed_at": null,
+        "reason": "no observed_at timestamp in source/evidence"
+      },
+      "qualification": {
+        "end_to_end": "NOT_RUN",
+        "live_integration": "UNKNOWN",
+        "local_integration": "NOT_RUN",
+        "static": "PASS"
+      },
+      "release_component": null,
+      "repository_ref": "alpha-wiki-creator",
+      "required": true,
+      "runtime": {
+        "evidence_ref": "EVIDENCE_INDEX:EV-V6-A09-XPLAN-OPERATIONAL:xplan-live-auth-readonly.json",
+        "evidence_refs": [
+          "EVIDENCE_INDEX:EV-V6-A09-XPLAN-OPERATIONAL:xplan-live-auth-readonly.json",
+          "architecture/module-boundaries.json#bounded_contexts.engineering_governance",
+          "architecture/module-boundaries.json#bounded_contexts.integrations",
+          "architecture/module-boundaries.json#runtime_services.xplan",
+          "contracts/xplan-sync.schema.json",
+          "docs/operations/RUNTIME_REGISTRY.md#services-and-endpoints",
+          "tools/xplan_reconcile.py"
+        ],
+        "health": "NO_LIVE_PROBE_EVIDENCE",
+        "observed_at": null,
+        "readiness": "UNKNOWN",
+        "reason": "X-Plan evidence missing; live auth/readiness UNKNOWN."
+      },
+      "source_paths": [
+        "tools/xplan_reconcile.py",
+        "tools/xplan_dry_run.py",
+        "contracts/xplan-sync.schema.json",
+        "factory/src/agent_factory/xplan.py"
+      ],
+      "source_refs": [
+        "docs/operations/RUNTIME_REGISTRY.md#services-and-endpoints",
+        "architecture/module-boundaries.json#bounded_contexts.engineering_governance",
+        "architecture/module-boundaries.json#bounded_contexts.integrations",
+        "architecture/module-boundaries.json#runtime_services.xplan",
+        "contracts/*.schema.json",
+        "local-probe:git.readonly",
+        "EVIDENCE_INDEX:EV-V6-A09-XPLAN-OPERATIONAL:xplan-live-auth-readonly.json",
+        "tools/xplan_reconcile.py",
+        "tools/xplan_dry_run.py",
+        "contracts/xplan-sync.schema.json",
+        "factory/src/agent_factory/xplan.py"
+      ]
+    },
+    {
+      "artifact_digest": null,
+      "bounded_context": null,
+      "component": "postgresql",
+      "contracts": {
+        "consumed": [],
+        "provided": []
+      },
+      "dependencies": [],
+      "description": "Existing PostgreSQL data store for governance read models; live catalog blocked, disposable local replay evidence only.",
+      "evidence_refs": [
+        "architecture/module-boundaries.json#runtime_services.postgresql",
+        "EVIDENCE_INDEX:EV-V6-A07-SQL-LIVE:evidence-summary.json",
+        "EVIDENCE_INDEX:EV-V6-A07-SQL-LIVE:x2b-live-catalog-blocker.json",
+        "database/alphadev/ownership.json"
+      ],
+      "git_sha": "92b6f63a693c07c0fcb96cfb7508844f52e964e2",
+      "id": "postgresql",
+      "name": "PostgreSQL",
+      "notes": [
+        "Mapped source paths checked read-only; static PASS means local files/schemas parsed or present, not runtime proof."
+      ],
+      "performance": {
+        "error_rate": null,
+        "latency_p50_ms": null,
+        "latency_p95_ms": null,
+        "measurement_status": "NOT_RUN",
+        "reason": "No latency/error/recovery measurement recorded in local evidence; live performance probes were not run.",
+        "recovery_time_ms": null
+      },
+      "provenance": {
+        "bound_sha": null,
+        "candidate_match": null,
+        "freshness": "UNKNOWN",
+        "observed_at": null,
+        "reason": "no observed_at timestamp in source/evidence"
+      },
+      "qualification": {
+        "end_to_end": "NOT_RUN",
+        "live_integration": "UNKNOWN",
+        "local_integration": "NOT_RUN",
+        "static": "PASS"
+      },
+      "release_component": null,
+      "repository_ref": "alpha-wiki-creator",
+      "required": true,
+      "runtime": {
+        "evidence_ref": "EVIDENCE_INDEX:EV-V6-A07-SQL-LIVE:evidence-summary.json",
+        "evidence_refs": [
+          "EVIDENCE_INDEX:EV-V6-A07-SQL-LIVE:evidence-summary.json",
+          "EVIDENCE_INDEX:EV-V6-A07-SQL-LIVE:x2b-live-catalog-blocker.json",
+          "architecture/module-boundaries.json#runtime_services.postgresql",
+          "database/alphadev/ownership.json"
+        ],
+        "health": "NO_SQL_EVIDENCE",
+        "observed_at": null,
+        "readiness": "UNKNOWN",
+        "reason": "SQL/DB evidence missing; live database state UNKNOWN/NOT_RUN."
+      },
+      "source_paths": [
+        "database/alphadev/ownership.json",
+        "database/alphadev",
+        "contracts/data-ownership.schema.json",
+        "contracts/database-governance.schema.json"
+      ],
+      "source_refs": [
+        "architecture/module-boundaries.json#runtime_services.postgresql",
+        "local-probe:git.readonly",
+        "EVIDENCE_INDEX:EV-V6-A07-SQL-LIVE:evidence-summary.json",
+        "database/alphadev/ownership.json",
+        "database/alphadev",
+        "contracts/data-ownership.schema.json",
+        "contracts/database-governance.schema.json"
+      ]
+    },
+    {
+      "artifact_digest": null,
+      "bounded_context": null,
+      "component": "git",
+      "contracts": {
+        "consumed": [],
+        "provided": []
+      },
+      "dependencies": [],
+      "description": "Local Git repository/worktree metadata used read-only by workflows, context and evidence binding.",
+      "evidence_refs": [
+        "docs/operations/RUNTIME_REGISTRY.md#services-and-endpoints",
+        "local-probe:git.readonly"
+      ],
+      "git_sha": "92b6f63a693c07c0fcb96cfb7508844f52e964e2",
+      "id": "git",
+      "name": "Git",
+      "notes": [],
+      "performance": {
+        "error_rate": null,
+        "latency_p50_ms": null,
+        "latency_p95_ms": null,
+        "measurement_status": "NOT_RUN",
+        "reason": "No latency/error/recovery measurement recorded in local evidence; live performance probes were not run.",
+        "recovery_time_ms": null
+      },
+      "provenance": {
+        "bound_sha": "92b6f63a693c07c0fcb96cfb7508844f52e964e2",
+        "candidate_match": true,
+        "freshness": "CURRENT",
+        "observed_at": "2026-12-25T00:00:00Z",
+        "reason": null
+      },
+      "qualification": {
+        "end_to_end": "NOT_RUN",
+        "live_integration": "NOT_RUN",
+        "local_integration": "PASS",
+        "static": "PASS"
+      },
+      "release_component": null,
+      "repository_ref": "alpha-wiki-creator",
+      "required": true,
+      "runtime": {
+        "evidence_ref": "local-probe:git.readonly",
+        "evidence_refs": [
+          "docs/operations/RUNTIME_REGISTRY.md#services-and-endpoints",
+          "local-probe:git.readonly"
+        ],
+        "health": "LOCAL_READONLY_PROBE_OK",
+        "observed_at": "2026-12-25T00:00:00Z",
+        "readiness": "READY",
+        "reason": "Local read-only git probe succeeded (rev-parse/status); no remote fetch/push performed."
+      },
+      "source_paths": [],
+      "source_refs": [
+        "docs/operations/RUNTIME_REGISTRY.md#services-and-endpoints",
+        "local-probe:git.readonly"
+      ]
+    },
+    {
+      "artifact_digest": null,
+      "bounded_context": null,
+      "component": "gitlab",
+      "contracts": {
+        "consumed": [],
+        "provided": []
+      },
+      "dependencies": [
+        {
+          "connectivity": "PASS",
+          "evidence_ref": "local-probe:git.readonly",
+          "evidence_refs": [
+            "local-probe:git.readonly",
+            "docs/operations/RUNTIME_REGISTRY.md#services-and-endpoints"
+          ],
+          "kind": "runtime",
+          "observed_at": "2026-12-25T00:00:00Z",
+          "owner": null,
+          "reason": "Local read-only git probe succeeded (rev-parse/status); scoped local dependency only; no remote fetch/push.",
+          "required": true,
+          "service_id": "git",
+          "verification": {
+            "kind": "local_test",
+            "owner": null,
+            "reason": "Local read-only git probe succeeded (rev-parse/status); scoped local dependency only; no remote fetch/push.",
+            "ref": "python3 -m unittest tests.unit.test_service_topology.ServiceTopologyTests.test_local_git_links_use_readonly_probe -q",
+            "status": "PASS"
+          }
+        }
+      ],
+      "description": "External GitLab API/repository hosting; read-only project/MR readback recorded, writes not exercised.",
+      "evidence_refs": [
+        "docs/operations/RUNTIME_REGISTRY.md#services-and-endpoints",
+        "EVIDENCE_INDEX:EV-V6-A09-XPLAN-OPERATIONAL:gitlab-live-readonly.json"
+      ],
+      "git_sha": "UNKNOWN",
+      "id": "gitlab",
+      "name": "GitLab",
+      "notes": [],
+      "performance": {
+        "error_rate": null,
+        "latency_p50_ms": null,
+        "latency_p95_ms": null,
+        "measurement_status": "NOT_RUN",
+        "reason": "No latency/error/recovery measurement recorded in local evidence; live performance probes were not run.",
+        "recovery_time_ms": null
+      },
+      "provenance": {
+        "bound_sha": null,
+        "candidate_match": null,
+        "freshness": "UNKNOWN",
+        "observed_at": null,
+        "reason": "no observed_at timestamp in source/evidence"
+      },
+      "qualification": {
+        "end_to_end": "NOT_RUN",
+        "live_integration": "UNKNOWN",
+        "local_integration": "NOT_RUN",
+        "static": "UNKNOWN"
+      },
+      "release_component": null,
+      "repository_ref": null,
+      "required": true,
+      "runtime": {
+        "evidence_ref": "EVIDENCE_INDEX:EV-V6-A09-XPLAN-OPERATIONAL:gitlab-live-readonly.json",
+        "evidence_refs": [
+          "EVIDENCE_INDEX:EV-V6-A09-XPLAN-OPERATIONAL:gitlab-live-readonly.json",
+          "docs/operations/RUNTIME_REGISTRY.md#services-and-endpoints"
+        ],
+        "health": "NO_LIVE_PROBE_EVIDENCE",
+        "observed_at": null,
+        "readiness": "UNKNOWN",
+        "reason": "GitLab live evidence missing; state UNKNOWN."
+      },
+      "source_paths": [],
+      "source_refs": [
+        "docs/operations/RUNTIME_REGISTRY.md#services-and-endpoints",
+        "EVIDENCE_INDEX:EV-V6-A09-XPLAN-OPERATIONAL:gitlab-live-readonly.json"
+      ]
+    },
+    {
+      "artifact_digest": null,
+      "bounded_context": null,
+      "component": "github",
+      "contracts": {
+        "consumed": [],
+        "provided": []
+      },
+      "dependencies": [
+        {
+          "connectivity": "PASS",
+          "evidence_ref": "local-probe:git.readonly",
+          "evidence_refs": [
+            "local-probe:git.readonly",
+            "docs/operations/RUNTIME_REGISTRY.md#services-and-endpoints"
+          ],
+          "kind": "runtime",
+          "observed_at": "2026-12-25T00:00:00Z",
+          "owner": null,
+          "reason": "Local read-only git probe succeeded (rev-parse/status); scoped local dependency only; no remote fetch/push.",
+          "required": true,
+          "service_id": "git",
+          "verification": {
+            "kind": "local_test",
+            "owner": null,
+            "reason": "Local read-only git probe succeeded (rev-parse/status); scoped local dependency only; no remote fetch/push.",
+            "ref": "python3 -m unittest tests.unit.test_service_topology.ServiceTopologyTests.test_local_git_links_use_readonly_probe -q",
+            "status": "PASS"
+          }
+        }
+      ],
+      "description": "External GitHub API/release mirror; release presence is documented, live API was not probed.",
+      "evidence_refs": [
+        "docs/operations/RUNTIME_REGISTRY.md#services-and-endpoints"
+      ],
+      "git_sha": "UNKNOWN",
+      "id": "github",
+      "name": "GitHub",
+      "notes": [],
+      "performance": {
+        "error_rate": null,
+        "latency_p50_ms": null,
+        "latency_p95_ms": null,
+        "measurement_status": "NOT_RUN",
+        "reason": "No latency/error/recovery measurement recorded in local evidence; live performance probes were not run.",
+        "recovery_time_ms": null
+      },
+      "provenance": {
+        "bound_sha": null,
+        "candidate_match": null,
+        "freshness": "CURRENT",
+        "observed_at": "2026-12-24T21:34:04Z",
+        "reason": null
+      },
+      "qualification": {
+        "end_to_end": "NOT_RUN",
+        "live_integration": "NOT_RUN",
+        "local_integration": "NOT_RUN",
+        "static": "UNKNOWN"
+      },
+      "release_component": null,
+      "repository_ref": null,
+      "required": false,
+      "runtime": {
+        "evidence_ref": "docs/operations/RUNTIME_REGISTRY.md#services-and-endpoints",
+        "evidence_refs": [
+          "docs/operations/RUNTIME_REGISTRY.md#services-and-endpoints"
+        ],
+        "health": "NO_LIVE_PROBE_EVIDENCE",
+        "observed_at": null,
+        "readiness": "UNKNOWN",
+        "reason": "No live GitHub probe evidence; release presence documented only; live API not queried."
+      },
+      "source_paths": [],
+      "source_refs": [
+        "docs/operations/RUNTIME_REGISTRY.md#services-and-endpoints"
+      ]
+    },
+    {
+      "artifact_digest": null,
+      "bounded_context": "alpha_wiki_knowledge",
+      "component": "alpha_wiki_knowledge",
+      "contracts": {
+        "consumed": [],
+        "provided": [
+          "alpha-wiki.engineering-quality.v1",
+          "alpha-wiki.operations.evidence-index/v1"
+        ]
+      },
+      "dependencies": [
+        {
+          "connectivity": "PASS",
+          "evidence_ref": "local-probe:git.readonly",
+          "evidence_refs": [
+            "local-probe:git.readonly",
+            "docs/operations/RUNTIME_REGISTRY.md#services-and-endpoints"
+          ],
+          "kind": "runtime",
+          "observed_at": "2026-12-25T00:00:00Z",
+          "owner": null,
+          "reason": "Local read-only git probe succeeded (rev-parse/status); scoped local dependency only; no remote fetch/push.",
+          "required": true,
+          "service_id": "git",
+          "verification": {
+            "kind": "local_test",
+            "owner": null,
+            "reason": "Local read-only git probe succeeded (rev-parse/status); scoped local dependency only; no remote fetch/push.",
+            "ref": "python3 -m unittest tests.unit.test_service_topology.ServiceTopologyTests.test_local_git_links_use_readonly_probe -q",
+            "status": "PASS"
+          }
+        },
+        {
+          "connectivity": "PARTIAL",
+          "evidence_ref": "contracts/*.schema.json",
+          "evidence_refs": [
+            "contracts/*.schema.json"
+          ],
+          "kind": "build",
+          "observed_at": "2026-12-24T21:34:04Z",
+          "owner": null,
+          "reason": "Local contract schemas present/parseable; no release BOM dependency pin evidence for this source; scoped local presence only.",
+          "required": true,
+          "service_id": "contracts",
+          "verification": {
+            "kind": "local_test",
+            "owner": null,
+            "reason": "Local contract schemas present/parseable; no release BOM dependency pin evidence for this source; scoped local presence only.",
+            "ref": "python3 -m unittest tests.unit.test_service_topology.ServiceTopologyTests.test_release_links_trace_to_bom_and_integration -q",
+            "status": "PARTIAL"
+          }
+        }
+      ],
+      "description": "Alpha-Wiki plugin/wiki engine, CLI entrypoints and project memory repository.",
+      "evidence_refs": [
+        "docs/operations/RUNTIME_REGISTRY.md#services-and-endpoints",
+        "architecture/module-boundaries.json#bounded_contexts.alpha_wiki_knowledge",
+        "architecture/module-boundaries.json#runtime_services.local-cli-tools",
+        "tools/wiki_engine.py",
+        ".alpha-wiki/config.yaml",
+        "contracts/engineering-quality.schema.json"
+      ],
+      "git_sha": "92b6f63a693c07c0fcb96cfb7508844f52e964e2",
+      "id": "alpha-wiki",
+      "name": "Alpha-Wiki",
+      "notes": [
+        "Mapped source paths checked read-only; static PASS means local files/schemas parsed or present, not runtime proof."
+      ],
+      "performance": {
+        "error_rate": null,
+        "latency_p50_ms": null,
+        "latency_p95_ms": null,
+        "measurement_status": "NOT_RUN",
+        "reason": "No latency/error/recovery measurement recorded in local evidence; live performance probes were not run.",
+        "recovery_time_ms": null
+      },
+      "provenance": {
+        "bound_sha": "92b6f63a693c07c0fcb96cfb7508844f52e964e2",
+        "candidate_match": true,
+        "freshness": "CURRENT",
+        "observed_at": "2026-12-24T21:34:04Z",
+        "reason": null
+      },
+      "qualification": {
+        "end_to_end": "NOT_RUN",
+        "live_integration": "NOT_RUN",
+        "local_integration": "NOT_RUN",
+        "static": "PASS"
+      },
+      "release_component": null,
+      "repository_ref": "alpha-wiki-creator",
+      "required": true,
+      "runtime": {
+        "evidence_ref": "tools/wiki_engine.py",
+        "evidence_refs": [
+          ".alpha-wiki/config.yaml",
+          "architecture/module-boundaries.json#bounded_contexts.alpha_wiki_knowledge",
+          "architecture/module-boundaries.json#runtime_services.local-cli-tools",
+          "contracts/engineering-quality.schema.json",
+          "docs/operations/RUNTIME_REGISTRY.md#services-and-endpoints",
+          "tools/wiki_engine.py"
+        ],
+        "health": "LOCAL_PLUGIN_SOURCE_PRESENT",
+        "observed_at": "2026-12-24T21:34:04Z",
+        "readiness": "DEGRADED",
+        "reason": "Local Alpha-Wiki plugin source present; no live deployment/API probe; local-only service."
+      },
+      "source_paths": [
+        "tools/wiki_engine.py",
+        "tools/status.py",
+        "tools/lint.py",
+        "tools/doctor.py",
+        "tools/ingest_pipeline.py",
+        ".alpha-wiki/config.yaml",
+        "AGENTS.md"
+      ],
+      "source_refs": [
+        "docs/operations/RUNTIME_REGISTRY.md#services-and-endpoints",
+        "architecture/module-boundaries.json#bounded_contexts.alpha_wiki_knowledge",
+        "architecture/module-boundaries.json#runtime_services.local-cli-tools",
+        "contracts/*.schema.json",
+        "local-probe:git.readonly",
+        "tools/wiki_engine.py",
+        "tools/status.py",
+        "tools/lint.py",
+        "tools/doctor.py"
+      ]
+    },
+    {
+      "artifact_digest": null,
+      "bounded_context": "engineering_governance",
+      "component": "engineering_governance",
+      "contracts": {
+        "consumed": [],
+        "provided": []
+      },
+      "dependencies": [
+        {
+          "connectivity": "PASS",
+          "evidence_ref": "local-probe:git.readonly",
+          "evidence_refs": [
+            "local-probe:git.readonly",
+            "docs/operations/RUNTIME_REGISTRY.md#services-and-endpoints"
+          ],
+          "kind": "runtime",
+          "observed_at": "2026-12-25T00:00:00Z",
+          "owner": null,
+          "reason": "Local read-only git probe succeeded (rev-parse/status); scoped local dependency only; no remote fetch/push.",
+          "required": true,
+          "service_id": "git",
+          "verification": {
+            "kind": "local_test",
+            "owner": null,
+            "reason": "Local read-only git probe succeeded (rev-parse/status); scoped local dependency only; no remote fetch/push.",
+            "ref": "python3 -m unittest tests.unit.test_service_topology.ServiceTopologyTests.test_local_git_links_use_readonly_probe -q",
+            "status": "PASS"
+          }
+        },
+        {
+          "connectivity": "PARTIAL",
+          "evidence_ref": "tools/wiki_engine.py",
+          "evidence_refs": [
+            "tools/wiki_engine.py",
+            "docs/operations/RUNTIME_REGISTRY.md#services-and-endpoints"
+          ],
+          "kind": "runtime",
+          "observed_at": "2026-12-24T21:34:04Z",
+          "owner": null,
+          "reason": "Alpha-Wiki local plugin source present; local-only dependency, no live collaboration/API verification.",
+          "required": true,
+          "service_id": "alpha-wiki",
+          "verification": {
+            "kind": "local_test",
+            "owner": null,
+            "reason": "Alpha-Wiki local plugin source present; local-only dependency, no live collaboration/API verification.",
+            "ref": "python3 -m unittest tests.unit.test_service_topology.ServiceTopologyTests.test_release_links_trace_to_bom_and_integration -q",
+            "status": "PARTIAL"
+          }
+        },
+        {
+          "connectivity": "PARTIAL",
+          "evidence_ref": "contracts/*.schema.json",
+          "evidence_refs": [
+            "contracts/*.schema.json"
+          ],
+          "kind": "build",
+          "observed_at": "2026-12-24T21:34:04Z",
+          "owner": null,
+          "reason": "Local contract schemas present/parseable; no release BOM dependency pin evidence for this source; scoped local presence only.",
+          "required": true,
+          "service_id": "contracts",
+          "verification": {
+            "kind": "local_test",
+            "owner": null,
+            "reason": "Local contract schemas present/parseable; no release BOM dependency pin evidence for this source; scoped local presence only.",
+            "ref": "python3 -m unittest tests.unit.test_service_topology.ServiceTopologyTests.test_release_links_trace_to_bom_and_integration -q",
+            "status": "PARTIAL"
+          }
+        }
+      ],
+      "description": "Canonical document maintenance/check worker (read-only collection; no running worker probe).",
+      "evidence_refs": [
+        "docs/operations/RUNTIME_REGISTRY.md#services-and-endpoints",
+        "architecture/module-boundaries.json#bounded_contexts.engineering_governance",
+        "tools/document_worker.py",
+        "tools/document_maintenance.py",
+        "tools/document_governance_core.py"
+      ],
+      "git_sha": "92b6f63a693c07c0fcb96cfb7508844f52e964e2",
+      "id": "document-worker",
+      "name": "Document Worker",
+      "notes": [
+        "Mapped source paths checked read-only; static PASS means local files/schemas parsed or present, not runtime proof."
+      ],
+      "performance": {
+        "error_rate": null,
+        "latency_p50_ms": null,
+        "latency_p95_ms": null,
+        "measurement_status": "NOT_RUN",
+        "reason": "No latency/error/recovery measurement recorded in local evidence; live performance probes were not run.",
+        "recovery_time_ms": null
+      },
+      "provenance": {
+        "bound_sha": "92b6f63a693c07c0fcb96cfb7508844f52e964e2",
+        "candidate_match": true,
+        "freshness": "CURRENT",
+        "observed_at": "2026-12-24T21:34:04Z",
+        "reason": null
+      },
+      "qualification": {
+        "end_to_end": "NOT_RUN",
+        "live_integration": "NOT_RUN",
+        "local_integration": "NOT_RUN",
+        "static": "PASS"
+      },
+      "release_component": null,
+      "repository_ref": "alpha-wiki-creator",
+      "required": true,
+      "runtime": {
+        "evidence_ref": "tools/document_worker.py",
+        "evidence_refs": [
+          "architecture/module-boundaries.json#bounded_contexts.engineering_governance",
+          "docs/operations/RUNTIME_REGISTRY.md#services-and-endpoints",
+          "tools/document_governance_core.py",
+          "tools/document_maintenance.py",
+          "tools/document_worker.py"
+        ],
+        "health": "LOCAL_TOOL_SOURCE_PRESENT_NO_WORKER_RUN",
+        "observed_at": "2026-12-24T21:34:04Z",
+        "readiness": "DEGRADED",
+        "reason": "Document Worker source present; no running worker/queue probe recorded; no live integration evidence."
+      },
+      "source_paths": [
+        "tools/document_worker.py",
+        "tools/document_maintenance.py",
+        "tools/document_governance_core.py",
+        "tools/document_primitives.py",
+        "tools/document_validation.py"
+      ],
+      "source_refs": [
+        "docs/operations/RUNTIME_REGISTRY.md#services-and-endpoints",
+        "architecture/module-boundaries.json#bounded_contexts.engineering_governance",
+        "local-probe:git.readonly",
+        "tools/document_worker.py",
+        "tools/document_maintenance.py",
+        "tools/document_governance_core.py",
+        "tools/document_primitives.py"
+      ]
+    },
+    {
+      "artifact_digest": "sha256:8ca46d28cb3050b7d50a49b5e700dc0631a58f3af2c0a3c0e8b423b8bc61508a",
+      "bounded_context": "console",
+      "component": "console",
+      "contracts": {
+        "consumed": [
+          "alpha-wiki.engineering-quality.v1",
+          "alpha-wiki.operations.evidence-index/v1",
+          "alphadev-analytics.snapshot/v1",
+          "alphadev.canon-registry-receipt/1",
+          "alphadev.canon-registry/1",
+          "alphadev.coverage-receipt/1",
+          "alphadev.data-boundaries.receipt/v1",
+          "alphadev.data-ownership/v1",
+          "alphadev.engineering-architecture/1",
+          "alphadev.governance-qualification/1",
+          "alphadev.governance-telemetry/1",
+          "alphadev.module-architecture-baseline/v1",
+          "alphadev.module-architecture-policy/v1",
+          "alphadev.module-architecture-receipt/v1",
+          "alphadev.service-connectivity/1",
+          "alphadev.solid-engineering-policy/v1",
+          "alphadev.solid-engineering-receipt/v1"
+        ],
+        "provided": [
+          "alphadev.console-view-model/1"
+        ]
+      },
+      "dependencies": [
+        {
+          "connectivity": "PASS",
+          "evidence_ref": "release/integration-receipt.json#checks.dependency_graph",
+          "evidence_refs": [
+            "release/integration-receipt.json#checks.dependency_graph",
+            "release/release-bom.candidate.json#components.console.dependencies",
+            "release/integration-receipt.json#checks.contract_pins"
+          ],
+          "kind": "build",
+          "observed_at": "2026-12-24T00:00:00Z",
+          "owner": null,
+          "reason": "Release candidate BOM pins build dependency console->contracts (dependency graph PASS; candidate source SHA 53e20de9f85f3313f8a805ceca89bd032d95464f); scoped local release pin, not runtime connectivity or release admission.",
+          "required": true,
+          "service_id": "contracts",
+          "verification": {
+            "kind": "local_test",
+            "owner": null,
+            "reason": "Release candidate BOM pins build dependency console->contracts (dependency graph PASS; candidate source SHA 53e20de9f85f3313f8a805ceca89bd032d95464f); scoped local release pin, not runtime connectivity or release admission.",
+            "ref": "python3 -m unittest tests.unit.test_service_topology.ServiceTopologyTests.test_release_links_trace_to_bom_and_integration -q",
+            "status": "PASS"
+          }
+        },
+        {
+          "connectivity": "PASS",
+          "evidence_ref": "release/integration-receipt.json#checks.dependency_graph",
+          "evidence_refs": [
+            "release/integration-receipt.json#checks.dependency_graph",
+            "release/release-bom.candidate.json#components.console.dependencies",
+            "release/integration-receipt.json#checks.contract_pins"
+          ],
+          "kind": "runtime",
+          "observed_at": "2026-12-24T00:00:00Z",
+          "owner": null,
+          "reason": "Release candidate BOM pins build dependency console->analytics (dependency graph PASS; candidate source SHA 53e20de9f85f3313f8a805ceca89bd032d95464f); scoped local release pin, not runtime connectivity or release admission.",
+          "required": true,
+          "service_id": "analytics",
+          "verification": {
+            "kind": "local_test",
+            "owner": null,
+            "reason": "Release candidate BOM pins build dependency console->analytics (dependency graph PASS; candidate source SHA 53e20de9f85f3313f8a805ceca89bd032d95464f); scoped local release pin, not runtime connectivity or release admission.",
+            "ref": "python3 -m unittest tests.unit.test_service_topology.ServiceTopologyTests.test_release_links_trace_to_bom_and_integration -q",
+            "status": "PASS"
+          }
+        },
+        {
+          "connectivity": "PARTIAL",
+          "evidence_ref": "release/integration-receipt.json#components.governance",
+          "evidence_refs": [
+            "release/integration-receipt.json#components.governance",
+            "docs/operations/RUNTIME_REGISTRY.md#services-and-endpoints",
+            "architecture/module-boundaries.json#bounded_contexts.engineering_governance",
+            "release/integration-receipt.json#checks.component_test.governance"
+          ],
+          "kind": "runtime",
+          "observed_at": "2026-12-24T00:00:00Z",
+          "owner": null,
+          "reason": "Engineering Governance Core local source/candidate present; no runtime deployment or live integration verification.",
+          "required": true,
+          "service_id": "governance",
+          "verification": {
+            "kind": "local_test",
+            "owner": null,
+            "reason": "Engineering Governance Core local source/candidate present; no runtime deployment or live integration verification.",
+            "ref": "python3 -m unittest tests.unit.test_service_topology.ServiceTopologyTests.test_release_links_trace_to_bom_and_integration -q",
+            "status": "PARTIAL"
+          }
+        }
+      ],
+      "description": "Read-only governance console renderer and static UI; live external APIs are not queried.",
+      "evidence_refs": [
+        "docs/operations/RUNTIME_REGISTRY.md#services-and-endpoints",
+        "architecture/module-boundaries.json#bounded_contexts.console",
+        "architecture/module-boundaries.json#runtime_services.console-service",
+        "release/integration-receipt.json#checks.component_test.console",
+        "scripts/alphadev_console.py",
+        "console/app.js",
+        "contracts/console-view-model.schema.json",
+        "release/candidate-manifest.json#components.console",
+        "release/release-bom.candidate.json#components.console",
+        "release/integration-receipt.json#components.console"
+      ],
+      "git_sha": "53e20de9f85f3313f8a805ceca89bd032d95464f",
+      "id": "console",
+      "name": "AlphaDev Console",
+      "notes": [
+        "Mapped source paths checked read-only; static PASS means local files/schemas parsed or present, not runtime proof.",
+        "Release component test console: NOT_RUN (co-located component has no independent extracted test entrypoint in this wave).",
+        "Historical V6-A10 console local-pass evidence exists but is stale relative to current HEAD; release component test entrypoint NOT_RUN."
+      ],
+      "performance": {
+        "error_rate": null,
+        "latency_p50_ms": null,
+        "latency_p95_ms": null,
+        "measurement_status": "NOT_RUN",
+        "reason": "No latency/error/recovery measurement recorded in local evidence; live performance probes were not run.",
+        "recovery_time_ms": null
+      },
+      "provenance": {
+        "bound_sha": "53e20de9f85f3313f8a805ceca89bd032d95464f",
+        "candidate_match": false,
+        "freshness": "STALE",
+        "observed_at": "2026-12-24T00:00:00Z",
+        "reason": "wrong-SHA evidence: bound 53e20de9f85f3313f8a805ceca89bd032d95464f != current candidate 92b6f63a693c07c0fcb96cfb7508844f52e964e2 (not current credit)"
+      },
+      "qualification": {
+        "end_to_end": "NOT_RUN",
+        "live_integration": "NOT_RUN",
+        "local_integration": "PARTIAL",
+        "static": "PASS"
+      },
+      "release_component": "console",
+      "repository_ref": "alpha-wiki-creator",
+      "required": true,
+      "runtime": {
+        "evidence_ref": "scripts/alphadev_console.py",
+        "evidence_refs": [
+          "architecture/module-boundaries.json#bounded_contexts.console",
+          "architecture/module-boundaries.json#runtime_services.console-service",
+          "console/app.js",
+          "contracts/console-view-model.schema.json",
+          "docs/operations/RUNTIME_REGISTRY.md#services-and-endpoints",
+          "release/integration-receipt.json#checks.component_test.console",
+          "scripts/alphadev_console.py"
+        ],
+        "health": "READ_ONLY_LOCAL_SNAPSHOT_ONLY",
+        "observed_at": "2026-12-24T00:00:00Z",
+        "readiness": "DEGRADED",
+        "reason": "Read-only local console renderer/server source present; no live external APIs queried; live integration NOT_RUN."
+      },
+      "source_paths": [
+        "scripts/alphadev_console.py",
+        "console",
+        "contracts/console-view-model.schema.json"
+      ],
+      "source_refs": [
+        "docs/operations/RUNTIME_REGISTRY.md#services-and-endpoints",
+        "architecture/module-boundaries.json#bounded_contexts.console",
+        "architecture/module-boundaries.json#runtime_services.console-service",
+        "release/candidate-manifest.json#components.console",
+        "release/release-bom.candidate.json#components.console",
+        "release/integration-receipt.json#components.console",
+        "contracts/*.schema.json",
+        "scripts/alphadev_console.py",
+        "console",
+        "contracts/console-view-model.schema.json"
+      ]
+    },
+    {
+      "artifact_digest": "sha256:10cdaf00e253504557940003b219ec255ef0df4ef5c32d2ca644b4ea9fa7fa15",
+      "bounded_context": "analytics",
+      "component": "analytics",
+      "contracts": {
+        "consumed": [
+          "alpha-wiki.engineering-quality.v1",
+          "alpha-wiki.operator-dashboard/1"
+        ],
+        "provided": [
+          "alphadev-analytics.snapshot/v1",
+          "alphadev.governance-telemetry/1"
+        ]
+      },
+      "dependencies": [
+        {
+          "connectivity": "PASS",
+          "evidence_ref": "release/integration-receipt.json#checks.dependency_graph",
+          "evidence_refs": [
+            "release/integration-receipt.json#checks.dependency_graph",
+            "release/release-bom.candidate.json#components.analytics.dependencies",
+            "release/integration-receipt.json#checks.contract_pins"
+          ],
+          "kind": "build",
+          "observed_at": "2026-12-24T00:00:00Z",
+          "owner": null,
+          "reason": "Release candidate BOM pins build dependency analytics->contracts (dependency graph PASS; candidate source SHA 53e20de9f85f3313f8a805ceca89bd032d95464f); scoped local release pin, not runtime connectivity or release admission.",
+          "required": true,
+          "service_id": "contracts",
+          "verification": {
+            "kind": "local_test",
+            "owner": null,
+            "reason": "Release candidate BOM pins build dependency analytics->contracts (dependency graph PASS; candidate source SHA 53e20de9f85f3313f8a805ceca89bd032d95464f); scoped local release pin, not runtime connectivity or release admission.",
+            "ref": "python3 -m unittest tests.unit.test_service_topology.ServiceTopologyTests.test_release_links_trace_to_bom_and_integration -q",
+            "status": "PASS"
+          }
+        }
+      ],
+      "description": "Read-only analytics snapshot/telemetry read model and provisional operator dashboard prototype.",
+      "evidence_refs": [
+        "docs/operations/RUNTIME_REGISTRY.md#services-and-endpoints",
+        "architecture/module-boundaries.json#bounded_contexts.analytics",
+        "release/integration-receipt.json#checks.component_test.analytics",
+        "scripts/alphadev_analytics.py",
+        "tools/governance_data.py",
+        "contracts/alphadev-analytics.schema.json",
+        "release/candidate-manifest.json#components.analytics",
+        "release/release-bom.candidate.json#components.analytics",
+        "release/integration-receipt.json#components.analytics"
+      ],
+      "git_sha": "53e20de9f85f3313f8a805ceca89bd032d95464f",
+      "id": "analytics",
+      "name": "AlphaDev Analytics",
+      "notes": [
+        "Mapped source paths checked read-only; static PASS means local files/schemas parsed or present, not runtime proof.",
+        "Release component test analytics: NOT_RUN (co-located component has no independent extracted test entrypoint in this wave)."
+      ],
+      "performance": {
+        "error_rate": null,
+        "latency_p50_ms": null,
+        "latency_p95_ms": null,
+        "measurement_status": "NOT_RUN",
+        "reason": "No latency/error/recovery measurement recorded in local evidence; live performance probes were not run.",
+        "recovery_time_ms": null
+      },
+      "provenance": {
+        "bound_sha": "53e20de9f85f3313f8a805ceca89bd032d95464f",
+        "candidate_match": false,
+        "freshness": "STALE",
+        "observed_at": "2026-12-24T00:00:00Z",
+        "reason": "wrong-SHA evidence: bound 53e20de9f85f3313f8a805ceca89bd032d95464f != current candidate 92b6f63a693c07c0fcb96cfb7508844f52e964e2 (not current credit)"
+      },
+      "qualification": {
+        "end_to_end": "NOT_RUN",
+        "live_integration": "NOT_RUN",
+        "local_integration": "NOT_RUN",
+        "static": "PASS"
+      },
+      "release_component": "analytics",
+      "repository_ref": "alpha-wiki-creator",
+      "required": true,
+      "runtime": {
+        "evidence_ref": "scripts/alphadev_analytics.py",
+        "evidence_refs": [
+          "architecture/module-boundaries.json#bounded_contexts.analytics",
+          "contracts/alphadev-analytics.schema.json",
+          "docs/operations/RUNTIME_REGISTRY.md#services-and-endpoints",
+          "release/integration-receipt.json#checks.component_test.analytics",
+          "scripts/alphadev_analytics.py",
+          "tools/governance_data.py"
+        ],
+        "health": "LOCAL_ANALYTICS_SNAPSHOT_PROTOTYPE_ONLY",
+        "observed_at": "2026-12-24T00:00:00Z",
+        "readiness": "DEGRADED",
+        "reason": "Local analytics snapshot/read-model source present; no live APIs/DB queried; prototype only."
+      },
+      "source_paths": [
+        "scripts/alphadev_analytics.py",
+        "scripts/operator_dashboard.py",
+        "tools/governance_data.py",
+        "contracts/alphadev-analytics.schema.json"
+      ],
+      "source_refs": [
+        "docs/operations/RUNTIME_REGISTRY.md#services-and-endpoints",
+        "architecture/module-boundaries.json#bounded_contexts.analytics",
+        "release/candidate-manifest.json#components.analytics",
+        "release/release-bom.candidate.json#components.analytics",
+        "release/integration-receipt.json#components.analytics",
+        "contracts/*.schema.json",
+        "scripts/alphadev_analytics.py",
+        "scripts/operator_dashboard.py",
+        "tools/governance_data.py",
+        "contracts/alphadev-analytics.schema.json"
+      ]
+    },
+    {
+      "artifact_digest": null,
+      "bounded_context": "engineering_governance",
+      "component": "engineering_governance",
+      "contracts": {
+        "consumed": [
+          "alphadev.canon-registry-receipt/1",
+          "alphadev.ci-gates/1",
+          "alphadev.ci-governance-error/1",
+          "alphadev.coverage-receipt/1",
+          "alphadev.data-boundaries.receipt/v1",
+          "alphadev.database-governance/1",
+          "alphadev.engineering-architecture/1",
+          "alphadev.governance-telemetry/1",
+          "alphadev.module-architecture-receipt/v1",
+          "alphadev.release-bom-validation/1"
+        ],
+        "provided": [
+          "alphadev.ci-evidence/1",
+          "alphadev.ci-governance-config/1",
+          "alphadev.ci-governance-ledger/1",
+          "alphadev.ci-governance-plan/1"
+        ]
+      },
+      "dependencies": [
+        {
+          "connectivity": "PASS",
+          "evidence_ref": "local-probe:git.readonly",
+          "evidence_refs": [
+            "local-probe:git.readonly",
+            "docs/operations/RUNTIME_REGISTRY.md#services-and-endpoints"
+          ],
+          "kind": "runtime",
+          "observed_at": "2026-12-25T00:00:00Z",
+          "owner": null,
+          "reason": "Local read-only git probe succeeded (rev-parse/status); scoped local dependency only; no remote fetch/push.",
+          "required": true,
+          "service_id": "git",
+          "verification": {
+            "kind": "local_test",
+            "owner": null,
+            "reason": "Local read-only git probe succeeded (rev-parse/status); scoped local dependency only; no remote fetch/push.",
+            "ref": "python3 -m unittest tests.unit.test_service_topology.ServiceTopologyTests.test_local_git_links_use_readonly_probe -q",
+            "status": "PASS"
+          }
+        },
+        {
+          "connectivity": "UNKNOWN",
+          "evidence_ref": "EVIDENCE_INDEX:EV-V6-A09-XPLAN-OPERATIONAL:gitlab-live-readonly.json",
+          "evidence_refs": [
+            "EVIDENCE_INDEX:EV-V6-A09-XPLAN-OPERATIONAL:gitlab-live-readonly.json",
+            "docs/operations/RUNTIME_REGISTRY.md#services-and-endpoints"
+          ],
+          "kind": "runtime",
+          "observed_at": null,
+          "owner": "Owner/Operations",
+          "reason": "GitLab live evidence missing; connectivity UNKNOWN/NOT_RUN (not PASS).",
+          "required": true,
+          "service_id": "gitlab",
+          "verification": {
+            "kind": "local_test",
+            "owner": "Owner/Operations",
+            "reason": "GitLab live evidence missing; connectivity UNKNOWN/NOT_RUN (not PASS).",
+            "ref": "python3 -m unittest tests.unit.test_service_topology.ServiceTopologyTests.test_control_plane_links_trace_to_live_readonly_evidence -q",
+            "status": "UNKNOWN"
+          }
+        },
+        {
+          "connectivity": "NOT_RUN",
+          "evidence_ref": "docs/operations/RUNTIME_REGISTRY.md#services-and-endpoints",
+          "evidence_refs": [
+            "docs/operations/RUNTIME_REGISTRY.md#services-and-endpoints"
+          ],
+          "kind": "runtime",
+          "observed_at": null,
+          "owner": "Owner/Operations",
+          "reason": "No live GitHub probe evidence; live API not queried; connectivity NOT_RUN/UNKNOWN (not PASS).",
+          "required": true,
+          "service_id": "github",
+          "verification": {
+            "kind": "local_test",
+            "owner": "Owner/Operations",
+            "reason": "No live GitHub probe evidence; live API not queried; connectivity NOT_RUN/UNKNOWN (not PASS).",
+            "ref": "python3 -m unittest tests.unit.test_service_topology.ServiceTopologyTests.test_control_plane_links_trace_to_live_readonly_evidence -q",
+            "status": "NOT_RUN"
+          }
+        },
+        {
+          "connectivity": "PARTIAL",
+          "evidence_ref": "contracts/*.schema.json",
+          "evidence_refs": [
+            "contracts/*.schema.json"
+          ],
+          "kind": "build",
+          "observed_at": "2026-12-24T21:34:04Z",
+          "owner": null,
+          "reason": "Local contract schemas present/parseable; no release BOM dependency pin evidence for this source; scoped local presence only.",
+          "required": true,
+          "service_id": "contracts",
+          "verification": {
+            "kind": "local_test",
+            "owner": null,
+            "reason": "Local contract schemas present/parseable; no release BOM dependency pin evidence for this source; scoped local presence only.",
+            "ref": "python3 -m unittest tests.unit.test_service_topology.ServiceTopologyTests.test_release_links_trace_to_bom_and_integration -q",
+            "status": "PARTIAL"
+          }
+        },
+        {
+          "connectivity": "PARTIAL",
+          "evidence_ref": "release/integration-receipt.json#components.governance",
+          "evidence_refs": [
+            "release/integration-receipt.json#components.governance",
+            "docs/operations/RUNTIME_REGISTRY.md#services-and-endpoints",
+            "architecture/module-boundaries.json#bounded_contexts.engineering_governance",
+            "release/integration-receipt.json#checks.component_test.governance"
+          ],
+          "kind": "build",
+          "observed_at": "2026-12-24T00:00:00Z",
+          "owner": null,
+          "reason": "Engineering Governance Core local source/candidate present; no runtime deployment or live integration verification.",
+          "required": true,
+          "service_id": "governance",
+          "verification": {
+            "kind": "local_test",
+            "owner": null,
+            "reason": "Engineering Governance Core local source/candidate present; no runtime deployment or live integration verification.",
+            "ref": "python3 -m unittest tests.unit.test_service_topology.ServiceTopologyTests.test_release_links_trace_to_bom_and_integration -q",
+            "status": "PARTIAL"
+          }
+        }
+      ],
+      "description": "GitHub/GitLab governance workflow config and CI gate validator; hosted CI NOT_RUN/not wired.",
+      "evidence_refs": [
+        "docs/operations/RUNTIME_REGISTRY.md#services-and-endpoints",
+        "architecture/module-boundaries.json#bounded_contexts.engineering_governance",
+        ".github/workflows/governance.yml",
+        "ci/gates.json",
+        "ci/governance-gates.gitlab-ci.yml",
+        "tools/ci_governance.py",
+        "contracts/ci-governance.schema.json"
+      ],
+      "git_sha": "92b6f63a693c07c0fcb96cfb7508844f52e964e2",
+      "id": "ci",
+      "name": "CI Governance Gates",
+      "notes": [
+        "Mapped source paths checked read-only; static PASS means local files/schemas parsed or present, not runtime proof."
+      ],
+      "performance": {
+        "error_rate": null,
+        "latency_p50_ms": null,
+        "latency_p95_ms": null,
+        "measurement_status": "NOT_RUN",
+        "reason": "No latency/error/recovery measurement recorded in local evidence; live performance probes were not run.",
+        "recovery_time_ms": null
+      },
+      "provenance": {
+        "bound_sha": "92b6f63a693c07c0fcb96cfb7508844f52e964e2",
+        "candidate_match": true,
+        "freshness": "CURRENT",
+        "observed_at": "2026-12-24T21:34:04Z",
+        "reason": null
+      },
+      "qualification": {
+        "end_to_end": "NOT_RUN",
+        "live_integration": "NOT_RUN",
+        "local_integration": "NOT_RUN",
+        "static": "PASS"
+      },
+      "release_component": null,
+      "repository_ref": "alpha-wiki-creator",
+      "required": true,
+      "runtime": {
+        "evidence_ref": ".github/workflows/governance.yml",
+        "evidence_refs": [
+          ".github/workflows/governance.yml",
+          "architecture/module-boundaries.json#bounded_contexts.engineering_governance",
+          "ci/gates.json",
+          "ci/governance-gates.gitlab-ci.yml",
+          "contracts/ci-governance.schema.json",
+          "docs/operations/RUNTIME_REGISTRY.md#services-and-endpoints",
+          "tools/ci_governance.py"
+        ],
+        "health": "WORKFLOW_CONFIG_PRESENT_HOSTED_CI_NOT_RUN",
+        "observed_at": "2026-12-24T21:34:04Z",
+        "readiness": "NOT_RUN",
+        "reason": "Workflow/CI gate config present; hosted CI execution NOT_RUN/not wired; no live pipeline probe."
+      },
+      "source_paths": [
+        ".github/workflows/governance.yml",
+        "ci/gates.json",
+        "ci/governance-gates.gitlab-ci.yml",
+        "tools/ci_governance.py",
+        "contracts/ci-governance.schema.json"
+      ],
+      "source_refs": [
+        "docs/operations/RUNTIME_REGISTRY.md#services-and-endpoints",
+        "architecture/module-boundaries.json#bounded_contexts.engineering_governance",
+        "contracts/*.schema.json",
+        "local-probe:git.readonly",
+        ".github/workflows/governance.yml",
+        "ci/gates.json",
+        "ci/governance-gates.gitlab-ci.yml",
+        "tools/ci_governance.py"
+      ]
+    },
+    {
+      "artifact_digest": null,
+      "bounded_context": null,
+      "component": "opencode",
+      "contracts": {
+        "consumed": [],
+        "provided": []
+      },
+      "dependencies": [],
+      "description": "Local agent runtime/model CLI used by Agent Factory; provider calls were not made in preflight.",
+      "evidence_refs": [
+        "docs/operations/RUNTIME_REGISTRY.md#services-and-endpoints",
+        "EVIDENCE_INDEX:EV-V6-A04-RUNTIME:runtime-status-receipt.json#local_tools.opencode"
+      ],
+      "git_sha": "UNKNOWN",
+      "id": "opencode",
+      "name": "OpenCode",
+      "notes": [],
+      "performance": {
+        "error_rate": null,
+        "latency_p50_ms": null,
+        "latency_p95_ms": null,
+        "measurement_status": "NOT_RUN",
+        "reason": "No latency/error/recovery measurement recorded in local evidence; live performance probes were not run.",
+        "recovery_time_ms": null
+      },
+      "provenance": {
+        "bound_sha": null,
+        "candidate_match": null,
+        "freshness": "CURRENT",
+        "observed_at": "2026-12-24T21:34:04Z",
+        "reason": null
+      },
+      "qualification": {
+        "end_to_end": "NOT_RUN",
+        "live_integration": "NOT_RUN",
+        "local_integration": "NOT_RUN",
+        "static": "UNKNOWN"
+      },
+      "release_component": null,
+      "repository_ref": null,
+      "required": true,
+      "runtime": {
+        "evidence_ref": "EVIDENCE_INDEX:EV-V6-A04-RUNTIME:runtime-status-receipt.json#local_tools.opencode",
+        "evidence_refs": [
+          "EVIDENCE_INDEX:EV-V6-A04-RUNTIME:runtime-status-receipt.json#local_tools.opencode",
+          "docs/operations/RUNTIME_REGISTRY.md#services-and-endpoints"
+        ],
+        "health": "NO_LOCAL_CLI_EVIDENCE",
+        "observed_at": null,
+        "readiness": "UNKNOWN",
+        "reason": "No local OpenCode CLI probe evidence; provider connectivity UNKNOWN/NOT_RUN."
+      },
+      "source_paths": [],
+      "source_refs": [
+        "docs/operations/RUNTIME_REGISTRY.md#services-and-endpoints",
+        "EVIDENCE_INDEX:EV-V6-A04-RUNTIME:runtime-status-receipt.json#local_tools.opencode"
+      ]
+    },
+    {
+      "artifact_digest": null,
+      "bounded_context": null,
+      "component": "codex",
+      "contracts": {
+        "consumed": [],
+        "provided": []
+      },
+      "dependencies": [],
+      "description": "Local Codex CLI listed in runtime tool evidence; optional alternative agent runtime, no provider call probed.",
+      "evidence_refs": [
+        "EVIDENCE_INDEX:EV-V6-A04-RUNTIME:runtime-status-receipt.json#local_tools.codex"
+      ],
+      "git_sha": "UNKNOWN",
+      "id": "codex",
+      "name": "Codex",
+      "notes": [],
+      "performance": {
+        "error_rate": null,
+        "latency_p50_ms": null,
+        "latency_p95_ms": null,
+        "measurement_status": "NOT_RUN",
+        "reason": "No latency/error/recovery measurement recorded in local evidence; live performance probes were not run.",
+        "recovery_time_ms": null
+      },
+      "provenance": {
+        "bound_sha": null,
+        "candidate_match": null,
+        "freshness": "CURRENT",
+        "observed_at": "2026-12-24T21:34:04Z",
+        "reason": null
+      },
+      "qualification": {
+        "end_to_end": "NOT_RUN",
+        "live_integration": "NOT_RUN",
+        "local_integration": "NOT_RUN",
+        "static": "UNKNOWN"
+      },
+      "release_component": null,
+      "repository_ref": null,
+      "required": false,
+      "runtime": {
+        "evidence_ref": "EVIDENCE_INDEX:EV-V6-A04-RUNTIME:runtime-status-receipt.json#local_tools.codex",
+        "evidence_refs": [
+          "EVIDENCE_INDEX:EV-V6-A04-RUNTIME:runtime-status-receipt.json#local_tools.codex"
+        ],
+        "health": "NO_LOCAL_CLI_EVIDENCE",
+        "observed_at": null,
+        "readiness": "UNKNOWN",
+        "reason": "No local Codex CLI probe evidence; provider connectivity UNKNOWN/NOT_RUN."
+      },
+      "source_paths": [],
+      "source_refs": [
+        "EVIDENCE_INDEX:EV-V6-A04-RUNTIME:runtime-status-receipt.json#local_tools.codex"
+      ]
+    },
+    {
+      "artifact_digest": "sha256:8c34db96a469b540c5c437f30e996e49c46a0d829d89e9a457a8b2925058d12b",
+      "bounded_context": "platform_composition",
+      "component": "platform_composition",
+      "contracts": {
+        "consumed": [
+          "alpha-wiki.engineering-quality.v1",
+          "alphadev.canon-registry/1",
+          "alphadev.coverage-receipt/1",
+          "alphadev.engineering-architecture/1",
+          "alphadev.engineering-profile/1",
+          "alphadev.platform-artifact-build/1",
+          "alphadev.platform-candidate-manifest/1",
+          "alphadev.project-standard-manifest/1"
+        ],
+        "provided": [
+          "alphadev.extraction-artifact/1",
+          "alphadev.extraction-candidate-receipt/1",
+          "alphadev.multi-repo-extraction-plan/1",
+          "alphadev.platform-integration/1",
+          "alphadev.release-bom-validation/1",
+          "alphadev.release-bom/1",
+          "alphadev.repository-extraction-manifest/1",
+          "alphadev.repository-extraction-receipt/1",
+          "alphadev.repository-extraction-spec/1"
+        ]
+      },
+      "dependencies": [
+        {
+          "connectivity": "PASS",
+          "evidence_ref": "release/integration-receipt.json#checks.dependency_graph",
+          "evidence_refs": [
+            "release/integration-receipt.json#checks.dependency_graph",
+            "release/release-bom.candidate.json#components.platform.dependencies",
+            "release/integration-receipt.json#checks.contract_pins"
+          ],
+          "kind": "build",
+          "observed_at": "2026-12-24T00:00:00Z",
+          "owner": null,
+          "reason": "Release candidate BOM pins build dependency platform->contracts (dependency graph PASS; candidate source SHA 53e20de9f85f3313f8a805ceca89bd032d95464f); scoped local release pin, not runtime connectivity or release admission.",
+          "required": true,
+          "service_id": "contracts",
+          "verification": {
+            "kind": "local_test",
+            "owner": null,
+            "reason": "Release candidate BOM pins build dependency platform->contracts (dependency graph PASS; candidate source SHA 53e20de9f85f3313f8a805ceca89bd032d95464f); scoped local release pin, not runtime connectivity or release admission.",
+            "ref": "python3 -m unittest tests.unit.test_service_topology.ServiceTopologyTests.test_release_links_trace_to_bom_and_integration -q",
+            "status": "PASS"
+          }
+        },
+        {
+          "connectivity": "PASS",
+          "evidence_ref": "release/integration-receipt.json#checks.dependency_graph",
+          "evidence_refs": [
+            "release/integration-receipt.json#checks.dependency_graph",
+            "release/release-bom.candidate.json#components.platform.dependencies",
+            "release/integration-receipt.json#checks.contract_pins"
+          ],
+          "kind": "build",
+          "observed_at": "2026-12-24T00:00:00Z",
+          "owner": null,
+          "reason": "Release candidate BOM pins build dependency platform->agent_factory (dependency graph PASS; candidate source SHA 53e20de9f85f3313f8a805ceca89bd032d95464f); scoped local release pin, not runtime connectivity or release admission.",
+          "required": true,
+          "service_id": "agent-factory",
+          "verification": {
+            "kind": "local_test",
+            "owner": null,
+            "reason": "Release candidate BOM pins build dependency platform->agent_factory (dependency graph PASS; candidate source SHA 53e20de9f85f3313f8a805ceca89bd032d95464f); scoped local release pin, not runtime connectivity or release admission.",
+            "ref": "python3 -m unittest tests.unit.test_service_topology.ServiceTopologyTests.test_release_links_trace_to_bom_and_integration -q",
+            "status": "PASS"
+          }
+        },
+        {
+          "connectivity": "PASS",
+          "evidence_ref": "release/integration-receipt.json#checks.dependency_graph",
+          "evidence_refs": [
+            "release/integration-receipt.json#checks.dependency_graph",
+            "release/release-bom.candidate.json#components.platform.dependencies",
+            "release/integration-receipt.json#checks.contract_pins"
+          ],
+          "kind": "build",
+          "observed_at": "2026-12-24T00:00:00Z",
+          "owner": null,
+          "reason": "Release candidate BOM pins build dependency platform->analytics (dependency graph PASS; candidate source SHA 53e20de9f85f3313f8a805ceca89bd032d95464f); scoped local release pin, not runtime connectivity or release admission.",
+          "required": true,
+          "service_id": "analytics",
+          "verification": {
+            "kind": "local_test",
+            "owner": null,
+            "reason": "Release candidate BOM pins build dependency platform->analytics (dependency graph PASS; candidate source SHA 53e20de9f85f3313f8a805ceca89bd032d95464f); scoped local release pin, not runtime connectivity or release admission.",
+            "ref": "python3 -m unittest tests.unit.test_service_topology.ServiceTopologyTests.test_release_links_trace_to_bom_and_integration -q",
+            "status": "PASS"
+          }
+        },
+        {
+          "connectivity": "PASS",
+          "evidence_ref": "release/integration-receipt.json#checks.dependency_graph",
+          "evidence_refs": [
+            "release/integration-receipt.json#checks.dependency_graph",
+            "release/release-bom.candidate.json#components.platform.dependencies",
+            "release/integration-receipt.json#checks.contract_pins"
+          ],
+          "kind": "build",
+          "observed_at": "2026-12-24T00:00:00Z",
+          "owner": null,
+          "reason": "Release candidate BOM pins build dependency platform->console (dependency graph PASS; candidate source SHA 53e20de9f85f3313f8a805ceca89bd032d95464f); scoped local release pin, not runtime connectivity or release admission.",
+          "required": true,
+          "service_id": "console",
+          "verification": {
+            "kind": "local_test",
+            "owner": null,
+            "reason": "Release candidate BOM pins build dependency platform->console (dependency graph PASS; candidate source SHA 53e20de9f85f3313f8a805ceca89bd032d95464f); scoped local release pin, not runtime connectivity or release admission.",
+            "ref": "python3 -m unittest tests.unit.test_service_topology.ServiceTopologyTests.test_release_links_trace_to_bom_and_integration -q",
+            "status": "PASS"
+          }
+        },
+        {
+          "connectivity": "PASS",
+          "evidence_ref": "release/integration-receipt.json#checks.dependency_graph",
+          "evidence_refs": [
+            "release/integration-receipt.json#checks.dependency_graph",
+            "release/release-bom.candidate.json#components.platform.dependencies",
+            "release/integration-receipt.json#checks.contract_pins"
+          ],
+          "kind": "build",
+          "observed_at": "2026-12-24T00:00:00Z",
+          "owner": null,
+          "reason": "Release candidate BOM pins build dependency platform->governance (dependency graph PASS; candidate source SHA 53e20de9f85f3313f8a805ceca89bd032d95464f); scoped local release pin, not runtime connectivity or release admission.",
+          "required": true,
+          "service_id": "governance",
+          "verification": {
+            "kind": "local_test",
+            "owner": null,
+            "reason": "Release candidate BOM pins build dependency platform->governance (dependency graph PASS; candidate source SHA 53e20de9f85f3313f8a805ceca89bd032d95464f); scoped local release pin, not runtime connectivity or release admission.",
+            "ref": "python3 -m unittest tests.unit.test_service_topology.ServiceTopologyTests.test_release_links_trace_to_bom_and_integration -q",
+            "status": "PASS"
+          }
+        },
+        {
+          "connectivity": "PARTIAL",
+          "evidence_ref": "tools/wiki_engine.py",
+          "evidence_refs": [
+            "tools/wiki_engine.py",
+            "docs/operations/RUNTIME_REGISTRY.md#services-and-endpoints"
+          ],
+          "kind": "build",
+          "observed_at": "2026-12-24T21:34:04Z",
+          "owner": null,
+          "reason": "Alpha-Wiki local plugin source present; local-only dependency, no live collaboration/API verification.",
+          "required": true,
+          "service_id": "alpha-wiki",
+          "verification": {
+            "kind": "local_test",
+            "owner": null,
+            "reason": "Alpha-Wiki local plugin source present; local-only dependency, no live collaboration/API verification.",
+            "ref": "python3 -m unittest tests.unit.test_service_topology.ServiceTopologyTests.test_release_links_trace_to_bom_and_integration -q",
+            "status": "PARTIAL"
+          }
+        },
+        {
+          "connectivity": "UNKNOWN",
+          "evidence_ref": "docs/operations/RUNTIME_REGISTRY.md#services-and-endpoints",
+          "evidence_refs": [
+            "docs/operations/RUNTIME_REGISTRY.md#services-and-endpoints",
+            "EVIDENCE_INDEX:EV-V6-A04-RUNTIME:runtime-status-receipt.json"
+          ],
+          "kind": "verification",
+          "observed_at": null,
+          "owner": "Owner/DevOps",
+          "reason": "Runtime probe receipt missing; Harness² live connectivity UNKNOWN/NOT_RUN (not PASS).",
+          "required": true,
+          "service_id": "harness2",
+          "verification": {
+            "kind": "local_test",
+            "owner": "Owner/DevOps",
+            "reason": "Runtime probe receipt missing; Harness² live connectivity UNKNOWN/NOT_RUN (not PASS).",
+            "ref": "python3 -m unittest tests.unit.test_service_topology.ServiceTopologyTests.test_verification_links_trace_to_harness2_evidence -q",
+            "status": "UNKNOWN"
+          }
+        },
+        {
+          "connectivity": "UNKNOWN",
+          "evidence_ref": "EVIDENCE_INDEX:EV-V6-A09-XPLAN-OPERATIONAL:xplan-live-auth-readonly.json",
+          "evidence_refs": [
+            "EVIDENCE_INDEX:EV-V6-A09-XPLAN-OPERATIONAL:xplan-live-auth-readonly.json"
+          ],
+          "kind": "control_plane",
+          "observed_at": null,
+          "owner": "Owner/Operations",
+          "reason": "X-Plan evidence missing; live connectivity UNKNOWN/NOT_RUN (not PASS).",
+          "required": true,
+          "service_id": "x-plan",
+          "verification": {
+            "kind": "local_test",
+            "owner": "Owner/Operations",
+            "reason": "X-Plan evidence missing; live connectivity UNKNOWN/NOT_RUN (not PASS).",
+            "ref": "python3 -m unittest tests.unit.test_service_topology.ServiceTopologyTests.test_control_plane_links_trace_to_live_readonly_evidence -q",
+            "status": "UNKNOWN"
+          }
+        },
+        {
+          "connectivity": "UNKNOWN",
+          "evidence_ref": "EVIDENCE_INDEX:EV-V6-A07-SQL-LIVE:evidence-summary.json",
+          "evidence_refs": [
+            "EVIDENCE_INDEX:EV-V6-A07-SQL-LIVE:evidence-summary.json",
+            "EVIDENCE_INDEX:EV-V6-A07-SQL-LIVE:x2b-live-catalog-blocker.json"
+          ],
+          "kind": "data",
+          "observed_at": null,
+          "owner": "Owner/Data",
+          "reason": "SQL/DB evidence missing; live PostgreSQL connectivity UNKNOWN/NOT_RUN (not PASS).",
+          "required": true,
+          "service_id": "postgresql",
+          "verification": {
+            "kind": "local_test",
+            "owner": "Owner/Data",
+            "reason": "SQL/DB evidence missing; live PostgreSQL connectivity UNKNOWN/NOT_RUN (not PASS).",
+            "ref": "python3 -m unittest tests.unit.test_service_topology.ServiceTopologyTests.test_data_store_links_trace_to_sql_evidence_and_blocker -q",
+            "status": "UNKNOWN"
+          }
+        }
+      ],
+      "description": "Platform composition, release BOM assembly and release smoke/CLI entrypoints; local candidate only.",
+      "evidence_refs": [
+        "docs/operations/RUNTIME_REGISTRY.md#services-and-endpoints",
+        "architecture/module-boundaries.json#bounded_contexts.platform_composition",
+        "release/integration-receipt.json#checks.component_test.platform",
+        "release/release-bom.candidate.json",
+        "release/candidate-manifest.json",
+        "release/integration-receipt.json",
+        "tools/release_bom.py",
+        "tools/platform_assemble.py",
+        "release/candidate-manifest.json#components.platform",
+        "release/release-bom.candidate.json#components.platform",
+        "release/integration-receipt.json#components.platform"
+      ],
+      "git_sha": "87917eef51ebf3bcab28ffc366002a55d54098f5",
+      "id": "platform",
+      "name": "AlphaDev Platform",
+      "notes": [
+        "Mapped source paths checked read-only; static PASS means local files/schemas parsed or present, not runtime proof.",
+        "Release component test platform: PASS (exit=0; Ran 26 tests OK (skipped=1)).",
+        "Release candidate project tests PASS; release BOM validation/database compatibility and admission remain blocked/NOT_GRANTED.",
+        "Release admission decision: LOCAL_CANDIDATE_ASSEMBLED / RELEASE_ADMISSION_NOT_GRANTED."
+      ],
+      "performance": {
+        "error_rate": null,
+        "latency_p50_ms": null,
+        "latency_p95_ms": null,
+        "measurement_status": "NOT_RUN",
+        "reason": "No latency/error/recovery measurement recorded in local evidence; live performance probes were not run.",
+        "recovery_time_ms": null
+      },
+      "provenance": {
+        "bound_sha": "87917eef51ebf3bcab28ffc366002a55d54098f5",
+        "candidate_match": null,
+        "freshness": "CURRENT",
+        "observed_at": "2026-12-24T00:00:00Z",
+        "reason": null
+      },
+      "qualification": {
+        "end_to_end": "NOT_RUN",
+        "live_integration": "NOT_RUN",
+        "local_integration": "PARTIAL",
+        "static": "PASS"
+      },
+      "release_component": "platform",
+      "repository_ref": "alphadev-platform",
+      "required": true,
+      "runtime": {
+        "evidence_ref": "release/integration-receipt.json",
+        "evidence_refs": [
+          "architecture/module-boundaries.json#bounded_contexts.platform_composition",
+          "docs/operations/RUNTIME_REGISTRY.md#services-and-endpoints",
+          "release/candidate-manifest.json",
+          "release/integration-receipt.json",
+          "release/integration-receipt.json#checks.component_test.platform",
+          "release/release-bom.candidate.json",
+          "tools/platform_assemble.py",
+          "tools/release_bom.py"
+        ],
+        "health": "LOCAL_CANDIDATE_ASSEMBLED_ADMISSION_NOT_GRANTED",
+        "observed_at": "2026-12-24T00:00:00Z",
+        "readiness": "DEGRADED",
+        "reason": "Local platform candidate assembled; release admission not granted; not published/deployed."
+      },
+      "source_paths": [
+        "alphadev.yaml",
+        "scripts/bootstrap.py",
+        "tools/release_bom.py",
+        "tools/platform_assemble.py",
+        "release"
+      ],
+      "source_refs": [
+        "docs/operations/RUNTIME_REGISTRY.md#services-and-endpoints",
+        "architecture/module-boundaries.json#bounded_contexts.platform_composition",
+        "release/candidate-manifest.json#components.platform",
+        "release/release-bom.candidate.json#components.platform",
+        "release/integration-receipt.json#components.platform",
+        "contracts/*.schema.json",
+        "release/integration-receipt.json",
+        "alphadev.yaml",
+        "scripts/bootstrap.py",
+        "tools/release_bom.py",
+        "tools/platform_assemble.py"
+      ]
+    },
+    {
+      "artifact_digest": null,
+      "bounded_context": "platform_composition",
+      "component": "platform_composition",
+      "contracts": {
+        "consumed": [
+          "alphadev.platform-artifact-build/1",
+          "alphadev.platform-candidate-manifest/1",
+          "alphadev.platform-integration/1",
+          "alphadev.release-bom/1"
+        ],
+        "provided": [
+          "alphadev.extraction-artifact/1",
+          "alphadev.repository-extraction-manifest/1",
+          "alphadev.repository-extraction-receipt/1",
+          "alphadev.repository-extraction-spec/1"
+        ]
+      },
+      "dependencies": [
+        {
+          "connectivity": "PASS",
+          "evidence_ref": "local-probe:git.readonly",
+          "evidence_refs": [
+            "local-probe:git.readonly",
+            "docs/operations/RUNTIME_REGISTRY.md#services-and-endpoints"
+          ],
+          "kind": "runtime",
+          "observed_at": "2026-12-25T00:00:00Z",
+          "owner": null,
+          "reason": "Local read-only git probe succeeded (rev-parse/status); scoped local dependency only; no remote fetch/push.",
+          "required": true,
+          "service_id": "git",
+          "verification": {
+            "kind": "local_test",
+            "owner": null,
+            "reason": "Local read-only git probe succeeded (rev-parse/status); scoped local dependency only; no remote fetch/push.",
+            "ref": "python3 -m unittest tests.unit.test_service_topology.ServiceTopologyTests.test_local_git_links_use_readonly_probe -q",
+            "status": "PASS"
+          }
+        },
+        {
+          "connectivity": "PARTIAL",
+          "evidence_ref": "contracts/*.schema.json",
+          "evidence_refs": [
+            "contracts/*.schema.json"
+          ],
+          "kind": "build",
+          "observed_at": "2026-12-24T21:34:04Z",
+          "owner": null,
+          "reason": "Local contract schemas present/parseable; no release BOM dependency pin evidence for this source; scoped local presence only.",
+          "required": true,
+          "service_id": "contracts",
+          "verification": {
+            "kind": "local_test",
+            "owner": null,
+            "reason": "Local contract schemas present/parseable; no release BOM dependency pin evidence for this source; scoped local presence only.",
+            "ref": "python3 -m unittest tests.unit.test_service_topology.ServiceTopologyTests.test_release_links_trace_to_bom_and_integration -q",
+            "status": "PARTIAL"
+          }
+        },
+        {
+          "connectivity": "PARTIAL",
+          "evidence_ref": "release/integration-receipt.json",
+          "evidence_refs": [
+            "release/integration-receipt.json",
+            "release/release-bom.candidate.json",
+            "release/candidate-manifest.json"
+          ],
+          "kind": "build",
+          "observed_at": "2026-12-24T00:00:00Z",
+          "owner": "Owner/Release",
+          "reason": "Platform local candidate assembled; release admission NOT_GRANTED (BOM validation/database matrix + co-located components); not published/deployed.",
+          "required": true,
+          "service_id": "platform",
+          "verification": {
+            "kind": "local_test",
+            "owner": "Owner/Release",
+            "reason": "Platform local candidate assembled; release admission NOT_GRANTED (BOM validation/database matrix + co-located components); not published/deployed.",
+            "ref": "python3 -m unittest tests.unit.test_service_topology.ServiceTopologyTests.test_release_links_trace_to_bom_and_integration -q",
+            "status": "PARTIAL"
+          }
+        }
+      ],
+      "description": "Repository extraction assets, candidate manifests and deterministic release artifact assembly; no remote creation/push.",
+      "evidence_refs": [
+        "architecture/module-boundaries.json#bounded_contexts.platform_composition",
+        "architecture/module-boundaries.json#bounded_contexts.shared_contracts",
+        "release/candidate-manifest.json",
+        "release/integration-receipt.json",
+        "tools/repo_extraction.py",
+        "contracts/repository-extraction.schema.json"
+      ],
+      "git_sha": "92b6f63a693c07c0fcb96cfb7508844f52e964e2",
+      "id": "multi-repo",
+      "name": "Multi-Repo Extraction & Release Assembly",
+      "notes": [
+        "Mapped source paths checked read-only; static PASS means local files/schemas parsed or present, not runtime proof."
+      ],
+      "performance": {
+        "error_rate": null,
+        "latency_p50_ms": null,
+        "latency_p95_ms": null,
+        "measurement_status": "NOT_RUN",
+        "reason": "No latency/error/recovery measurement recorded in local evidence; live performance probes were not run.",
+        "recovery_time_ms": null
+      },
+      "provenance": {
+        "bound_sha": "92b6f63a693c07c0fcb96cfb7508844f52e964e2",
+        "candidate_match": true,
+        "freshness": "CURRENT",
+        "observed_at": "2026-12-24T00:00:00Z",
+        "reason": null
+      },
+      "qualification": {
+        "end_to_end": "NOT_RUN",
+        "live_integration": "NOT_RUN",
+        "local_integration": "PARTIAL",
+        "static": "PASS"
+      },
+      "release_component": null,
+      "repository_ref": "alpha-wiki-creator",
+      "required": true,
+      "runtime": {
+        "evidence_ref": "release/candidate-manifest.json",
+        "evidence_refs": [
+          "architecture/module-boundaries.json#bounded_contexts.platform_composition",
+          "architecture/module-boundaries.json#bounded_contexts.shared_contracts",
+          "contracts/repository-extraction.schema.json",
+          "release/candidate-manifest.json",
+          "release/integration-receipt.json",
+          "tools/repo_extraction.py"
+        ],
+        "health": "LOCAL_EXTRACTION_CANDIDATES_ONLY_NO_REMOTE",
+        "observed_at": "2026-12-24T00:00:00Z",
+        "readiness": "DEGRADED",
+        "reason": "Local extraction candidates/manifests exist; no remote repository created/pushed; release admission NOT_GRANTED."
+      },
+      "source_paths": [
+        "release",
+        "tools/repo_extraction.py",
+        "tools/platform_assemble.py",
+        "contracts/repository-extraction.schema.json"
+      ],
+      "source_refs": [
+        "architecture/module-boundaries.json#bounded_contexts.platform_composition",
+        "architecture/module-boundaries.json#bounded_contexts.shared_contracts",
+        "contracts/*.schema.json",
+        "local-probe:git.readonly",
+        "release/candidate-manifest.json",
+        "release",
+        "tools/repo_extraction.py",
+        "tools/platform_assemble.py",
+        "contracts/repository-extraction.schema.json"
+      ]
+    }
+  ],
+  "sources": [
+    {
+      "bound_sha": "92b6f63a693c07c0fcb96cfb7508844f52e964e2",
+      "candidate_match": true,
+      "detail": "15 runtime registry row(s) parsed",
+      "freshness": "CURRENT",
+      "kind": "runtime_registry",
+      "observed_at": "2026-12-25T00:00:00Z",
+      "ref": "docs/operations/RUNTIME_REGISTRY.md",
+      "sha256": "5cf9c0e6d50e1df57f521f2a72f08c7f72ad6724eb14339033efcca3f93a3465",
+      "status": "PRESENT"
+    },
+    {
+      "bound_sha": "92b6f63a693c07c0fcb96cfb7508844f52e964e2",
+      "candidate_match": true,
+      "detail": "11 bounded context(s), 9 runtime service id(s)",
+      "freshness": "CURRENT",
+      "kind": "architecture_boundaries",
+      "observed_at": "2026-12-25T00:00:00Z",
+      "ref": "architecture/module-boundaries.json",
+      "sha256": "a6d7c302ccacb2b64968e16d8ba6d7c2f1ef3863296c1f34cf4a985e52d7d951",
+      "status": "PRESENT"
+    },
+    {
+      "bound_sha": "92b6f63a693c07c0fcb96cfb7508844f52e964e2",
+      "candidate_match": true,
+      "detail": "ownership valid=True; migrations=9",
+      "freshness": "CURRENT",
+      "kind": "data_ownership",
+      "observed_at": "2026-12-25T00:00:00Z",
+      "ref": "database/alphadev/ownership.json",
+      "sha256": "d85843f36f4f3408b6b1fbe0c1418f8de719e0abb837295b7f4f3e777e304cb6",
+      "status": "PRESENT"
+    },
+    {
+      "bound_sha": "92b6f63a693c07c0fcb96cfb7508844f52e964e2",
+      "candidate_match": true,
+      "detail": "release evidence present; candidate SHA 87917eef51ebf3bcab28ffc366002a55d54098f5",
+      "freshness": "CURRENT",
+      "kind": "release_candidate_manifest",
+      "observed_at": "2026-12-25T00:00:00Z",
+      "ref": "release/candidate-manifest.json",
+      "sha256": "57146ccd2341eafdba786eb34e814d41a1076d72c9d654de731e2618337c09e5",
+      "status": "PRESENT"
+    },
+    {
+      "bound_sha": "92b6f63a693c07c0fcb96cfb7508844f52e964e2",
+      "candidate_match": true,
+      "detail": "release evidence present; candidate SHA 87917eef51ebf3bcab28ffc366002a55d54098f5",
+      "freshness": "CURRENT",
+      "kind": "release_bom",
+      "observed_at": "2026-12-25T00:00:00Z",
+      "ref": "release/release-bom.candidate.json",
+      "sha256": "e2008f850d3e6a5c02164bd72228acc09190a668c58196595bb03295f3b63fed",
+      "status": "PRESENT"
+    },
+    {
+      "bound_sha": "92b6f63a693c07c0fcb96cfb7508844f52e964e2",
+      "candidate_match": true,
+      "detail": "release evidence present; candidate SHA 87917eef51ebf3bcab28ffc366002a55d54098f5",
+      "freshness": "CURRENT",
+      "kind": "release_integration_receipt",
+      "observed_at": "2026-12-25T00:00:00Z",
+      "ref": "release/integration-receipt.json",
+      "sha256": "335576916a8aaf46d6a1417bfcb05b6ac84f8e33df9068cb939dfefd5c454959",
+      "status": "PRESENT"
+    },
+    {
+      "bound_sha": "92b6f63a693c07c0fcb96cfb7508844f52e964e2",
+      "candidate_match": true,
+      "detail": "22 contract schema file(s) parsed; invalid=0",
+      "freshness": "CURRENT",
+      "kind": "contract_schemas",
+      "observed_at": "2026-12-25T00:00:00Z",
+      "ref": "contracts/*.schema.json",
+      "sha256": "7f51343aac4d641da2a49736c699de418c1685d4b78e30ea9dddea800e548229",
+      "status": "PRESENT"
+    },
+    {
+      "bound_sha": "92b6f63a693c07c0fcb96cfb7508844f52e964e2",
+      "candidate_match": true,
+      "detail": "68 entries",
+      "freshness": "CURRENT",
+      "kind": "evidence_index",
+      "observed_at": "2026-12-25T00:00:00Z",
+      "ref": "docs/operations/EVIDENCE_INDEX.json",
+      "sha256": "1c71e25c537007104501158e8ab1ae2f31bb5da96c0911c421367346356674db",
+      "status": "PRESENT"
+    },
+    {
+      "bound_sha": null,
+      "candidate_match": null,
+      "detail": "evidence file not found (resolved read-only via EVIDENCE_INDEX/evidence_root)",
+      "freshness": "UNKNOWN",
+      "kind": "evidence_receipt",
+      "observed_at": null,
+      "ref": "EVIDENCE_INDEX:EV-V6-A04-RUNTIME:runtime-status-receipt.json",
+      "sha256": null,
+      "status": "MISSING"
+    },
+    {
+      "bound_sha": null,
+      "candidate_match": null,
+      "detail": "evidence file not found (resolved read-only via EVIDENCE_INDEX/evidence_root)",
+      "freshness": "UNKNOWN",
+      "kind": "evidence_receipt",
+      "observed_at": null,
+      "ref": "EVIDENCE_INDEX:EV-V6-A09-XPLAN-OPERATIONAL:xplan-live-auth-readonly.json",
+      "sha256": null,
+      "status": "MISSING"
+    },
+    {
+      "bound_sha": null,
+      "candidate_match": null,
+      "detail": "evidence file not found (resolved read-only via EVIDENCE_INDEX/evidence_root)",
+      "freshness": "UNKNOWN",
+      "kind": "evidence_receipt",
+      "observed_at": null,
+      "ref": "EVIDENCE_INDEX:EV-V6-A09-XPLAN-OPERATIONAL:xplan-snapshot-probe.json",
+      "sha256": null,
+      "status": "MISSING"
+    },
+    {
+      "bound_sha": null,
+      "candidate_match": null,
+      "detail": "evidence file not found (resolved read-only via EVIDENCE_INDEX/evidence_root)",
+      "freshness": "UNKNOWN",
+      "kind": "evidence_receipt",
+      "observed_at": null,
+      "ref": "EVIDENCE_INDEX:EV-V6-A09-XPLAN-OPERATIONAL:xplan-reconciliation-live-X2B-69.json",
+      "sha256": null,
+      "status": "MISSING"
+    },
+    {
+      "bound_sha": null,
+      "candidate_match": null,
+      "detail": "evidence file not found (resolved read-only via EVIDENCE_INDEX/evidence_root)",
+      "freshness": "UNKNOWN",
+      "kind": "evidence_receipt",
+      "observed_at": null,
+      "ref": "EVIDENCE_INDEX:EV-V6-A09-XPLAN-OPERATIONAL:gitlab-live-readonly.json",
+      "sha256": null,
+      "status": "MISSING"
+    },
+    {
+      "bound_sha": null,
+      "candidate_match": null,
+      "detail": "evidence file not found (resolved read-only via EVIDENCE_INDEX/evidence_root)",
+      "freshness": "UNKNOWN",
+      "kind": "evidence_receipt",
+      "observed_at": null,
+      "ref": "EVIDENCE_INDEX:EV-V6-A07-SQL-LIVE:evidence-summary.json",
+      "sha256": null,
+      "status": "MISSING"
+    },
+    {
+      "bound_sha": null,
+      "candidate_match": null,
+      "detail": "evidence file not found (resolved read-only via EVIDENCE_INDEX/evidence_root)",
+      "freshness": "UNKNOWN",
+      "kind": "evidence_receipt",
+      "observed_at": null,
+      "ref": "EVIDENCE_INDEX:EV-V6-A07-SQL-LIVE:x2b-live-catalog-blocker.json",
+      "sha256": null,
+      "status": "MISSING"
+    },
+    {
+      "bound_sha": null,
+      "candidate_match": null,
+      "detail": "evidence file not found (resolved read-only via EVIDENCE_INDEX/evidence_root)",
+      "freshness": "UNKNOWN",
+      "kind": "evidence_receipt",
+      "observed_at": null,
+      "ref": "EVIDENCE_INDEX:EV-V6-A12-FINAL-QA:final-qualification-receipt.json",
+      "sha256": null,
+      "status": "MISSING"
+    },
+    {
+      "bound_sha": null,
+      "candidate_match": null,
+      "detail": "evidence file not found (resolved read-only via EVIDENCE_INDEX/evidence_root)",
+      "freshness": "UNKNOWN",
+      "kind": "evidence_receipt",
+      "observed_at": null,
+      "ref": "EVIDENCE_INDEX:EV-V6-POST-INTEGRATION-VERIFY:governance-qualification.json",
+      "sha256": null,
+      "status": "MISSING"
+    },
+    {
+      "bound_sha": null,
+      "candidate_match": null,
+      "detail": "evidence file not found (resolved read-only via EVIDENCE_INDEX/evidence_root)",
+      "freshness": "UNKNOWN",
+      "kind": "evidence_receipt",
+      "observed_at": null,
+      "ref": "EVIDENCE_INDEX:EV-V6-POST-INTEGRATION-VERIFY:architecture-qualification.json",
+      "sha256": null,
+      "status": "MISSING"
+    }
+  ],
+  "summary": {
+    "connectivity_counts": {
+      "BLOCKED": 0,
+      "FAIL": 0,
+      "NOT_RUN": 1,
+      "PARTIAL": 9,
+      "PASS": 20,
+      "UNKNOWN": 10
+    },
+    "links_total": 40,
+    "readiness_counts": {
+      "BLOCKED": 0,
+      "DEGRADED": 8,
+      "NOT_RUN": 1,
+      "READY": 1,
+      "UNKNOWN": 10
+    },
+    "required_links_total": 39,
+    "required_services_total": 18,
+    "services_total": 20
+  },
+  "validation": {
+    "errors": [],
+    "status": "PASS"
+  }
+}

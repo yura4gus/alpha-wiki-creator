@@ -1,0 +1,17 @@
+{
+  "catalog_fingerprint": "NOT_RUN",
+  "live_project_dsn": "not authorized/injected; local credentials file not used to connect to real project database without owner authorization",
+  "local_probe": {
+    "brew_services_postgresql": "postgresql@15/16/17/18 all stopped (none)",
+    "credentials_file_keys_present": true,
+    "data_dir_present": "/opt/homebrew/var/postgresql@15 present",
+    "pg_isready_default": "no response (/tmp:5432)"
+  },
+  "migration_fingerprint": "NOT_RUN",
+  "observed_at": "2026-12-28T16:25:05Z",
+  "prerequisite": "Owner-authorized read-only DSN/role and target confirmation; no production/Stage DB access attempted.",
+  "schema": "alphadev.v8-postgres-readonly/1",
+  "source_sha": "91fd59c9ccfb926ee768d99bc2ea445586f9f31b",
+  "status": "NOT_RUN_OWNER_DSN_REQUIRED",
+  "writes_performed": false
+}

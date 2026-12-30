@@ -1,0 +1,11 @@
+{
+  "$id": "https://alpha-wiki.local/contracts/repository-extraction.schema.json",
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "Fixture repository-extraction.schema.json",
+  "x-schema-ids": [
+    "alphadev.repository-extraction-spec/1",
+    "alphadev.repository-extraction-receipt/1",
+    "alphadev.repository-extraction-manifest/1",
+    "alphadev.extraction-artifact/1"
+  ]
+}

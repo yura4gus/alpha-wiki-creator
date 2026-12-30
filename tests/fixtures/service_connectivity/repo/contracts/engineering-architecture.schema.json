@@ -1,0 +1,8 @@
+{
+  "$id": "https://alpha-wiki.local/contracts/engineering-architecture.schema.json",
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "Fixture engineering-architecture.schema.json",
+  "x-schema-ids": [
+    "alphadev.engineering-architecture/1"
+  ]
+}

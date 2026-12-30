@@ -1,0 +1,12 @@
+{
+  "baseline_violations": [],
+  "inventory_snapshot": {
+    "module_count": 0,
+    "violation_count": 0
+  },
+  "notes": [
+    "fixture baseline"
+  ],
+  "schema": "alphadev.module-architecture-baseline/v1",
+  "status": "PASS"
+}

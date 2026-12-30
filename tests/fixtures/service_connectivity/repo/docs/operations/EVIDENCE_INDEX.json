@@ -1,0 +1,62 @@
+{
+  "entries": [
+    {
+      "evidence_path": "evidence/v6-a04-runtime-evidence",
+      "id": "EV-V6-A04-RUNTIME",
+      "key_files": [
+        "runtime-status-receipt.json"
+      ],
+      "kind": "runtime-recovery-readonly-probe",
+      "project": "AlphaDev",
+      "status": "BLOCKED_OWNER_ACTION_REQUIRED"
+    },
+    {
+      "evidence_path": "evidence/v6-a09-xplan-evidence",
+      "id": "EV-V6-A09-XPLAN-OPERATIONAL",
+      "key_files": [
+        "xplan-live-auth-readonly.json",
+        "xplan-snapshot-probe.json",
+        "gitlab-live-readonly.json",
+        "xplan-reconciliation-live-X2B-69.json"
+      ],
+      "kind": "xplan-readonly-reconciliation",
+      "project": "AlphaDev",
+      "status": "DONE_LOCAL_PASS_WRITE_AUTH_ABSENT"
+    },
+    {
+      "evidence_path": "evidence/v6-a07-sql-live-evidence",
+      "id": "EV-V6-A07-SQL-LIVE",
+      "key_files": [
+        "evidence-summary.json",
+        "x2b-live-catalog-blocker.json"
+      ],
+      "kind": "modular-sql-governance-persistence",
+      "project": "AlphaDev",
+      "status": "DONE_LOCAL_PASS_LIVE_DB_BLOCKED"
+    },
+    {
+      "evidence_path": "evidence/v6-a12-final-qa-evidence",
+      "id": "EV-V6-A12-FINAL-QA",
+      "key_files": [
+        "final-qualification-receipt.json"
+      ],
+      "kind": "independent-final-qualification",
+      "project": "AlphaDev",
+      "status": "LOCAL_HARNESS_PASS_FINAL_NOT_QUALIFIED"
+    },
+    {
+      "evidence_path": "evidence/v6-final-post-integration-evidence",
+      "id": "EV-V6-POST-INTEGRATION-VERIFY",
+      "key_files": [
+        "governance-qualification.json",
+        "architecture-qualification.json"
+      ],
+      "kind": "post-integration-qualification-rerun",
+      "project": "AlphaDev",
+      "status": "LOCAL_COMPONENTS_PASS_FINAL_NOT_QUALIFIED"
+    }
+  ],
+  "generated_at": "2026-12-24",
+  "note": "Fixture evidence index only; synthetic paths.",
+  "schema": "alpha-wiki.operations.evidence-index/v1"
+}

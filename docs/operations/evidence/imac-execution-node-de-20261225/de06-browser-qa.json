@@ -1,0 +1,33 @@
+{
+  "checks": {
+    "agents_has_active_runs": true,
+    "agents_has_execution_nodes": true,
+    "agents_has_imac": true,
+    "agents_has_macbook_pro": true,
+    "agents_has_recent_runs": true,
+    "agents_has_ssh_pass": true,
+    "console_js_errors": 0,
+    "navigation_preserved": [
+      "overview",
+      "code",
+      "agents",
+      "models"
+    ],
+    "overview_has_execution_nodes": true,
+    "overview_has_imac": true,
+    "overview_has_macbook_pro": true,
+    "overview_has_ssh": true
+  },
+  "limitations": [
+    "View model was collected while new evidence files were uncommitted (dirty worktree label); after final commit clean collection is re-verified separately.",
+    "Snapshot is manual adapter observation, not continuous live polling; worker_ready false and SSH reachability is separate."
+  ],
+  "method": "Existing AlphaDev Console served loopback on port 8765 with read-only collect-local view model; in-app Chromium exercised Overview and Agents screens.",
+  "observations": [
+    "Overview rendered \"Execution nodes (Overview)\" section with MacBook Pro and iMac rows.",
+    "Agents rendered \"Persistent agents\" plus \"Execution nodes\" with Active runs and Recent runs tables, including PASS/FAIL/CANCELED/RUNNING statuses from the snapshot.",
+    "Four-screen navigation (Overview, Code, Agents, Models) preserved; no new top-level menu item added."
+  ],
+  "observed_at_utc": "2026-12-25T14:41:46Z",
+  "schema": "alphadev.imac-de06-browser-qa/1"
+}

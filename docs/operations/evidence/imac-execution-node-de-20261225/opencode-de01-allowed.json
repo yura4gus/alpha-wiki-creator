@@ -1,0 +1,33 @@
+{
+  "case": "allowed",
+  "config_sha256": "fd01a666de8887fa82ffc217472b362627a728fff06c37149b5583727619692e",
+  "elapsed_seconds": 8.5,
+  "errors": [],
+  "event_counts": {
+    "step_finish": 3,
+    "step_start": 3,
+    "text": 1,
+    "tool_use": 2
+  },
+  "exit_code": 0,
+  "global_agents_sha256": "afa1926ecbcb70ab17373128a40b683f315383e5293b5fbeda4b889f7f991c9e",
+  "model": "opencode-go/deepseek-v4.1-flash",
+  "observed_at_utc": "2026-12-25T10:10:12Z",
+  "raw_jsonl": "opencode-de01-allowed.jsonl",
+  "raw_jsonl_sha256": "7e0145b513342fa2ad222dea79b861a08b717dc12c2212afdb0c0abcee9b03c9",
+  "reply_text": "Doctor status: **PASS** \u2014 `ssh_reachable: true`. (Note: the exact command with trailing `.` failed argument parsing; `alphadev-imac doctor --json` returned the result above.)",
+  "schema": "alphadev.imac-de01-opencode-permission/1",
+  "session_ids": [
+    "ses_d535228aaffed4aB1fUWCjgLJ5"
+  ],
+  "stderr_bytes": 0,
+  "stdout_bytes": 7593,
+  "tool_names": [
+    "shell",
+    "shell"
+  ],
+  "tool_states": [
+    "completed",
+    "completed"
+  ]
+}

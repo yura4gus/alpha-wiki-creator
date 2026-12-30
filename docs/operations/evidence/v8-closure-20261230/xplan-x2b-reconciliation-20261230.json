@@ -1,0 +1,133 @@
+{
+  "authorization": {
+    "authorized_by": "read-only-dry-run",
+    "flag": "--authorize-planned-writes",
+    "network_allowed": false,
+    "planned_writes_authorized": true,
+    "scope": "dry_run_payload_only",
+    "writes_allowed": false
+  },
+  "blockers": [
+    {
+      "code": "BOARD_DONE_NOT_ACCEPTED",
+      "detail": "native board column Done is not acceptance; explicit acceptance evidence fields are missing Missing: explicit acceptance evidence fields are missing",
+      "identifier": "X2B-69",
+      "owner_action": "Record explicit acceptance evidence (verdict, accepted_by, accepted_at, exact git_sha, required/verified level, review evidence_ref, evidence_refs).",
+      "severity": "BLOCK",
+      "task_id": "x2b-69"
+    }
+  ],
+  "diffs": [
+    {
+      "acceptance_status": "NOT_ACCEPTED",
+      "board_done": true,
+      "board_status": "DONE",
+      "decision": "GATE_PENDING",
+      "identifier": "X2B-69",
+      "issue_id": 637,
+      "reason": "native board column Done is not acceptance; explicit acceptance evidence fields are missing",
+      "task_id": "x2b-69"
+    }
+  ],
+  "generated_at": "2026-12-30T14:33:10Z",
+  "items": [
+    {
+      "acceptance": {
+        "accepted_at": null,
+        "accepted_by": null,
+        "evidence_refs": [],
+        "gaps": [
+          "explicit acceptance evidence fields are missing"
+        ],
+        "git_sha": null,
+        "required_delivery_level": null,
+        "review_evidence_ref": null,
+        "review_git_sha": null,
+        "review_verdict": null,
+        "status": "NOT_ACCEPTED",
+        "verdict": null,
+        "verified_delivery_level": null
+      },
+      "alphadev": {
+        "candidate_sha": "0e2d9c5880893287169c7056af706976309dd437",
+        "evidence_refs": [
+          "docs/operations/evidence/v8-closure-20261230/xplan-x2b-snapshot-20261230.json"
+        ],
+        "run_id": "x2b-69-readback-20261230",
+        "session_id": "ses_e20211640ffeItSuKOEpCZzBeU",
+        "task_id": "x2b-69",
+        "workflow_id": "task-x2b-69"
+      },
+      "board_done_without_acceptance": true,
+      "decision": "GATE_PENDING",
+      "native": {
+        "archived": false,
+        "board_done": true,
+        "board_status": "DONE",
+        "column_id": 9,
+        "column_name": "Done",
+        "column_state_type": "completed",
+        "identifier": "X2B-69",
+        "issue_id": 637,
+        "project_ref": "ratexai.X2B",
+        "title": "CI-04 | security:source takes ~20 min in CI vs ~100 s locally: measure on an idle host",
+        "updated_at": "2026-12-25T14:09:45.748Z"
+      },
+      "planned_write": null,
+      "proposed_column_id": null,
+      "proposed_status": null,
+      "reason": "native board column Done is not acceptance; explicit acceptance evidence fields are missing",
+      "revision_match": true,
+      "write_plan_status": "NOT_PROPOSED"
+    }
+  ],
+  "live_calls_performed": false,
+  "mode": "dry_run_read_only",
+  "network_used": false,
+  "planned_writes": [],
+  "receipt_id": "xrec-3b384a358d144146",
+  "schema": "alphadev.xplan-reconciliation/1",
+  "snapshot": {
+    "captured_at": null,
+    "columns": {
+      "BACKLOG": 6,
+      "DONE": 9,
+      "IN_PROGRESS": 8,
+      "TODO": 7
+    },
+    "issue_count": 64,
+    "project": {
+      "id": 2,
+      "key": "X2B",
+      "name": "X2B \u2014 LIVE_SUBSET",
+      "ref": "ratexai.X2B"
+    },
+    "source_sha256": "23c88cf6b9d732b84d76bf0988a3032b30e9bfe846eeb6e586e3bf3b2cc53e7d"
+  },
+  "summary": {
+    "acceptance_counts": {
+      "ACCEPTED": 0,
+      "NOT_ACCEPTED": 1,
+      "STALE": 0,
+      "UNKNOWN": 0
+    },
+    "bindings_deduplicated": 0,
+    "bindings_input": 1,
+    "board_done_not_accepted": 1,
+    "decision_counts": {
+      "GATE_PENDING": 1,
+      "NEEDS_OWNER": 0,
+      "NO_CHANGE": 0,
+      "PROPOSE": 0,
+      "REWORK": 0,
+      "SKIP_CONFLICT": 0,
+      "STALE_SHA": 0,
+      "UNKNOWN": 0
+    },
+    "items": 1,
+    "planned_write_count": 0,
+    "unmapped_native_count": 63
+  },
+  "version": 1,
+  "writes_performed": false
+}

@@ -1,0 +1,8 @@
+{
+  "$id": "https://alpha-wiki.local/contracts/coverage-receipt.schema.json",
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "Fixture coverage-receipt.schema.json",
+  "x-schema-ids": [
+    "alphadev.coverage-receipt/1"
+  ]
+}

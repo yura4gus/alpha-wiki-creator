@@ -1,0 +1,88 @@
+{
+  "activity_overlap_count": 17,
+  "activity_overlap_examples": [
+    {
+      "a_end": "2026-12-25T09:37:50.378425Z",
+      "a_start": "2026-12-25T09:37:39.906112Z",
+      "b_end": "2026-12-25T09:37:48.374332Z",
+      "b_start": "2026-12-25T09:37:40.267165Z",
+      "overlap_seconds": 8.107,
+      "task_a": "imac-exec-calc-20261225b",
+      "task_b": "imac-exec-stats-20261225b"
+    },
+    {
+      "a_end": "2026-12-25T09:37:38.208930Z",
+      "a_start": "2026-12-25T09:37:29.209349Z",
+      "b_end": "2026-12-25T09:37:35.721765Z",
+      "b_start": "2026-12-25T09:37:29.581085Z",
+      "overlap_seconds": 6.141,
+      "task_a": "imac-exec-calc-20261225b",
+      "task_b": "imac-exec-stats-20261225b"
+    },
+    {
+      "a_end": "2026-12-25T09:37:38.208930Z",
+      "a_start": "2026-12-25T09:37:29.209349Z",
+      "b_end": "2026-12-25T09:37:37.559431Z",
+      "b_start": "2026-12-25T09:37:36.792134Z",
+      "overlap_seconds": 0.767,
+      "task_a": "imac-exec-calc-20261225b",
+      "task_b": "imac-exec-stats-20261225b"
+    },
+    {
+      "a_end": "2026-12-25T09:37:53.022839Z",
+      "a_start": "2026-12-25T09:37:52.641774Z",
+      "b_end": "2026-12-25T09:37:53.048906Z",
+      "b_start": "2026-12-25T09:37:52.640049Z",
+      "overlap_seconds": 0.381,
+      "task_a": "imac-exec-calc-20261225b",
+      "task_b": "imac-exec-stats-20261225b"
+    },
+    {
+      "a_end": "2026-12-25T09:37:50.378425Z",
+      "a_start": "2026-12-25T09:37:39.906112Z",
+      "b_end": "2026-12-25T09:37:49.102151Z",
+      "b_start": "2026-12-25T09:37:48.754430Z",
+      "overlap_seconds": 0.348,
+      "task_a": "imac-exec-calc-20261225b",
+      "task_b": "imac-exec-stats-20261225b"
+    }
+  ],
+  "changed_files_disjoint": true,
+  "distinct_branch_heads": true,
+  "max_activity_overlap_seconds": 8.107,
+  "ownership_overlap": false,
+  "same_origin_base_sha": "934b8078b39ce0dfcb983e59e25522231232c511",
+  "schema": "alphadev.imac-parallel-isolation/1",
+  "task_queue": "imac-code",
+  "tasks": {
+    "imac-exec-calc-20261225b": {
+      "branch": "factory/imac-exec-calc-20261225b",
+      "changed_files": [
+        "app/calc.py"
+      ],
+      "head_sha": "938bfd18156b0716be9ac99fbf8287f034d87f1f",
+      "owned_paths": [
+        "app/calc.py"
+      ],
+      "receipt_digest": "196e499facf526e2990f07ae47c7b923cec38e6fdd2482d30484305ba6baafc9",
+      "review_verdict": "APPROVE",
+      "tests_passed": true,
+      "worktree_removed_after_cleanup": true
+    },
+    "imac-exec-stats-20261225b": {
+      "branch": "factory/imac-exec-stats-20261225b",
+      "changed_files": [
+        "app/stats.py"
+      ],
+      "head_sha": "6b2ee5c15e30ad2419bba4ac9dcaa98493991310",
+      "owned_paths": [
+        "app/stats.py"
+      ],
+      "receipt_digest": "16cebf27728994a5ebc7a7199ae2f2f9a2842d3b5ba1635f1f5fb9541696358b",
+      "review_verdict": "APPROVE",
+      "tests_passed": true,
+      "worktree_removed_after_cleanup": true
+    }
+  },
+  "workflow_interval_overlap_seconds": 28.132
+}

@@ -1,0 +1,31 @@
+{
+  "_fixture_notice": "TEST FIXTURE ONLY - synthetic policy profile with partial line approval for unit tests",
+  "profile_id": "test-partial-approval",
+  "thresholds": {
+    "line_minimum": 80,
+    "branch_minimum": 75,
+    "changed_lines_minimum": null,
+    "regression_allowed": false
+  },
+  "critical": {
+    "patterns": [],
+    "thresholds": {
+      "line_minimum": 90,
+      "branch_minimum": 85,
+      "changed_lines_minimum": null,
+      "regression_allowed": false
+    }
+  },
+  "exclusions": {
+    "allowed_patterns": [],
+    "approved": [
+      {
+        "path": "src/core/ledger.py",
+        "lines": [6],
+        "approved_by": "fixture-owner",
+        "reason": "partial line approval only",
+        "reference": "FIXTURE-WAIVER-2"
+      }
+    ]
+  }
+}

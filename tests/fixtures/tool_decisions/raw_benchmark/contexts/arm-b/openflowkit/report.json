@@ -1,0 +1,67 @@
+{
+  "result": "DRIFT",
+  "kind": "repo-observed",
+  "source": {
+    "git_common_dir": "/private/var/folders/y8/615f29r920b7rjkmk6lz6lfh0000gn/T/opencode/bench-x2b-69-20261223/worktrees/arm-b/.git",
+    "sha": "46d46a847127ac7b65807cdd8cbedde67cf09688",
+    "checkout": "/private/var/folders/y8/615f29r920b7rjkmk6lz6lfh0000gn/T/opencode/bench-x2b-69-20261223/worktrees/arm-b"
+  },
+  "baseline_sha": null,
+  "model_sha256": "41b324e2d08c9828cdc1c8037e4bdade6bbead8d54049383d29fbe512e9676f7",
+  "tool": "openflowkit 0.3.0",
+  "drift": {
+    "model": "/private/var/folders/y8/615f29r920b7rjkmk6lz6lfh0000gn/T/opencode/bench-x2b-69-20261223/contexts/arm-b/openflowkit/discovery.ofk",
+    "units": 52,
+    "checked": 49,
+    "drift": true,
+    "missing": [
+      {
+        "id": "packages.4prime-ui",
+        "name": "4prime-ui",
+        "evidence": [
+          {
+            "file": "packages/4prime-ui/package.json",
+            "line": 1,
+            "text": "package.json: @4prime/4prime-ui"
+          }
+        ]
+      },
+      {
+        "id": "packages.temporal-core",
+        "name": "temporal-core",
+        "evidence": [
+          {
+            "file": "packages/temporal-core/package.json",
+            "line": 1,
+            "text": "package.json: @4prime/temporal-core"
+          }
+        ]
+      },
+      {
+        "id": "packages.ui",
+        "name": "ui",
+        "evidence": [
+          {
+            "file": "packages/ui/package.json",
+            "line": 1,
+            "text": "package.json: @4prime/ui"
+          }
+        ]
+      },
+      {
+        "id": "sites.macro-site.vendor.contracts",
+        "name": "contracts",
+        "evidence": [
+          {
+            "file": "sites/macro-site/vendor/contracts/package.json",
+            "line": 1,
+            "text": "package.json: @4prime/contracts"
+          }
+        ]
+      }
+    ],
+    "undrawn": [],
+    "changed": []
+  },
+  "next_action": "review the reported topology differences"
+}

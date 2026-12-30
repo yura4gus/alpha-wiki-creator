@@ -1,0 +1,558 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://alpha-wiki.local/contracts/ci-governance.schema.json",
+  "title": "AlphaDev CI Engineering Governance Gates (v1)",
+  "description": "Versioned machine contract for AD-03-CI reusable CI governance gates. Defines profile gate ledgers, planning projections, gate configuration and documented generic evidence receipts. Gate ledgers bind each gate to exact candidate/baseline SHAs, input digests, artifact/evidence references, statuses and blockers. A ledger PASS is a local/CI governance evaluation result only; it is not independent acceptance, deployment approval or production qualification. Missing data is NOT_RUN/UNKNOWN, never PASS.",
+  "type": "object",
+  "oneOf": [
+    { "$ref": "#/$defs/ledger" },
+    { "$ref": "#/$defs/plan" },
+    { "$ref": "#/$defs/config" },
+    { "$ref": "#/$defs/evidence" }
+  ],
+  "$defs": {
+    "sha40": {
+      "type": "string",
+      "pattern": "^[0-9a-f]{40}$"
+    },
+    "sha40_or_unknown": {
+      "type": "string",
+      "pattern": "^(?:[0-9a-f]{40}|UNKNOWN|UNRESOLVED)$"
+    },
+    "sha40_or_null": {
+      "type": ["string", "null"],
+      "pattern": "^[0-9a-f]{40}$"
+    },
+    "sha256": {
+      "type": "string",
+      "pattern": "^[0-9a-f]{64}$"
+    },
+    "sha256_or_null": {
+      "type": ["string", "null"],
+      "pattern": "^[0-9a-f]{64}$"
+    },
+    "timestamp": {
+      "type": "string",
+      "pattern": "^[0-9]{4}-[0-9]{2}-[0-9]{2}T[0-9]{2}:[0-9]{2}:[0-9]{2}Z$"
+    },
+    "timestamp_or_null": {
+      "type": ["string", "null"],
+      "pattern": "^[0-9]{4}-[0-9]{2}-[0-9]{2}T[0-9]{2}:[0-9]{2}:[0-9]{2}Z$"
+    },
+    "gate_status": {
+      "enum": ["PASS", "FAIL", "PARTIAL", "BLOCKED", "NOT_RUN", "UNKNOWN"]
+    },
+    "profile": {
+      "enum": ["fast-mr", "full-qa", "release"]
+    },
+    "gate_id": {
+      "enum": [
+        "contract-schema",
+        "contract-compatibility",
+        "architecture-dependency",
+        "module-boundary",
+        "database-migration",
+        "targeted-tests",
+        "coverage",
+        "canon-contracts",
+        "critical-invariants",
+        "full-coverage",
+        "contract-tests",
+        "independent-evidence",
+        "release-bom",
+        "schema-compatibility",
+        "runtime-identity",
+        "release-route",
+        "governance-telemetry"
+      ]
+    },
+    "blocker": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["code", "message"],
+      "properties": {
+        "code": { "type": "string", "minLength": 1, "maxLength": 120 },
+        "message": { "type": "string", "minLength": 1, "maxLength": 800 }
+      }
+    },
+    "artifact_ref": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["ref", "sha256", "schema"],
+      "properties": {
+        "ref": { "type": "string", "minLength": 1, "maxLength": 300 },
+        "sha256": { "$ref": "#/$defs/sha256" },
+        "schema": { "type": ["string", "null"], "maxLength": 160 }
+      }
+    },
+    "command_result": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["command_index", "exit_code", "stdout_sha256", "stderr_sha256"],
+      "properties": {
+        "command_index": { "type": "integer", "minimum": 0 },
+        "exit_code": { "type": "integer" },
+        "stdout_sha256": { "$ref": "#/$defs/sha256" },
+        "stderr_sha256": { "$ref": "#/$defs/sha256" }
+      }
+    },
+    "gate_execution": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["mode", "artifact_count", "command_sha256", "command_results"],
+      "properties": {
+        "mode": { "enum": ["receipt", "command", "prior_ledger", "not_run"] },
+        "artifact_count": { "type": "integer", "minimum": 0 },
+        "command_sha256": { "$ref": "#/$defs/sha256_or_null" },
+        "command_results": {
+          "type": "array",
+          "items": { "$ref": "#/$defs/command_result" }
+        }
+      }
+    },
+    "gate_freshness": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["age_seconds", "max_age_seconds", "status"],
+      "properties": {
+        "age_seconds": { "type": ["integer", "null"] },
+        "max_age_seconds": { "type": "integer", "minimum": 1 },
+        "status": { "enum": ["FRESH", "STALE", "UNKNOWN", "FUTURE"] }
+      }
+    },
+    "gate_entry": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "id",
+        "title",
+        "required",
+        "status",
+        "source_sha",
+        "baseline_sha",
+        "expected_candidate_sha",
+        "expected_baseline_sha",
+        "input_digest",
+        "observed_at_utc",
+        "environment",
+        "reused",
+        "reused_from",
+        "execution",
+        "evidence_refs",
+        "artifact_refs",
+        "receipt_schemas",
+        "blockers",
+        "freshness",
+        "timing_projection_seconds",
+        "next_action"
+      ],
+      "properties": {
+        "id": { "$ref": "#/$defs/gate_id" },
+        "title": { "type": "string", "minLength": 1 },
+        "required": { "type": "boolean" },
+        "status": { "$ref": "#/$defs/gate_status" },
+        "source_sha": { "$ref": "#/$defs/sha40_or_unknown" },
+        "baseline_sha": { "$ref": "#/$defs/sha40_or_unknown" },
+        "expected_candidate_sha": { "$ref": "#/$defs/sha40" },
+        "expected_baseline_sha": { "$ref": "#/$defs/sha40_or_null" },
+        "input_digest": { "$ref": "#/$defs/sha256" },
+        "observed_at_utc": { "$ref": "#/$defs/timestamp_or_null" },
+        "environment": { "type": "string", "minLength": 1 },
+        "reused": { "type": "boolean" },
+        "reused_from": { "type": ["string", "null"] },
+        "execution": { "$ref": "#/$defs/gate_execution" },
+        "evidence_refs": {
+          "type": "array",
+          "items": { "type": "string", "minLength": 1 }
+        },
+        "artifact_refs": {
+          "type": "array",
+          "items": { "$ref": "#/$defs/artifact_ref" }
+        },
+        "receipt_schemas": {
+          "type": "array",
+          "items": { "type": "string", "minLength": 1 }
+        },
+        "blockers": {
+          "type": "array",
+          "items": { "$ref": "#/$defs/blocker" }
+        },
+        "freshness": { "$ref": "#/$defs/gate_freshness" },
+        "timing_projection_seconds": { "type": "integer", "minimum": 0 },
+        "next_action": { "type": ["string", "null"] }
+      }
+    },
+    "repository_state": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "git_available",
+        "candidate_sha",
+        "candidate_sha_origin",
+        "baseline_sha",
+        "baseline_sha_origin",
+        "changed_files",
+        "changed_files_origin",
+        "tracked_worktree_clean",
+        "worktree_status"
+      ],
+      "properties": {
+        "git_available": { "type": "boolean" },
+        "candidate_sha": { "$ref": "#/$defs/sha40" },
+        "candidate_sha_origin": { "enum": ["git_head", "explicit_argument"] },
+        "baseline_sha": { "$ref": "#/$defs/sha40_or_null" },
+        "baseline_sha_origin": { "enum": ["explicit_argument", "git_parent", "absent"] },
+        "changed_files": {
+          "type": "array",
+          "items": { "type": "string", "minLength": 1 }
+        },
+        "changed_files_origin": { "enum": ["git_diff", "explicit", "not_required"] },
+        "tracked_worktree_clean": { "type": ["boolean", "null"] },
+        "worktree_status": { "enum": ["clean", "modified", "not_git", "unknown"] }
+      }
+    },
+    "summary": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "total_gates",
+        "required_total",
+        "required_passed",
+        "required_failed",
+        "required_blocked",
+        "required_partial",
+        "required_unknown",
+        "required_not_run",
+        "optional_total",
+        "optional_passed",
+        "reused_gates",
+        "executed_commands"
+      ],
+      "properties": {
+        "total_gates": { "type": "integer", "minimum": 0 },
+        "required_total": { "type": "integer", "minimum": 0 },
+        "required_passed": { "type": "integer", "minimum": 0 },
+        "required_failed": { "type": "integer", "minimum": 0 },
+        "required_blocked": { "type": "integer", "minimum": 0 },
+        "required_partial": { "type": "integer", "minimum": 0 },
+        "required_unknown": { "type": "integer", "minimum": 0 },
+        "required_not_run": { "type": "integer", "minimum": 0 },
+        "optional_total": { "type": "integer", "minimum": 0 },
+        "optional_passed": { "type": "integer", "minimum": 0 },
+        "reused_gates": { "type": "integer", "minimum": 0 },
+        "executed_commands": { "type": "integer", "minimum": 0 }
+      }
+    },
+    "action_item": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["gate", "status", "action", "priority", "projected_seconds"],
+      "properties": {
+        "gate": { "type": ["string", "null"] },
+        "status": { "$ref": "#/$defs/gate_status" },
+        "action": { "type": "string", "minLength": 1 },
+        "priority": { "type": "integer", "minimum": 1 },
+        "projected_seconds": { "type": ["integer", "null"], "minimum": 0 }
+      }
+    },
+    "timing_projection": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["basis", "required_projection_seconds", "total_projection_seconds", "note"],
+      "properties": {
+        "basis": { "const": "design_budget_projection_not_measured" },
+        "required_projection_seconds": { "type": "integer", "minimum": 0 },
+        "total_projection_seconds": { "type": "integer", "minimum": 0 },
+        "note": { "type": "string", "minLength": 1 }
+      }
+    },
+    "ledger": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "schema",
+        "version",
+        "profile",
+        "observed_at_utc",
+        "environment",
+        "scope",
+        "config_digest_sha256",
+        "repository",
+        "gates",
+        "summary",
+        "verdict",
+        "status",
+        "exit_code",
+        "blockers",
+        "action_plan",
+        "timing_projection",
+        "evidence_artifacts",
+        "ignored_artifacts"
+      ],
+      "properties": {
+        "schema": { "const": "alphadev.ci-governance-ledger/1" },
+        "version": { "const": 1 },
+        "profile": { "$ref": "#/$defs/profile" },
+        "observed_at_utc": { "$ref": "#/$defs/timestamp" },
+        "environment": { "type": "string", "minLength": 1 },
+        "scope": { "type": "string", "minLength": 1 },
+        "config_digest_sha256": { "$ref": "#/$defs/sha256_or_null" },
+        "repository": { "$ref": "#/$defs/repository_state" },
+        "gates": {
+          "type": "array",
+          "items": { "$ref": "#/$defs/gate_entry" }
+        },
+        "summary": { "$ref": "#/$defs/summary" },
+        "verdict": { "$ref": "#/$defs/gate_status" },
+        "status": { "$ref": "#/$defs/gate_status" },
+        "exit_code": { "enum": [0, 1] },
+        "blockers": {
+          "type": "array",
+          "items": { "$ref": "#/$defs/blocker" }
+        },
+        "action_plan": {
+          "type": "array",
+          "items": { "$ref": "#/$defs/action_item" }
+        },
+        "timing_projection": { "$ref": "#/$defs/timing_projection" },
+        "evidence_artifacts": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "additionalProperties": false,
+            "required": ["ref", "sha256", "schema", "matched_gates"],
+            "properties": {
+              "ref": { "type": "string", "minLength": 1 },
+              "sha256": { "$ref": "#/$defs/sha256" },
+              "schema": { "type": "string", "minLength": 1 },
+              "matched_gates": {
+                "type": "array",
+                "items": { "$ref": "#/$defs/gate_id" }
+              }
+            }
+          }
+        },
+        "ignored_artifacts": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "additionalProperties": false,
+            "required": ["ref", "sha256", "reason"],
+            "properties": {
+              "ref": { "type": "string", "minLength": 1 },
+              "sha256": { "$ref": "#/$defs/sha256" },
+              "reason": { "type": "string", "minLength": 1 }
+            }
+          }
+        }
+      }
+    },
+    "plan_gate": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "id",
+        "title",
+        "required",
+        "selected",
+        "selected_by",
+        "status",
+        "evidence_status",
+        "missing_evidence",
+        "expected_schemas",
+        "commands_configured",
+        "timing_projection_seconds",
+        "next_action"
+      ],
+      "properties": {
+        "id": { "$ref": "#/$defs/gate_id" },
+        "title": { "type": "string", "minLength": 1 },
+        "required": { "type": "boolean" },
+        "selected": { "type": "boolean" },
+        "selected_by": {
+          "type": "array",
+          "items": { "type": "string", "minLength": 1 }
+        },
+        "status": { "const": "NOT_RUN" },
+        "evidence_status": { "const": "UNKNOWN" },
+        "missing_evidence": {
+          "type": "array",
+          "items": { "type": "string", "minLength": 1 }
+        },
+        "expected_schemas": {
+          "type": "array",
+          "items": { "type": "string", "minLength": 1 }
+        },
+        "commands_configured": { "type": "integer", "minimum": 0 },
+        "timing_projection_seconds": { "type": "integer", "minimum": 0 },
+        "next_action": { "type": "string", "minLength": 1 }
+      }
+    },
+    "plan": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "schema",
+        "version",
+        "profile",
+        "observed_at_utc",
+        "environment",
+        "scope",
+        "config_digest_sha256",
+        "repository",
+        "gates",
+        "excluded_gates",
+        "summary",
+        "status",
+        "verdict",
+        "exit_code",
+        "deployment",
+        "timing_projection",
+        "note"
+      ],
+      "properties": {
+        "schema": { "const": "alphadev.ci-governance-plan/1" },
+        "version": { "const": 1 },
+        "profile": { "$ref": "#/$defs/profile" },
+        "observed_at_utc": { "$ref": "#/$defs/timestamp" },
+        "environment": { "type": "string", "minLength": 1 },
+        "scope": { "type": "string", "minLength": 1 },
+        "config_digest_sha256": { "$ref": "#/$defs/sha256_or_null" },
+        "repository": { "$ref": "#/$defs/repository_state" },
+        "gates": {
+          "type": "array",
+          "items": { "$ref": "#/$defs/plan_gate" }
+        },
+        "excluded_gates": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "additionalProperties": false,
+            "required": ["id", "reason"],
+            "properties": {
+              "id": { "$ref": "#/$defs/gate_id" },
+              "reason": { "type": "string", "minLength": 1 }
+            }
+          }
+        },
+        "summary": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": ["selected_total", "selected_required", "selected_optional", "missing_required_evidence"],
+          "properties": {
+            "selected_total": { "type": "integer", "minimum": 0 },
+            "selected_required": { "type": "integer", "minimum": 0 },
+            "selected_optional": { "type": "integer", "minimum": 0 },
+            "missing_required_evidence": { "type": "integer", "minimum": 0 }
+          }
+        },
+        "status": { "const": "NOT_RUN" },
+        "verdict": { "const": "NOT_RUN" },
+        "exit_code": { "const": 0 },
+        "deployment": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": ["jobs_created", "existing_routes_only"],
+          "properties": {
+            "jobs_created": { "const": false },
+            "existing_routes_only": { "const": true }
+          }
+        },
+        "timing_projection": { "$ref": "#/$defs/timing_projection" },
+        "note": { "type": "string", "minLength": 1 }
+      }
+    },
+    "config": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["schema", "version"],
+      "properties": {
+        "schema": { "const": "alphadev.ci-governance-config/1" },
+        "version": { "const": 1 },
+        "environment": { "type": "string", "minLength": 1 },
+        "max_evidence_age_seconds": { "type": "integer", "minimum": 1 },
+        "compatible_environments": {
+          "type": "object",
+          "additionalProperties": {
+            "type": "array",
+            "minItems": 1,
+            "items": { "type": "string", "minLength": 1 }
+          }
+        },
+        "gates": {
+          "type": "object",
+          "propertyNames": { "$ref": "#/$defs/gate_id" },
+          "additionalProperties": {
+            "type": "object",
+            "additionalProperties": false,
+            "required": [],
+            "properties": {
+              "required": { "type": "boolean" },
+              "inputs": {
+                "type": "array",
+                "minItems": 1,
+                "items": { "type": "string", "minLength": 1 }
+              },
+              "commands": {
+                "type": "array",
+                "minItems": 1,
+                "items": {
+                  "type": "array",
+                  "minItems": 1,
+                  "items": { "type": "string", "minLength": 1 }
+                }
+              },
+              "max_age_seconds": { "type": "integer", "minimum": 1 },
+              "timeout_seconds": { "type": "integer", "minimum": 1 }
+            }
+          }
+        },
+        "timing_projection_seconds": {
+          "type": "object",
+          "additionalProperties": { "type": "integer", "minimum": 0 }
+        }
+      }
+    },
+    "evidence": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["schema", "gate_id", "status", "source_sha", "observed_at_utc", "evidence_refs"],
+      "properties": {
+        "schema": { "const": "alphadev.ci-evidence/1" },
+        "gate_id": { "$ref": "#/$defs/gate_id" },
+        "status": { "$ref": "#/$defs/gate_status" },
+        "source_sha": { "$ref": "#/$defs/sha40" },
+        "baseline_sha": { "$ref": "#/$defs/sha40_or_null" },
+        "observed_at_utc": { "$ref": "#/$defs/timestamp" },
+        "environment": { "type": "string", "minLength": 1 },
+        "evidence_refs": {
+          "type": "array",
+          "minItems": 1,
+          "items": { "type": "string", "minLength": 1 }
+        },
+        "artifact_refs": {
+          "type": "array",
+          "items": { "type": "string", "minLength": 1 }
+        },
+        "independent": { "type": "boolean" },
+        "reviewer": { "type": ["string", "null"], "minLength": 1 },
+        "checks": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "additionalProperties": false,
+            "required": ["id", "status"],
+            "properties": {
+              "id": { "type": "string", "minLength": 1 },
+              "status": { "$ref": "#/$defs/gate_status" },
+              "detail": { "type": "string" }
+            }
+          }
+        },
+        "input_digest": { "$ref": "#/$defs/sha256_or_null" },
+        "details": { "type": "object" },
+        "note": { "type": "string" }
+      }
+    }
+  }
+}

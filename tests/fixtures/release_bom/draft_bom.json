@@ -1,0 +1,82 @@
+{
+  "schema_version": "alphadev.release-bom/1",
+  "release_id": "alphadev-draft-2026.12.24",
+  "candidate_sha": null,
+  "components": {
+    "contracts": {
+      "version": null,
+      "git_sha": null,
+      "artifact_digest": null,
+      "dependencies": {}
+    },
+    "core": {
+      "version": null,
+      "git_sha": null,
+      "artifact_digest": null,
+      "dependencies": {}
+    },
+    "governance": {
+      "version": null,
+      "git_sha": null,
+      "artifact_digest": null,
+      "dependencies": {}
+    },
+    "agent_factory": {
+      "version": null,
+      "git_sha": null,
+      "artifact_digest": null,
+      "dependencies": {}
+    },
+    "context": {
+      "version": null,
+      "git_sha": null,
+      "artifact_digest": null,
+      "dependencies": {}
+    },
+    "knowledge": {
+      "version": null,
+      "git_sha": null,
+      "artifact_digest": null,
+      "dependencies": {}
+    },
+    "quality": {
+      "version": null,
+      "git_sha": null,
+      "artifact_digest": null,
+      "dependencies": {}
+    },
+    "analytics": {
+      "version": null,
+      "git_sha": null,
+      "artifact_digest": null,
+      "dependencies": {}
+    },
+    "console": {
+      "version": null,
+      "git_sha": null,
+      "artifact_digest": null,
+      "dependencies": {}
+    },
+    "integrations": {
+      "version": null,
+      "git_sha": null,
+      "artifact_digest": null,
+      "dependencies": {}
+    },
+    "platform": {
+      "version": null,
+      "git_sha": null,
+      "artifact_digest": null,
+      "dependencies": {}
+    }
+  },
+  "compatibility": {
+    "contract_version": null,
+    "database_revision": null,
+    "integration_receipt": null
+  },
+  "acceptance": {
+    "status": "NOT_RUN",
+    "evidence_refs": []
+  }
+}

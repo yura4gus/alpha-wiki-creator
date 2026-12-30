@@ -1,0 +1,94 @@
+{
+  "arms": {
+    "A_native_engineering": "mandatory baseline",
+    "B_alphadev_core": "mandatory Alpha-Wiki + Agent Factory + OpenFlowKit + embedded prompts",
+    "C_alphadev_core_scip": "optional; not started",
+    "D_alphadev_core_spannercg": "NOT_ADMITTED (SPANNERCG_INTEGRITY_PASS absent)"
+  },
+  "claims": {
+    "execution_started": false,
+    "native_baseline_started": false,
+    "ranking_claimed": false,
+    "scores_computed": false
+  },
+  "criteria_ref": "docs/operations/QUALITY_METRICS.md",
+  "execution": {
+    "next_action": "Install/link dependencies inside isolated worktrees, capture baseline oracle outputs, then launch arm A (Native) and arm B (AlphaDev Core) with identical task brief/model/budget; independent blind review after runs.",
+    "reason": "Task specs frozen and isolated native worktrees created at pinned SHAs; actual A/B model runs not launched in this checkpoint (dependency install/workspace wiring and owner budget/run authorization remain); no fabricated metrics/scores.",
+    "started": false
+  },
+  "measurements_required": [
+    "Accuracy 25",
+    "Code and architecture 20",
+    "Context 20",
+    "Product outcome 15",
+    "Rework 10",
+    "Discipline 5",
+    "Time 5",
+    "actual model/tokens/cost/execution time/iterations/escalations/intervention count"
+  ],
+  "observed_at": "2026-12-30T14:45:45Z",
+  "protocol_ref": "docs/operations/BENCHMARK_PROTOCOL.md",
+  "run_controls": {
+    "acceptance_criteria_frozen_before_run": true,
+    "budget": "45 min / 1.5M tokens / 200 tool calls cap from historical BENCH-00 unless owner revises; actual cost UNKNOWN if provider not reported",
+    "independent_blind_review_required": true,
+    "isolated_worktrees": true,
+    "no_live_mr_xplan_deploy_writes": true,
+    "same_model_profile": "opencode-go/deepseek-v4.1-flash (TARGET_UNQUALIFIED; fixed across arms for pilot)",
+    "same_source_sha_per_arm": true,
+    "same_task": true
+  },
+  "schema": "alphadev.v8-benchmark-task-selection/1",
+  "selected_tasks": [
+    {
+      "acceptance_criteria": [
+        "Read-only GET lists CARD_ISSUANCE orders scoped to authenticated tenant/organization",
+        "Cross-tenant and missing orders return 404 ORDER_NOT_FOUND without leaking existence",
+        "Existing RUB_TO_USDT order list/GET behavior preserved",
+        "Contract/route tests PASS; no schema-breaking change; no live MR/X-Plan/Stage writes"
+      ],
+      "baseline_sha": "37b5c771897865d369301c026f1ed98dfb97d7e5",
+      "brief": "Provide tenant-scoped read-only issuance order readback for the partner API; current routes only list/accept RUB_TO_USDT and return 404 ORDER_NOT_FOUND for CARD_ISSUANCE. Implement bounded readback using existing order/CARD_ISSUANCE data and authorization, without provider/Stage/production writes.",
+      "isolated_native_worktree": "/private/var/folders/y8/615f29r920b7rjkmk6lz6lfh0000gn/T/opencode/v8-closure-worktrees/bench-x2b-s10-17-native",
+      "native_task_ref": "X-Plan parent ratexai.X2B#X2B-129; checklist item S10-17 (OPEN)",
+      "oracle_checks": [
+        "targeted route/contract tests for orders/cards (run in isolated worktree with workspace deps)",
+        "negative cross-tenant/missing-order tests",
+        "regression tests for RUB_TO_USDT routes"
+      ],
+      "project": "X2B",
+      "repo_path": "/Users/yuragus/Documents/GitLab/4prime",
+      "source_evidence": [
+        "docs/release/2026-12-25/NOV26_OBSERVER_CHECKLIST_RECONCILED_20261225.json item S10-17",
+        "apps/api/src/orders/routes.ts lines 119-134"
+      ],
+      "status": "SPEC_FROZEN_NATIVE_WORKTREE_PREPARED",
+      "task_id": "X2B-S10-17-issuance-order-readback"
+    },
+    {
+      "acceptance_criteria": [
+        "Current-block full parity 19/19 on dev and preview without contentCorrections (currently 15/19)",
+        "npm run check, npm test, npm run build, npm run test:standalone and relevant browser parity checks PASS",
+        "No reference/threshold change; no production deploy or live provider writes"
+      ],
+      "baseline_sha": "65a5fb24575fae3d6eabbe26d5a1b45500edfbc6",
+      "brief": "Resolve the four open AddFunds order-branch parity mismatches (CardsAddFunds, CardsNoFunds, CardsSbp, CardsWaiting) against the documented current-block reference without changing contentCorrections, thresholds or reference images.",
+      "isolated_native_worktree": "/private/var/folders/y8/615f29r920b7rjkmk6lz6lfh0000gn/T/opencode/v8-closure-worktrees/bench-4prime-4pb-native",
+      "native_task_ref": "docs/FUNDING_HISTORY_PAY_MIGRATION.md (docs backlog fallback; 4Prime X-Plan project absent)",
+      "oracle_checks": [
+        "npm run check && npm test && npm run build && npm run test:standalone",
+        "browser parity/current-block checks with APP_URL preview"
+      ],
+      "project": "4Prime",
+      "repo_path": "/Users/yuragus/Documents/GitLab/4prime-gitlab-staging/4prime-app",
+      "source_evidence": [
+        "docs/FUNDING_HISTORY_PAY_MIGRATION.md lines 37-54"
+      ],
+      "status": "SPEC_FROZEN_NATIVE_WORKTREE_PREPARED",
+      "task_id": "4PRIME-4P-B-AddFunds-order-branch-parity"
+    }
+  ],
+  "source_sha": "a2b4bd76afaad8ec89bbd7a6a0efa62f797c80ac",
+  "status": "SELECTED_WORKTREES_PREPARED_EXECUTION_NOT_STARTED"
+}

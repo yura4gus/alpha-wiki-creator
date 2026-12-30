@@ -1,0 +1,101 @@
+{
+  "active_sessions": {
+    "ad01_architecture_audit": {
+      "level": "L2",
+      "mode": "read_only",
+      "session_id": "ses_d38b9db92ffesLPOG3hVvzP5Q5",
+      "status": "RUNNING"
+    },
+    "ad02_03_contracts_audit": {
+      "level": "L2",
+      "mode": "read_only",
+      "session_id": "ses_d38b9d8daffdZs1igL6j6i6YMB",
+      "status": "RUNNING"
+    },
+    "ad02_contract_compat_impl": {
+      "branch": "codex/ad02-contract-compat-20261230",
+      "level": "L2",
+      "mode": "implementation",
+      "session_id": "ses_d38b3af33ffeBoP9n6xy1jo1N2",
+      "status": "RUNNING",
+      "worktree": "/private/var/folders/y8/615f29r920b7rjkmk6lz6lfh0000gn/T/opencode/v8-closure-worktrees/ad02-contract-compat"
+    },
+    "ad03_coverage_audit": {
+      "level": "L2",
+      "mode": "read_only",
+      "session_id": "ses_d38b9d8daffeaLO3cOV4OIT6Vk",
+      "status": "RUNNING"
+    },
+    "ad03b_scripts_coverage_impl": {
+      "branch": "codex/ad03b-scripts-coverage-20261230",
+      "level": "L1/L2",
+      "mode": "implementation",
+      "session_id": "ses_d38b3af2effe9uXM7H3tUwIJ8M",
+      "status": "RUNNING",
+      "worktree": "/private/var/folders/y8/615f29r920b7rjkmk6lz6lfh0000gn/T/opencode/v8-closure-worktrees/ad03b-scripts-coverage"
+    },
+    "ad03c_tools_coverage_impl": {
+      "branch": "codex/ad03c-tools-coverage-20261230",
+      "level": "L1/L2",
+      "mode": "implementation",
+      "session_id": "ses_d38b3af2bffereFLxXXeJcKZiD",
+      "status": "RUNNING",
+      "worktree": "/private/var/folders/y8/615f29r920b7rjkmk6lz6lfh0000gn/T/opencode/v8-closure-worktrees/ad03c-tools-coverage"
+    },
+    "ad04_06_runtime_task_audit": {
+      "level": "L2",
+      "mode": "read_only",
+      "session_id": "ses_d38b9d8daffcEFFFBebmyjPeVN",
+      "status": "RUNNING"
+    },
+    "coordinator": "ses_e20211640ffeItSuKOEpCZzBeU"
+  },
+  "ahead_of_origin_main_commits": 124,
+  "local_branch": "codex/v8-operational-recovery-20261228",
+  "local_head": "2663eb4714c711c3328e2f8cc5cbd3ff851117ac",
+  "local_main": "2663eb4714c711c3328e2f8cc5cbd3ff851117ac",
+  "merge_base": "98154928b8f6517ec06f4a8732bbb41a4850919a",
+  "note": "origin/main is the local PR base SHA; remote fetch/live PR metadata unavailable during network timeout on 2026-12-30. Local main and PR head branch both point at the same commit; no unrelated local changes. Isolated worktrees are for parallel writers only.",
+  "observed_at": "2026-12-30T14:16:21Z",
+  "origin_main": "98154928b8f6517ec06f4a8732bbb41a4850919a",
+  "pr_base_ref": "main",
+  "pr_base_sha": "98154928b8f6517ec06f4a8732bbb41a4850919a",
+  "pr_head_ref": "codex/v8-operational-recovery-20261228",
+  "pr_head_sha": "2663eb4714c711c3328e2f8cc5cbd3ff851117ac",
+  "pr_number": 10,
+  "pr_state": "OPEN_DRAFT",
+  "repository": "alpha-wiki-creator",
+  "schema": "alphadev.v8-baseline-pin/1",
+  "working_tree_clean": true,
+  "worktree": "/Users/yuragus/Documents/GitLab/alpha-wiki-creator",
+  "worktrees": [
+    {
+      "branch": null,
+      "path": "/Users/yuragus/Documents/GitLab/alpha-wiki-creator"
+    },
+    {
+      "branch": null,
+      "path": "/private/var/folders/y8/615f29r920b7rjkmk6lz6lfh0000gn/T/opencode/openflowkit-scip-20261223/worktree"
+    },
+    {
+      "branch": null,
+      "path": "/private/var/folders/y8/615f29r920b7rjkmk6lz6lfh0000gn/T/opencode/v8-closure-worktrees/ad02-contract-compat"
+    },
+    {
+      "branch": null,
+      "path": "/private/var/folders/y8/615f29r920b7rjkmk6lz6lfh0000gn/T/opencode/v8-closure-worktrees/ad03b-scripts-coverage"
+    },
+    {
+      "branch": null,
+      "path": "/private/var/folders/y8/615f29r920b7rjkmk6lz6lfh0000gn/T/opencode/v8-closure-worktrees/ad03c-tools-coverage"
+    },
+    {
+      "branch": null,
+      "path": "/Users/yuragus/.codex/worktrees/alpha-wiki-xplan-harness-20261107"
+    },
+    {
+      "branch": null,
+      "path": "/Users/yuragus/.codex/worktrees/ratexai-factory-qa-20261124"
+    }
+  ]
+}

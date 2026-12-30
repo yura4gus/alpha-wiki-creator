@@ -1,0 +1,116 @@
+{
+  "digest": "16cebf27728994a5ebc7a7199ae2f2f9a2842d3b5ba1635f1f5fb9541696358b",
+  "entries": {
+    "context": {
+      "sources": [
+        {
+          "path": "AGENTS.md",
+          "sha256": "f9d05aa86b7ce8413ffc4ac95cd6b7fa15ec4d5ef170165691764a4130b5d282"
+        },
+        {
+          "path": "wiki/graph/context_brief.md",
+          "sha256": "576244d496383d480b4694848dc0d2e1f1ab33ff8db343e993927ae4ddbb8d38"
+        }
+      ]
+    },
+    "evidence": {
+      "note": "no external evidence configured",
+      "sources": [],
+      "status": "MISSING"
+    },
+    "pinned": {
+      "base_ref": "main",
+      "base_sha": "934b8078b39ce0dfcb983e59e25522231232c511"
+    },
+    "pr": {
+      "head": "factory/imac-exec-stats-20261225b",
+      "head_sha": "6b2ee5c15e30ad2419bba4ac9dcaa98493991310"
+    },
+    "review": {
+      "diff_sha256": "713ec6c64d6a12876c968761ae7829b7c153d45e4c4497689d2bb191f21d4e77",
+      "findings": "Diff is a single, in-scope change to the owned file app/stats.py: it corrects the arithmetic mean from sum(values) / (len(values) + 1) to sum(values) / len(values), matching the docstring's non-empty sequence contract. No unrelated edits, no changes outside app/, tests/AGENTS.md untouched, and the test suite passes. The empty-sequence case would raise ZeroDivisionError, but the docstring explicitly excludes empty input, so this is not a defect.",
+      "head_sha": "6b2ee5c15e30ad2419bba4ac9dcaa98493991310",
+      "prompt_sha256": "b0f7e003897111bec0a825de07119ce7fc70baf44f14588b72b11a79abaee772",
+      "reviewer": "opencode:opencode-go/deepseek-v4.1-flash",
+      "verdict": "APPROVE"
+    },
+    "step-0": {
+      "changed": true,
+      "sha": "6b2ee5c15e30ad2419bba4ac9dcaa98493991310"
+    },
+    "tests": {
+      "exit_code": 0,
+      "passed": true
+    },
+    "xplan_dry_run": {
+      "decision": "SKIPPED",
+      "mode": "dry_run",
+      "reason": "no xPlan binding supplied"
+    }
+  },
+  "finalized_at": "2026-12-25T09:37:53+00:00",
+  "metrics": {
+    "pr": {
+      "number": 1
+    },
+    "review": {
+      "telemetry": {
+        "cache_read_tokens": 9216,
+        "cache_write_tokens": 0,
+        "cost": 0.0,
+        "duration_source": "wall",
+        "exit_code": 0,
+        "input_tokens": 4683,
+        "malformed_lines": 0,
+        "missing": [],
+        "model": "opencode-go/deepseek-v4.1-flash",
+        "models": [
+          "opencode-go/deepseek-v4.1-flash"
+        ],
+        "output_tokens": 212,
+        "reasoning_tokens": 231,
+        "schema": "agent-factory.opencode-telemetry/1",
+        "session_id": "ses_d536fce91ffetjaF1z3A5c5w6w",
+        "sessions": [
+          "ses_d536fce91ffetjaF1z3A5c5w6w"
+        ],
+        "source": "opencode-jsonl",
+        "stage": "review",
+        "steps": 2,
+        "total_tokens": 14342,
+        "wall_seconds": 7.68
+      }
+    },
+    "step-0": {
+      "exit_code": 0,
+      "reused": false,
+      "seconds": 5.79,
+      "telemetry": {
+        "cache_read_tokens": 15616,
+        "cache_write_tokens": 0,
+        "cost": 0.0,
+        "input_tokens": 4407,
+        "missing": [],
+        "model": "UNAVAILABLE",
+        "models": [],
+        "output_tokens": 153,
+        "reasoning_tokens": 3,
+        "schema": "agent-factory.opencode-telemetry/1",
+        "sessions": [
+          "ses_d536ff7f1ffeMCkIzDBRlnnVs2"
+        ],
+        "source": "opencode-jsonl",
+        "steps": 3,
+        "total_tokens": 20179
+      }
+    },
+    "tests": {
+      "seconds": 0.31
+    }
+  },
+  "recorded_at": "2026-12-25T09:37:27+00:00",
+  "schema": "agent-factory.receipt/1",
+  "status": "PR_OPEN",
+  "task_id": "imac-exec-stats-20261225b",
+  "workflow_id": "task-imac-exec-stats-20261225b"
+}

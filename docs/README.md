@@ -37,6 +37,21 @@ For first-run use, start with [`quickstart.md`](quickstart.md). The `superpowers
 - [`docs-publishing.md`](docs-publishing.md) — GitHub Pages deployment and generated HTML publishing note
 - [`examples/`](examples/) — small API, code, and feature contract examples
 
+## Operations
+
+- [`operations/STARTUP.md`](operations/STARTUP.md) — startup reading order and read-only preflight
+- [`operations/RUNTIME_REGISTRY.md`](operations/RUNTIME_REGISTRY.md) — services, endpoints, versions, verification commands
+- [`operations/ACTIVE_PROJECTS.md`](operations/ACTIVE_PROJECTS.md) — projects, repositories, baselines, backlogs
+- [`operations/ENGINEERING_BACKLOG.md`](operations/ENGINEERING_BACKLOG.md) — AW/CG backlog and product programs
+- [`operations/READINESS_GATES.md`](operations/READINESS_GATES.md) — operational readiness, G01–G15 gate ledger, exceptions
+- [`operations/CODE_INTELLIGENCE.md`](operations/CODE_INTELLIGENCE.md) — Native / SCIP / SpannerCG capabilities and limits
+- [`operations/EVIDENCE_INDEX.json`](operations/EVIDENCE_INDEX.json) — evidence references, SHAs, MRs, pipelines
+- [`operations/BENCHMARK_PROTOCOL.md`](operations/BENCHMARK_PROTOCOL.md) — real engineering benchmark protocol and metrics
+- [`operations/CONTROL_CENTER.md`](operations/CONTROL_CENTER.md) — AlphaDev V1 X-Plan Native control plane + AlphaDev Analytics plan
+- [`operations/QUALITY_METRICS.md`](operations/QUALITY_METRICS.md) — Quality First weights, metrics and verdict contract
+- [`operations/LONGITUDINAL_BENCHMARK.md`](operations/LONGITUDINAL_BENCHMARK.md) — multi-session quality benchmark protocol
+- [`architecture/V8-AGENT-ENGINEERING-STANDARD.md`](architecture/V8-AGENT-ENGINEERING-STANDARD.md) — AlphaDev V8 L1/L2/L3 role library, teams, model policy, lifecycle and separation of duties
+
 ## ADRs
 
 - [`ADR-001-alpha-wiki-agentops-boundary.md`](ADR-001-alpha-wiki-agentops-boundary.md)

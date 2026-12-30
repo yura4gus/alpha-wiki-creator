@@ -1,0 +1,23 @@
+{
+  "schema": "alphadev.ci-governance-config/1",
+  "version": 1,
+  "environment": "ci",
+  "max_evidence_age_seconds": 86400,
+  "compatible_environments": {
+    "ci": ["ci", "local"]
+  },
+  "gates": {
+    "contract-schema": {
+      "inputs": ["contracts/**", "policies/**"]
+    },
+    "targeted-tests": {
+      "commands": [["python3", "-c", "print('fixture command placeholder')"]],
+      "timeout_seconds": 30
+    }
+  },
+  "timing_projection_seconds": {
+    "fast-mr": 90,
+    "full-qa": 240,
+    "release": 60
+  }
+}

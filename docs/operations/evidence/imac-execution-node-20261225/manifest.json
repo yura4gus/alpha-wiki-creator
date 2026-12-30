@@ -1,0 +1,148 @@
+{
+  "durable_artifacts": [
+    {
+      "bytes": 10256,
+      "path": "README.md",
+      "sha256": "f512dc97565519d0730bea6eff51745c248aeba347844c84b443a04ecfb78b51"
+    },
+    {
+      "bytes": 3088,
+      "path": "cancellation.json",
+      "sha256": "cf986e54e7816c096c1f6fb2896178b57f660eef7b019f037de740fb6bbd02e9"
+    },
+    {
+      "bytes": 2443,
+      "path": "delegation.json",
+      "sha256": "46f7eb9b19a65625b8b80b9d913eabbab2ebccf7d74cc8dcc794eefdcf953b53"
+    },
+    {
+      "bytes": 4045,
+      "path": "git-verification.json",
+      "sha256": "7cd8d278a4f259d65102647e47e18056b4f7721628450d64534b88650b37abde"
+    },
+    {
+      "bytes": 6918,
+      "path": "logs/imac-exec-calc-20261225b/step-0.log",
+      "sha256": "ca5936d51499e5b5e8493c91cb51a11fd70acdda8d296178ba92bdb97fd1727a"
+    },
+    {
+      "bytes": 10007,
+      "path": "logs/imac-exec-calc-20261225b/step-1.log",
+      "sha256": "647e51c45ef50bb7c3348c865942cde327134ed09a2807e3674fa94776b6ba8b"
+    },
+    {
+      "bytes": 97,
+      "path": "logs/imac-exec-calc-20261225b/tests.log",
+      "sha256": "2a50b4749107e50e3993c9a59df48e8d8cebd81e26a286e83bb83d7fe81b2d90"
+    },
+    {
+      "bytes": 5050,
+      "path": "logs/imac-exec-stats-20261225b/step-0.log",
+      "sha256": "2815d6906194fc70edde6985e4d7f3656026b264f6262678d171b29023116e3b"
+    },
+    {
+      "bytes": 96,
+      "path": "logs/imac-exec-stats-20261225b/tests.log",
+      "sha256": "445221b98f22d14309aaea4fee1a9f41c9659ced4c922d71fbc0dcbbde571045"
+    },
+    {
+      "bytes": 3062,
+      "path": "node-inventory.json",
+      "sha256": "360c1b973c8d3f6676766a12e804040054be0ae0f9b6765891ad3461c74b3623"
+    },
+    {
+      "bytes": 2048,
+      "path": "opencode-launch.json",
+      "sha256": "aafcb4ba81c5e6057a03929491a7950937bec1748ff891bf57a71e9a96ea6fec"
+    },
+    {
+      "bytes": 2645,
+      "path": "opencode-launch.jsonl",
+      "sha256": "4f211a1d95f90ada231c9f12cb7d22782569f057379d723b2138e387f0846194"
+    },
+    {
+      "bytes": 2962,
+      "path": "parallel-isolation.json",
+      "sha256": "964212b1f9999c3a8663a763068e465f502adc281869474d59d4258328d72781"
+    },
+    {
+      "bytes": 4117,
+      "path": "receipts/imac-exec-calc-20261225b.json",
+      "sha256": "57cc577b7cc8b136b0943b5ef7cbe9d531d80f058b18494da8464a1e33deda81"
+    },
+    {
+      "bytes": 3677,
+      "path": "receipts/imac-exec-stats-20261225b.json",
+      "sha256": "ce1cfdebb12b54ee5933995fee2441764d29d2db4135c71a908cc6c2d334e031"
+    },
+    {
+      "bytes": 1443,
+      "path": "ssh-disconnect.json",
+      "sha256": "731cf7d0c75dd4f75c4f1526dd49644f61209d583e5e8372a5b3c6623e8d5c4d"
+    },
+    {
+      "bytes": 3472,
+      "path": "task-specs.json",
+      "sha256": "b5d9bbbdf24da057994b0df73a50d4edc13666af54ff506fdf86a03f81ac29e2"
+    },
+    {
+      "bytes": 6433,
+      "path": "temporal-monitoring.json",
+      "sha256": "812b8f765ecba502be3b77f94c6eed9e784ee3c206b2adc205e434c1a663d2ba"
+    },
+    {
+      "bytes": 1347,
+      "path": "worker-status.json",
+      "sha256": "7eb358f55584f5cfc6fdbd5eed1f9c930f5b85957ffa6e9420573fe046e2c956"
+    }
+  ],
+  "generated_at_utc": "2026-12-25T09:45:17Z",
+  "raw_artifacts": [
+    {
+      "bytes": 1653,
+      "path": "cancellation-remote.json",
+      "sha256": "9725ceedbbb474c61665fa2d1d33aec8140ce1dc3b968a268f04442929d1d3a2"
+    },
+    {
+      "bytes": 499,
+      "path": "cancellation.json",
+      "sha256": "d4cae23568f95403f6defb170a7d94d51ee74f42cd0b800002d73b8fddf1b67b"
+    },
+    {
+      "bytes": 5221,
+      "path": "factory-views-base.json",
+      "sha256": "6d6675ad27f180b3a090d0a5811b1fa7543aadcf44faf1c123b81ace1dd4cea5"
+    },
+    {
+      "bytes": 1373,
+      "path": "opencode-local-launch.json",
+      "sha256": "b890753f096d5b0e84901ec41aae662e0ca376c2e22fdde6056630e28cf6029d"
+    },
+    {
+      "bytes": 2645,
+      "path": "opencode-local-launch.jsonl",
+      "sha256": "4f211a1d95f90ada231c9f12cb7d22782569f057379d723b2138e387f0846194"
+    },
+    {
+      "bytes": 46364,
+      "path": "remote-evidence.json",
+      "sha256": "91f393da9ed222fdb26853a7ea7267d5448996ed10155f148a37815383512b1c"
+    },
+    {
+      "bytes": 63526,
+      "path": "temporal-monitoring.json",
+      "sha256": "0b8061d46d394678776b1bba0c5f94fa7027f357e4e6f9e507d68bae1c168f6e"
+    }
+  ],
+  "raw_private_record": "$HOME/.config/alphadev-imac/evidence-raw/imac-execution-node-20261225/ (mode 0700, files mode 0600; contains raw node paths; credential values are excluded from repository copies)",
+  "schema": "alphadev.imac-evidence-manifest/1",
+  "scope": {
+    "external_repo_creation_or_push": "NOT_RUN (not authorized)",
+    "live_database_or_validation_mutation": "NOT_RUN (not authorized)",
+    "overall_v7_readiness": "unchanged: NOT_QUALIFIED / INSUFFICIENT_EVIDENCE; CONTROLLED_OPERATIONAL_READY false; release admission NOT GRANTED",
+    "railway_or_production_writes": "NOT_RUN (not authorized)",
+    "xplan_writes": "NOT_RUN (not authorized)"
+  },
+  "source_sha": "c1e174251afd0ea8f3d17158bfff90d6bd7c68c3",
+  "superseded_note": "SUPERSEDED/NOT_ACCEPTED under V7-A11 DE security boundary: copied credentials were removed; retained only as historical provenance."
+}

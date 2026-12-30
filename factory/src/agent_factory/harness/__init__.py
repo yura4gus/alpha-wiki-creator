@@ -1,4 +1,4 @@
-"""Native Temporal Agent Harness integration for the Alpha-Wiki Agent Factory.
+"""Native Temporal Agent Kit integration for the Alpha-Wiki Agent Factory.
 
 Optional: enabled by the `harness` extra. The factory's execution path
 (`agent_factory.workflows.TaskWorkflow`) is unchanged; this package adds a typed,

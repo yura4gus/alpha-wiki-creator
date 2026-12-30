@@ -1,0 +1,30 @@
+{
+  "schema": "alphadev.independent-evidence-manifest/1",
+  "manifest_id": "fixture-wrong-sha-evidence",
+  "source_sha": "bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb",
+  "observed_at": "2026-12-24T00:00:00Z",
+  "evidence": [
+    {
+      "id": "ev-wrong-sha",
+      "path": "tests/fixtures/architecture_qualification/evidence_target.txt",
+      "kind": "local_tool_output",
+      "sha256": "a0867675edd3c06663b948e029dfa37a23899a33e9d031ba6200494f836a411e",
+      "source_sha": "bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb",
+      "observed_at": "2026-12-24T00:00:00Z",
+      "status": "PASS",
+      "independent": true,
+      "verification": "independent_local_tool"
+    }
+  ],
+  "claims": [
+    {
+      "id": "claim-wrong-sha",
+      "statement": "Evidence bound to a different source SHA.",
+      "scope": "component",
+      "claimed_verdict": "PASS",
+      "basis": ["local_tool_run", "exact_sha_evidence"],
+      "evidence_ids": ["ev-wrong-sha"],
+      "mode": "independent"
+    }
+  ]
+}

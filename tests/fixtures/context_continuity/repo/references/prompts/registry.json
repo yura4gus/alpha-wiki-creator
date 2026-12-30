@@ -1,0 +1,396 @@
+{
+  "schema": "alphadev.prompt-registry/1",
+  "version": 1,
+  "updated": "2026-12-24",
+  "description": "Fixture prompt lifecycle registry for context continuity tests.",
+  "stages": [
+    "startup",
+    "plan",
+    "implement",
+    "review",
+    "test",
+    "release",
+    "handoff",
+    "recover"
+  ],
+  "assembly_slots": [
+    "Base prompt",
+    "Project Standard",
+    "Task Specification",
+    "Alpha-Wiki context",
+    "Repo state",
+    "Acceptance criteria"
+  ],
+  "gaps": [
+    {
+      "id": "GAP-01",
+      "stage": "all",
+      "kind": "fixture_gap",
+      "status": "MITIGATED",
+      "note": "Fixture gap for prompt registry validation.",
+      "mitigation": "references/prompts/stages/implement.md"
+    }
+  ],
+  "entries": [
+    {
+      "stage": "startup",
+      "version": 1,
+      "description": "Thin fixture stage wrapper for startup.",
+      "owner": "fixture",
+      "side_effects": "none",
+      "primary": {
+        "path": "references/prompts/stages/startup.md",
+        "sha256": "e7c36bb2c8b040d180b5f882c18782dc5dae2898706c768d512f080b3381d382",
+        "source_type": "stage_wrapper",
+        "description": "Fixture startup stage wrapper"
+      },
+      "supports": [
+        {
+          "path": "references/prompts/support.md",
+          "sha256": "6f9a2aaf0aaaf6358d640875cd83208931b4b5edf666a7fccb4472698d783b55",
+          "source_type": "reference",
+          "description": "Fixture shared prompt support reference"
+        }
+      ],
+      "project_slots": {
+        "Project Standard": [
+          "AGENTS.md",
+          "alphadev.yaml"
+        ],
+        "Task Specification": [
+          "TaskSpec fields and owned_paths"
+        ],
+        "Alpha-Wiki context": [
+          "wiki/graph/context_brief.md"
+        ],
+        "Repo state": [
+          "base_sha and candidate_sha"
+        ],
+        "Acceptance criteria": [
+          "acceptance_criteria and test_command"
+        ]
+      },
+      "inputs": [
+        "pinned task context"
+      ],
+      "outputs": [
+        "bounded implementation/verification result"
+      ]
+    },
+    {
+      "stage": "plan",
+      "version": 1,
+      "description": "Thin fixture stage wrapper for plan.",
+      "owner": "fixture",
+      "side_effects": "none",
+      "primary": {
+        "path": "references/prompts/stages/plan.md",
+        "sha256": "d1766c81cae0aeac88563369e545031c95525669f709591bee7e15b86d2744ba",
+        "source_type": "stage_wrapper",
+        "description": "Fixture plan stage wrapper"
+      },
+      "supports": [
+        {
+          "path": "references/prompts/support.md",
+          "sha256": "6f9a2aaf0aaaf6358d640875cd83208931b4b5edf666a7fccb4472698d783b55",
+          "source_type": "reference",
+          "description": "Fixture shared prompt support reference"
+        }
+      ],
+      "project_slots": {
+        "Project Standard": [
+          "AGENTS.md",
+          "alphadev.yaml"
+        ],
+        "Task Specification": [
+          "TaskSpec fields and owned_paths"
+        ],
+        "Alpha-Wiki context": [
+          "wiki/graph/context_brief.md"
+        ],
+        "Repo state": [
+          "base_sha and candidate_sha"
+        ],
+        "Acceptance criteria": [
+          "acceptance_criteria and test_command"
+        ]
+      },
+      "inputs": [
+        "pinned task context"
+      ],
+      "outputs": [
+        "bounded implementation/verification result"
+      ]
+    },
+    {
+      "stage": "implement",
+      "version": 1,
+      "description": "Thin fixture stage wrapper for implement.",
+      "owner": "fixture",
+      "side_effects": "none",
+      "primary": {
+        "path": "references/prompts/stages/implement.md",
+        "sha256": "5f856ddfa59e635326b0c681922c2863fad1d35fd2e54806a9af9d498ae49c28",
+        "source_type": "stage_wrapper",
+        "description": "Fixture implement stage wrapper"
+      },
+      "supports": [
+        {
+          "path": "references/prompts/support.md",
+          "sha256": "6f9a2aaf0aaaf6358d640875cd83208931b4b5edf666a7fccb4472698d783b55",
+          "source_type": "reference",
+          "description": "Fixture shared prompt support reference"
+        }
+      ],
+      "project_slots": {
+        "Project Standard": [
+          "AGENTS.md",
+          "alphadev.yaml"
+        ],
+        "Task Specification": [
+          "TaskSpec fields and owned_paths"
+        ],
+        "Alpha-Wiki context": [
+          "wiki/graph/context_brief.md"
+        ],
+        "Repo state": [
+          "base_sha and candidate_sha"
+        ],
+        "Acceptance criteria": [
+          "acceptance_criteria and test_command"
+        ]
+      },
+      "inputs": [
+        "pinned task context"
+      ],
+      "outputs": [
+        "bounded implementation/verification result"
+      ]
+    },
+    {
+      "stage": "review",
+      "version": 1,
+      "description": "Thin fixture stage wrapper for review.",
+      "owner": "fixture",
+      "side_effects": "none",
+      "primary": {
+        "path": "references/prompts/stages/review.md",
+        "sha256": "bbdb2589090c1a4c33eb0e1252ef6daedce36d6006d5bc6d7156fe06c626d312",
+        "source_type": "stage_wrapper",
+        "description": "Fixture review stage wrapper"
+      },
+      "supports": [
+        {
+          "path": "references/prompts/support.md",
+          "sha256": "6f9a2aaf0aaaf6358d640875cd83208931b4b5edf666a7fccb4472698d783b55",
+          "source_type": "reference",
+          "description": "Fixture shared prompt support reference"
+        }
+      ],
+      "project_slots": {
+        "Project Standard": [
+          "AGENTS.md",
+          "alphadev.yaml"
+        ],
+        "Task Specification": [
+          "TaskSpec fields and owned_paths"
+        ],
+        "Alpha-Wiki context": [
+          "wiki/graph/context_brief.md"
+        ],
+        "Repo state": [
+          "base_sha and candidate_sha"
+        ],
+        "Acceptance criteria": [
+          "acceptance_criteria and test_command"
+        ]
+      },
+      "inputs": [
+        "pinned task context"
+      ],
+      "outputs": [
+        "bounded implementation/verification result"
+      ]
+    },
+    {
+      "stage": "test",
+      "version": 1,
+      "description": "Thin fixture stage wrapper for test.",
+      "owner": "fixture",
+      "side_effects": "none",
+      "primary": {
+        "path": "references/prompts/stages/test.md",
+        "sha256": "0b975f774f2aa4fb827f5a78602bc41516df638732c154d38d8c3b340ae51792",
+        "source_type": "stage_wrapper",
+        "description": "Fixture test stage wrapper"
+      },
+      "supports": [
+        {
+          "path": "references/prompts/support.md",
+          "sha256": "6f9a2aaf0aaaf6358d640875cd83208931b4b5edf666a7fccb4472698d783b55",
+          "source_type": "reference",
+          "description": "Fixture shared prompt support reference"
+        }
+      ],
+      "project_slots": {
+        "Project Standard": [
+          "AGENTS.md",
+          "alphadev.yaml"
+        ],
+        "Task Specification": [
+          "TaskSpec fields and owned_paths"
+        ],
+        "Alpha-Wiki context": [
+          "wiki/graph/context_brief.md"
+        ],
+        "Repo state": [
+          "base_sha and candidate_sha"
+        ],
+        "Acceptance criteria": [
+          "acceptance_criteria and test_command"
+        ]
+      },
+      "inputs": [
+        "pinned task context"
+      ],
+      "outputs": [
+        "bounded implementation/verification result"
+      ]
+    },
+    {
+      "stage": "release",
+      "version": 1,
+      "description": "Thin fixture stage wrapper for release.",
+      "owner": "fixture",
+      "side_effects": "none",
+      "primary": {
+        "path": "references/prompts/stages/release.md",
+        "sha256": "134e293bb0e9d6bde94341b72e585d32ddab819a3253e80f0c35ac4834923575",
+        "source_type": "stage_wrapper",
+        "description": "Fixture release stage wrapper"
+      },
+      "supports": [
+        {
+          "path": "references/prompts/support.md",
+          "sha256": "6f9a2aaf0aaaf6358d640875cd83208931b4b5edf666a7fccb4472698d783b55",
+          "source_type": "reference",
+          "description": "Fixture shared prompt support reference"
+        }
+      ],
+      "project_slots": {
+        "Project Standard": [
+          "AGENTS.md",
+          "alphadev.yaml"
+        ],
+        "Task Specification": [
+          "TaskSpec fields and owned_paths"
+        ],
+        "Alpha-Wiki context": [
+          "wiki/graph/context_brief.md"
+        ],
+        "Repo state": [
+          "base_sha and candidate_sha"
+        ],
+        "Acceptance criteria": [
+          "acceptance_criteria and test_command"
+        ]
+      },
+      "inputs": [
+        "pinned task context"
+      ],
+      "outputs": [
+        "bounded implementation/verification result"
+      ]
+    },
+    {
+      "stage": "handoff",
+      "version": 1,
+      "description": "Thin fixture stage wrapper for handoff.",
+      "owner": "fixture",
+      "side_effects": "none",
+      "primary": {
+        "path": "references/prompts/stages/handoff.md",
+        "sha256": "70c32c82c3f2abc9a26be9aee47546c845987b2177203a311980dd2236c0d41c",
+        "source_type": "stage_wrapper",
+        "description": "Fixture handoff stage wrapper"
+      },
+      "supports": [
+        {
+          "path": "references/prompts/support.md",
+          "sha256": "6f9a2aaf0aaaf6358d640875cd83208931b4b5edf666a7fccb4472698d783b55",
+          "source_type": "reference",
+          "description": "Fixture shared prompt support reference"
+        }
+      ],
+      "project_slots": {
+        "Project Standard": [
+          "AGENTS.md",
+          "alphadev.yaml"
+        ],
+        "Task Specification": [
+          "TaskSpec fields and owned_paths"
+        ],
+        "Alpha-Wiki context": [
+          "wiki/graph/context_brief.md"
+        ],
+        "Repo state": [
+          "base_sha and candidate_sha"
+        ],
+        "Acceptance criteria": [
+          "acceptance_criteria and test_command"
+        ]
+      },
+      "inputs": [
+        "pinned task context"
+      ],
+      "outputs": [
+        "bounded implementation/verification result"
+      ]
+    },
+    {
+      "stage": "recover",
+      "version": 1,
+      "description": "Thin fixture stage wrapper for recover.",
+      "owner": "fixture",
+      "side_effects": "none",
+      "primary": {
+        "path": "references/prompts/stages/recover.md",
+        "sha256": "e22bb87f34ff1b14278717701e112628750b6f0b6b35e6cb51f9e1a0e03ea773",
+        "source_type": "stage_wrapper",
+        "description": "Fixture recover stage wrapper"
+      },
+      "supports": [
+        {
+          "path": "references/prompts/support.md",
+          "sha256": "6f9a2aaf0aaaf6358d640875cd83208931b4b5edf666a7fccb4472698d783b55",
+          "source_type": "reference",
+          "description": "Fixture shared prompt support reference"
+        }
+      ],
+      "project_slots": {
+        "Project Standard": [
+          "AGENTS.md",
+          "alphadev.yaml"
+        ],
+        "Task Specification": [
+          "TaskSpec fields and owned_paths"
+        ],
+        "Alpha-Wiki context": [
+          "wiki/graph/context_brief.md"
+        ],
+        "Repo state": [
+          "base_sha and candidate_sha"
+        ],
+        "Acceptance criteria": [
+          "acceptance_criteria and test_command"
+        ]
+      },
+      "inputs": [
+        "pinned task context"
+      ],
+      "outputs": [
+        "bounded implementation/verification result"
+      ]
+    }
+  ]
+}

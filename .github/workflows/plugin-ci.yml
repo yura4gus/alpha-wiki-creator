@@ -12,6 +12,33 @@ jobs:
           python-version: '3.12'
       - run: pip install uv
       - run: uv sync --dev
+      - name: expose PostgreSQL binaries for disposable replay tests
+        run: |
+          set -euo pipefail
+          has_pg() { command -v initdb >/dev/null 2>&1 && command -v pg_ctl >/dev/null 2>&1 && command -v psql >/dev/null 2>&1; }
+          if ! has_pg; then
+            pg_bin=""
+            for d in /usr/lib/postgresql/*/bin; do
+              if [ -x "$d/initdb" ] && [ -x "$d/pg_ctl" ] && [ -x "$d/psql" ]; then
+                pg_bin="$d"
+              fi
+            done
+            if [ -z "$pg_bin" ]; then
+              sudo apt-get update -qq
+              sudo apt-get install -y -qq postgresql
+              for d in /usr/lib/postgresql/*/bin; do
+                if [ -x "$d/initdb" ] && [ -x "$d/pg_ctl" ] && [ -x "$d/psql" ]; then
+                  pg_bin="$d"
+                fi
+              done
+            fi
+            test -n "$pg_bin"
+            echo "$pg_bin" >> "$GITHUB_PATH"
+            export PATH="$pg_bin:$PATH"
+          fi
+          initdb --version
+          pg_ctl --version
+          psql --version
       - run: uv run pytest --cov=tools --cov=scripts --cov-report=term-missing
       - name: check canonical document log
         env:

@@ -1,0 +1,31 @@
+{
+  "_fixture_notice": "TEST FIXTURE ONLY - synthetic policy profile for unit tests",
+  "profile_id": "test-backend-critical",
+  "thresholds": {
+    "line_minimum": 80,
+    "branch_minimum": 75,
+    "changed_lines_minimum": null,
+    "regression_allowed": false
+  },
+  "critical": {
+    "patterns": ["src/critical/**", "src/security/**"],
+    "thresholds": {
+      "line_minimum": 90,
+      "branch_minimum": 85,
+      "changed_lines_minimum": null,
+      "regression_allowed": false
+    }
+  },
+  "exclusions": {
+    "allowed_patterns": ["src/generated/**"],
+    "approved": [
+      {
+        "path": "src/core/ledger.py",
+        "lines": [6, 7],
+        "approved_by": "fixture-owner",
+        "reason": "test fixture approval",
+        "reference": "FIXTURE-WAIVER-1"
+      }
+    ]
+  }
+}

@@ -1,0 +1,33 @@
+{
+  "after_disconnect": {
+    "imac-exec-calc-20261225b": {
+      "completed_after_ssh_exit": true,
+      "head_sha": "938bfd18156b0716be9ac99fbf8287f034d87f1f",
+      "seconds_from_ssh_exit_to_close": 38.643,
+      "status": "PR_OPEN",
+      "workflow_close_utc": "2026-12-25T09:38:04.642839Z",
+      "workflow_start_utc": "2026-12-25T09:37:25.651750Z"
+    },
+    "imac-exec-stats-20261225b": {
+      "completed_after_ssh_exit": true,
+      "head_sha": "6b2ee5c15e30ad2419bba4ac9dcaa98493991310",
+      "seconds_from_ssh_exit_to_close": 28.133,
+      "status": "PR_OPEN",
+      "workflow_close_utc": "2026-12-25T09:37:54.133394Z",
+      "workflow_start_utc": "2026-12-25T09:37:26.000940Z"
+    }
+  },
+  "monitoring_after_disconnect": "New local Temporal SDK processes queried workflow state and queue pollers after the SSH connection closed; no SSH session was kept open.",
+  "schema": "alphadev.imac-ssh-disconnect-evidence/1",
+  "start_command": {
+    "admitted_workflow_ids": [
+      "task-imac-exec-calc-20261225b",
+      "task-imac-exec-stats-20261225b"
+    ],
+    "connection_closed": true,
+    "ssh_exit_utc": "2026-12-25T09:37:26Z",
+    "ssh_start_utc": "2026-12-25T09:37:23Z",
+    "transport": "one-shot OpenSSH command from the OpenCode controller session to authorized alias imac"
+  },
+  "worker_lifetime": "Worker runs in detached tmux session alphadev-imac-worker on the remote node; SSH client termination does not affect it."
+}

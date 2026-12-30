@@ -1,0 +1,25 @@
+{
+  "controlled_operational_ready_achieved": false,
+  "coverage_ci_checks": {
+    "freshness_vs_head": "STALE",
+    "workflow": "valid; hosted CI NOT_RUN/not wired"
+  },
+  "evaluated_head": "4444444444444444444444444444444444444444",
+  "final_verdict": "NOT_QUALIFIED",
+  "generated_at_utc": "2026-12-24T13:42:08Z",
+  "local_governance_component_status": "FAIL",
+  "qualification_state": "GOVERNANCE_QUALIFICATION_NOT_ACHIEVED",
+  "release_admission": "LOCAL_CANDIDATE_ASSEMBLED / RELEASE_ADMISSION_NOT_GRANTED",
+  "release_identity": {
+    "artifact_verification": "PASS",
+    "co_located_components": 3,
+    "components_total": 7,
+    "release_id": "fixture-candidate-20261224"
+  },
+  "schema": "alphadev.v6-a12-final-qualification/1",
+  "sql_checks": {
+    "data_boundaries_replay": "PASS 21/21",
+    "live_x2b_catalog": "BLOCKED/NOT_RUN OWNER_DSN_AUTHORIZATION_REQUIRED"
+  },
+  "verdict_detail": "LOCAL_GOVERNANCE_COMPONENTS_FAIL / FULL_ENGINEERING_QUALIFICATION_NOT_ACHIEVED"
+}

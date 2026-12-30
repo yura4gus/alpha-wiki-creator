@@ -1,0 +1,143 @@
+{
+  "digest": "196e499facf526e2990f07ae47c7b923cec38e6fdd2482d30484305ba6baafc9",
+  "entries": {
+    "context": {
+      "sources": [
+        {
+          "path": "AGENTS.md",
+          "sha256": "f9d05aa86b7ce8413ffc4ac95cd6b7fa15ec4d5ef170165691764a4130b5d282"
+        },
+        {
+          "path": "wiki/graph/context_brief.md",
+          "sha256": "576244d496383d480b4694848dc0d2e1f1ab33ff8db343e993927ae4ddbb8d38"
+        }
+      ]
+    },
+    "evidence": {
+      "note": "no external evidence configured",
+      "sources": [],
+      "status": "MISSING"
+    },
+    "pinned": {
+      "base_ref": "main",
+      "base_sha": "934b8078b39ce0dfcb983e59e25522231232c511"
+    },
+    "pr": {
+      "head": "factory/imac-exec-calc-20261225b",
+      "head_sha": "938bfd18156b0716be9ac99fbf8287f034d87f1f"
+    },
+    "review": {
+      "diff_sha256": "f8765bf430b4b06608287621b9f044aa8ced3b61850f1e747cfab3e322a85d55",
+      "findings": "The diff is limited to the owned path app/calc.py. It fixes add to return a + b and implements mul as a * b, matching the documented behavior. Tests pass, and no prohibited files were modified.",
+      "head_sha": "938bfd18156b0716be9ac99fbf8287f034d87f1f",
+      "prompt_sha256": "99ac7c8c7c2e4413a4a0a9c722839dfedf269b0dd391e6ffb2f54bcbcc4a5d88",
+      "reviewer": "opencode:opencode-go/deepseek-v4.1-flash",
+      "verdict": "APPROVE"
+    },
+    "step-0": {
+      "changed": true,
+      "sha": "370c8d2f405253d501cf350a3f1dcd1f92ff43d5"
+    },
+    "step-1": {
+      "changed": true,
+      "sha": "938bfd18156b0716be9ac99fbf8287f034d87f1f"
+    },
+    "tests": {
+      "exit_code": 0,
+      "passed": true
+    },
+    "xplan_dry_run": {
+      "decision": "SKIPPED",
+      "mode": "dry_run",
+      "reason": "no xPlan binding supplied"
+    }
+  },
+  "finalized_at": "2026-12-25T09:38:04+00:00",
+  "metrics": {
+    "pr": {
+      "number": 2
+    },
+    "review": {
+      "telemetry": {
+        "cache_read_tokens": 2816,
+        "cache_write_tokens": 0,
+        "cost": 0.0,
+        "duration_source": "wall",
+        "exit_code": 0,
+        "input_tokens": 3969,
+        "malformed_lines": 0,
+        "missing": [],
+        "model": "opencode-go/deepseek-v4.1-flash",
+        "models": [
+          "opencode-go/deepseek-v4.1-flash"
+        ],
+        "output_tokens": 57,
+        "reasoning_tokens": 79,
+        "schema": "agent-factory.opencode-telemetry/1",
+        "session_id": "ses_d536f961cffeQ2pLrOGNCMBSuk",
+        "sessions": [
+          "ses_d536f961cffeQ2pLrOGNCMBSuk"
+        ],
+        "source": "opencode-jsonl",
+        "stage": "review",
+        "steps": 1,
+        "total_tokens": 6921,
+        "wall_seconds": 3.841
+      }
+    },
+    "step-0": {
+      "exit_code": 0,
+      "reused": false,
+      "seconds": 8.54,
+      "telemetry": {
+        "cache_read_tokens": 22016,
+        "cache_write_tokens": 0,
+        "cost": 0.0,
+        "input_tokens": 5097,
+        "missing": [],
+        "model": "UNAVAILABLE",
+        "models": [],
+        "output_tokens": 268,
+        "reasoning_tokens": 46,
+        "schema": "agent-factory.opencode-telemetry/1",
+        "sessions": [
+          "ses_d536ff8c1ffeMq5g8hzjRmNOjF"
+        ],
+        "source": "opencode-jsonl",
+        "steps": 4,
+        "total_tokens": 27427
+      }
+    },
+    "step-1": {
+      "exit_code": 0,
+      "reused": false,
+      "seconds": 10.12,
+      "telemetry": {
+        "cache_read_tokens": 22784,
+        "cache_write_tokens": 0,
+        "cost": 0.0,
+        "input_tokens": 5193,
+        "missing": [],
+        "model": "UNAVAILABLE",
+        "models": [],
+        "output_tokens": 281,
+        "reasoning_tokens": 90,
+        "schema": "agent-factory.opencode-telemetry/1",
+        "sessions": [
+          "ses_d536fcfd8ffevBEKnKlpD0p0UB"
+        ],
+        "source": "opencode-jsonl",
+        "steps": 4,
+        "total_tokens": 28348
+      }
+    },
+    "tests": {
+      "seconds": 0.2
+    }
+  },
+  "recorded_at": "2026-12-25T09:37:27+00:00",
+  "schema": "agent-factory.receipt/1",
+  "status": "PR_OPEN",
+  "task_id": "imac-exec-calc-20261225b",
+  "workflow_id": "task-imac-exec-calc-20261225b"
+}
