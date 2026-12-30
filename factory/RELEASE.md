@@ -143,6 +143,62 @@ Built from the verified commit `c51e1a3`:
 - `agent_factory-0.1.0.tar.gz` SHA-256
   `dc2a4d7002c8a1b842eb0c16e040c57e4abfdee63a11af7cdefbbd509179b2a6`
 
+## Clean-artifact package smoke (AD-03, 2026-12-30)
+
+The historical v0.8.2 release record above refers to the original 2026-11-16
+harness SDK (`temporal-agent-harness[ui]==0.11.0`). Current `factory/pyproject.toml`
+declares the optional extra `harness = ["temporal-agent-kit[ui]==0.17.0"]` with
+base dependency `temporalio>=1.9`. Versions are always read dynamically from
+`pyproject.toml` and `factory/pyproject.toml` by the smoke and audit tools.
+
+`tools/release_smoke.py` provides two complementary verification modes:
+
+1. **Lifecycle smoke** (`python -m tools.release_smoke`): bootstrap → Codex
+   install → doctor → ingest/query/status/review → document worker →
+   Mermaid/DOT/HTML exports. Output records `- Version`, `- Source SHA` (git HEAD
+   of the `tools` package root, or `UNKNOWN` when git is unavailable) and
+   `- Worktree dirty` (`true|false|UNKNOWN`). Options `--output-md`, `--json-output`
+   (`alphadev.release-lifecycle-smoke/1`) and `--strict-clean-source` (exit 1 when
+   `worktree_dirty` is true). `--base-dir` and default stdout behavior are
+   unchanged.
+2. **Clean-artifact smoke** (`python -m tools.release_smoke artifacts --work-dir DIR --json-output FILE [--offline|--online] [--no-factory-harness-extra]`):
+   writes receipt schema `alphadev.package-artifact-smoke/1`; `DIR` must be outside
+   the repository so no `dist/` or build artifacts enter the checkout.
+   - Builds `alpha-wiki` and `agent-factory` wheel + sdist via `uv build` into
+     `DIR/dist-plugin` and `DIR/dist-factory`; records filename, SHA-256 and byte
+     size of all four artifacts and verifies wheel `.dist-info/METADATA` and sdist
+     `pyproject.toml`/`PKG-INFO` versions with stdlib `zipfile`/`tarfile`.
+   - Clean venv 1 installs only the built `alpha-wiki` `.whl`, removes `PYTHONPATH`,
+     uses an empty cwd, checks `importlib.metadata.version("alpha-wiki")` and
+     verifies `tools.doctor`, `tools.lint`, `tools.status`, `tools.release_audit`
+     resolve from inside that venv (not the source checkout).
+   - Clean venv 2 installs only the built `agent-factory` base `.whl`, asserts
+     `temporal_agent_kit` is absent, imports `agent_factory`,
+     `agent_factory.models`, `agent_factory.workflows`, `agent_factory.client`,
+     `agent_factory.launcher`, and checks `python -m agent_factory.client --help`
+     and `python -m agent_factory.launcher --help` (rc 0).
+   - Clean venv 3 (unless `--no-factory-harness-extra`) installs
+     `<factory wheel>[harness]`, asserts `temporal-agent-kit==0.17.0` and imports
+     `agent_factory.harness` and `agent_factory.harness.tools`.
+   - `offline=True` (default) passes `--offline` to `uv build`/`uv pip install`.
+     If an offline command fails, it is retried once online and recorded honestly
+     via `offline_fallback_used: true` and the `offline_attempts` list; `status`
+     is `PASS` only when every logical check in `checks` PASSes and all four
+     artifact digests and versions match.
+   - Explicitly NOT covered (`not_run`): Railway deployment/runtime smoke, live
+     Temporal Cloud workflow execution, paid model calls.
+
+`tools/release_audit.py` gate `fresh-install-smoke` still requires the four
+historical smoke phrases and now fails closed unless the newest lexicographic
+`docs/release-smoke-*.md` also contains a standalone `- Version: \`<x.y.z>\`` line
+equal to `pyproject.toml` `project.version` and a `- Source SHA: \`<40hex>\`` line.
+In a git work tree that SHA must exist (`git cat-file -e <sha>^{commit}`) and be an
+ancestor of `HEAD` (`git merge-base --is-ancestor <sha> HEAD`); in non-git fixture
+directories format-only validation is used and stated in the message. Until the
+post-version-bump smoke document is regenerated on the release commit, the stale
+`docs/release-smoke-2026-09-10.md` (Version `0.6.0`, no Source SHA) intentionally
+fails `fresh-install-smoke` pre-bump.
+
 
 ## Release record
 

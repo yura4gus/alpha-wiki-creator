@@ -2,6 +2,9 @@
 from __future__ import annotations
 
 import json
+import re
+import shutil
+import subprocess
 import tomllib
 from dataclasses import dataclass
 from pathlib import Path
@@ -143,6 +146,24 @@ def _packaging_check(root: Path) -> AuditFinding:
     return AuditFinding("packaging", PASS, "quickstart and changelog exist")
 
 
+_SMOKE_VERSION_LINE = re.compile(r"(?m)^[ \t]*-[ \t]*Version:[ \t]*`?([0-9A-Za-z][0-9A-Za-z.+-]*)`?[ \t]*$")
+_SMOKE_SHA_LINE = re.compile(r"(?m)^[ \t]*-[ \t]*Source SHA:[ \t]*`?([^\s`]+)`?[ \t]*$")
+
+
+def _git_probe(root: Path, *args: str) -> int | None:
+    try:
+        proc = subprocess.run(
+            ["git", *args],
+            cwd=root,
+            capture_output=True,
+            text=True,
+            timeout=15,
+        )
+    except (OSError, subprocess.SubprocessError):
+        return None
+    return proc.returncode
+
+
 def _smoke_check(root: Path) -> AuditFinding:
     smoke_docs = sorted((root / "docs").glob("release-smoke-*.md"))
     if not smoke_docs:
@@ -153,6 +174,7 @@ def _smoke_check(root: Path) -> AuditFinding:
             "Run tools/release_smoke.py and record the result in docs/release-smoke-YYYY-MM-DD.md.",
         )
     latest = smoke_docs[-1]
+    rel = latest.relative_to(root)
     text = latest.read_text()
     required = [
         "Smoke verdict: PASS",
@@ -168,7 +190,53 @@ def _smoke_check(root: Path) -> AuditFinding:
             f"{latest} is missing smoke evidence: {', '.join(missing)}",
             "Regenerate the smoke evidence from tools/release_smoke.py.",
         )
-    return AuditFinding("fresh-install-smoke", PASS, f"recorded in {latest.relative_to(root)}")
+
+    project_version = tomllib.loads((root / "pyproject.toml").read_text())["project"]["version"]
+    versions = _SMOKE_VERSION_LINE.findall(text)
+    if not versions:
+        return AuditFinding(
+            "fresh-install-smoke",
+            FAIL,
+            f"{rel} has no standalone '- Version: <version>' line (expected {project_version})",
+            "Run tools/release_smoke.py on the release commit after version bump and write docs/release-smoke-YYYY-MM-DD.md.",
+        )
+    if any(found != project_version for found in versions):
+        return AuditFinding(
+            "fresh-install-smoke",
+            FAIL,
+            f"{rel} smoke Version mismatch: expected {project_version}, found {sorted(set(versions))}",
+            "Regenerate smoke evidence with tools/release_smoke.py on the release commit after version bump.",
+        )
+
+    shas = _SMOKE_SHA_LINE.findall(text)
+    if not shas or any(not re.fullmatch(r"[0-9a-f]{40}", sha) for sha in shas):
+        return AuditFinding(
+            "fresh-install-smoke",
+            FAIL,
+            f"{rel} missing or malformed '- Source SHA: <40hex>' line (found {shas})",
+            "Run tools/release_smoke.py on the release commit so Source SHA is recorded, and commit the smoke doc.",
+        )
+
+    provenance = "format-only Source SHA check (provenance limitation: git work tree or git binary unavailable)"
+    if (root / ".git").exists() and shutil.which("git") is not None and _git_probe(root, "rev-parse", "--git-dir") == 0:
+        for sha in sorted(set(shas)):
+            if _git_probe(root, "cat-file", "-e", f"{sha}^{{commit}}") != 0:
+                return AuditFinding(
+                    "fresh-install-smoke",
+                    FAIL,
+                    f"{rel} Source SHA {sha} is not an existing commit object in this repository",
+                    "Regenerate smoke evidence from a real commit in this repository.",
+                )
+            if _git_probe(root, "merge-base", "--is-ancestor", sha, "HEAD") != 0:
+                return AuditFinding(
+                    "fresh-install-smoke",
+                    FAIL,
+                    f"{rel} Source SHA {sha} is not an ancestor of HEAD",
+                    "Run tools/release_smoke.py on an ancestor of the release HEAD (not an unrelated commit).",
+                )
+        provenance = f"Source SHA {', '.join(sorted(set(shas)))} verified as commit object and ancestor of HEAD"
+
+    return AuditFinding("fresh-install-smoke", PASS, f"recorded in {rel} (version {project_version}; {provenance})")
 
 
 def _version_check(root: Path) -> AuditFinding:
