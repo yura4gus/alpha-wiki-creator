@@ -1,7 +1,7 @@
 """Release compatibility policy data separated from BOM validation rules.
 
 The values below preserve the existing AlphaDev V6 compatibility gate exactly:
-semantic contract range ``>=1.0.0 <2.0.0`` and database revisions ``(44, 45)``.
+semantic contract range ``>=1.0.0 <2.0.0`` and database revision ``(2,)``.
 This module only declares policy data; ``tools.release_bom`` owns validation
 semantics and re-exports the legacy module-level constants for compatibility.
 """
