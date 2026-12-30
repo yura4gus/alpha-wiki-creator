@@ -1,0 +1,848 @@
+{
+  "backlog_refs": [
+    "AD-03-RELEASE",
+    "QUAL-05..13"
+  ],
+  "base_sha": "91371339680cfcf2a081b350cbed8115bc6d9500",
+  "branch": "codex/ad03-fullqa-producers-20261230",
+  "canon_ownership_sha256_updates": {
+    "all_touched_file_sha256": {
+      ".github/workflows/governance.yml": "6511ccc9f49d71588fa08d5d9cc369ca61c0556184f3de9903e7a52b7be8439a",
+      "ci/README.md": "3b75d3b929f7342e98b9003ef674ee8a99cb0428699bfe03af48110607814057",
+      "scripts/run_governance_local.sh": "d46d02523386c181cb9cb71b89fb8bec7d4a49806f3b6f418c9f479e6477e0b2",
+      "tests/unit/test_release_evidence.py": "0c9a1fa008ed5e2f9e2b704bd0381374accf1c083e8f388be70bbb190baee8e2",
+      "tests/unit/test_v7_a04_coverage_ci.py": "8288944b055f784b7932b0bfb46924686f405545e3857c355d0772f05da5a584",
+      "tools/release_evidence.py": "0ddee01c29e20c8754195b9b6eb4d8c2bc22082e1e7e97115242afe8032f0831"
+    },
+    "controller_own_edits_require_additional_overlay_hash_updates": {
+      "architecture/dependency-baseline.json": "ALSO tracked in canon-ownership.json (owner engineering_governance). After controller refreshes dependency-baseline.json (policy digest/inventory snapshot), update its canon-ownership.json content_sha256 too \u2014 verified in temp simulation that skipping this leaves test_canon_registry.py failing on stale==1 for dependency-baseline.json, while updating all three hashes makes module_architecture check PASS and test_canon_registry.py 41/41 PASS and the 4-file targeted pytest 114/114 PASS.",
+      "architecture/module-boundaries.json": "Already tracked in canon-ownership.json (owner engineering_governance). After controller adds 'tools.release_evidence' to owned_module_patterns, update its canon-ownership.json content_sha256 to sha256 of the actual resulting file bytes (minimal text-insert variant tested produced d35ca02f03f00fcc2a003d25ec0670a54e887c9890bf8d9e60652823b9d1c0ec; compute hash of controller's real serialized bytes)."
+    },
+    "do_not_add_new_overlay_entries": "Verified via tools.canon_registry.discover_repository that tools/release_evidence.py, tests/unit/test_release_evidence.py, tests/unit/test_v7_a04_coverage_ci.py, ci/README.md, scripts/run_governance_local.sh are NOT discovered canon contract records. Adding them to governance/canon-ownership.json entries would cause OWNERSHIP_OVERLAY_UNKNOWN_PATH errors (test_canon_registry.py asserts unknown_paths == 0). No new overlay entries are needed for our files.",
+    "explanation": "Only .github/workflows/governance.yml is present as source_path in governance/canon-ownership.json entries among files touched/created by this task. Its current overlay content_sha256 is 13d379d5d302b1025f19d269532fd93f4f7aeb674f5039f817ba576c06785adc; replace with 6511ccc9f49d71588fa08d5d9cc369ca61c0556184f3de9903e7a52b7be8439a if governance.yml is merged without further edits (recompute sha256 of final merged file bytes if controller merges other workflow changes on top).",
+    "hashes_computed_at": "clean verified_code_commit_sha 6158b01c56c159f15389af9e3beea6c1e6b14832 (working tree file bytes equal committed git blobs, verified)",
+    "tracked_entries_among_touched_files": {
+      ".github/workflows/governance.yml": "6511ccc9f49d71588fa08d5d9cc369ca61c0556184f3de9903e7a52b7be8439a"
+    }
+  },
+  "ci_governance_integration_proof": {
+    "dry_run_commands": {
+      "contract_tests": "python -m tools.release_evidence contract-tests --repo-root <WT> --source-sha <verified_sha> --candidate-sha <verified_sha> --python <.venv python> --test-path tests/unit/test_contracts_check.py --output <tmp_evidence>/contract-tests.json (exit 0, PASS)",
+      "invariants": "python -m tools.release_evidence invariants --repo-root <WT> --source-sha <verified_sha> --candidate-sha <verified_sha> --python <.venv python> --test-path tests/unit/test_release_bom.py --output <tmp_evidence>/critical-invariants.json (exit 0, PASS)",
+      "ledger": "fresh observed-at.txt written AFTER receipts; python -m tools.ci_governance evaluate --repo-root <WT> --profile full-qa --candidate-sha <verified_sha> --observed-at <observed-at.txt> --evidence <tmp_evidence> --environment local --output <tmp ledger.json>"
+    },
+    "interpretation": "Both real producer receipts (critical-invariants and contract-tests) bind exact source_sha == candidate == verified HEAD, have FRESH timestamps <= ledger observed-at (age 0-2s, never FUTURE), omit input_digest/baseline_sha/environment, and are accepted PASS by tools.ci_governance with empty blockers. The other 7 required full-qa gates are honestly NOT_RUN (EVIDENCE_MISSING) and overall verdict is NOT_RUN with ledger exit_code=1 and CLI exit code=1, proving fail-closed profile integration without fabricating other gates.",
+    "ledger_result": {
+      "blocker_codes": {
+        "architecture-dependency": [
+          "EVIDENCE_MISSING"
+        ],
+        "canon-contracts": [
+          "EVIDENCE_MISSING"
+        ],
+        "contract-tests": [],
+        "critical-invariants": [],
+        "database-migration": [
+          "EVIDENCE_MISSING"
+        ],
+        "full-coverage": [
+          "EVIDENCE_MISSING"
+        ],
+        "governance-telemetry": [
+          "EVIDENCE_MISSING"
+        ],
+        "independent-evidence": [
+          "EVIDENCE_MISSING"
+        ],
+        "module-boundary": [
+          "EVIDENCE_MISSING"
+        ],
+        "release-bom": [
+          "EVIDENCE_MISSING"
+        ]
+      },
+      "cli_exit_code": 1,
+      "environment": "local",
+      "exit_code": 1,
+      "gate_statuses": {
+        "architecture-dependency": "NOT_RUN",
+        "canon-contracts": "NOT_RUN",
+        "contract-tests": "PASS",
+        "critical-invariants": "PASS",
+        "database-migration": "NOT_RUN",
+        "full-coverage": "NOT_RUN",
+        "governance-telemetry": "NOT_RUN",
+        "independent-evidence": "NOT_RUN",
+        "module-boundary": "NOT_RUN",
+        "release-bom": "NOT_RUN"
+      },
+      "ledger_observed_at": "2026-12-30T20:48:40Z",
+      "receipt_observed_at": {
+        "contract-tests.json": "2026-12-30T20:48:40Z",
+        "critical-invariants.json": "2026-12-30T20:48:39Z"
+      },
+      "receipt_summaries": {
+        "contract-tests.json": {
+          "errors": 0,
+          "failures": 0,
+          "skipped": 0,
+          "suites_passed": 1,
+          "suites_total": 1,
+          "tests": 2,
+          "verification_basis": "pytest_junit_xml_and_exit_code"
+        },
+        "critical-invariants.json": {
+          "errors": 0,
+          "failures": 0,
+          "skipped": 0,
+          "suites_passed": 1,
+          "suites_total": 1,
+          "tests": 39,
+          "verification_basis": "pytest_junit_xml_and_exit_code"
+        }
+      },
+      "summary": {
+        "executed_commands": 0,
+        "optional_passed": 0,
+        "optional_total": 1,
+        "required_blocked": 0,
+        "required_failed": 0,
+        "required_not_run": 7,
+        "required_partial": 0,
+        "required_passed": 2,
+        "required_total": 9,
+        "required_unknown": 0,
+        "reused_gates": 0,
+        "total_gates": 10
+      },
+      "verdict": "NOT_RUN"
+    },
+    "plan_profiles": {
+      "fast_mr_gates_len": 7,
+      "full-qa_required_count": 9,
+      "full-qa_required_ids": [
+        "architecture-dependency",
+        "module-boundary",
+        "database-migration",
+        "canon-contracts",
+        "critical-invariants",
+        "full-coverage",
+        "contract-tests",
+        "independent-evidence",
+        "release-bom"
+      ],
+      "release_required_count": 12,
+      "release_required_ids": [
+        "architecture-dependency",
+        "module-boundary",
+        "database-migration",
+        "canon-contracts",
+        "critical-invariants",
+        "full-coverage",
+        "contract-tests",
+        "independent-evidence",
+        "release-bom",
+        "schema-compatibility",
+        "runtime-identity",
+        "release-route"
+      ]
+    }
+  },
+  "code_commit_files": [
+    "tools/release_evidence.py",
+    "tests/unit/test_release_evidence.py",
+    ".github/workflows/governance.yml",
+    "scripts/run_governance_local.sh",
+    "ci/README.md",
+    "tests/unit/test_v7_a04_coverage_ci.py"
+  ],
+  "controller_integration_followups": [
+    {
+      "action": "Merge/integrate branch commits (code commit 6158b01c56c159f15389af9e3beea6c1e6b14832 plus notes commit on codex/ad03-fullqa-producers-20261230) into integration worktree; no merge conflicts expected outside governance.yml/canon-ownership if other Wave A agents also edit governance.yml.",
+      "step": 1
+    },
+    {
+      "action": "Edit architecture/module-boundaries.json: append 'tools.release_evidence' to bounded_contexts item id=='quality_intelligence' owned_module_patterns. Optionally also add 'python -m tools.release_evidence' to public_interfaces (not required by module_architecture).",
+      "step": 2
+    },
+    {
+      "action": "After all Wave A merges, refresh architecture/dependency-baseline.json with python -m tools.module_architecture baseline --root . --policy architecture/module-boundaries.json --output architecture/dependency-baseline.json --json (incorporates module_count 118, unchanged module_edge_count from release_evidence, and new policy digest so policy_digest_matches_baseline passes), then run controller's qualification snapshot update as planned.",
+      "step": 3
+    },
+    {
+      "action": "Update governance/canon-ownership.json content_sha256 entries for every tracked source_path controller changed: (a) .github/workflows/governance.yml (6511ccc9f49d71588fa08d5d9cc369ca61c0556184f3de9903e7a52b7be8439a at our commit; recompute if further merged changes), (b) architecture/module-boundaries.json (sha256 of post-edit bytes), (c) architecture/dependency-baseline.json (sha256 of post-baseline-refresh bytes). Do NOT add entries for non-discovered .py/.md files.",
+      "step": 4
+    },
+    {
+      "action": "Re-run targeted 4-file pytest (test_release_evidence.py, test_v7_a04_coverage_ci.py, test_ci_governance.py, test_canon_registry.py) and test_canon_registry.py / module_architecture check. Already proven in isolated git-archive simulation of verified_code_commit_sha: 4-file pytest exit 0 (114 passed, 19 subtests passed) and module_architecture check exit 0 (status PASS, violation_count=0).",
+      "step": 5
+    }
+  ],
+  "external_review_bundle_contract": {
+    "hand_to_AD_08A_verbatim_summary": {
+      "bom_json_fields": {
+        "acceptance.evidence_refs": "non-empty list of non-empty strings; LINKAGE RULE: at least one string ref satisfies (review_report_filename in ref) OR (review_report_sha256_hex in ref), where review_report_filename is independent-review.json (or --review-name basename) and review_report_sha256_hex is sha256 of the exact bytes of independent-review.json in the bundle.",
+        "acceptance.status": "must be exact string 'PASS'",
+        "candidate_sha": "exact 40-hex C (verifier checks bom['candidate_sha'] == C explicitly)",
+        "compatibility": "contract_version, database_revision and integration_receipt with candidate_sha == C, component_shas matching components git_sha, status PASS and evidence_ref per tools/release_bom",
+        "components": "all 11 canonical components with pinned versions, exact 40-hex git_sha, sha256:<64hex> artifact_digest, and compatible dependency pins per tools/release_bom release_candidate rules",
+        "release_id": "non-empty string (becomes release-bom:<release_id> ref in ci_governance)",
+        "schema_version": "'alphadev.release-bom/1'"
+      },
+      "bundle_files_required": {
+        "artifacts/ (optional)": "Directory of component artifact files matching BOM artifact_digest when local digest verification desired; or pass --artifact-root DIR explicitly. If neither supplied, release_bom emits WARN ARTIFACT_VERIFICATION_NOT_RUN (still PASS if otherwise valid) and artifact_verification is surfaced in independent-evidence details.",
+        "bom.json": "Release-candidate BOM JSON object (schema_version alphadev.release-bom/1, candidate_sha == C) generated at exact checkout C \u2014 never committed inside commit C itself (see bom_json_fields and rules).",
+        "independent-review.json": "External reviewer report JSON object (see independent_review_json_fields). Produced in a separate reviewer session/workflow outside the implementer job."
+      },
+      "independent_review_json_fields": {
+        "candidate_sha": "REQUIRED string: exact 40-hex lowercase candidate commit SHA C. If source_sha or reviewed_sha are present they must also equal C.",
+        "checks": "Optional list. When present and non-empty every item must be an object with status == 'PASS' (case-insensitive).",
+        "findings": "Optional list of objects. Must contain ZERO unresolved blocking findings: a dict with severity critical or high (case-insensitive) or blocking=true is unresolved unless resolved is true or status (casefold) is in {resolved, closed, fixed, dismissed}.",
+        "implementer_ids / implementer_id / implementer_session_id(s) / author_session_id": "Optional implementer identifiers declared by reviewer (strings or string lists); reviewer identities must be disjoint from them (casefold). Also pass --implementer-id repeatedly in CI for implementer session IDs.",
+        "independent": "Optional boolean; if present must NOT be false.",
+        "observed_at or reviewed_at": "Optional UTC timestamp YYYY-MM-DDTHH:MM:SSZ. When present must not be in the future and age must be <= --max-age-seconds (default 86400) relative to --now (or current UTC).",
+        "reviewer": "Non-empty string reviewer identity (preferred). If omitted/empty, reviewer_session_id is used and emitted as receipt reviewer. All present non-empty reviewer and reviewer_session_id strings are validated: must not be adapter labels (opencode, opencode:..., codex:..., claude:..., adapter:..., stub..., model:..., self:..., ci, ci-governance, governance, github-actions, self, author, unknown, none, agent, bot, reviewer, or length < 3) and must not match (casefold) any implementer identity source (see below).",
+        "reviewer_role": "Optional string; must NOT be one of author, implementer, self, executor, writer (case-insensitive) when present.",
+        "reviewer_session_id": "Non-empty string session identifier (used for identity if reviewer absent and also validated against implementer sets); recorded in details.reviewer_session_id (identifiers are not secrets).",
+        "status": "Optional alternative/companion to verdict; same allowed set when present.",
+        "verdict": "String from PASS set: one of verdict or status is required; EVERY present verdict/status value must be in {\"PASS\", \"PASS_FOR_RELEASE_CANDIDATE\", \"APPROVED\"} (case-insensitive compare after strip). Contradictory values (e.g. status PASS + verdict REJECTED) reject."
+      },
+      "verifier_behavior": {
+        "atomic_output_files": "On PASS writes exactly independent-evidence.json and release-bom-validation.json into --dest-dir via temp files + os.replace; nothing else in dest_dir. On failure writes zero files into --dest-dir and exits 1.",
+        "bom_hash_binding": "Requires validator receipt bom_file_sha256 == sha256 of current bundle bom.json file bytes and validator PASS criteria above.",
+        "independent_evidence_receipt_fields": "schema=alphadev.ci-evidence/1, gate_id=independent-evidence, status=PASS, source_sha=C, observed_at_utc=<ts>, independent=true, reviewer=<verified identity>, evidence_refs=[independent-review.json#sha256:<review_sha>, bom.json#sha256:<bom_sha>, release-bom:<release_id>], checks=[all PASS], details={review_report_sha256, review_report_filename, reviewer_session_id, bom_sha256, bom_file_sha256, bom_canonical_sha256, bom_release_id, artifact_verification, independence_verification{cryptographic_signature_verified:false, ...}}.",
+        "release_bom_subprocess": "Runs real subprocess python -m tools.release_bom validate --bom <abs path to bundle bom.json> --mode release_candidate --source-sha C --observed-at <ts> --output <fresh tmp file>; adds --repo-root only if git HEAD of --repo-root equals C; adds --artifact-root when explicitly given or <bundle>/artifacts exists. Ignores any bundled validation receipt.",
+        "timestamp_rule": "When caller passes --observed-at it is used verbatim after strict YYYY-MM-DDTHH:MM:SSZ validation (invalid value rejects import). Otherwise captured real UTC before release_bom validation and shared by both receipts. collect-evidence writes final observed-at.txt AFTER import-review finishes so both receipts are <= ledger --observed-at."
+      }
+    }
+  },
+  "files_changed": [
+    "tools/release_evidence.py",
+    "tests/unit/test_release_evidence.py",
+    ".github/workflows/governance.yml",
+    "scripts/run_governance_local.sh",
+    "ci/README.md",
+    "tests/unit/test_v7_a04_coverage_ci.py",
+    "docs/operations/evidence/factory-v1-completion-20261230/ad03-fullqa-producers-notes.json"
+  ],
+  "module_boundary_status": {
+    "command": "PYTHONDONTWRITEBYTECODE=1 <.venv python> -m tools.module_architecture check --root . --policy architecture/module-boundaries.json --baseline architecture/dependency-baseline.json --json --receipt-out <temp outside worktree>/module.json",
+    "exit_code": 1,
+    "module_count_and_edges": {
+      "module_count": 118,
+      "module_edge_count": 199,
+      "note": "tools/release_evidence.py imports stdlib only (zero internal project imports), so module_edge_count stays 199 (same as base); module_count increases from 117 to 118. module_cycle_count=0, context_cycle_count=0, unresolved_internal_import_count=0, policy_digest_matches_baseline=PASS before controller policy edit."
+    },
+    "proposed_policy_edit": {
+      "action": "append 'tools.release_evidence' to bounded_contexts item with id == 'quality_intelligence' owned_module_patterns list (do not duplicate if present)",
+      "file": "architecture/module-boundaries.json",
+      "followup_baseline_refresh_required": "Adding the pattern changes module-boundaries policy_digest_sha256 (from 04efd5c4219316c8b59ef8d3d39309aba8d6793747efa431038e6f9cbeb92798 to dce752dca56bf60a7dcc0f6dda5711cc1b9150d175794c5b1da28c00d034d50b for the minimal edit), so module_architecture check --baseline architecture/dependency-baseline.json fails policy_digest_matches_baseline until controller refreshes dependency-baseline.json via `python -m tools.module_architecture baseline --root . --policy architecture/module-boundaries.json --output architecture/dependency-baseline.json --json` in the controller's planned one-time baseline refresh after Wave A merges. With mapping + baseline refresh in temp simulation, check exit=0, status=PASS, violation_count=0, all 6 checks PASS.",
+      "json_pointer": "/bounded_contexts/<id=='quality_intelligence'>/owned_module_patterns",
+      "owned_module_patterns_after": [
+        "tools.release_check",
+        "tools.release_audit",
+        "scripts.harness2_alpha_wiki",
+        "tools.coverage_governance",
+        "tools.architecture_qualification",
+        "tools.governance_qualification",
+        "tools.release_evidence"
+      ],
+      "snapshot_tests_note": "tests/unit/test_architecture_qualification.py and tests/unit/test_governance_qualification.py were NOT run per instructions (known pre-existing AD-04A module_edge_count 198->199 snapshot mismatch). Controller's final baseline refresh must include tools/release_evidence.py (module_count 118, module_edge_count 199)."
+    },
+    "sole_new_violation": {
+      "detail": "tools.release_evidence is not mapped to any bounded context",
+      "key": "module|tools.release_evidence|UNMAPPED_MODULE",
+      "module": "tools.release_evidence",
+      "path": "tools/release_evidence.py",
+      "rule_ids": [
+        "UNMAPPED_MODULE"
+      ]
+    },
+    "status": "FAIL",
+    "summary": {
+      "context_cycle_count": 0,
+      "module_count": 118,
+      "module_cycle_count": 0,
+      "module_edge_count": 199,
+      "new_violation_count": 1,
+      "new_violation_keys": [
+        "module|tools.release_evidence|UNMAPPED_MODULE"
+      ],
+      "status": "FAIL",
+      "violation_count": 1
+    }
+  },
+  "not_run": [
+    {
+      "item": "Full-repository pytest and full-repo coverage collection",
+      "reason": "Host-load constraint: concurrent subagents running Temporal Factory suites and venv/wheel builds; deferred to controller on quiet host per instructions."
+    },
+    {
+      "item": "Hosted GitHub Actions workflow runs (governance.yml)",
+      "reason": "Require branch push; pushing is forbidden for this subagent (GO OD-3 not granted). Verified via yaml.safe_load, bash -n on all run blocks, wrapper validate (84 checks true, 5 run blocks), unit parity tests and local real dry-runs."
+    },
+    {
+      "item": "Real Docker daemon build (factory/Dockerfile), real image registry push/pull",
+      "reason": "Docker build NOT_RUN by subagent so Docker daemon/network build not required and no push ever permitted; runtime-identity logic verified via offline mocked docker image inspect unit tests."
+    },
+    {
+      "item": "tests/unit/test_architecture_qualification.py and tests/unit/test_governance_qualification.py",
+      "reason": "Explicitly instructed not to run: pre-existing AD-04A module_edge_count 198->199 snapshot mismatch belongs to controller's one-time baseline refresh after all Wave A merges."
+    },
+    {
+      "item": "Live GitHub gh api rulesets/environments network calls and cross-run artifact downloads",
+      "reason": "Offline constraint: all gh api and download paths tested with injected fake runners / structural assertions only; tokens never printed or written."
+    },
+    {
+      "item": "Railway build/redeploy/deploy, remote push, merge, tag, release publish, X-Plan reads/writes, touching shared checkout",
+      "reason": "Explicitly forbidden by task scope; all work confined to owned files in isolated worktree."
+    }
+  ],
+  "owner_decision_flags": [
+    {
+      "fact": ".github/workflows/governance.yml push.tags = ['v*', 'alphadev-release-*'] and governance-release job if condition startsWith(github.ref, 'refs/tags/v') || startsWith(github.ref, 'refs/tags/alphadev-release-'). docs/docs-publishing.md plugin release checklist creates tag vX.Y.Z. Therefore plugin vX.Y.Z release tags ALSO trigger platform governance:full-qa and governance:release ledgers (ledger evaluation only, no deploy job). Tag triggers intentionally NOT changed by this task.",
+      "id": "tag-trigger-v-star-overlap-plugin-release",
+      "options_for_owner": [
+        "Option A (keep status quo): keep v* triggering platform release ledger (explicit shared tag namespace). Consequence: every plugin vX.Y.Z tag push also runs full-qa/release ledgers, which will FAIL unless full-qa 9 gates (including external review bundle + release-candidate BOM) pass and release ruleset/runtime gates pass \u2014 noisy red ledgers on plugin releases unless plugin tags carry platform release evidence.",
+        "Option B (recommended explicit policy if platform and plugin releases are distinct): restrict platform release trigger by owner policy decision to 'alphadev-release-*' only \u2014 remove '- v*' from push.tags and change governance-release if startsWith(github.ref, 'refs/tags/v') condition (or keep workflow push.tags but narrow job if; cleanest is narrowing both and updating WorkflowStructureTests push tags/trigger assertions plus canon-ownership governance.yml sha256 in the same controlled change). Requires explicit owner policy decision."
+      ],
+      "severity": "OWNER_DECISION_REQUIRED"
+    },
+    {
+      "fact": "governance.yml has no protected environment: block (structural tests explicitly assert job environment is absent) and repository release tag rulesets are not configured/verified in code. release-route therefore fails closed today on real repo: with no verified active tag ruleset covering refs/tags/<route> via gh api (GH_TOKEN) or --protection-evidence, receipt has status=FAIL, authorized=false, protected=false. Also if GITHUB_TOKEN lacks permission to read rulesets (403/404), release-route fails closed as required.",
+      "id": "missing-tag-rulesets-and-environment-protection-for-release-route",
+      "owner_action": "Create/verify an active GitHub tag ruleset (target=tag, enforcement=active) covering refs/tags/alphadev-release-* (and refs/tags/v* only if Option A above kept for platform release) with protective rules such as non_fast_forward and deletion (and no overlapping exclude for the route pattern), and ensure GITHUB_TOKEN can read rulesets via gh api (or provide verified exported rulesets via --protection-evidence locally). Optionally owner may decide on a GitHub environment for release \u2014 would require updating current test_no_deploy assertions deliberately by owner.",
+      "severity": "PREREQUISITE_FOR_RELEASE_GATE_PASS"
+    },
+    {
+      "fact": "runtime-identity requires building factory/Dockerfile locally with SOURCE_SHA build arg and OCI revision label, then matching real docker .Id digest and revision label. Enabled only on release intent (tag push or collect_release_evidence=true) so PR/fast-mr runs never pay build cost. collect-evidence timeout-minutes raised 30 -> 45 to allow image build.",
+      "id": "runtime-identity-requires-real-docker-image-build",
+      "owner_note": "factory/Dockerfile downloads OpenCode CLI via curl inside Docker build \u2014 release runners need network access and sufficient timeout. Local local_ci_build .Id is a local image config ID (not a registry manifest digest); registry_digest provenance mode is supported by tools/release_evidence runtime-identity for future registry-published image digests if owner adds a push/signing flow.",
+      "severity": "OPERATIONAL_PREREQUISITE"
+    },
+    {
+      "fact": "CI never self-signs independent-evidence or release-bom. Plain PR/push/schedule/workflow_dispatch without a verified external review bundle leaves independent-evidence and release-bom NOT_RUN (no files emitted) so Full QA stays NOT_RUN/non-PASS (exit 1) and Release (which needs Full QA and evaluates release ledger) fails closed.",
+      "id": "independent-evidence-and-release-bom-intentionally-not-run-without-external-review",
+      "owner_action": "AD-08A independent reviewer workflow must run separately from implementer CI, produce independent-review.json and bom.json (plus artifacts/ when verifying digests) at exact candidate SHA C following external_review_bundle_contract, upload as a GitHub Actions artifact, and its run ID + artifact name supplied via workflow_dispatch inputs review_bundle_run_id and review_bundle_artifact_name. Reviewer session/identity must differ from implementer session IDs and commit author/committer name/email (pass --implementer-id values when wiring caller). Freshness window is max_age 86400s at ledger evaluation time, so Full QA evaluation consumes imported receipts from the same collect-evidence artifact run.",
+      "severity": "DESIGN_BY_SOD"
+    }
+  ],
+  "producers_implemented": {
+    "already_present_gates_confirmed": {
+      "canon-contracts_and_contract-schema": "canon.json from tools.canon_registry validate (alphadev.canon-registry-receipt/1) unchanged",
+      "full-coverage_and_coverage": "coverage-receipt.json from tools.coverage_governance (alphadev.coverage-receipt/1) unchanged",
+      "targeted-tests": "targeted-tests.json (alphadev.ci-evidence/1) still bound to full pytest TEST_RC, written after final observed-at.txt refresh"
+    },
+    "contract-tests": {
+      "command_ci": "uv run python -m tools.release_evidence contract-tests --repo-root . --source-sha \"$CANDIDATE_SHA\" --candidate-sha \"$CANDIDATE_SHA\" --python \"$PRODUCER_PY\" --output \"$EVIDENCE_DIR/contract-tests.json\"",
+      "curated_suites": [
+        {
+          "id": "contracts-check",
+          "pytest_args": [
+            "tests/unit/test_contracts_check.py"
+          ]
+        },
+        {
+          "id": "canon-schema-and-diff",
+          "pytest_args": [
+            "tests/unit/test_canon_registry.py",
+            "-k",
+            "CanonRegistrySchemaTests or ValidationTests or OpenApiDiffTests or EventSchemaDiffTests or RepositoryDiffTests"
+          ]
+        },
+        {
+          "id": "bom-contract-schema",
+          "pytest_args": [
+            "tests/unit/test_release_bom.py",
+            "-k",
+            "schema or contract"
+          ]
+        }
+      ],
+      "fail_closed_behavior": "Writes status=FAIL receipt with failing check items and exits 1 on failure; never writes PASS on failed pytest run. Exit codes recorded to contract-tests.exit under set +e in collect so full collection and ledger evaluation complete; test-exit-code.txt keeps full coverage pytest TEST_RC.",
+      "gate_id": "contract-tests",
+      "measured_curated_defaults": {
+        "errors": 0,
+        "failures": 0,
+        "note": "measured on unchanged curated defaults prior to test-only amend",
+        "rc": 0,
+        "skipped": 0,
+        "tests_junit_count": 27,
+        "wall_seconds": 6.41
+      },
+      "pass_semantics": "Same engine and JUnit/exit-code PASS semantics as critical-invariants with gate_id=contract-tests.",
+      "schema_emitted": "alphadev.ci-evidence/1"
+    },
+    "critical-invariants": {
+      "artifact_files": "per-suite <gate_id>-<suite_id>.junit.xml and <gate_id>-<suite_id>.pytest.log saved into --artifact-dir (default parent of --output) and referenced by relative sha256 evidence_refs",
+      "command_ci": "uv run python -m tools.release_evidence invariants --repo-root . --source-sha \"$CANDIDATE_SHA\" --candidate-sha \"$CANDIDATE_SHA\" --python \"$PRODUCER_PY\" --output \"$EVIDENCE_DIR/critical-invariants.json\"",
+      "command_local": "python -m tools.release_evidence invariants --repo-root \"$TARGET_ROOT\" --source-sha \"$CANDIDATE_SHA\" --candidate-sha \"$CANDIDATE_SHA\" --python \"$PYTHON_CMD\" --output \"$EVIDENCE_DIR/critical-invariants.json\"",
+      "curated_suites": [
+        {
+          "focus": "BOM state machine, pins, digests, receipt integrity",
+          "id": "bom-state-machine",
+          "pytest_args": [
+            "tests/unit/test_release_bom.py"
+          ]
+        },
+        {
+          "focus": "SoD and role/model policy invariants",
+          "id": "sod-role-separation",
+          "pytest_args": [
+            "tests/unit/test_role_standard.py"
+          ]
+        },
+        {
+          "focus": "release guardrails and authority boundaries",
+          "id": "release-guardrails",
+          "pytest_args": [
+            "tests/unit/test_release_guardrails.py"
+          ]
+        },
+        {
+          "focus": "static SQL/data-boundary invariants only; DataBoundariesReplayTests excluded so gate never starts PostgreSQL clusters",
+          "id": "database-static-invariants",
+          "pytest_args": [
+            "tests/unit/test_data_boundaries.py::DataBoundariesStaticTests"
+          ]
+        },
+        {
+          "focus": "SQL migration ordering/schema/grants static validators",
+          "id": "sql-migration-governance",
+          "pytest_args": [
+            "tests/unit/test_database_governance.py"
+          ]
+        }
+      ],
+      "fail_closed_behavior": "Always writes receipt to --output even on failure with status=FAIL and failing check items status=FAIL (also on source_sha mismatch or unknown --suite); exit 0 on PASS, exit 1 on any failure, exit 2 on argparse usage errors. Receipt omits input_digest, baseline_sha (unless explicit valid --baseline-sha) and environment by default. Overrides: repeatable --test-path / --suite.",
+      "gate_id": "critical-invariants",
+      "measured_curated_defaults": {
+        "errors": 0,
+        "failures": 0,
+        "note": "measured on unchanged curated defaults prior to test-only amend; curated lists unchanged",
+        "rc": 0,
+        "skipped": 0,
+        "tests_junit_count": 85,
+        "wall_seconds": 24.93
+      },
+      "pass_semantics": "status=PASS iff source_sha == candidate_sha (both 40-hex), non-empty checks all status=PASS, every suite pytest exit_code == 0 AND parsed JUnit failures == 0, errors == 0, tests > 0. If xml.etree.ElementTree raises ImportError or XML parse fails, verification_basis=pytest_exit_code is recorded explicitly, counts are null (not zero) and PASS requires exit_code == 0 only.",
+      "pytest_invocation": "one real subprocess per suite: [python, -m, pytest, -p, no:cacheprovider, -o, addopts=, -q, --tb=short, --junitxml=<fresh tmp xml>, *suite_args]; cwd=repo_root; child env removes FACTORY_LIVE* and COVERAGE_* startup vars, sets PYTHONDONTWRITEBYTECODE=1 and TZ=UTC",
+      "schema_emitted": "alphadev.ci-evidence/1"
+    },
+    "independent-evidence": {
+      "command": "python -m tools.release_evidence import-review --bundle-dir DIR --repo-root . --candidate-sha C --dest-dir \"$EVIDENCE_DIR/imported-review\" --rejection-report <outside EVIDENCE_DIR>",
+      "fail_closed_behavior": "CI NEVER self-signs independent-evidence. Without an external bundle zero files for this gate are emitted (honest NOT_RUN in ledger, never a placeholder FAIL file that would block aggregation/prior-ledger reuse). On any rejection writes ZERO files to --dest-dir, exits 1, writes optional schema-less rejection report outside --dest-dir.",
+      "gate_id": "independent-evidence",
+      "output_file": "independent-evidence.json (written into dest_dir only together with release-bom-validation.json on full PASS)",
+      "pass_semantics": "Verifier constructs receipt ONLY after verifying external independent-review.json bytes (SHA-256 bound in evidence_refs and details.review_report_sha256), candidate_sha == C, allowed verdict/status, non-adapter reviewer identity disjoint from implementer IDs and candidate commit author/committer identities, no unresolved critical/high findings, all review checks PASS, BOM candidate_sha == C, BOM acceptance linked to review report basename or sha256, and fresh real tools.release_bom validate PASS with matching bom_file_sha256. Fields include independent=True, non-empty reviewer, checks all PASS, details.independence_verification (records basis and cryptographic_signature_verified=false).",
+      "schema_emitted": "alphadev.ci-evidence/1"
+    },
+    "release-bom": {
+      "command": "inside import-review: real clean subprocess [sys.executable, -m, tools.release_bom, validate, --bom <bundle bom.json>, --mode, release_candidate, --source-sha, C, --observed-at, <receipt_ts>, --output, <fresh tmp receipt>] plus --artifact-root when supplied or <bundle>/artifacts exists and plus --repo-root only when git HEAD(repo_root) == C",
+      "fail_closed_behavior": "Pre-baked validation receipts in bundle are ignored (importer always re-validates current BOM bytes in fresh temp dir); tamper, non-PASS or hash mismatch yields zero files in dest_dir and exit 1. No input_digest or baseline_sha added.",
+      "output_file": "release-bom-validation.json (written alongside independent-evidence.json into dest_dir only on PASS)",
+      "pass_semantics": "exit code 0, schema=alphadev.release-bom-validation/1, mode=release_candidate, status=PASS, valid=true, verdict=RELEASE_CANDIDATE_VALID, acceptance_status=PASS, source_sha == C, zero ERROR findings, and bom_file_sha256 == sha256(bundle bom.json bytes). Importer ALSO checks bom['candidate_sha'] == C and acceptance.evidence_refs linkage itself, closing upstream gap that release_bom never compares bom candidate_sha to --source-sha.",
+      "schema_emitted": "alphadev.release-bom-validation/1 (verbatim tools.release_bom validator receipt)"
+    },
+    "release-route": {
+      "command_ci": "on release intent only: python -m tools.release_evidence release-route --repo-root . --candidate-sha $CANDIDATE_SHA --route <tag:alphadev-release-* for alphadev-release-* refs, tag:v* for v* refs> --api-repo $GITHUB_REPOSITORY --output $EVIDENCE_DIR/release-route.json (GH_TOKEN env set from github.token, never on argv)",
+      "fail_closed_behavior": "Any 403/404 or non-zero gh api exit, disabled/evaluate enforcement, pattern mismatch, exclusion overlap, missing protective rules, missing route in workflows, or duplicate deployment sites -> status=FAIL, details.release_route.authorized=false, protected=false (duplicate_deployment_route=true when duplicates found), exit 1. authorized/protected are never emitted true without verification.",
+      "gate_id": "release-route",
+      "pass_semantics": "All of: (1) route exists as explicit tag trigger / refs/tags condition (or environment: job for github-environment:<env>) in .github/workflows/*.yml; (2) duplicate_deployment_route computed by static scan of deployment/publish steps in route-matching workflows is False because 0 duplicates found; (3) active GitHub ruleset(s) verified (target=tag, enforcement=active, conditions.ref_name.include covers route ref pattern with no overlapping exclude, non-empty protective rules in non_fast_forward/deletion/update/pull_request/required_status_checks/required_signatures/creation/tag_name_pattern) from --protection-evidence files and/or read-only gh api repos/{owner}/{repo}/rulesets (+ detail GET when conditions/rules omitted), and environment protection_rules verified for environment routes; (4) zero gh api errors.",
+      "schema_emitted": "alphadev.ci-evidence/1"
+    },
+    "runtime-identity": {
+      "command_ci": "on release intent only (push refs/tags/* or workflow_dispatch collect_release_evidence=true): docker build --build-arg SOURCE_SHA=$CANDIDATE_SHA --label org.opencontainers.image.revision=$CANDIDATE_SHA -t agent-factory-candidate:$CANDIDATE_SHA -f factory/Dockerfile . (no push), then read .Id via docker image inspect and run python -m tools.release_evidence runtime-identity --candidate-sha $CANDIDATE_SHA --image $IMAGE_REF --digest $IMAGE_DIGEST --provenance local_ci_build --build-label-sha $CANDIDATE_SHA --output $EVIDENCE_DIR/runtime-identity.json",
+      "fail_closed_behavior": "Never computes Dockerfile/text sha256 as image digest; on build failure (digest UNAVAILABLE), malformed digest, inspect rc!=1 or label mismatch writes status=FAIL receipt with failing check items status=FAIL and exits 1. Docker build and image push NOT_RUN by subagent (unit-tested with injected runner).",
+      "gate_id": "runtime-identity",
+      "pass_semantics": "digest matches ^(?:sha256:)?[0-9a-f]{64}$, provenance in {local_ci_build, registry_digest}, real docker image inspect via runner succeeds (rc 0, non-empty JSON list) and .Id (local_ci_build) or RepoDigests entry (registry_digest) equals digest AND Config.Labels['org.opencontainers.image.revision'] == build_label_sha == candidate_sha. details.runtime_identity = {image, digest, provenance, label_key, label_source_sha, verified_inspect: true}.",
+      "schema_emitted": "alphadev.ci-evidence/1"
+    }
+  },
+  "schema": "alphadev.ad03-fullqa-producers-notes/1",
+  "task_id": "AD-03-FULLQA-PRODUCERS",
+  "verification": {
+    "commands": [
+      {
+        "command": [
+          "bash",
+          "-n",
+          "scripts/run_governance_local.sh"
+        ],
+        "duration_seconds": 0.007,
+        "exit_code": 0,
+        "label": "bash_n_wrapper",
+        "passed": true
+      },
+      {
+        "command": [
+          "yaml.safe_load",
+          ".github/workflows/governance.yml"
+        ],
+        "duration_seconds": 0.0111,
+        "exit_code": 0,
+        "jobs": [
+          "collect-evidence",
+          "governance-fast-mr",
+          "governance-full-qa",
+          "governance-release"
+        ],
+        "label": "yaml_safe_load_jobs"
+      },
+      {
+        "all_checks_true": true,
+        "checks_count": 84,
+        "command": [
+          "bash",
+          "scripts/run_governance_local.sh",
+          "validate",
+          "--python",
+          "/Users/yuragus/Documents/GitLab/alpha-wiki-creator/.venv/bin/python"
+        ],
+        "duration_seconds": 0.084,
+        "exit_code": 0,
+        "label": "wrapper_validate",
+        "passed": true,
+        "run_blocks": 5
+      },
+      {
+        "command": [
+          "/Users/yuragus/Documents/GitLab/alpha-wiki-creator/.venv/bin/python",
+          "-m",
+          "pytest",
+          "-p",
+          "no:cacheprovider",
+          "-o",
+          "addopts=",
+          "-q",
+          "--tb=short",
+          "tests/unit/test_release_evidence.py",
+          "tests/unit/test_v7_a04_coverage_ci.py",
+          "tests/unit/test_ci_governance.py",
+          "tests/unit/test_canon_registry.py"
+        ],
+        "duration_seconds": 43.345,
+        "exit_code": 1,
+        "label": "targeted_pytest_4_files_clean_worktree",
+        "passed": false,
+        "tail": [
+          "=========================== short test summary info ============================",
+          "FAILED tests/unit/test_canon_registry.py::OwnershipOverlayTests::test_real_repository_ownership_overlay_schema_and_resolution",
+          "1 failed, 113 passed, 19 subtests passed in 43.10s"
+        ]
+      },
+      {
+        "command": [
+          "/Users/yuragus/Documents/GitLab/alpha-wiki-creator/.venv/bin/python",
+          "-m",
+          "pytest",
+          "-p",
+          "no:cacheprovider",
+          "-o",
+          "addopts=",
+          "-q",
+          "--tb=short",
+          "tests/unit/test_release_evidence.py",
+          "tests/unit/test_v7_a04_coverage_ci.py",
+          "tests/unit/test_ci_governance.py",
+          "tests/unit/test_canon_registry.py",
+          "-k",
+          "not test_real_repository_ownership_overlay_schema_and_resolution"
+        ],
+        "duration_seconds": 45.409,
+        "exit_code": 0,
+        "label": "targeted_pytest_4_files_excluding_controller_overlay_hash_test",
+        "passed": true,
+        "tail": [
+          "113 passed, 1 deselected, 19 subtests passed in 45.18s"
+        ]
+      },
+      {
+        "command": [
+          "/Users/yuragus/Documents/GitLab/alpha-wiki-creator/.venv/bin/python",
+          "-m",
+          "pytest",
+          "-p",
+          "no:cacheprovider",
+          "-o",
+          "addopts=",
+          "-q",
+          "--tb=short",
+          "tests/unit/test_release_bom.py"
+        ],
+        "duration_seconds": 11.294,
+        "exit_code": 0,
+        "label": "test_release_bom_py",
+        "passed": true,
+        "tail": [
+          "23 passed, 16 subtests passed in 11.09s"
+        ]
+      },
+      {
+        "command": [
+          "/Users/yuragus/Documents/GitLab/alpha-wiki-creator/.venv/bin/python",
+          "-m",
+          "tools.release_evidence",
+          "invariants",
+          "--repo-root",
+          "/private/var/folders/y8/615f29r920b7rjkmk6lz6lfh0000gn/T/opencode/v8-checkpoint2-worktrees/ad03-fullqa-producers",
+          "--source-sha",
+          "6158b01c56c159f15389af9e3beea6c1e6b14832",
+          "--candidate-sha",
+          "6158b01c56c159f15389af9e3beea6c1e6b14832",
+          "--python",
+          "/Users/yuragus/Documents/GitLab/alpha-wiki-creator/.venv/bin/python",
+          "--test-path",
+          "tests/unit/test_release_bom.py",
+          "--output",
+          "/var/folders/y8/615f29r920b7rjkmk6lz6lfh0000gn/T/ad03-fullqa-producers-verify-final/evidence/critical-invariants.json"
+        ],
+        "duration_seconds": 10.98,
+        "exit_code": 0,
+        "label": "real_invariants_dry_run_test_release_bom",
+        "passed": true
+      },
+      {
+        "command": [
+          "/Users/yuragus/Documents/GitLab/alpha-wiki-creator/.venv/bin/python",
+          "-m",
+          "tools.release_evidence",
+          "contract-tests",
+          "--repo-root",
+          "/private/var/folders/y8/615f29r920b7rjkmk6lz6lfh0000gn/T/opencode/v8-checkpoint2-worktrees/ad03-fullqa-producers",
+          "--source-sha",
+          "6158b01c56c159f15389af9e3beea6c1e6b14832",
+          "--candidate-sha",
+          "6158b01c56c159f15389af9e3beea6c1e6b14832",
+          "--python",
+          "/Users/yuragus/Documents/GitLab/alpha-wiki-creator/.venv/bin/python",
+          "--test-path",
+          "tests/unit/test_contracts_check.py",
+          "--output",
+          "/var/folders/y8/615f29r920b7rjkmk6lz6lfh0000gn/T/ad03-fullqa-producers-verify-final/evidence/contract-tests.json"
+        ],
+        "duration_seconds": 0.323,
+        "exit_code": 0,
+        "label": "real_contract_tests_dry_run_test_contracts_check",
+        "passed": true
+      },
+      {
+        "command": [
+          "/Users/yuragus/Documents/GitLab/alpha-wiki-creator/.venv/bin/python",
+          "-m",
+          "tools.ci_governance",
+          "evaluate",
+          "--repo-root",
+          "/private/var/folders/y8/615f29r920b7rjkmk6lz6lfh0000gn/T/opencode/v8-checkpoint2-worktrees/ad03-fullqa-producers",
+          "--profile",
+          "full-qa",
+          "--candidate-sha",
+          "6158b01c56c159f15389af9e3beea6c1e6b14832",
+          "--observed-at",
+          "2026-12-30T20:48:40Z",
+          "--evidence",
+          "/var/folders/y8/615f29r920b7rjkmk6lz6lfh0000gn/T/ad03-fullqa-producers-verify-final/evidence",
+          "--environment",
+          "local",
+          "--output",
+          "/var/folders/y8/615f29r920b7rjkmk6lz6lfh0000gn/T/ad03-fullqa-producers-verify-final/dry-run-ledger.json"
+        ],
+        "duration_seconds": 0.406,
+        "exit_code": 1,
+        "expected_non_zero_reason": "full-qa requires 9 gates; only critical-invariants and contract-tests receipts supplied",
+        "label": "ci_governance_evaluate_dry_run_full_qa",
+        "passed": true
+      },
+      {
+        "command": [
+          "/Users/yuragus/Documents/GitLab/alpha-wiki-creator/.venv/bin/python",
+          "-m",
+          "tools.ci_governance",
+          "plan",
+          "--repo-root",
+          "/private/var/folders/y8/615f29r920b7rjkmk6lz6lfh0000gn/T/opencode/v8-checkpoint2-worktrees/ad03-fullqa-producers",
+          "--profile",
+          "full-qa",
+          "--candidate-sha",
+          "6158b01c56c159f15389af9e3beea6c1e6b14832"
+        ],
+        "duration_seconds": 0.183,
+        "exit_code": 0,
+        "label": "ci_governance_plan_full-qa",
+        "passed": true,
+        "required_gate_count": 9,
+        "required_gate_ids": [
+          "architecture-dependency",
+          "module-boundary",
+          "database-migration",
+          "canon-contracts",
+          "critical-invariants",
+          "full-coverage",
+          "contract-tests",
+          "independent-evidence",
+          "release-bom"
+        ]
+      },
+      {
+        "command": [
+          "/Users/yuragus/Documents/GitLab/alpha-wiki-creator/.venv/bin/python",
+          "-m",
+          "tools.ci_governance",
+          "plan",
+          "--repo-root",
+          "/private/var/folders/y8/615f29r920b7rjkmk6lz6lfh0000gn/T/opencode/v8-checkpoint2-worktrees/ad03-fullqa-producers",
+          "--profile",
+          "release",
+          "--candidate-sha",
+          "6158b01c56c159f15389af9e3beea6c1e6b14832"
+        ],
+        "duration_seconds": 0.193,
+        "exit_code": 0,
+        "label": "ci_governance_plan_release",
+        "passed": true,
+        "required_gate_count": 12,
+        "required_gate_ids": [
+          "architecture-dependency",
+          "module-boundary",
+          "database-migration",
+          "canon-contracts",
+          "critical-invariants",
+          "full-coverage",
+          "contract-tests",
+          "independent-evidence",
+          "release-bom",
+          "schema-compatibility",
+          "runtime-identity",
+          "release-route"
+        ]
+      },
+      {
+        "checks": [
+          [
+            "module_graph_parsed",
+            "PASS",
+            "118 modules scanned; 199 internal edges"
+          ],
+          [
+            "module_ownership",
+            "FAIL",
+            "1 unmapped/ambiguous modules"
+          ],
+          [
+            "internal_imports_resolved",
+            "PASS",
+            "all internal imports resolve"
+          ],
+          [
+            "baseline_present",
+            "PASS",
+            "baseline loaded"
+          ],
+          [
+            "policy_digest_matches_baseline",
+            "PASS",
+            "enforcement policy digest matches baseline"
+          ],
+          [
+            "dependency_ratchet",
+            "FAIL",
+            "1 new violation keys: module|tools.release_evidence|UNMAPPED_MODULE"
+          ]
+        ],
+        "command": [
+          "/Users/yuragus/Documents/GitLab/alpha-wiki-creator/.venv/bin/python",
+          "-m",
+          "tools.module_architecture",
+          "check",
+          "--root",
+          ".",
+          "--policy",
+          "architecture/module-boundaries.json",
+          "--baseline",
+          "architecture/dependency-baseline.json",
+          "--json",
+          "--receipt-out",
+          "/var/folders/y8/615f29r920b7rjkmk6lz6lfh0000gn/T/ad03-fullqa-producers-verify-final/module-worktree.json"
+        ],
+        "context_cycle_count": 0,
+        "duration_seconds": 3.199,
+        "exit_code": 1,
+        "label": "module_architecture_check_worktree",
+        "module_count": 118,
+        "module_cycle_count": 0,
+        "module_edge_count": 199,
+        "new_violation_count": 1,
+        "new_violation_keys": [
+          "module|tools.release_evidence|UNMAPPED_MODULE"
+        ],
+        "status": "FAIL",
+        "violation_count": 1
+      },
+      {
+        "duration_seconds": 46.501,
+        "exit_code": 0,
+        "label": "simulated_controller_integration_targeted_pytest_4_files",
+        "passed": true,
+        "tail": [
+          "114 passed, 19 subtests passed in 46.24s"
+        ]
+      },
+      {
+        "duration_seconds": 3.293,
+        "exit_code": 0,
+        "label": "simulated_controller_integration_module_architecture_check",
+        "module_count": 118,
+        "module_edge_count": 199,
+        "passed": true,
+        "status": "PASS",
+        "violation_count": 0
+      }
+    ],
+    "curated_defaults_full_suite_timing": {
+      "ci_budget_target_seconds": 90,
+      "contract-tests_default_curated": {
+        "errors": 0,
+        "exit_code": 0,
+        "failures": 0,
+        "junit_tests": 27,
+        "skipped": 0,
+        "status": "PASS",
+        "wall_seconds": 6.41
+      },
+      "critical-invariants_default_curated": {
+        "errors": 0,
+        "exit_code": 0,
+        "failures": 0,
+        "junit_tests": 85,
+        "skipped": 0,
+        "status": "PASS",
+        "wall_seconds": 24.93
+      },
+      "provenance": "Measured on base HEAD worktree before code commit; curated suite lists and pytest runner logic are byte-identical in verified_code_commit_sha (amend only added provenance-valid guard and two CLI test assertions).",
+      "total_wall_seconds": 31.34
+    },
+    "environment": {
+      "host_load_note": "Other subagents concurrently running Temporal Factory suites and venv/wheel builds; no full-repository pytest or full-repo coverage was run.",
+      "pytest_flags": "PYTHONDONTWRITEBYTECODE=1, -p no:cacheprovider, -o addopts=''",
+      "python": "/Users/yuragus/Documents/GitLab/alpha-wiki-creator/.venv/bin/python (Python 3.14.4, clean pyexpat)",
+      "worktree": "/private/var/folders/y8/615f29r920b7rjkmk6lz6lfh0000gn/T/opencode/v8-checkpoint2-worktrees/ad03-fullqa-producers"
+    },
+    "targeted_pytest_analysis": {
+      "all_other_113_tests_pass_exit_zero": "verified by running identical 4-file command with -k 'not test_real_repository_ownership_overlay_schema_and_resolution': exit 0, 113 passed, 1 deselected, 19 subtests passed (45.18s).",
+      "exact_4_file_command": "tests/unit/test_release_evidence.py tests/unit/test_v7_a04_coverage_ci.py tests/unit/test_ci_governance.py tests/unit/test_canon_registry.py",
+      "forbidden_files_untouched": "governance/** and architecture/** are 100% unmodified in branch commits (verified via git diff base..verified_code_commit_sha).",
+      "on_clean_worktree_at_verified_sha": "exit 1: 113 passed, 19 subtests passed, 1 failed (43.10s). Sole failure: tests/unit/test_canon_registry.py::OwnershipOverlayTests::test_real_repository_ownership_overlay_schema_and_resolution at line 2346 asserting ownership_overlay['stale'] == 0, got stale=1.",
+      "proof_green_after_controller_hash_refresh": "In an isolated git archive extraction of verified_code_commit_sha outside the worktree, applying controller's planned edits (module-boundaries owned_module_patterns mapping, dependency-baseline refresh, and content_sha256 refresh in governance/canon-ownership.json for the 3 controller-modified tracked files) yields exit 0: 114 passed, 19 subtests passed (46.24s) for the exact 4-file command, and module_architecture check exit 0 status=PASS violation_count=0.",
+      "root_cause_of_single_failure": "governance/canon-ownership.json is explicitly owned by controller and forbidden for this subagent to edit ('controller updates hashes/mappings on integration'). Modifying .github/workflows/governance.yml changes its sha256 from 13d379d5... to 6511ccc9..., producing exactly ONE OWNERSHIP_OVERLAY_STALE violation on path .github/workflows/governance.yml (verified via tools.canon_registry.validate_repository: stale=1, conflicts=0, unknown_paths=0, total violations=1, violations_total excluding that single stale entry = 0). SHA-256 preimage resistance makes it impossible for governance.yml content to change while keeping its sha256 unchanged without updating the overlay entry."
+    },
+    "test_v7_a04_existing_checks_preservation": {
+      "existing_assertions_deleted_or_weakened": 0,
+      "marker_assertion_changes": [
+        "Strictly additive: added 'release_evidence' to the existing module tuple in WorkflowStructureTests.test_workflow_invokes_real_commands_and_profiles (same is_file() and --help exit 0 assertions now also enforce tools/release_evidence.py works). No existing module strings removed."
+      ],
+      "new_tests_added": "New FullQaProducerWiringTests class (6 tests) asserting producer command parity between workflow collect run and wrapper collect_evidence body, observed-at.txt write AFTER producers and BEFORE targeted-tests.json, test-exit-code.txt semantics before producers, workflow_dispatch inputs and actions/download-artifact@v4 cross-run security (run-id, github.token, continue-on-error, bundle outside EVIDENCE_DIR, job actions:read), no self-signed independent-evidence/release-bom literals in workflow, release-only producers gated on RELEASE_INTENT with real docker build/inspect and ruleset checks, wrapper validate producer marker checks all true, tools.release_evidence --help for all 5 subcommands, exact 9/12/7 gate tuples unchanged, and ci/README.md documentation markers.",
+      "unchanged_invariants_kept_green": "len(run_blocks) == 5 in workflow and result['run_blocks'] == 5 in wrapper validate (all new bash placed inside existing collect run block; review bundle download uses uses: actions/download-artifact@v4), top-level permissions == {'contents': 'read'}, triggers keys unchanged, push tags ['v*', 'alphadev-release-*'] unchanged, no secrets., no environment: block, no deploy job, allowed actions list unchanged."
+    }
+  },
+  "verified_code_commit_sha": "6158b01c56c159f15389af9e3beea6c1e6b14832"
+}
