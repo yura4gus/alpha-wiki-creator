@@ -108,6 +108,23 @@ class PolicyAndSchemaTests(unittest.TestCase):
         narrative_changed["created_for"] = "narrative-only edit"
         self.assertEqual(original, ma.policy_digest(narrative_changed))
 
+    def test_v8_agent_artifacts_are_owned_by_platform_composition(self) -> None:
+        policy = ma.load_policy(POLICY_PATH)
+        owners = {
+            context["id"]: context.get("owned_paths", [])
+            for context in policy["bounded_contexts"]
+        }
+        required = (
+            "agents/**",
+            "agents/roles.json",
+            "agents/model-registry.json",
+            "docs/architecture/V8-AGENT-ENGINEERING-STANDARD.md",
+        )
+        for path in required:
+            self.assertIn(path, owners["platform_composition"], path)
+            claiming = [ctx for ctx, paths in owners.items() if path in paths]
+            self.assertEqual(claiming, ["platform_composition"], path)
+
 
 class FixtureFailureTests(unittest.TestCase):
     def test_forbidden_cross_context_dependency_detected(self) -> None:

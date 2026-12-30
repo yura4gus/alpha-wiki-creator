@@ -2234,10 +2234,25 @@ class OwnershipOverlayTests(unittest.TestCase):
             "database/alphadev/core/migrations/0001_init.sql",
             "database/alphadev/roles/0001_roles.sql",
             "database/alphadev/grants/0001_module_grants.sql",
+            "agents/roles.json",
+            "agents/model-registry.json",
+            "docs/architecture/V8-AGENT-ENGINEERING-STANDARD.md",
             "governance/canon-ownership.schema.json",
         )
         for path in critical:
             self.assertIn(path, entries, f"missing overlay entry for {path}")
+        for path in (
+            "agents/roles.json",
+            "agents/model-registry.json",
+            "docs/architecture/V8-AGENT-ENGINEERING-STANDARD.md",
+        ):
+            self.assertEqual(entries[path]["owner"], "platform_composition")
+            self.assertEqual(entries[path]["owner_status"], "EXPLICIT")
+            self.assertEqual(entries[path]["consumers_status"], "EXPLICIT")
+            self.assertEqual(
+                entries[path]["content_sha256"],
+                hashlib.sha256((ROOT / path).read_bytes()).hexdigest(),
+            )
         quality = entries["contracts/engineering-quality.schema.json"]
         self.assertEqual(quality["owner"], "shared_contracts")
         self.assertEqual(quality["owner_status"], "EXPLICIT")
@@ -2294,6 +2309,21 @@ class OwnershipOverlayTests(unittest.TestCase):
         self.assertEqual(resolved["owner"], "shared_contracts")
         self.assertEqual(resolved["consumers_status"], "EXPLICIT")
         self.assertIn("tools/governance_data.py", resolved["consumers"])
+        records_by_path = {r["source_path"]: r for r in records}
+        self.assertEqual(records_by_path["agents/roles.json"]["contract_type"], "yaml_policy")
+        self.assertEqual(records_by_path["agents/model-registry.json"]["contract_type"], "yaml_policy")
+        self.assertEqual(
+            records_by_path["docs/architecture/V8-AGENT-ENGINEERING-STANDARD.md"]["contract_type"],
+            "agents_standard",
+        )
+        for path in (
+            "agents/roles.json",
+            "agents/model-registry.json",
+            "docs/architecture/V8-AGENT-ENGINEERING-STANDARD.md",
+        ):
+            self.assertEqual(records_by_path[path]["owner"], "platform_composition")
+            self.assertEqual(records_by_path[path]["owner_status"], "EXPLICIT")
+            self.assertEqual(records_by_path[path]["consumers_status"], "EXPLICIT")
         adr = next(r for r in registry["records"] if r["source_path"].startswith("docs/ADR-"))
         self.assertEqual(adr["owner"], "UNKNOWN")
         self.assertEqual(adr["owner_status"], "UNKNOWN")

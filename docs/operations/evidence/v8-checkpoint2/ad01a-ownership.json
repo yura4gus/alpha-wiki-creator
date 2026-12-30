@@ -1,0 +1,121 @@
+{
+  "schema": "alphadev.v8-ad01a-ownership-evidence/1",
+  "task_id": "AD-01A",
+  "level": "L2",
+  "role": "architecture/ownership owner",
+  "observed_at": "2026-12-30T15:54:26Z",
+  "base_commit": "2d94ce064b3f5f3fef48493a1ed96112dd07e4bf",
+  "branch": "codex/ad01a-ownership-20261230",
+  "status": "LOCAL_VERIFIED_IN_COMMITTED_WORKTREE",
+  "scope": {
+    "changed_files": [
+      "architecture/module-boundaries.json",
+      "governance/canon-ownership.json",
+      "tools/canon_registry.py",
+      "tests/unit/test_canon_registry.py",
+      "tests/unit/test_module_architecture.py",
+      "docs/operations/evidence/v8-checkpoint2/ad01a-ownership.json"
+    ],
+    "not_changed": [
+      "factory/src/**",
+      "docs/operations/*.md",
+      "docs/roadmap-execution.md"
+    ]
+  },
+  "ownership": {
+    "bounded_context": "platform_composition",
+    "policy_ref": "architecture/module-boundaries.json#bounded_contexts.platform_composition.owned_paths",
+    "registered_owned_paths": [
+      "agents/**",
+      "agents/roles.json",
+      "agents/model-registry.json",
+      "docs/architecture/V8-AGENT-ENGINEERING-STANDARD.md"
+    ],
+    "canon_overlay_entries": [
+      {
+        "source_path": "agents/roles.json",
+        "owner": "platform_composition",
+        "owner_status": "EXPLICIT",
+        "consumers_status": "EXPLICIT",
+        "content_sha256": "edf40fad55593b2e9edd70b49231fdcb7b0aae740dfe08fca4c5acbde0d455c1"
+      },
+      {
+        "source_path": "agents/model-registry.json",
+        "owner": "platform_composition",
+        "owner_status": "EXPLICIT",
+        "consumers_status": "EXPLICIT",
+        "content_sha256": "856075be55ab6aa03a4e8496fc3b8aafb256e8044e0dbaef4f5aafb38c792806"
+      },
+      {
+        "source_path": "docs/architecture/V8-AGENT-ENGINEERING-STANDARD.md",
+        "owner": "platform_composition",
+        "owner_status": "EXPLICIT",
+        "consumers_status": "EXPLICIT",
+        "content_sha256": "505581c46fdd7ac0f9d3fadcfd2901ab8226a84a94180f91560d39615c359b29"
+      }
+    ],
+    "rationale": "tools.role_standard and tools.project_standard generate/manage agents/roles.json and agents/model-registry.json and are owned by platform_composition; the V8 standard document is the contract reference linked from platform_composition-owned AGENTS.md. Factory model_routing reads the generated policy/registry at runtime without owning their generation."
+  },
+  "validations": {
+    "module_architecture_check": "PASS (ratchet_ok=true, 0 violations, policy digest unchanged)",
+    "architecture_governance_profile": "PASS (validate-profile exit 0, 0 violations)",
+    "architecture_governance_repository": "PASS on clean committed worktree (dirty working tree yields PARTIAL SOURCE_WORKTREE_DIRTY by design)",
+    "canon_registry_validate_overlay": "PASS (102 records, overlay applied=96, stale=0, conflicts=0, unknown_paths=0, violations=0)",
+    "tests": {
+      "command": "python -m unittest tests.unit.test_module_architecture tests.unit.test_canon_registry tests.unit.test_role_standard tests.unit.test_project_standard tests.unit.test_v6_a02_architecture_debt -q",
+      "result": "93 tests OK"
+    }
+  },
+  "ad04b_enforcement_contract": {
+    "status": "RECOMMENDED_NOT_IMPLEMENTED_OUTSIDE_AD_01A_SCOPE",
+    "authority_refs": [
+      "agents/roles.json",
+      "docs/architecture/V8-AGENT-ENGINEERING-STANDARD.md",
+      "contracts/agent-context-binding.schema.json",
+      "architecture/module-boundaries.json",
+      "governance/canon-ownership.json"
+    ],
+    "actor_identity": {
+      "implementer": "TaskSpec.agent_id + TaskSpec.role_id (with team_id/task_id/run_id/session_id/parent_session_id in the agent-context-binding identity block). role_id MUST resolve in agents/roles.json role_library and hold source_write capability for implementation.",
+      "reviewer": "A distinct actor identity (agent_id/role_id/session_id/run_id) independent from the implementer session/run. TaskSpec.reviewer only selects the adapter ('stub'|'opencode') and ReviewResult.reviewer is an adapter/model label; neither proves independent reviewer identity.",
+      "approver": "Stable actor identifier carried by Decision.by (or harness approver 'by' / authorization.approved_by) mapped to a role in agents/roles.json. Approval actor MUST be independent from the implementer (distinct agent_id/session_id) and hold review/approval capability; self-approval or adapter labels as actor MUST fail closed.",
+      "role_policy": "Look up agent role in agents/roles.json role_library: permissions must include the action (source_write/review/merge/deploy as applicable), acceptance.independent_from_author must be true for review/approval, and role standard/model registry hashes must be recorded in the receipt.",
+      "missing_or_unknown": "Missing, unmapped, or duplicate actor identity is BLOCKED/FAIL; never infer an approver from a free-text label or default actor."
+    },
+    "candidate_sha_binding": {
+      "canonical_value": "Exact 40-hex Git commit SHA of the reviewed/delivered candidate, taken from ReviewRequest.head_sha / ReviewResult.head_sha / TaskResult.head_sha / PR head (and TaskSpec.candidate_sha when supplied); never a branch, tag, base_ref, or symbolic HEAD.",
+      "consistency_rule": "If TaskSpec.candidate_sha is present it MUST equal the observed candidate head SHA and the review/approval target; any mismatch fails closed (CANDIDATE_SHA_MISMATCH/BLOCKED). If absent, bind the observed exact head SHA at review/approval time.",
+      "evidence_fields": [
+        "candidate_sha",
+        "diff_sha256",
+        "prompt_sha256 or context_binding_digest",
+        "actor.agent_id",
+        "actor.role_id",
+        "session_id/run_id",
+        "agents/roles.json sha256",
+        "agents/model-registry.json sha256"
+      ],
+      "verification": "Review verdict MUST be APPROVE for the same candidate_sha/diff_sha256; approval record MUST reference that review and candidate_sha. Missing or UNKNOWN SHA/digest is NOT_RUN/BLOCKED, never PASS."
+    },
+    "invalidation_and_replay": {
+      "new_commit": "Any commit changing head_sha invalidates prior review, approval and test evidence for the previous candidate; independent review and approval must be regenerated against the new exact SHA.",
+      "replay": "Temporal replay/history/compaction MUST reproduce recorded actor identities and candidate_sha deterministically; never recompute approval eligibility from mutable branch state or re-label prior approval for a new SHA.",
+      "reuse": "Review/approval is single-use per (task_id, workflow_id, candidate_sha, diff_sha256); WorkflowIDReusePolicy.REJECT_DUPLICATE already blocks replaying duplicate task workflows. No cross-task/run/session approval reuse.",
+      "decision_validator": "TaskWorkflow.decide must reject approval when state != AWAITING_APPROVAL, actor identity missing/invalid/self, role lacks permission, latest review is not APPROVE, or approved candidate_sha != current checkpoint head_sha; rejection/timeout cannot be upgraded by replay/resume.",
+      "auto_approve": "Launcher auto-approve must record an identified authorized non-author actor (or explicit automation actor role) plus candidate_sha; anonymous approval must be blocked."
+    },
+    "current_runtime_gaps": [
+      "TaskWorkflow.decide validates only verdict and non-empty Decision.by; it does not validate actor role/independence or bind approval to candidate_sha.",
+      "TaskWorkflow records ReviewResult.head_sha but does not assert verdict.head_sha == checkpoint before approval/PR.",
+      "ReviewResult.reviewer is an adapter/model label; no structured independent reviewer agent_id/role_id/session_id is recorded.",
+      "TaskSpec.agent_id/role_id are optional and not validated against agents/roles.json in the workflow/review/approval path.",
+      "Launcher auto-approve passes Decision('approve', auto_approve, ...) without candidate_sha or independence checks."
+    ]
+  },
+  "residual_gaps": [
+    "AD-04B runtime enforcement in factory/src/agent_factory/workflows.py, models.py and reviewer/acceptance paths is not implemented here by scope; policy/contract recommendation only.",
+    "Frozen checkpoint-1 file_ownership assigned governance/canon-ownership.json to the AD-02 track; this task updates only the three V8 artifacts plus the hash refresh for the edited module-boundaries entry and leaves all other overlay entries untouched.",
+    "docs/architecture/ADR-*.md owners remain explicit UNKNOWN/UNRESOLVED; only the V8 standard doc was registered here."
+  ],
+  "next_action": "AD-04B owner should implement the actor-identity and exact-candidate-SHA validation in TaskWorkflow review/approval, add negative tests for self-approval, missing role mapping, SHA mismatch, post-approval commit invalidation and replay, and bind the new receipt fields to the existing agent-context-binding contract without changing legacy TaskSpec compatibility."
+}

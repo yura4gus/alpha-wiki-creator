@@ -120,6 +120,17 @@ ARCHITECTURE_POLICY_FILES = frozenset(
         "architecture/solid-policy.json",
     }
 )
+AGENT_POLICY_FILES = frozenset(
+    {
+        "agents/model-registry.json",
+        "agents/roles.json",
+    }
+)
+AGENT_STANDARD_DOCS = frozenset(
+    {
+        "docs/architecture/V8-AGENT-ENGINEERING-STANDARD.md",
+    }
+)
 
 SECRET_DIR_NAMES = frozenset({".ssh", ".aws", ".gnupg", ".kube", ".docker"})
 SECRET_NAME_PATTERNS = (
@@ -834,7 +845,9 @@ def _candidate_supported(rel_path: str) -> bool:
     lower = rel_path.lower()
     name = Path(lower).name
     suffix = Path(lower).suffix
-    if rel_path in ARCHITECTURE_POLICY_FILES:
+    if rel_path in ARCHITECTURE_POLICY_FILES or rel_path in AGENT_POLICY_FILES:
+        return True
+    if rel_path in AGENT_STANDARD_DOCS:
         return True
     if suffix in {".yaml", ".yml", ".sql"} or name == ".coveragerc":
         return True
@@ -877,6 +890,11 @@ def _classify_file(rel_path: str, data: bytes) -> str | None:
         # Architecture policies/profiles are JSON-compatible policy documents; the
         # registry classifies them as policy documents (not JSON Schema definitions).
         return "yaml_policy"
+    if rel_path in AGENT_POLICY_FILES:
+        # V8 agent role/model policy artifacts are JSON-compatible policy documents.
+        return "yaml_policy"
+    if rel_path in AGENT_STANDARD_DOCS:
+        return "agents_standard"
     lower = rel_path.lower()
     name = Path(lower).name
     suffix = Path(lower).suffix
