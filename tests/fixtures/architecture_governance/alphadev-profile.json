@@ -47,6 +47,7 @@
       "tools/release_audit.py",
       "tools/release_bom.py",
       "tools/release_check.py",
+      "tools/release_evidence.py",
       "tools/release_policy.py",
       "tools/render_dot.py",
       "tools/render_html.py",
