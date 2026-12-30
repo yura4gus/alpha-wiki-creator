@@ -2675,7 +2675,7 @@ def main(argv: Sequence[str] | None = None) -> int:
         }
         print(json.dumps(error_payload, sort_keys=True), file=sys.stderr)
         return 2
-    except Exception as exc:  # pragma: no cover - defensive CLI error boundary
+    except Exception as exc:
         error_payload = {
             "schema": SCHEMA_POLICY,
             "status": "ERROR",

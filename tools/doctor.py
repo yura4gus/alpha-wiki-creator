@@ -301,7 +301,7 @@ def _check_wiki(project_dir: Path, wiki_dir: Path, refresh: bool, platform: str)
             rebuild_context_brief(wiki_dir)
             rebuild_open_questions(wiki_dir)
             checks.append(DoctorCheck("graph refresh", PASS, f"rebuilt graph artifacts ({len(edges)} edge(s))"))
-        except Exception as exc:  # pragma: no cover - defensive boundary
+        except Exception as exc:
             checks.append(DoctorCheck("graph refresh", FAIL, f"graph rebuild failed: {exc}"))
 
     graph_dir = wiki_dir / "graph"

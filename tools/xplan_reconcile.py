@@ -37,7 +37,7 @@ from typing import Any, Mapping
 
 try:
     from tools.qualification_common import canonical_json, sha256_bytes, sha256_text
-except ImportError:  # pragma: no cover - direct script execution
+except ImportError:
     from qualification_common import (  # type: ignore[no-redef]
         canonical_json,
         sha256_bytes,

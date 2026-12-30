@@ -51,7 +51,7 @@ try:
         SUPPORTED_DATABASE_REVISIONS,
         CompatibilityPolicy,
     )
-except ImportError:  # pragma: no cover - direct script execution
+except ImportError:
     from qualification_common import (  # type: ignore[no-redef]
         canonical_json_bytes as _canonical_json_bytes,
         canonical_json_sha256,
@@ -365,7 +365,7 @@ def _parse_json_with_duplicates(text: str) -> tuple[Any, tuple[str, ...]]:
 def _parse_yaml_with_duplicates(text: str) -> tuple[Any, tuple[str, ...]]:
     try:
         import yaml  # type: ignore
-    except Exception as exc:  # pragma: no cover - exercised only when PyYAML exists/broken
+    except Exception as exc:
         raise BomInputError("YAML_UNAVAILABLE", f"PyYAML is not available ({type(exc).__name__}); provide a JSON BOM") from exc
 
     duplicates: list[str] = []

@@ -2139,7 +2139,7 @@ def _derive_service_profile(service: Mapping[str, Any], facts: Mapping[str, Any]
             "tools/repo_extraction.py",
             "contracts/repository-extraction.schema.json",
         ])
-    else:  # pragma: no cover - catalog should cover every service
+    else:
         notes.append("No derivation branch for service; remains UNKNOWN/NOT_RUN.")
 
     # Global qualification context, derived from qualification receipts when present.
@@ -3362,7 +3362,7 @@ def main(argv: list[str] | None = None) -> int:
         except ValueError as exc:
             sys.stderr.write(f"error: {_sanitize(exc, 300)}\n")
             return 2
-        except Exception as exc:  # pragma: no cover - defensive CLI boundary
+        except Exception as exc:
             sys.stderr.write(f"error: {_sanitize(exc, 300)}\n")
             return 2
         payload = _json_bytes(document)

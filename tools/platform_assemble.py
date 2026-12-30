@@ -40,7 +40,7 @@ from typing import Any
 try:  # support package import and direct module execution
     from . import release_bom as rb
     from . import repo_extraction as rxt
-except ImportError:  # pragma: no cover
+except ImportError:
     import release_bom as rb  # type: ignore
     import repo_extraction as rxt  # type: ignore
 
@@ -77,7 +77,7 @@ try:
         sha256_file as _file_sha256,
         utc_now as _utc_now,
     )
-except ImportError:  # pragma: no cover - direct script execution
+except ImportError:
     from qualification_common import (  # type: ignore[no-redef]
         canonical_json_bytes as _canonical_json_bytes,
         canonical_json_sha256,

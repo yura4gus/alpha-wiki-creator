@@ -293,7 +293,7 @@ def load_profile(path: str | os.PathLike[str]) -> dict[str, Any]:
             ) from exc
         try:
             payload = yaml_module.safe_load(text)
-        except Exception as exc:  # pragma: no cover - depends on optional package
+        except Exception as exc:
             raise ProfileError(f"invalid YAML profile: {exc}") from exc
     else:
         try:

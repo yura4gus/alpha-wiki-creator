@@ -36,12 +36,12 @@ from typing import Any, Iterable, Mapping, Sequence
 
 try:
     from tools.qualification_common import canonical_json, sha256_text
-except ImportError:  # pragma: no cover - direct script execution
+except ImportError:
     from qualification_common import canonical_json, sha256_text  # type: ignore[no-redef]
 
 try:  # Supports both ``python3 -m tools.governance_store`` and direct execution.
     from tools import governance_data as _governance_data
-except ImportError:  # pragma: no cover - direct script execution
+except ImportError:
     import governance_data as _governance_data  # type: ignore[no-redef]
 
 SCHEMA = "alphadev.governance-telemetry/1"
@@ -965,7 +965,7 @@ def _parse_metric_numeric(text: Any, unit: Any) -> int | float | None:
         from decimal import Decimal
 
         value = Decimal(str(text))
-    except Exception:  # pragma: no cover - defensive
+    except Exception:
         return None
     if unit == "percent":
         return float(value)

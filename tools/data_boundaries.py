@@ -2473,7 +2473,7 @@ def replay_disposable(
                 "path": "database/alphadev",
                 "message": str(exc),
             })
-    except Exception as exc:  # pragma: no cover - defensive
+    except Exception as exc:
         violations.append({
             "check": "replay.disposable_cluster",
             "code": "REPLAY_UNEXPECTED_ERROR",
