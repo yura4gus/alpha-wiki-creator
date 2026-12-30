@@ -1,0 +1,2384 @@
+{
+  "schema": "alphadev.v8-checkpoint2-ad07a-xplan-reconciliation/1",
+  "generated_at": "2026-12-30T15:55:55Z",
+  "workstream": "AD-07A L2 X-Plan integration — checkpoint2 reconciliation",
+  "mode": "read_only_offline_snapshot_analysis",
+  "network_used": false,
+  "worktree": "/private/var/folders/y8/615f29r920b7rjkmk6lz6lfh0000gn/T/opencode/v8-checkpoint2-worktrees/ad07a-xplan-reconcile",
+  "branch": "codex/ad07a-xplan-reconcile-20261230",
+  "base_sha": "2d94ce064b3f5f3fef48493a1ed96112dd07e4bf",
+  "source_snapshot": {
+    "ref": "docs/operations/evidence/v8-closure-20261230/xplan-x2b-snapshot-20261230.json",
+    "sha256": "23c88cf6b9d732b84d76bf0988a3032b30e9bfe846eeb6e586e3bf3b2cc53e7d",
+    "observed_at": "2026-12-30T14:30:13Z",
+    "schema": "alphadev.v8-xplan-x2b-snapshot/1",
+    "sanitized": true
+  },
+  "preserved_snapshot_facts": {
+    "api_version": "2.2.0",
+    "board_rev": "1580",
+    "project": {
+      "id": 2,
+      "key": "X2B",
+      "name": "X2B — LIVE_SUBSET",
+      "ref": "ratexai.X2B",
+      "teamRef": "ratexai",
+      "workspaceSlug": "yura"
+    },
+    "issue_count": 64,
+    "mapped_native_issues": 1,
+    "unmapped_native_issues": 63,
+    "columns": [
+      {
+        "id": 6,
+        "name": "Backlog",
+        "stateType": "backlog"
+      },
+      {
+        "id": 7,
+        "name": "Todo",
+        "stateType": "unstarted"
+      },
+      {
+        "id": 8,
+        "name": "In Progress",
+        "stateType": "started"
+      },
+      {
+        "id": 9,
+        "name": "Done",
+        "stateType": "completed"
+      }
+    ],
+    "column_map": {
+      "BACKLOG": 6,
+      "TODO": 7,
+      "IN_PROGRESS": 8,
+      "DONE": 9
+    },
+    "state_counts": {
+      "Backlog": 5,
+      "Done": 38,
+      "In Progress": 13,
+      "Todo": 8
+    },
+    "pagination": {
+      "board_endpoint_issues": 64,
+      "cursor_scan_limit_25_pages": 3,
+      "cursor_scan_matches_board": true,
+      "cursor_scan_returned": 64,
+      "default_limit_50_returned": 50,
+      "default_missing_count": 14,
+      "documented": {
+        "limit": "1-500, default 50",
+        "startingAfter": "last issue id from previous page; use sort=created for full scan"
+      },
+      "duplicates": [],
+      "limit_500_matches_board": true,
+      "limit_500_returned": 64,
+      "unique_ids": 64,
+      "verified_complete": true
+    },
+    "pagination_verified": true,
+    "writes_attempted": 0,
+    "writes_performed": 0,
+    "x2b_69": {
+      "identifier": "X2B-69",
+      "issue_id": 637,
+      "column": "Done",
+      "column_id": 9,
+      "completed_at": "2026-12-25T14:05:31.584Z",
+      "acceptance": "NOT_ACCEPTED",
+      "decision": "GATE_PENDING",
+      "preserved": true
+    }
+  },
+  "api_version": "2.2.0",
+  "board_rev": "1580",
+  "zero_writes": {
+    "network_used": false,
+    "xplan_reads_performed": 0,
+    "xplan_writes_attempted": 0,
+    "xplan_writes_performed": 0,
+    "xplan_projects_created": 0,
+    "xplan_issues_created": 0,
+    "xplan_issues_modified": 0,
+    "xplan_issues_deleted": 0,
+    "replacement_tasks_created": 0,
+    "task_manager_or_backlog_created": false
+  },
+  "x2b_69_gate_pending": {
+    "identifier": "X2B-69",
+    "issue_id": 637,
+    "binding_task_id": "x2b-69",
+    "native_column": "Done",
+    "completed_at": "2026-12-25T14:05:31.584Z",
+    "acceptance_status": "NOT_ACCEPTED",
+    "decision": "GATE_PENDING",
+    "preserved": true,
+    "board_done_without_acceptance": true,
+    "reason": "native board column Done is not acceptance; explicit acceptance evidence fields are missing",
+    "missing_acceptance_fields": [
+      "verdict",
+      "accepted_by",
+      "accepted_at",
+      "git_sha",
+      "required_delivery_level",
+      "verified_delivery_level",
+      "review_evidence_ref",
+      "review_verdict",
+      "review_git_sha",
+      "evidence_refs"
+    ],
+    "blockers": [
+      {
+        "code": "BOARD_DONE_NOT_ACCEPTED",
+        "severity": "BLOCK",
+        "owner_action": "Record explicit acceptance evidence (verdict, accepted_by, accepted_at, exact git_sha, required/verified delivery level, review evidence_ref, evidence_refs)."
+      }
+    ],
+    "planned_write_count": 0,
+    "writes_performed": false,
+    "receipt_refs": [
+      "docs/operations/evidence/v8-closure-20261230/xplan-x2b-69-binding-20261230.json",
+      "docs/operations/evidence/v8-closure-20261230/xplan-x2b-reconciliation-20261230.json",
+      "docs/operations/evidence/v8-closure-20261230/xplan-reconciliation-report-20261230.json"
+    ],
+    "release_condition": "Keep GATE_PENDING until explicit acceptance evidence for the exact SHA is recorded by the owner; Done column alone is never acceptance."
+  },
+  "pagination_regression_test": {
+    "test_path": "tests/unit/test_ad07a_xplan_pagination.py",
+    "command": "/Users/yuragus/Documents/GitLab/alpha-wiki-creator/.venv/bin/python -m pytest tests/unit/test_ad07a_xplan_pagination.py -v",
+    "status": "PASS",
+    "tests_collected": 9,
+    "tests_passed": 9,
+    "tests_failed": 0,
+    "duration_seconds": 0.07,
+    "environment": {
+      "python": "3.14.4",
+      "pytest": "9.0.3"
+    },
+    "covered": [
+      "snapshot identity: schema, API 2.2.0, boardRev 1580, observed_at, project ratexai.X2B id 2, zero writes",
+      "column map: 4 live columns (Backlog 6, Todo 7, In Progress 8, Done 9), no Canceled column asserted, per-issue column consistency",
+      "issue integrity: 64 rows, 64 unique ids/identifiers/titles, sequenceNumber matches identifier, no duplicates, parentId null, archived false, completedAt iff Done",
+      "state counts Backlog 5 / Todo 8 / In Progress 13 / Done 38 matched on raw rows and normalized board_status",
+      "pagination fields: board 64, limit=500 64, cursor limit=25 scan 3 pages/64, default limit=50 returns 50 and misses 14, unique_ids 64, duplicates [], verified_complete true, documented cursor params",
+      "simulated cursor scan (sort=created asc, 25 per page) reconstructs all 64 unique ids in 3 pages",
+      "default page of 50 omits exactly the 14 tail issues with no overlap",
+      "normalize_snapshot preserves all 64 issues, column map, project ref and 38 board_done flags",
+      "X2B-69 card preserved (id 637, Done id 9, completedAt) and reconciliation remains GATE_PENDING / NOT_ACCEPTED / 0 planned writes"
+    ],
+    "existing_reconcile_tests": {
+      "test_path": "tests/unit/test_xplan_reconcile.py",
+      "status": "PASS",
+      "tests_passed": 9
+    },
+    "tool_changes_required": []
+  },
+  "classification": {
+    "basis": [
+      "docs/operations/ACTIVE_PROJECTS.md (Alpha-Wiki Creator / X2B / 4Prime rows; connected-project naming)",
+      "docs/roadmap-execution.md §33.3 A3/A4, §34.13 AD-01..AD-08, §35 V8, §37 checkpoint",
+      "docs/operations/ENGINEERING_BACKLOG.md Track G QUAL-01..13, Track H AD-01..08, Track AD-V8",
+      "X2B snapshot issue titles, columns, parentId (all 64 null), labels and sequence numbers"
+    ],
+    "parent_check": {
+      "all_parent_ids_null": true,
+      "note": "No native parentId hierarchy is populated in the snapshot; FBO/BP grouping is inferred from titles only."
+    },
+    "category_definitions": {
+      "existing_ownership": "Native issue already has an existing canonical owner in ACTIVE_PROJECTS.md (X2B row: X2B FBO/V46 delivery) or an explicit reconciliation binding (X2B-69 -> x2b-69, GATE_PENDING). No cross-project mapping is required; keep on the X2B board as-is; create no replacement task.",
+      "historical": "Done-column X2B issue from a prior closure/release/verification campaign, retained as immutable history. Done is not acceptance and no acceptance evidence is asserted. No active mapping or replacement task is created.",
+      "irrelevant": "X2B-only external-provider, Stage-host or X2B-CI-capacity item with no corresponding canonical AlphaDev or 4Prime definition in ACTIVE_PROJECTS.md, roadmap or backlog; outside the AlphaDev/4Prime reconciliation mapping scope; remains on the X2B board.",
+      "ambiguous": "Open X2B issue whose wording/scope plausibly overlaps an AlphaDev or 4Prime canonical responsibility, but the title/parent/column evidence does not support a concrete mapping proposal; owner clarification required before any mapping; no write or replacement task.",
+      "mapping_required": "Open X2B issue with a concrete, deduplicated cross-project mapping proposal (AlphaDev AD-03/AD-04/QUAL-10 or 4Prime pilot scope). Issue remains X2B-owned; proposals are reference-only and require explicit owner approval; no X-Plan writes."
+    },
+    "counts": {
+      "total_issues": 64,
+      "mapped_issues": 1,
+      "unmapped_issues": 63,
+      "all_64": {
+        "existing_ownership": 15,
+        "historical": 37,
+        "irrelevant": 5,
+        "ambiguous": 4,
+        "mapping_required": 3
+      },
+      "unmapped_63": {
+        "existing_ownership": 14,
+        "historical": 37,
+        "irrelevant": 5,
+        "ambiguous": 4,
+        "mapping_required": 3
+      },
+      "all_64_lists": {
+        "existing_ownership": [
+          "X2B-10",
+          "X2B-57",
+          "X2B-58",
+          "X2B-59",
+          "X2B-60",
+          "X2B-61",
+          "X2B-62",
+          "X2B-69",
+          "X2B-84",
+          "X2B-88",
+          "X2B-89",
+          "X2B-127",
+          "X2B-128",
+          "X2B-129",
+          "X2B-130"
+        ],
+        "historical": [
+          "X2B-1",
+          "X2B-5",
+          "X2B-8",
+          "X2B-67",
+          "X2B-70",
+          "X2B-77",
+          "X2B-78",
+          "X2B-85",
+          "X2B-92",
+          "X2B-93",
+          "X2B-94",
+          "X2B-98",
+          "X2B-99",
+          "X2B-100",
+          "X2B-101",
+          "X2B-102",
+          "X2B-103",
+          "X2B-104",
+          "X2B-105",
+          "X2B-106",
+          "X2B-107",
+          "X2B-108",
+          "X2B-109",
+          "X2B-110",
+          "X2B-111",
+          "X2B-112",
+          "X2B-115",
+          "X2B-116",
+          "X2B-117",
+          "X2B-118",
+          "X2B-119",
+          "X2B-120",
+          "X2B-121",
+          "X2B-122",
+          "X2B-123",
+          "X2B-124",
+          "X2B-125"
+        ],
+        "irrelevant": [
+          "X2B-27",
+          "X2B-43",
+          "X2B-68",
+          "X2B-72",
+          "X2B-73"
+        ],
+        "ambiguous": [
+          "X2B-90",
+          "X2B-114",
+          "X2B-131",
+          "X2B-133"
+        ],
+        "mapping_required": [
+          "X2B-126",
+          "X2B-132",
+          "X2B-134"
+        ]
+      },
+      "unmapped_63_lists": {
+        "existing_ownership": [
+          "X2B-10",
+          "X2B-57",
+          "X2B-58",
+          "X2B-59",
+          "X2B-60",
+          "X2B-61",
+          "X2B-62",
+          "X2B-84",
+          "X2B-88",
+          "X2B-89",
+          "X2B-127",
+          "X2B-128",
+          "X2B-129",
+          "X2B-130"
+        ],
+        "historical": [
+          "X2B-1",
+          "X2B-5",
+          "X2B-8",
+          "X2B-67",
+          "X2B-70",
+          "X2B-77",
+          "X2B-78",
+          "X2B-85",
+          "X2B-92",
+          "X2B-93",
+          "X2B-94",
+          "X2B-98",
+          "X2B-99",
+          "X2B-100",
+          "X2B-101",
+          "X2B-102",
+          "X2B-103",
+          "X2B-104",
+          "X2B-105",
+          "X2B-106",
+          "X2B-107",
+          "X2B-108",
+          "X2B-109",
+          "X2B-110",
+          "X2B-111",
+          "X2B-112",
+          "X2B-115",
+          "X2B-116",
+          "X2B-117",
+          "X2B-118",
+          "X2B-119",
+          "X2B-120",
+          "X2B-121",
+          "X2B-122",
+          "X2B-123",
+          "X2B-124",
+          "X2B-125"
+        ],
+        "irrelevant": [
+          "X2B-27",
+          "X2B-43",
+          "X2B-68",
+          "X2B-72",
+          "X2B-73"
+        ],
+        "ambiguous": [
+          "X2B-90",
+          "X2B-114",
+          "X2B-131",
+          "X2B-133"
+        ],
+        "mapping_required": [
+          "X2B-126",
+          "X2B-132",
+          "X2B-134"
+        ]
+      }
+    },
+    "issues": [
+      {
+        "identifier": "X2B-1",
+        "issue_id": 1,
+        "sequence_number": 1,
+        "title": "REL-01 Зафиксировать baseline: SHA / image digest / migrations / flags",
+        "column": {
+          "id": 9,
+          "name": "Done",
+          "state_type": "completed"
+        },
+        "board_done": true,
+        "parent_id": null,
+        "labels": [
+          1,
+          13
+        ],
+        "archived": false,
+        "category": "historical",
+        "owner": "X2B history (ratexai.X2B)",
+        "canonical_refs": [
+          "docs/operations/ACTIVE_PROJECTS.md#X2B",
+          "docs/roadmap-execution.md#37 AlphaDev V8 Execution Correction Closure"
+        ],
+        "rationale": "Done-column item from a prior X2B closure/release/verification campaign; retained as immutable history; Done column is not acceptance and no acceptance evidence is asserted; no active ownership mapping or replacement task is created.",
+        "proposal_refs": []
+      },
+      {
+        "identifier": "X2B-5",
+        "issue_id": 5,
+        "sequence_number": 5,
+        "title": "REL-05 Stage smoke receipts: 53 ops + 20 macro-web + 10 ops routes",
+        "column": {
+          "id": 9,
+          "name": "Done",
+          "state_type": "completed"
+        },
+        "board_done": true,
+        "parent_id": null,
+        "labels": [
+          1,
+          12,
+          13
+        ],
+        "archived": false,
+        "category": "historical",
+        "owner": "X2B history (ratexai.X2B)",
+        "canonical_refs": [
+          "docs/operations/ACTIVE_PROJECTS.md#X2B",
+          "docs/roadmap-execution.md#37 AlphaDev V8 Execution Correction Closure"
+        ],
+        "rationale": "Done-column item from a prior X2B closure/release/verification campaign; retained as immutable history; Done column is not acceptance and no acceptance evidence is asserted; no active ownership mapping or replacement task is created.",
+        "proposal_refs": []
+      },
+      {
+        "identifier": "X2B-8",
+        "issue_id": 8,
+        "sequence_number": 8,
+        "title": "REL-08 Rollback drill: app / DB / DNS",
+        "column": {
+          "id": 9,
+          "name": "Done",
+          "state_type": "completed"
+        },
+        "board_done": true,
+        "parent_id": null,
+        "labels": [
+          1,
+          8,
+          13
+        ],
+        "archived": false,
+        "category": "historical",
+        "owner": "X2B history (ratexai.X2B)",
+        "canonical_refs": [
+          "docs/operations/ACTIVE_PROJECTS.md#X2B",
+          "docs/roadmap-execution.md#37 AlphaDev V8 Execution Correction Closure"
+        ],
+        "rationale": "Done-column item from a prior X2B closure/release/verification campaign; retained as immutable history; Done column is not acceptance and no acceptance evidence is asserted; no active ownership mapping or replacement task is created.",
+        "proposal_refs": []
+      },
+      {
+        "identifier": "X2B-10",
+        "issue_id": 10,
+        "sequence_number": 10,
+        "title": "REL-10 Go/no-go evidence pack: LIVE_SUBSET only",
+        "column": {
+          "id": 7,
+          "name": "Todo",
+          "state_type": "unstarted"
+        },
+        "board_done": false,
+        "parent_id": null,
+        "labels": [
+          1,
+          13
+        ],
+        "archived": false,
+        "category": "existing_ownership",
+        "sub_status": "X2B_ACTIVE_DELIVERY",
+        "owner": "X2B (ratexai.X2B)",
+        "canonical_refs": [
+          "docs/operations/ACTIVE_PROJECTS.md#X2B",
+          "docs/operations/ENGINEERING_BACKLOG.md#Product programs X2B FBO/V46"
+        ],
+        "rationale": "Active X2B release gate REL-10 (Go/no-go evidence pack: LIVE_SUBSET only; X2B V46 release management). Owned by the X2B project row (X2B FBO/V46 scope) in ACTIVE_PROJECTS.md; no AlphaDev/4Prime mapping needed; no replacement task.",
+        "proposal_refs": []
+      },
+      {
+        "identifier": "X2B-27",
+        "issue_id": 27,
+        "sequence_number": 27,
+        "title": "BE-03 Best2Pay prod: contract/sector/merchant/callback",
+        "column": {
+          "id": 6,
+          "name": "Backlog",
+          "state_type": "backlog"
+        },
+        "board_done": false,
+        "parent_id": null,
+        "labels": [
+          2,
+          8,
+          15
+        ],
+        "archived": false,
+        "category": "irrelevant",
+        "owner": "X2B (ratexai.X2B)",
+        "canonical_refs": [
+          "docs/operations/ACTIVE_PROJECTS.md#X2B",
+          "docs/operations/ENGINEERING_BACKLOG.md#Product programs X2B FBO/V46"
+        ],
+        "rationale": "X2B-only Best2Pay production integration (contract/sector/merchant/callback); no corresponding canonical AlphaDev or 4Prime definition; outside reconciliation mapping scope; remains X2B-owned, no replacement task.",
+        "proposal_refs": []
+      },
+      {
+        "identifier": "X2B-43",
+        "issue_id": 43,
+        "sequence_number": 43,
+        "title": "EXT-03 Best2Pay/OverPay prod approvals",
+        "column": {
+          "id": 6,
+          "name": "Backlog",
+          "state_type": "backlog"
+        },
+        "board_done": false,
+        "parent_id": null,
+        "labels": [
+          3,
+          15
+        ],
+        "archived": false,
+        "category": "irrelevant",
+        "owner": "X2B (ratexai.X2B)",
+        "canonical_refs": [
+          "docs/operations/ACTIVE_PROJECTS.md#X2B",
+          "docs/operations/ENGINEERING_BACKLOG.md#Product programs X2B FBO/V46"
+        ],
+        "rationale": "X2B-only external provider approvals (Best2Pay/OverPay prod approvals); no corresponding canonical AlphaDev or 4Prime definition; outside reconciliation mapping scope; remains X2B-owned, no replacement task.",
+        "proposal_refs": []
+      },
+      {
+        "identifier": "X2B-57",
+        "issue_id": 562,
+        "sequence_number": 57,
+        "title": "BP-01 | RUB → USDT internal settlement — V31 and Stage admission",
+        "column": {
+          "id": 8,
+          "name": "In Progress",
+          "state_type": "started"
+        },
+        "board_done": false,
+        "parent_id": null,
+        "labels": [
+          35,
+          38
+        ],
+        "archived": false,
+        "category": "existing_ownership",
+        "sub_status": "X2B_ACTIVE_DELIVERY",
+        "owner": "X2B (ratexai.X2B)",
+        "canonical_refs": [
+          "docs/operations/ACTIVE_PROJECTS.md#X2B",
+          "docs/operations/ENGINEERING_BACKLOG.md#Product programs X2B FBO/V46"
+        ],
+        "rationale": "Active X2B product flow BP-01 (RUB -> USDT internal settlement, V31 and Stage admission). Owned by the X2B project row (X2B FBO/V46 scope) in ACTIVE_PROJECTS.md; no AlphaDev/4Prime mapping needed; no replacement task.",
+        "proposal_refs": []
+      },
+      {
+        "identifier": "X2B-58",
+        "issue_id": 563,
+        "sequence_number": 58,
+        "title": "BP-02 | RUB → existing CSB card top-up — fail-closed adapter and success contract",
+        "column": {
+          "id": 8,
+          "name": "In Progress",
+          "state_type": "started"
+        },
+        "board_done": false,
+        "parent_id": null,
+        "labels": [
+          35,
+          38
+        ],
+        "archived": false,
+        "category": "existing_ownership",
+        "sub_status": "X2B_ACTIVE_DELIVERY",
+        "owner": "X2B (ratexai.X2B)",
+        "canonical_refs": [
+          "docs/operations/ACTIVE_PROJECTS.md#X2B",
+          "docs/operations/ENGINEERING_BACKLOG.md#Product programs X2B FBO/V46"
+        ],
+        "rationale": "Active X2B product flow BP-02 (RUB -> existing CSB card top-up, fail-closed adapter and success contract). Owned by the X2B project row (X2B FBO/V46 scope) in ACTIVE_PROJECTS.md; no AlphaDev/4Prime mapping needed; no replacement task.",
+        "proposal_refs": []
+      },
+      {
+        "identifier": "X2B-59",
+        "issue_id": 564,
+        "sequence_number": 59,
+        "title": "BP-03 | RUB → new CSB card — 302 collection join and settled reservation",
+        "column": {
+          "id": 7,
+          "name": "Todo",
+          "state_type": "unstarted"
+        },
+        "board_done": false,
+        "parent_id": null,
+        "labels": [
+          35,
+          38
+        ],
+        "archived": false,
+        "category": "existing_ownership",
+        "sub_status": "X2B_ACTIVE_DELIVERY",
+        "owner": "X2B (ratexai.X2B)",
+        "canonical_refs": [
+          "docs/operations/ACTIVE_PROJECTS.md#X2B",
+          "docs/operations/ENGINEERING_BACKLOG.md#Product programs X2B FBO/V46"
+        ],
+        "rationale": "Active X2B product flow BP-03 (RUB -> new CSB card, 302 collection join and settled reservation). Owned by the X2B project row (X2B FBO/V46 scope) in ACTIVE_PROJECTS.md; no AlphaDev/4Prime mapping needed; no replacement task.",
+        "proposal_refs": []
+      },
+      {
+        "identifier": "X2B-60",
+        "issue_id": 565,
+        "sequence_number": 60,
+        "title": "BP-04 | External USDT deposit → wallet spend — V30, signer, KYT",
+        "column": {
+          "id": 8,
+          "name": "In Progress",
+          "state_type": "started"
+        },
+        "board_done": false,
+        "parent_id": null,
+        "labels": [
+          35,
+          38
+        ],
+        "archived": false,
+        "category": "existing_ownership",
+        "sub_status": "X2B_ACTIVE_DELIVERY",
+        "owner": "X2B (ratexai.X2B)",
+        "canonical_refs": [
+          "docs/operations/ACTIVE_PROJECTS.md#X2B",
+          "docs/operations/ENGINEERING_BACKLOG.md#Product programs X2B FBO/V46"
+        ],
+        "rationale": "Active X2B product flow BP-04 (External USDT deposit -> wallet spend, V30, signer, KYT). Owned by the X2B project row (X2B FBO/V46 scope) in ACTIVE_PROJECTS.md; no AlphaDev/4Prime mapping needed; no replacement task.",
+        "proposal_refs": []
+      },
+      {
+        "identifier": "X2B-61",
+        "issue_id": 566,
+        "sequence_number": 61,
+        "title": "BP-05 | USDT → card purchase/top-up — capture, cancel, refund",
+        "column": {
+          "id": 6,
+          "name": "Backlog",
+          "state_type": "backlog"
+        },
+        "board_done": false,
+        "parent_id": null,
+        "labels": [
+          38
+        ],
+        "archived": false,
+        "category": "existing_ownership",
+        "sub_status": "X2B_ACTIVE_DELIVERY",
+        "owner": "X2B (ratexai.X2B)",
+        "canonical_refs": [
+          "docs/operations/ACTIVE_PROJECTS.md#X2B",
+          "docs/operations/ENGINEERING_BACKLOG.md#Product programs X2B FBO/V46"
+        ],
+        "rationale": "Active X2B product flow BP-05 (USDT -> card purchase/top-up, capture, cancel, refund). Owned by the X2B project row (X2B FBO/V46 scope) in ACTIVE_PROJECTS.md; no AlphaDev/4Prime mapping needed; no replacement task.",
+        "proposal_refs": []
+      },
+      {
+        "identifier": "X2B-62",
+        "issue_id": 567,
+        "sequence_number": 62,
+        "title": "BP-06 | USDT → crypto payout — admitted withdrawal and finality",
+        "column": {
+          "id": 8,
+          "name": "In Progress",
+          "state_type": "started"
+        },
+        "board_done": false,
+        "parent_id": null,
+        "labels": [
+          38
+        ],
+        "archived": false,
+        "category": "existing_ownership",
+        "sub_status": "X2B_ACTIVE_DELIVERY",
+        "owner": "X2B (ratexai.X2B)",
+        "canonical_refs": [
+          "docs/operations/ACTIVE_PROJECTS.md#X2B",
+          "docs/operations/ENGINEERING_BACKLOG.md#Product programs X2B FBO/V46"
+        ],
+        "rationale": "Active X2B product flow BP-06 (USDT -> crypto payout, admitted withdrawal and finality). Owned by the X2B project row (X2B FBO/V46 scope) in ACTIVE_PROJECTS.md; no AlphaDev/4Prime mapping needed; no replacement task.",
+        "proposal_refs": []
+      },
+      {
+        "identifier": "X2B-67",
+        "issue_id": 634,
+        "sequence_number": 67,
+        "title": "CI-02 | main is red: qualify:backend fails in product-tests (3 tests)",
+        "column": {
+          "id": 9,
+          "name": "Done",
+          "state_type": "completed"
+        },
+        "board_done": true,
+        "parent_id": null,
+        "labels": [],
+        "archived": false,
+        "category": "historical",
+        "owner": "X2B history (ratexai.X2B)",
+        "canonical_refs": [
+          "docs/operations/ACTIVE_PROJECTS.md#X2B",
+          "docs/roadmap-execution.md#37 AlphaDev V8 Execution Correction Closure"
+        ],
+        "rationale": "Done-column item from a prior X2B closure/release/verification campaign; retained as immutable history; Done column is not acceptance and no acceptance evidence is asserted; no active ownership mapping or replacement task is created.",
+        "proposal_refs": []
+      },
+      {
+        "identifier": "X2B-68",
+        "issue_id": 635,
+        "sequence_number": 68,
+        "title": "CI-03 | Autoscaled burst builder blocked by Hetzner project limits",
+        "column": {
+          "id": 7,
+          "name": "Todo",
+          "state_type": "unstarted"
+        },
+        "board_done": false,
+        "parent_id": null,
+        "labels": [],
+        "archived": false,
+        "category": "irrelevant",
+        "owner": "X2B (ratexai.X2B)",
+        "canonical_refs": [
+          "docs/operations/ACTIVE_PROJECTS.md#X2B",
+          "docs/operations/ENGINEERING_BACKLOG.md#Product programs X2B FBO/V46"
+        ],
+        "rationale": "X2B CI capacity item (Autoscaled burst builder blocked by Hetzner project limits); X2B CI/CD operational scope, no corresponding canonical AlphaDev or 4Prime definition; outside reconciliation mapping scope; no replacement task.",
+        "proposal_refs": []
+      },
+      {
+        "identifier": "X2B-69",
+        "issue_id": 637,
+        "sequence_number": 69,
+        "title": "CI-04 | security:source takes ~20 min in CI vs ~100 s locally: measure on an idle host",
+        "column": {
+          "id": 9,
+          "name": "Done",
+          "state_type": "completed"
+        },
+        "board_done": true,
+        "parent_id": null,
+        "labels": [],
+        "archived": false,
+        "category": "existing_ownership",
+        "sub_status": "BOUND_GATE_PENDING",
+        "owner": "X2B (ratexai.X2B) / AlphaDev task binding x2b-69",
+        "canonical_refs": [
+          "docs/operations/ACTIVE_PROJECTS.md#X2B",
+          "docs/operations/ENGINEERING_BACKLOG.md#Product programs X2B FBO/V46",
+          "docs/operations/evidence/v8-closure-20261230/xplan-x2b-reconciliation-20261230.json"
+        ],
+        "rationale": "Mapped native issue: binding X2B-69 (id 637) -> Alphadev task x2b-69. Board column Done on 2026-12-25 is not acceptance; acceptance status NOT_ACCEPTED and decision GATE_PENDING are preserved until explicit acceptance evidence exists (zero planned writes).",
+        "proposal_refs": [],
+        "binding": {
+          "alphadev_task_id": "x2b-69",
+          "acceptance_status": "NOT_ACCEPTED",
+          "decision": "GATE_PENDING",
+          "writes_performed": false
+        }
+      },
+      {
+        "identifier": "X2B-70",
+        "issue_id": 638,
+        "sequence_number": 70,
+        "title": "CI-05 | Isolated builder for unprotected branches",
+        "column": {
+          "id": 9,
+          "name": "Done",
+          "state_type": "completed"
+        },
+        "board_done": true,
+        "parent_id": null,
+        "labels": [],
+        "archived": false,
+        "category": "historical",
+        "owner": "X2B history (ratexai.X2B)",
+        "canonical_refs": [
+          "docs/operations/ACTIVE_PROJECTS.md#X2B",
+          "docs/roadmap-execution.md#37 AlphaDev V8 Execution Correction Closure"
+        ],
+        "rationale": "Done-column item from a prior X2B closure/release/verification campaign; retained as immutable history; Done column is not acceptance and no acceptance evidence is asserted; no active ownership mapping or replacement task is created.",
+        "proposal_refs": []
+      },
+      {
+        "identifier": "X2B-72",
+        "issue_id": 640,
+        "sequence_number": 72,
+        "title": "OPS-01 | Stage host Docker hygiene",
+        "column": {
+          "id": 7,
+          "name": "Todo",
+          "state_type": "unstarted"
+        },
+        "board_done": false,
+        "parent_id": null,
+        "labels": [],
+        "archived": false,
+        "category": "irrelevant",
+        "owner": "X2B (ratexai.X2B)",
+        "canonical_refs": [
+          "docs/operations/ACTIVE_PROJECTS.md#X2B",
+          "docs/operations/ENGINEERING_BACKLOG.md#Product programs X2B FBO/V46"
+        ],
+        "rationale": "X2B Stage host operation (Stage host Docker hygiene); no corresponding canonical AlphaDev or 4Prime definition; outside reconciliation mapping scope; remains X2B-owned, no replacement task.",
+        "proposal_refs": []
+      },
+      {
+        "identifier": "X2B-73",
+        "issue_id": 641,
+        "sequence_number": 73,
+        "title": "OPS-02 | Stage compose tuple of gateway, ops-web, partner-web points at pruned controller b0537c2f",
+        "column": {
+          "id": 7,
+          "name": "Todo",
+          "state_type": "unstarted"
+        },
+        "board_done": false,
+        "parent_id": null,
+        "labels": [],
+        "archived": false,
+        "category": "irrelevant",
+        "owner": "X2B (ratexai.X2B)",
+        "canonical_refs": [
+          "docs/operations/ACTIVE_PROJECTS.md#X2B",
+          "docs/operations/ENGINEERING_BACKLOG.md#Product programs X2B FBO/V46"
+        ],
+        "rationale": "X2B Stage host operation (Stage compose tuple of gateway, ops-web, partner-web points at pruned controller b0537c2f); no corresponding canonical AlphaDev or 4Prime definition; outside reconciliation mapping scope; no replacement task.",
+        "proposal_refs": []
+      },
+      {
+        "identifier": "X2B-77",
+        "issue_id": 662,
+        "sequence_number": 77,
+        "title": "CL-A02 | qualify:backend green in CI (job 18246252992)",
+        "column": {
+          "id": 9,
+          "name": "Done",
+          "state_type": "completed"
+        },
+        "board_done": true,
+        "parent_id": null,
+        "labels": [
+          1,
+          8,
+          13
+        ],
+        "archived": false,
+        "category": "historical",
+        "owner": "X2B history (ratexai.X2B)",
+        "canonical_refs": [
+          "docs/operations/ACTIVE_PROJECTS.md#X2B",
+          "docs/roadmap-execution.md#37 AlphaDev V8 Execution Correction Closure"
+        ],
+        "rationale": "Done-column item from a prior X2B closure/release/verification campaign; retained as immutable history; Done column is not acceptance and no acceptance evidence is asserted; no active ownership mapping or replacement task is created.",
+        "proposal_refs": []
+      },
+      {
+        "identifier": "X2B-78",
+        "issue_id": 663,
+        "sequence_number": 78,
+        "title": "CL-A03 | qualify:product, build:images and digest parity",
+        "column": {
+          "id": 9,
+          "name": "Done",
+          "state_type": "completed"
+        },
+        "board_done": true,
+        "parent_id": null,
+        "labels": [
+          1,
+          13
+        ],
+        "archived": false,
+        "category": "historical",
+        "owner": "X2B history (ratexai.X2B)",
+        "canonical_refs": [
+          "docs/operations/ACTIVE_PROJECTS.md#X2B",
+          "docs/roadmap-execution.md#37 AlphaDev V8 Execution Correction Closure"
+        ],
+        "rationale": "Done-column item from a prior X2B closure/release/verification campaign; retained as immutable history; Done column is not acceptance and no acceptance evidence is asserted; no active ownership mapping or replacement task is created.",
+        "proposal_refs": []
+      },
+      {
+        "identifier": "X2B-84",
+        "issue_id": 669,
+        "sequence_number": 84,
+        "title": "CL-D02 | Payout KMS admission: R9 nonce 6, BSC97, P2/A7 (owner gates)",
+        "column": {
+          "id": 6,
+          "name": "Backlog",
+          "state_type": "backlog"
+        },
+        "board_done": false,
+        "parent_id": null,
+        "labels": [
+          2,
+          4,
+          15
+        ],
+        "archived": false,
+        "category": "existing_ownership",
+        "sub_status": "X2B_ACTIVE_DELIVERY",
+        "owner": "X2B (ratexai.X2B)",
+        "canonical_refs": [
+          "docs/operations/ACTIVE_PROJECTS.md#X2B",
+          "docs/operations/ENGINEERING_BACKLOG.md#Product programs X2B FBO/V46"
+        ],
+        "rationale": "Active X2B financial admission owner-gate item (Payout KMS admission: R9 nonce 6, BSC97, P2/A7). Owned by the X2B project row (X2B FBO/V46 scope) in ACTIVE_PROJECTS.md; no AlphaDev/4Prime mapping needed; no replacement task.",
+        "proposal_refs": []
+      },
+      {
+        "identifier": "X2B-85",
+        "issue_id": 670,
+        "sequence_number": 85,
+        "title": "CL-D03 | P8b: port the financial admission issuer into main",
+        "column": {
+          "id": 9,
+          "name": "Done",
+          "state_type": "completed"
+        },
+        "board_done": true,
+        "parent_id": null,
+        "labels": [
+          2,
+          4,
+          8
+        ],
+        "archived": false,
+        "category": "historical",
+        "owner": "X2B history (ratexai.X2B)",
+        "canonical_refs": [
+          "docs/operations/ACTIVE_PROJECTS.md#X2B",
+          "docs/roadmap-execution.md#37 AlphaDev V8 Execution Correction Closure"
+        ],
+        "rationale": "Done-column item from a prior X2B closure/release/verification campaign; retained as immutable history; Done column is not acceptance and no acceptance evidence is asserted; no active ownership mapping or replacement task is created.",
+        "proposal_refs": []
+      },
+      {
+        "identifier": "X2B-88",
+        "issue_id": 673,
+        "sequence_number": 88,
+        "title": "CL-F01 | BP-01 G-15 treasury valuation disposition",
+        "column": {
+          "id": 7,
+          "name": "Todo",
+          "state_type": "unstarted"
+        },
+        "board_done": false,
+        "parent_id": null,
+        "labels": [
+          2,
+          13
+        ],
+        "archived": false,
+        "category": "existing_ownership",
+        "sub_status": "X2B_ACTIVE_DELIVERY",
+        "owner": "X2B (ratexai.X2B)",
+        "canonical_refs": [
+          "docs/operations/ACTIVE_PROJECTS.md#X2B",
+          "docs/operations/ENGINEERING_BACKLOG.md#Product programs X2B FBO/V46"
+        ],
+        "rationale": "Active X2B finance disposition item (BP-01 G-15 treasury valuation disposition). Owned by the X2B project row (X2B FBO/V46 scope) in ACTIVE_PROJECTS.md; no AlphaDev/4Prime mapping needed; no replacement task.",
+        "proposal_refs": []
+      },
+      {
+        "identifier": "X2B-89",
+        "issue_id": 674,
+        "sequence_number": 89,
+        "title": "CL-F02 | Cross-BP finance reconciliation: fees, floats, limits",
+        "column": {
+          "id": 6,
+          "name": "Backlog",
+          "state_type": "backlog"
+        },
+        "board_done": false,
+        "parent_id": null,
+        "labels": [
+          2,
+          13
+        ],
+        "archived": false,
+        "category": "existing_ownership",
+        "sub_status": "X2B_ACTIVE_DELIVERY",
+        "owner": "X2B (ratexai.X2B)",
+        "canonical_refs": [
+          "docs/operations/ACTIVE_PROJECTS.md#X2B",
+          "docs/operations/ENGINEERING_BACKLOG.md#Product programs X2B FBO/V46"
+        ],
+        "rationale": "Active X2B finance item (Cross-BP finance reconciliation: fees, floats, limits). Owned by the X2B project row (X2B FBO/V46 scope) in ACTIVE_PROJECTS.md; no AlphaDev/4Prime mapping needed; no replacement task.",
+        "proposal_refs": []
+      },
+      {
+        "identifier": "X2B-90",
+        "issue_id": 675,
+        "sequence_number": 90,
+        "title": "CL-S01 | Vault and security debt: RPC key/path mismatch, rotations",
+        "column": {
+          "id": 7,
+          "name": "Todo",
+          "state_type": "unstarted"
+        },
+        "board_done": false,
+        "parent_id": null,
+        "labels": [
+          2,
+          4
+        ],
+        "archived": false,
+        "category": "ambiguous",
+        "owner": "X2B (ratexai.X2B); possible cross-project overlap requires owner clarification",
+        "canonical_refs": [
+          "docs/operations/ACTIVE_PROJECTS.md#X2B",
+          "docs/operations/ENGINEERING_BACKLOG.md#Product programs X2B FBO/V46",
+          "docs/roadmap-execution.md#37 AlphaDev V8 Execution Correction Closure"
+        ],
+        "rationale": "Title 'Vault and security debt: RPC key/path mismatch, rotations' shares 'Vault' wording with the AlphaDev Harness² Vault identity owner dependency (roadmap §37) but describes X2B RPC key/path/rotation debt; no concrete mapping proposal; owner clarification whether an engineering-platform dependency exists.",
+        "proposal_refs": []
+      },
+      {
+        "identifier": "X2B-92",
+        "issue_id": 677,
+        "sequence_number": 92,
+        "title": "CL-X01 | Single fact board and release handoff",
+        "column": {
+          "id": 9,
+          "name": "Done",
+          "state_type": "completed"
+        },
+        "board_done": true,
+        "parent_id": null,
+        "labels": [
+          1,
+          13
+        ],
+        "archived": false,
+        "category": "historical",
+        "owner": "X2B history (ratexai.X2B)",
+        "canonical_refs": [
+          "docs/operations/ACTIVE_PROJECTS.md#X2B",
+          "docs/roadmap-execution.md#37 AlphaDev V8 Execution Correction Closure"
+        ],
+        "rationale": "Historical X2B single fact board/release handoff; context only, no active mapping and not acceptance.",
+        "proposal_refs": []
+      },
+      {
+        "identifier": "X2B-93",
+        "issue_id": 678,
+        "sequence_number": 93,
+        "title": "CL-H2 | Harness2 profile actualized for the 4BP closure rules",
+        "column": {
+          "id": 9,
+          "name": "Done",
+          "state_type": "completed"
+        },
+        "board_done": true,
+        "parent_id": null,
+        "labels": [
+          2,
+          13
+        ],
+        "archived": false,
+        "category": "historical",
+        "owner": "X2B history (ratexai.X2B)",
+        "canonical_refs": [
+          "docs/operations/ACTIVE_PROJECTS.md#X2B",
+          "docs/roadmap-execution.md#37 AlphaDev V8 Execution Correction Closure"
+        ],
+        "rationale": "Historical X2B Harness2 profile actualization; context only for AlphaDev Harness² work (no native issue exists), no active mapping and not acceptance.",
+        "proposal_refs": []
+      },
+      {
+        "identifier": "X2B-94",
+        "issue_id": 680,
+        "sequence_number": 94,
+        "title": "CL-B02a | CSB issuance readback settles on blocked card and on HTTP 500",
+        "column": {
+          "id": 9,
+          "name": "Done",
+          "state_type": "completed"
+        },
+        "board_done": true,
+        "parent_id": null,
+        "labels": [
+          1,
+          8
+        ],
+        "archived": false,
+        "category": "historical",
+        "owner": "X2B history (ratexai.X2B)",
+        "canonical_refs": [
+          "docs/operations/ACTIVE_PROJECTS.md#X2B",
+          "docs/roadmap-execution.md#37 AlphaDev V8 Execution Correction Closure"
+        ],
+        "rationale": "Done-column item from a prior X2B closure/release/verification campaign; retained as immutable history; Done column is not acceptance and no acceptance evidence is asserted; no active ownership mapping or replacement task is created.",
+        "proposal_refs": []
+      },
+      {
+        "identifier": "X2B-98",
+        "issue_id": 688,
+        "sequence_number": 98,
+        "title": "CL-E2E0 | E2E core: canonical orchestrator, artifacts, diagnosis, resume, mode/approval gate",
+        "column": {
+          "id": 9,
+          "name": "Done",
+          "state_type": "completed"
+        },
+        "board_done": true,
+        "parent_id": null,
+        "labels": [
+          1,
+          8,
+          12
+        ],
+        "archived": false,
+        "category": "historical",
+        "owner": "X2B history (ratexai.X2B)",
+        "canonical_refs": [
+          "docs/operations/ACTIVE_PROJECTS.md#X2B",
+          "docs/roadmap-execution.md#37 AlphaDev V8 Execution Correction Closure"
+        ],
+        "rationale": "Historical X2B E2E core runner work; context only for AlphaDev quality/E2E scope, no active mapping and not acceptance.",
+        "proposal_refs": []
+      },
+      {
+        "identifier": "X2B-99",
+        "issue_id": 689,
+        "sequence_number": 99,
+        "title": "CL-E2E1 | E2E runner BP-02 / BP-03 (customer-owned) + UNKNOWN/lost-ACK/duplicate-key/hold-expiry cases",
+        "column": {
+          "id": 9,
+          "name": "Done",
+          "state_type": "completed"
+        },
+        "board_done": true,
+        "parent_id": null,
+        "labels": [
+          1,
+          8,
+          12
+        ],
+        "archived": false,
+        "category": "historical",
+        "owner": "X2B history (ratexai.X2B)",
+        "canonical_refs": [
+          "docs/operations/ACTIVE_PROJECTS.md#X2B",
+          "docs/roadmap-execution.md#37 AlphaDev V8 Execution Correction Closure"
+        ],
+        "rationale": "Historical X2B E2E runner (BP-02/BP-03) work; context only for AlphaDev quality/E2E scope, no active mapping and not acceptance.",
+        "proposal_refs": []
+      },
+      {
+        "identifier": "X2B-100",
+        "issue_id": 690,
+        "sequence_number": 100,
+        "title": "CL-E2E2 | E2E runner BP-04 (deposit -> finality/KYT -> wallet -> spend, reorg, replay)",
+        "column": {
+          "id": 9,
+          "name": "Done",
+          "state_type": "completed"
+        },
+        "board_done": true,
+        "parent_id": null,
+        "labels": [
+          1,
+          8,
+          12
+        ],
+        "archived": false,
+        "category": "historical",
+        "owner": "X2B history (ratexai.X2B)",
+        "canonical_refs": [
+          "docs/operations/ACTIVE_PROJECTS.md#X2B",
+          "docs/roadmap-execution.md#37 AlphaDev V8 Execution Correction Closure"
+        ],
+        "rationale": "Historical X2B E2E runner (BP-04) work; context only for AlphaDev quality/E2E scope, no active mapping and not acceptance.",
+        "proposal_refs": []
+      },
+      {
+        "identifier": "X2B-101",
+        "issue_id": 691,
+        "sequence_number": 101,
+        "title": "CL-E2E3 | E2E runner BP-06 (reserve -> signer -> payout -> finality -> reconciliation)",
+        "column": {
+          "id": 9,
+          "name": "Done",
+          "state_type": "completed"
+        },
+        "board_done": true,
+        "parent_id": null,
+        "labels": [
+          1,
+          8,
+          12
+        ],
+        "archived": false,
+        "category": "historical",
+        "owner": "X2B history (ratexai.X2B)",
+        "canonical_refs": [
+          "docs/operations/ACTIVE_PROJECTS.md#X2B",
+          "docs/roadmap-execution.md#37 AlphaDev V8 Execution Correction Closure"
+        ],
+        "rationale": "Historical X2B E2E runner (BP-06) work; context only for AlphaDev quality/E2E scope, no active mapping and not acceptance.",
+        "proposal_refs": []
+      },
+      {
+        "identifier": "X2B-102",
+        "issue_id": 692,
+        "sequence_number": 102,
+        "title": "CL-E2E4 | E2E runners Railway (read-only topology/health) and CI (build -> tests -> qualification -> digests)",
+        "column": {
+          "id": 9,
+          "name": "Done",
+          "state_type": "completed"
+        },
+        "board_done": true,
+        "parent_id": null,
+        "labels": [
+          1,
+          8,
+          12
+        ],
+        "archived": false,
+        "category": "historical",
+        "owner": "X2B history (ratexai.X2B)",
+        "canonical_refs": [
+          "docs/operations/ACTIVE_PROJECTS.md#X2B",
+          "docs/roadmap-execution.md#37 AlphaDev V8 Execution Correction Closure"
+        ],
+        "rationale": "Historical X2B E2E runners (Railway read-only topology/health and CI build->tests->qualification->digests); context only for AlphaDev CI/quality scope, no active mapping and not acceptance.",
+        "proposal_refs": []
+      },
+      {
+        "identifier": "X2B-103",
+        "issue_id": 693,
+        "sequence_number": 103,
+        "title": "CL-E2E5 | Finance verifier: balanced postings, ownership, float, Treasury coverage, pricing, limits, idempotency",
+        "column": {
+          "id": 9,
+          "name": "Done",
+          "state_type": "completed"
+        },
+        "board_done": true,
+        "parent_id": null,
+        "labels": [
+          1,
+          8,
+          12
+        ],
+        "archived": false,
+        "category": "historical",
+        "owner": "X2B history (ratexai.X2B)",
+        "canonical_refs": [
+          "docs/operations/ACTIVE_PROJECTS.md#X2B",
+          "docs/roadmap-execution.md#37 AlphaDev V8 Execution Correction Closure"
+        ],
+        "rationale": "Historical X2B finance verifier E2E work; context only for AlphaDev quality/E2E scope, no active mapping and not acceptance.",
+        "proposal_refs": []
+      },
+      {
+        "identifier": "X2B-104",
+        "issue_id": 695,
+        "sequence_number": 104,
+        "title": "CL-SCHEMA | ONE consolidated schema version covering all cases (replaces unlanded V37 + V38)",
+        "column": {
+          "id": 9,
+          "name": "Done",
+          "state_type": "completed"
+        },
+        "board_done": true,
+        "parent_id": null,
+        "labels": [
+          1,
+          8
+        ],
+        "archived": false,
+        "category": "historical",
+        "owner": "X2B history (ratexai.X2B)",
+        "canonical_refs": [
+          "docs/operations/ACTIVE_PROJECTS.md#X2B",
+          "docs/roadmap-execution.md#37 AlphaDev V8 Execution Correction Closure"
+        ],
+        "rationale": "Done-column item from a prior X2B closure/release/verification campaign; retained as immutable history; Done column is not acceptance and no acceptance evidence is asserted; no active ownership mapping or replacement task is created.",
+        "proposal_refs": []
+      },
+      {
+        "identifier": "X2B-105",
+        "issue_id": 696,
+        "sequence_number": 105,
+        "title": "CL-USERROUTE | User-facing routes for card top-up and issuance (BP-02/03)",
+        "column": {
+          "id": 9,
+          "name": "Done",
+          "state_type": "completed"
+        },
+        "board_done": true,
+        "parent_id": null,
+        "labels": [
+          1,
+          8
+        ],
+        "archived": false,
+        "category": "historical",
+        "owner": "X2B history (ratexai.X2B)",
+        "canonical_refs": [
+          "docs/operations/ACTIVE_PROJECTS.md#X2B",
+          "docs/roadmap-execution.md#37 AlphaDev V8 Execution Correction Closure"
+        ],
+        "rationale": "Done-column item from a prior X2B closure/release/verification campaign; retained as immutable history; Done column is not acceptance and no acceptance evidence is asserted; no active ownership mapping or replacement task is created.",
+        "proposal_refs": []
+      },
+      {
+        "identifier": "X2B-106",
+        "issue_id": 697,
+        "sequence_number": 106,
+        "title": "CL-LIMITS | Limits, tariffs, prices as versioned records (CARD_TOP_UP policy, fee/FX/markup versions, RUB-funded USDT admission basis)",
+        "column": {
+          "id": 9,
+          "name": "Done",
+          "state_type": "completed"
+        },
+        "board_done": true,
+        "parent_id": null,
+        "labels": [
+          1,
+          8
+        ],
+        "archived": false,
+        "category": "historical",
+        "owner": "X2B history (ratexai.X2B)",
+        "canonical_refs": [
+          "docs/operations/ACTIVE_PROJECTS.md#X2B",
+          "docs/roadmap-execution.md#37 AlphaDev V8 Execution Correction Closure"
+        ],
+        "rationale": "Done-column item from a prior X2B closure/release/verification campaign; retained as immutable history; Done column is not acceptance and no acceptance evidence is asserted; no active ownership mapping or replacement task is created.",
+        "proposal_refs": []
+      },
+      {
+        "identifier": "X2B-107",
+        "issue_id": 698,
+        "sequence_number": 107,
+        "title": "CL-INTEG | Single release branch: converge all stacks onto the MR !24 head",
+        "column": {
+          "id": 9,
+          "name": "Done",
+          "state_type": "completed"
+        },
+        "board_done": true,
+        "parent_id": null,
+        "labels": [
+          1,
+          8
+        ],
+        "archived": false,
+        "category": "historical",
+        "owner": "X2B history (ratexai.X2B)",
+        "canonical_refs": [
+          "docs/operations/ACTIVE_PROJECTS.md#X2B",
+          "docs/roadmap-execution.md#37 AlphaDev V8 Execution Correction Closure"
+        ],
+        "rationale": "Done-column item from a prior X2B closure/release/verification campaign; retained as immutable history; Done column is not acceptance and no acceptance evidence is asserted; no active ownership mapping or replacement task is created.",
+        "proposal_refs": []
+      },
+      {
+        "identifier": "X2B-108",
+        "issue_id": 699,
+        "sequence_number": 108,
+        "title": "CL-CUSTODY-REUSE | Custody REUSE MATRIX + coverage delta (historical vs current SHA)",
+        "column": {
+          "id": 9,
+          "name": "Done",
+          "state_type": "completed"
+        },
+        "board_done": true,
+        "parent_id": null,
+        "labels": [
+          1,
+          4,
+          8
+        ],
+        "archived": false,
+        "category": "historical",
+        "owner": "X2B history (ratexai.X2B)",
+        "canonical_refs": [
+          "docs/operations/ACTIVE_PROJECTS.md#X2B",
+          "docs/roadmap-execution.md#37 AlphaDev V8 Execution Correction Closure"
+        ],
+        "rationale": "Done-column item from a prior X2B closure/release/verification campaign; retained as immutable history; Done column is not acceptance and no acceptance evidence is asserted; no active ownership mapping or replacement task is created.",
+        "proposal_refs": []
+      },
+      {
+        "identifier": "X2B-109",
+        "issue_id": 700,
+        "sequence_number": 109,
+        "title": "CL-CUSTODY-EXEC | Custody execution on current SHA under the load gate: resilience gaps, 100->1000 payouts, concurrency 1/4/16, full local cycle",
+        "column": {
+          "id": 9,
+          "name": "Done",
+          "state_type": "completed"
+        },
+        "board_done": true,
+        "parent_id": null,
+        "labels": [
+          1,
+          4,
+          8
+        ],
+        "archived": false,
+        "category": "historical",
+        "owner": "X2B history (ratexai.X2B)",
+        "canonical_refs": [
+          "docs/operations/ACTIVE_PROJECTS.md#X2B",
+          "docs/roadmap-execution.md#37 AlphaDev V8 Execution Correction Closure"
+        ],
+        "rationale": "Done-column item from a prior X2B closure/release/verification campaign; retained as immutable history; Done column is not acceptance and no acceptance evidence is asserted; no active ownership mapping or replacement task is created.",
+        "proposal_refs": []
+      },
+      {
+        "identifier": "X2B-110",
+        "issue_id": 720,
+        "sequence_number": 110,
+        "title": "CL-TRACKK-GATE | Track K source-schema target stale after PG36 (gate fix)",
+        "column": {
+          "id": 9,
+          "name": "Done",
+          "state_type": "completed"
+        },
+        "board_done": true,
+        "parent_id": null,
+        "labels": [
+          1,
+          8,
+          13
+        ],
+        "archived": false,
+        "category": "historical",
+        "owner": "X2B history (ratexai.X2B)",
+        "canonical_refs": [
+          "docs/operations/ACTIVE_PROJECTS.md#X2B",
+          "docs/roadmap-execution.md#37 AlphaDev V8 Execution Correction Closure"
+        ],
+        "rationale": "Done-column item from a prior X2B closure/release/verification campaign; retained as immutable history; Done column is not acceptance and no acceptance evidence is asserted; no active ownership mapping or replacement task is created.",
+        "proposal_refs": []
+      },
+      {
+        "identifier": "X2B-111",
+        "issue_id": 721,
+        "sequence_number": 111,
+        "title": "CL-QPRODUCT-OPTIN | qualify:product owned-pg-migration lacks the owned-PG opt-in variables (gate gap)",
+        "column": {
+          "id": 9,
+          "name": "Done",
+          "state_type": "completed"
+        },
+        "board_done": true,
+        "parent_id": null,
+        "labels": [
+          1,
+          8,
+          13
+        ],
+        "archived": false,
+        "category": "historical",
+        "owner": "X2B history (ratexai.X2B)",
+        "canonical_refs": [
+          "docs/operations/ACTIVE_PROJECTS.md#X2B",
+          "docs/roadmap-execution.md#37 AlphaDev V8 Execution Correction Closure"
+        ],
+        "rationale": "Done-column item from a prior X2B closure/release/verification campaign; retained as immutable history; Done column is not acceptance and no acceptance evidence is asserted; no active ownership mapping or replacement task is created.",
+        "proposal_refs": []
+      },
+      {
+        "identifier": "X2B-112",
+        "issue_id": 722,
+        "sequence_number": 112,
+        "title": "CL-ADMIT-V40 | 36 -> 40 Stage schema admission kit (PROPOSED, nothing applied)",
+        "column": {
+          "id": 9,
+          "name": "Done",
+          "state_type": "completed"
+        },
+        "board_done": true,
+        "parent_id": null,
+        "labels": [
+          1,
+          8,
+          13,
+          14
+        ],
+        "archived": false,
+        "category": "historical",
+        "owner": "X2B history (ratexai.X2B)",
+        "canonical_refs": [
+          "docs/operations/ACTIVE_PROJECTS.md#X2B",
+          "docs/roadmap-execution.md#37 AlphaDev V8 Execution Correction Closure"
+        ],
+        "rationale": "Done-column item from a prior X2B closure/release/verification campaign; retained as immutable history; Done column is not acceptance and no acceptance evidence is asserted; no active ownership mapping or replacement task is created.",
+        "proposal_refs": []
+      },
+      {
+        "identifier": "X2B-114",
+        "issue_id": 724,
+        "sequence_number": 114,
+        "title": "CL-OWNER-PACK | Owner decision pack (single list of open owner-only decisions)",
+        "column": {
+          "id": 7,
+          "name": "Todo",
+          "state_type": "unstarted"
+        },
+        "board_done": false,
+        "parent_id": null,
+        "labels": [
+          1,
+          13,
+          15
+        ],
+        "archived": false,
+        "category": "ambiguous",
+        "owner": "X2B (ratexai.X2B); possible cross-project overlap requires owner clarification",
+        "canonical_refs": [
+          "docs/operations/ACTIVE_PROJECTS.md#X2B",
+          "docs/operations/ENGINEERING_BACKLOG.md#Product programs X2B FBO/V46",
+          "docs/roadmap-execution.md#37 AlphaDev V8 Execution Correction Closure"
+        ],
+        "rationale": "Title 'Owner decision pack (single list of open owner-only decisions)' could include cross-project owner gates relevant to AlphaDev/4Prime, but is scoped as the X2B CL owner pack; no concrete mapping proposal; owner clarification required.",
+        "proposal_refs": []
+      },
+      {
+        "identifier": "X2B-115",
+        "issue_id": 725,
+        "sequence_number": 115,
+        "title": "CL-CUSTODY-SWEEP-RACE | custody sweep postgresRecovery test timing race breaks main qualify:backend (Lane E)",
+        "column": {
+          "id": 9,
+          "name": "Done",
+          "state_type": "completed"
+        },
+        "board_done": true,
+        "parent_id": null,
+        "labels": [
+          1,
+          8
+        ],
+        "archived": false,
+        "category": "historical",
+        "owner": "X2B history (ratexai.X2B)",
+        "canonical_refs": [
+          "docs/operations/ACTIVE_PROJECTS.md#X2B",
+          "docs/roadmap-execution.md#37 AlphaDev V8 Execution Correction Closure"
+        ],
+        "rationale": "Done-column item from a prior X2B closure/release/verification campaign; retained as immutable history; Done column is not acceptance and no acceptance evidence is asserted; no active ownership mapping or replacement task is created.",
+        "proposal_refs": []
+      },
+      {
+        "identifier": "X2B-116",
+        "issue_id": 737,
+        "sequence_number": 116,
+        "title": "REL-V46-CLEAN-RELEASE | V46 clean protected Stage release deployed healthy (backend-v1.0.19, schema 46/46)",
+        "column": {
+          "id": 9,
+          "name": "Done",
+          "state_type": "completed"
+        },
+        "board_done": true,
+        "parent_id": null,
+        "labels": [],
+        "archived": false,
+        "category": "historical",
+        "owner": "X2B history (ratexai.X2B)",
+        "canonical_refs": [
+          "docs/operations/ACTIVE_PROJECTS.md#X2B",
+          "docs/roadmap-execution.md#37 AlphaDev V8 Execution Correction Closure"
+        ],
+        "rationale": "Done-column item from a prior X2B closure/release/verification campaign; retained as immutable history; Done column is not acceptance and no acceptance evidence is asserted; no active ownership mapping or replacement task is created.",
+        "proposal_refs": []
+      },
+      {
+        "identifier": "X2B-117",
+        "issue_id": 738,
+        "sequence_number": 117,
+        "title": "HARNESS2-03 | Actualize Harness2 V46 baseline, schema 46 and active protected route resolution",
+        "column": {
+          "id": 9,
+          "name": "Done",
+          "state_type": "completed"
+        },
+        "board_done": true,
+        "parent_id": null,
+        "labels": [],
+        "archived": false,
+        "category": "historical",
+        "owner": "X2B history (ratexai.X2B)",
+        "canonical_refs": [
+          "docs/operations/ACTIVE_PROJECTS.md#X2B",
+          "docs/roadmap-execution.md#37 AlphaDev V8 Execution Correction Closure"
+        ],
+        "rationale": "Done-column item from a prior X2B closure/release/verification campaign; retained as immutable history; Done column is not acceptance and no acceptance evidence is asserted; no active ownership mapping or replacement task is created.",
+        "proposal_refs": []
+      },
+      {
+        "identifier": "X2B-118",
+        "issue_id": 739,
+        "sequence_number": 118,
+        "title": "POSTV46-A1 | Stage runtime stability and mixed-version audit (read-only)",
+        "column": {
+          "id": 9,
+          "name": "Done",
+          "state_type": "completed"
+        },
+        "board_done": true,
+        "parent_id": null,
+        "labels": [],
+        "archived": false,
+        "category": "historical",
+        "owner": "X2B history (ratexai.X2B)",
+        "canonical_refs": [
+          "docs/operations/ACTIVE_PROJECTS.md#X2B",
+          "docs/roadmap-execution.md#37 AlphaDev V8 Execution Correction Closure"
+        ],
+        "rationale": "Done-column item from a prior X2B closure/release/verification campaign; retained as immutable history; Done column is not acceptance and no acceptance evidence is asserted; no active ownership mapping or replacement task is created.",
+        "proposal_refs": []
+      },
+      {
+        "identifier": "X2B-119",
+        "issue_id": 740,
+        "sequence_number": 119,
+        "title": "POSTV46-A2 | E3 BP-01..BP-04 business profile acceptance on V46",
+        "column": {
+          "id": 9,
+          "name": "Done",
+          "state_type": "completed"
+        },
+        "board_done": true,
+        "parent_id": null,
+        "labels": [],
+        "archived": false,
+        "category": "historical",
+        "owner": "X2B history (ratexai.X2B)",
+        "canonical_refs": [
+          "docs/operations/ACTIVE_PROJECTS.md#X2B",
+          "docs/roadmap-execution.md#37 AlphaDev V8 Execution Correction Closure"
+        ],
+        "rationale": "Done-column item from a prior X2B closure/release/verification campaign; retained as immutable history; Done column is not acceptance and no acceptance evidence is asserted; no active ownership mapping or replacement task is created.",
+        "proposal_refs": []
+      },
+      {
+        "identifier": "X2B-120",
+        "issue_id": 741,
+        "sequence_number": 120,
+        "title": "POSTV46-A3 | Wallet / Slitok / Custody / Treasury acceptance and gates",
+        "column": {
+          "id": 9,
+          "name": "Done",
+          "state_type": "completed"
+        },
+        "board_done": true,
+        "parent_id": null,
+        "labels": [],
+        "archived": false,
+        "category": "historical",
+        "owner": "X2B history (ratexai.X2B)",
+        "canonical_refs": [
+          "docs/operations/ACTIVE_PROJECTS.md#X2B",
+          "docs/roadmap-execution.md#37 AlphaDev V8 Execution Correction Closure"
+        ],
+        "rationale": "Done-column item from a prior X2B closure/release/verification campaign; retained as immutable history; Done column is not acceptance and no acceptance evidence is asserted; no active ownership mapping or replacement task is created.",
+        "proposal_refs": []
+      },
+      {
+        "identifier": "X2B-121",
+        "issue_id": 742,
+        "sequence_number": 121,
+        "title": "POSTV46-A4 | Finance Live and external provider readiness",
+        "column": {
+          "id": 9,
+          "name": "Done",
+          "state_type": "completed"
+        },
+        "board_done": true,
+        "parent_id": null,
+        "labels": [],
+        "archived": false,
+        "category": "historical",
+        "owner": "X2B history (ratexai.X2B)",
+        "canonical_refs": [
+          "docs/operations/ACTIVE_PROJECTS.md#X2B",
+          "docs/roadmap-execution.md#37 AlphaDev V8 Execution Correction Closure"
+        ],
+        "rationale": "Done-column item from a prior X2B closure/release/verification campaign; retained as immutable history; Done column is not acceptance and no acceptance evidence is asserted; no active ownership mapping or replacement task is created.",
+        "proposal_refs": []
+      },
+      {
+        "identifier": "X2B-122",
+        "issue_id": 743,
+        "sequence_number": 122,
+        "title": "POSTV46-A5 | Pilot V46 readiness and admission package (draft)",
+        "column": {
+          "id": 9,
+          "name": "Done",
+          "state_type": "completed"
+        },
+        "board_done": true,
+        "parent_id": null,
+        "labels": [],
+        "archived": false,
+        "category": "historical",
+        "owner": "X2B history (ratexai.X2B)",
+        "canonical_refs": [
+          "docs/operations/ACTIVE_PROJECTS.md#X2B",
+          "docs/roadmap-execution.md#37 AlphaDev V8 Execution Correction Closure"
+        ],
+        "rationale": "Done-column item from a prior X2B closure/release/verification campaign; retained as immutable history; Done column is not acceptance and no acceptance evidence is asserted; no active ownership mapping or replacement task is created.",
+        "proposal_refs": []
+      },
+      {
+        "identifier": "X2B-123",
+        "issue_id": 744,
+        "sequence_number": 123,
+        "title": "POSTV46-A6 | CI/CD technical debt, component-aware CI and measured SLOs",
+        "column": {
+          "id": 9,
+          "name": "Done",
+          "state_type": "completed"
+        },
+        "board_done": true,
+        "parent_id": null,
+        "labels": [],
+        "archived": false,
+        "category": "historical",
+        "owner": "X2B history (ratexai.X2B)",
+        "canonical_refs": [
+          "docs/operations/ACTIVE_PROJECTS.md#X2B",
+          "docs/roadmap-execution.md#37 AlphaDev V8 Execution Correction Closure"
+        ],
+        "rationale": "Done-column item from a prior X2B closure/release/verification campaign; retained as immutable history; Done column is not acceptance and no acceptance evidence is asserted; no active ownership mapping or replacement task is created.",
+        "proposal_refs": []
+      },
+      {
+        "identifier": "X2B-124",
+        "issue_id": 745,
+        "sequence_number": 124,
+        "title": "POSTV46-A7 | Release recovery hardening and regression coverage",
+        "column": {
+          "id": 9,
+          "name": "Done",
+          "state_type": "completed"
+        },
+        "board_done": true,
+        "parent_id": null,
+        "labels": [],
+        "archived": false,
+        "category": "historical",
+        "owner": "X2B history (ratexai.X2B)",
+        "canonical_refs": [
+          "docs/operations/ACTIVE_PROJECTS.md#X2B",
+          "docs/roadmap-execution.md#37 AlphaDev V8 Execution Correction Closure"
+        ],
+        "rationale": "Historical POSTV46 release recovery hardening and regression coverage; context only for AlphaDev release/quality scope, no active mapping and not acceptance.",
+        "proposal_refs": []
+      },
+      {
+        "identifier": "X2B-125",
+        "issue_id": 746,
+        "sequence_number": 125,
+        "title": "POSTV46-A8 | Governance, status surfaces, backlog and AGENTS.md sync",
+        "column": {
+          "id": 9,
+          "name": "Done",
+          "state_type": "completed"
+        },
+        "board_done": true,
+        "parent_id": null,
+        "labels": [],
+        "archived": false,
+        "category": "historical",
+        "owner": "X2B history (ratexai.X2B)",
+        "canonical_refs": [
+          "docs/operations/ACTIVE_PROJECTS.md#X2B",
+          "docs/roadmap-execution.md#37 AlphaDev V8 Execution Correction Closure"
+        ],
+        "rationale": "Historical POSTV46 governance, status surfaces, backlog and AGENTS.md sync; context only for AlphaDev governance/standard scope, no active mapping and not acceptance.",
+        "proposal_refs": []
+      },
+      {
+        "identifier": "X2B-126",
+        "issue_id": 747,
+        "sequence_number": 126,
+        "title": "FBO-R | Release integration, admission packets and status gates",
+        "column": {
+          "id": 8,
+          "name": "In Progress",
+          "state_type": "started"
+        },
+        "board_done": false,
+        "parent_id": null,
+        "labels": [],
+        "archived": false,
+        "category": "mapping_required",
+        "owner": "X2B (ratexai.X2B); cross-project mapping proposal needs owner approval",
+        "canonical_refs": [
+          "docs/operations/ACTIVE_PROJECTS.md#X2B",
+          "docs/operations/ENGINEERING_BACKLOG.md#Product programs X2B FBO/V46",
+          "docs/roadmap-execution.md#34.13 AD-01..AD-08",
+          "docs/operations/ACTIVE_PROJECTS.md#AlphaDev V1 connected-project naming"
+        ],
+        "rationale": "Active X2B FBO-R parent (Release integration, admission packets and status gates). Title overlaps AlphaDev QUAL-10 engineering/release chain (prior reconciliation report proposed QUAL-10 -> X2B-134 / X2B-126). Issue remains X2B-owned; mapping proposal is reference-only and requires owner approval.",
+        "proposal_refs": [
+          "PROP-QUAL-10-X2B-126"
+        ]
+      },
+      {
+        "identifier": "X2B-127",
+        "issue_id": 748,
+        "sequence_number": 127,
+        "title": "FBO-A | Financial Core: ledger provisioning, transaction engine, pricing/FX, reconciliation",
+        "column": {
+          "id": 8,
+          "name": "In Progress",
+          "state_type": "started"
+        },
+        "board_done": false,
+        "parent_id": null,
+        "labels": [],
+        "archived": false,
+        "category": "existing_ownership",
+        "sub_status": "X2B_ACTIVE_DELIVERY",
+        "owner": "X2B (ratexai.X2B)",
+        "canonical_refs": [
+          "docs/operations/ACTIVE_PROJECTS.md#X2B",
+          "docs/operations/ENGINEERING_BACKLOG.md#Product programs X2B FBO/V46"
+        ],
+        "rationale": "Active X2B FBO-A parent (Financial Core: ledger provisioning, transaction engine, pricing/FX, reconciliation). Owned by the X2B project row (X2B FBO/V46 scope) in ACTIVE_PROJECTS.md; no AlphaDev/4Prime mapping needed; no replacement task.",
+        "proposal_refs": []
+      },
+      {
+        "identifier": "X2B-128",
+        "issue_id": 749,
+        "sequence_number": 128,
+        "title": "FBO-B | Payments & FX: BP-01 SBP/CSB quote, Best2Pay/Scheme3, corridors",
+        "column": {
+          "id": 8,
+          "name": "In Progress",
+          "state_type": "started"
+        },
+        "board_done": false,
+        "parent_id": null,
+        "labels": [],
+        "archived": false,
+        "category": "existing_ownership",
+        "sub_status": "X2B_ACTIVE_DELIVERY",
+        "owner": "X2B (ratexai.X2B)",
+        "canonical_refs": [
+          "docs/operations/ACTIVE_PROJECTS.md#X2B",
+          "docs/operations/ENGINEERING_BACKLOG.md#Product programs X2B FBO/V46"
+        ],
+        "rationale": "Active X2B FBO-B parent (Payments & FX: BP-01 SBP/CSB quote, Best2Pay/Scheme3, corridors). Owned by the X2B project row (X2B FBO/V46 scope) in ACTIVE_PROJECTS.md; no AlphaDev/4Prime mapping needed; no replacement task.",
+        "proposal_refs": []
+      },
+      {
+        "identifier": "X2B-129",
+        "issue_id": 750,
+        "sequence_number": 129,
+        "title": "FBO-C | Cards & KYC: Didit live/CSB KYC import, CSB activation, BP-02/03/05",
+        "column": {
+          "id": 8,
+          "name": "In Progress",
+          "state_type": "started"
+        },
+        "board_done": false,
+        "parent_id": null,
+        "labels": [],
+        "archived": false,
+        "category": "existing_ownership",
+        "sub_status": "X2B_ACTIVE_DELIVERY",
+        "owner": "X2B (ratexai.X2B)",
+        "canonical_refs": [
+          "docs/operations/ACTIVE_PROJECTS.md#X2B",
+          "docs/operations/ENGINEERING_BACKLOG.md#Product programs X2B FBO/V46"
+        ],
+        "rationale": "Active X2B FBO-C parent (Cards & KYC: Didit live/CSB KYC import, CSB activation, BP-02/03/05); ACTIVE_PROJECTS.md cites X2B-129 as parent for selected bounded task S10-17. Owned by the X2B project row (X2B FBO/V46 scope) in ACTIVE_PROJECTS.md; no AlphaDev/4Prime mapping needed; no replacement task.",
+        "proposal_refs": []
+      },
+      {
+        "identifier": "X2B-130",
+        "issue_id": 751,
+        "sequence_number": 130,
+        "title": "FBO-W | Wallet, Custody & Treasury: HD signer, BP-04 sweep, BP-06 KMS payout, treasury ops",
+        "column": {
+          "id": 8,
+          "name": "In Progress",
+          "state_type": "started"
+        },
+        "board_done": false,
+        "parent_id": null,
+        "labels": [],
+        "archived": false,
+        "category": "existing_ownership",
+        "sub_status": "X2B_ACTIVE_DELIVERY",
+        "owner": "X2B (ratexai.X2B)",
+        "canonical_refs": [
+          "docs/operations/ACTIVE_PROJECTS.md#X2B",
+          "docs/operations/ENGINEERING_BACKLOG.md#Product programs X2B FBO/V46"
+        ],
+        "rationale": "Active X2B FBO-W parent (Wallet, Custody & Treasury: HD signer, BP-04 sweep, BP-06 KMS payout, treasury ops). Owned by the X2B project row (X2B FBO/V46 scope) in ACTIVE_PROJECTS.md; no AlphaDev/4Prime mapping needed; no replacement task.",
+        "proposal_refs": []
+      },
+      {
+        "identifier": "X2B-131",
+        "issue_id": 752,
+        "sequence_number": 131,
+        "title": "FBO-E | Partner API, Slitok, E3 V46 rebind and Business E2E matrix",
+        "column": {
+          "id": 8,
+          "name": "In Progress",
+          "state_type": "started"
+        },
+        "board_done": false,
+        "parent_id": null,
+        "labels": [],
+        "archived": false,
+        "category": "ambiguous",
+        "owner": "X2B (ratexai.X2B); possible cross-project overlap requires owner clarification",
+        "canonical_refs": [
+          "docs/operations/ACTIVE_PROJECTS.md#X2B",
+          "docs/operations/ENGINEERING_BACKLOG.md#Product programs X2B FBO/V46",
+          "docs/roadmap-execution.md#37 AlphaDev V8 Execution Correction Closure"
+        ],
+        "rationale": "Active X2B FBO-E parent (Partner API, Slitok, E3 V46 rebind and Business E2E matrix); E3/E2E wording overlaps AlphaDev QUAL/E2E qualification, but scope is the X2B product partner/E3 matrix; no concrete mapping proposal; owner clarification required.",
+        "proposal_refs": []
+      },
+      {
+        "identifier": "X2B-132",
+        "issue_id": 753,
+        "sequence_number": 132,
+        "title": "FBO-P | Product, 4Prime & Pilot: identity lifecycle, UI acceptance, Pilot 100 V46",
+        "column": {
+          "id": 8,
+          "name": "In Progress",
+          "state_type": "started"
+        },
+        "board_done": false,
+        "parent_id": null,
+        "labels": [],
+        "archived": false,
+        "category": "mapping_required",
+        "owner": "X2B (ratexai.X2B); cross-project mapping proposal needs owner approval",
+        "canonical_refs": [
+          "docs/operations/ACTIVE_PROJECTS.md#X2B",
+          "docs/operations/ENGINEERING_BACKLOG.md#Product programs X2B FBO/V46",
+          "docs/roadmap-execution.md#34.13 AD-01..AD-08",
+          "docs/operations/ACTIVE_PROJECTS.md#AlphaDev V1 connected-project naming"
+        ],
+        "rationale": "Active X2B FBO-P parent explicitly names 'Product, 4Prime & Pilot' and UI acceptance; only native X-Plan issue touching 4Prime scope. 4Prime X-Plan project is absent; proposal is cross-project pilot reference only (no 4Prime project/issue creation), owner approval required.",
+        "proposal_refs": [
+          "PROP-4P-X2B-132-CROSS-PROJECT"
+        ]
+      },
+      {
+        "identifier": "X2B-133",
+        "issue_id": 754,
+        "sequence_number": 133,
+        "title": "FBO-O | Full Product Operations: Back Office, observability, incident/backup/recovery, security",
+        "column": {
+          "id": 8,
+          "name": "In Progress",
+          "state_type": "started"
+        },
+        "board_done": false,
+        "parent_id": null,
+        "labels": [],
+        "archived": false,
+        "category": "ambiguous",
+        "owner": "X2B (ratexai.X2B); possible cross-project overlap requires owner clarification",
+        "canonical_refs": [
+          "docs/operations/ACTIVE_PROJECTS.md#X2B",
+          "docs/operations/ENGINEERING_BACKLOG.md#Product programs X2B FBO/V46",
+          "docs/roadmap-execution.md#37 AlphaDev V8 Execution Correction Closure"
+        ],
+        "rationale": "Active X2B FBO-O parent (Full Product Operations: Back Office, observability, incident/backup/recovery, security); observability/recovery wording overlaps AlphaDev Console/Analytics and V6/V8 operational readiness, but scope is X2B product operations; no concrete mapping proposal; owner clarification required.",
+        "proposal_refs": []
+      },
+      {
+        "identifier": "X2B-134",
+        "issue_id": 755,
+        "sequence_number": 134,
+        "title": "FBO-D | Engineering & AgentOps: CI/CD SLO, recovery hardening, canonical governance",
+        "column": {
+          "id": 8,
+          "name": "In Progress",
+          "state_type": "started"
+        },
+        "board_done": false,
+        "parent_id": null,
+        "labels": [],
+        "archived": false,
+        "category": "mapping_required",
+        "owner": "X2B (ratexai.X2B); cross-project mapping proposal needs owner approval",
+        "canonical_refs": [
+          "docs/operations/ACTIVE_PROJECTS.md#X2B",
+          "docs/operations/ENGINEERING_BACKLOG.md#Product programs X2B FBO/V46",
+          "docs/roadmap-execution.md#34.13 AD-01..AD-08",
+          "docs/operations/ACTIVE_PROJECTS.md#AlphaDev V1 connected-project naming"
+        ],
+        "rationale": "Active X2B FBO-D parent (Engineering & AgentOps: CI/CD SLO, recovery hardening, canonical governance) overlaps AlphaDev AD-03 (DevOps/CI/CD), AD-04 (Agent Engineering/AgentOps) and QUAL-10 (engineering/release chain; prior reconciliation report). Issue remains X2B-owned; three deduplicated proposals reference the single candidate X2B-134 and require owner approval.",
+        "proposal_refs": [
+          "PROP-AD-03-X2B-134",
+          "PROP-AD-04-X2B-134",
+          "PROP-QUAL-10-X2B-134"
+        ]
+      }
+    ]
+  },
+  "mapping_proposals": {
+    "policy": {
+      "proposal_only": true,
+      "owner_approval_required": true,
+      "auto_bind_allowed": false,
+      "project_creation_allowed": false,
+      "issue_creation_allowed": false,
+      "replacement_tasks_created": 0,
+      "xplan_writes_performed": 0
+    },
+    "alpha_dev": {
+      "xplan_project_present": false,
+      "accessible_xplan_projects": [
+        "ratexai.DB",
+        "ratexai.H2REC",
+        "ratexai.TD",
+        "ratexai.X2B"
+      ],
+      "proposals": [
+        {
+          "proposal_id": "PROP-AD-03-X2B-134",
+          "project": "AlphaDev",
+          "local_id": "AD-03",
+          "local_name": "Unified DevOps & CI/CD (reuse LVH)",
+          "local_refs": [
+            "docs/operations/ENGINEERING_BACKLOG.md#Track H AD-03",
+            "docs/roadmap-execution.md#34.13 AD-03"
+          ],
+          "candidate_xplan_ref": "ratexai.X2B#X2B-134",
+          "candidate_issue_id": 755,
+          "candidate_title": "FBO-D | Engineering & AgentOps: CI/CD SLO, recovery hardening, canonical governance",
+          "mapping_type": "OVERLAP_CANDIDATE_REFERENCE_ONLY",
+          "status": "PROPOSED_NEEDS_OWNER_APPROVAL",
+          "owner_approval_required": true,
+          "bound": false,
+          "rationale": "FBO-D 'Engineering & AgentOps: CI/CD SLO, recovery hardening, canonical governance' overlaps AlphaDev AD-03 DevOps/CI/CD scope; overlap only, not auto-bound.",
+          "dedup_key": "AD-03|X2B-134",
+          "writes_proposed": 0
+        },
+        {
+          "proposal_id": "PROP-AD-04-X2B-134",
+          "project": "AlphaDev",
+          "local_id": "AD-04",
+          "local_name": "Agent engineering",
+          "local_refs": [
+            "docs/operations/ENGINEERING_BACKLOG.md#Track H AD-04",
+            "docs/roadmap-execution.md#34.13 AD-04"
+          ],
+          "candidate_xplan_ref": "ratexai.X2B#X2B-134",
+          "candidate_issue_id": 755,
+          "candidate_title": "FBO-D | Engineering & AgentOps: CI/CD SLO, recovery hardening, canonical governance",
+          "mapping_type": "OVERLAP_CANDIDATE_REFERENCE_ONLY",
+          "status": "PROPOSED_NEEDS_OWNER_APPROVAL",
+          "owner_approval_required": true,
+          "bound": false,
+          "rationale": "FBO-D 'AgentOps' wording overlaps AlphaDev AD-04 Agent Engineering (Factory/Agent Ops/Temporal runtime); overlap only, not auto-bound.",
+          "dedup_key": "AD-04|X2B-134",
+          "writes_proposed": 0
+        },
+        {
+          "proposal_id": "PROP-QUAL-10-X2B-134",
+          "project": "AlphaDev",
+          "local_id": "QUAL-10",
+          "local_name": "X2B end-to-end business acceptance",
+          "local_refs": [
+            "docs/operations/ENGINEERING_BACKLOG.md#Track G QUAL-10"
+          ],
+          "candidate_xplan_ref": "ratexai.X2B#X2B-134",
+          "candidate_issue_id": 755,
+          "candidate_title": "FBO-D | Engineering & AgentOps: CI/CD SLO, recovery hardening, canonical governance",
+          "mapping_type": "OVERLAP_CANDIDATE_REFERENCE_ONLY",
+          "status": "PROPOSED_NEEDS_OWNER_APPROVAL",
+          "owner_approval_required": true,
+          "bound": false,
+          "rationale": "Prior reconciliation report proposed QUAL-10 -> X2B-134 / X2B-126; preserved here as reference-only overlap on the X2B engineering/release chain, not auto-bound.",
+          "dedup_key": "QUAL-10|X2B-134",
+          "writes_proposed": 0
+        },
+        {
+          "proposal_id": "PROP-QUAL-10-X2B-126",
+          "project": "AlphaDev",
+          "local_id": "QUAL-10",
+          "local_name": "X2B end-to-end business acceptance",
+          "local_refs": [
+            "docs/operations/ENGINEERING_BACKLOG.md#Track G QUAL-10"
+          ],
+          "candidate_xplan_ref": "ratexai.X2B#X2B-126",
+          "candidate_issue_id": 747,
+          "candidate_title": "FBO-R | Release integration, admission packets and status gates",
+          "mapping_type": "OVERLAP_CANDIDATE_REFERENCE_ONLY",
+          "status": "PROPOSED_NEEDS_OWNER_APPROVAL",
+          "owner_approval_required": true,
+          "bound": false,
+          "rationale": "Prior reconciliation report proposed QUAL-10 -> X2B-134 / X2B-126; FBO-R 'Release integration, admission packets and status gates' overlaps the X2B release chain only, not auto-bound.",
+          "dedup_key": "QUAL-10|X2B-126",
+          "writes_proposed": 0
+        }
+      ],
+      "no_direct_match": [
+        {
+          "local_id": "AD-01",
+          "status": "NO_DIRECT_MATCH",
+          "note": "No dedicated AlphaDev X-Plan project/issue; X2B-134 'canonical governance' wording is ambiguous overlap only (not mapped); owner mapping needed."
+        },
+        {
+          "local_id": "AD-02",
+          "status": "NO_DIRECT_MATCH",
+          "note": "No active native issue; X2B-125 POSTV46-A8 governance/AGENTS.md sync is Done/historical only; owner mapping needed."
+        },
+        {
+          "local_id": "AD-05",
+          "status": "NO_DIRECT_MATCH",
+          "note": "No knowledge/context native issue; 4Prime project absent."
+        },
+        {
+          "local_id": "AD-06",
+          "status": "NO_DIRECT_MATCH",
+          "note": "No quality/benchmark native issue; X2B-124 POSTV46-A7 regression coverage and CL-E2E* items are Done/historical only; no replacement task."
+        },
+        {
+          "local_id": "AD-07",
+          "status": "NO_DIRECT_MATCH",
+          "note": "No AlphaDev Analytics/telemetry native issue; X2B-133 FBO-O observability is X2B product operations (ambiguous overlap, not mapped)."
+        },
+        {
+          "local_id": "AD-08",
+          "status": "NO_DIRECT_MATCH",
+          "note": "No independent QA/acceptance native issue; X2B-69 acceptance remains NOT_ACCEPTED / GATE_PENDING."
+        },
+        {
+          "local_id": "QUAL-01",
+          "status": "NO_DIRECT_MATCH",
+          "note": "Local canonical definitions/tasks (DONE local); no X-Plan duplicate created."
+        },
+        {
+          "local_id": "QUAL-02",
+          "status": "NO_DIRECT_MATCH",
+          "note": "Local canonical definitions/tasks (DONE local); no X-Plan duplicate created."
+        },
+        {
+          "local_id": "QUAL-03",
+          "status": "NO_DIRECT_MATCH",
+          "note": "Local canonical definitions/tasks (DONE local); no X-Plan duplicate created."
+        },
+        {
+          "local_id": "QUAL-04",
+          "status": "NO_DIRECT_MATCH",
+          "note": "Local canonical definitions/tasks (DONE local); no X-Plan duplicate created."
+        },
+        {
+          "local_id": "QUAL-05",
+          "status": "NO_DIRECT_MATCH",
+          "note": "CONTRACT_READY / IMPLEMENTATION_PENDING; no native issue; no replacement task."
+        },
+        {
+          "local_id": "QUAL-06",
+          "status": "NO_DIRECT_MATCH",
+          "note": "CONTRACT_READY / IMPLEMENTATION_PENDING; no native issue; no replacement task."
+        },
+        {
+          "local_id": "QUAL-07",
+          "status": "NO_DIRECT_MATCH",
+          "note": "PLAN_READY / NOT_RUN; no native issue; no replacement task."
+        },
+        {
+          "local_id": "QUAL-08",
+          "status": "NO_DIRECT_MATCH",
+          "note": "PLANNED / NOT_RUN; no native issue; no replacement task."
+        },
+        {
+          "local_id": "QUAL-09",
+          "status": "NO_DIRECT_MATCH",
+          "note": "PLANNED / NOT_RUN; no native issue; no replacement task."
+        },
+        {
+          "local_id": "QUAL-11",
+          "status": "NO_DIRECT_MATCH",
+          "note": "NO_DIRECT_XPLAN_PROJECT: 4Prime X-Plan project absent; 4Prime product acceptance stays local/docs fallback; see fourprime proposals."
+        },
+        {
+          "local_id": "QUAL-12",
+          "status": "NO_DIRECT_MATCH",
+          "note": "X-Plan integration/Analytics: read-only snapshot verified, no live writes/receipts; no native issue match; A07.1-A07.7 remain local backlog."
+        },
+        {
+          "local_id": "QUAL-13",
+          "status": "NO_DIRECT_MATCH",
+          "note": "Independent final qualification NOT_RUN; acceptance evidence external to the X2B board."
+        },
+        {
+          "local_id": "AD-01-OWNERSHIP",
+          "status": "NO_DIRECT_MATCH",
+          "note": "V8 contract row is local Git/evidence; no native issue; X2B-134 canonical governance wording not mapped."
+        },
+        {
+          "local_id": "AD-02-ROLE",
+          "status": "NO_DIRECT_MATCH",
+          "note": "V8 contract row is local Git/evidence; no native issue."
+        },
+        {
+          "local_id": "AD-02-TEAM",
+          "status": "NO_DIRECT_MATCH",
+          "note": "V8 contract row is local Git/evidence; no native issue."
+        },
+        {
+          "local_id": "AD-02-MODEL",
+          "status": "NO_DIRECT_MATCH",
+          "note": "V8 contract row is local Git/evidence; no native issue."
+        },
+        {
+          "local_id": "AD-03-KIT",
+          "status": "NO_DIRECT_MATCH",
+          "note": "V8 contract row is local Git/evidence; no native issue."
+        },
+        {
+          "local_id": "AD-03-RELEASE",
+          "status": "NO_DIRECT_MATCH",
+          "note": "V8 contract row is local Git/evidence; X2B-126 release integration/admission wording is candidate reference only (used for QUAL-10), not mapped to this row."
+        },
+        {
+          "local_id": "AD-04-EXEC",
+          "status": "NO_DIRECT_MATCH",
+          "note": "V8 contract row is local Git/evidence; no native issue."
+        },
+        {
+          "local_id": "AD-04-ESC",
+          "status": "NO_DIRECT_MATCH",
+          "note": "V8 contract row is local Git/evidence; no native issue."
+        },
+        {
+          "local_id": "AD-05-CONTEXT",
+          "status": "NO_DIRECT_MATCH",
+          "note": "V8 contract row is local Git/evidence; no native issue."
+        },
+        {
+          "local_id": "AD-06-QUAL",
+          "status": "NO_DIRECT_MATCH",
+          "note": "V8 contract row is local Git/evidence; benchmark runs not started; no native issue."
+        },
+        {
+          "local_id": "AD-07-DATA",
+          "status": "NO_DIRECT_MATCH",
+          "note": "V8 contract row is local Git/evidence; no native issue."
+        },
+        {
+          "local_id": "AD-07-UI",
+          "status": "NO_DIRECT_MATCH",
+          "note": "V8 contract row is local Git/evidence; no native issue."
+        },
+        {
+          "local_id": "AD-08-E2E",
+          "status": "NO_DIRECT_MATCH",
+          "note": "V8 contract row is local Git/evidence; no native issue; 4Prime X-Plan project absent."
+        }
+      ],
+      "notes": [
+        "No dedicated AlphaDev X-Plan project exists; all proposals are reference-only overlap candidates pointing at existing X2B native issues and require owner approval before any binding or write.",
+        "No new issue, project, task manager, roadmap or backlog is created.",
+        "Track AD-V8 rows are local Git/evidence records; none is auto-bound."
+      ]
+    },
+    "fourprime": {
+      "project_present": false,
+      "accessible_xplan_projects": [
+        "ratexai.DB",
+        "ratexai.H2REC",
+        "ratexai.TD",
+        "ratexai.X2B"
+      ],
+      "issues_present": 0,
+      "project_created": false,
+      "issue_writes": 0,
+      "project_state_note": "4Prime project absent from GET /projects; workspace projects are ratexai.DB, ratexai.H2REC, ratexai.TD, ratexai.X2B. Owner must confirm/create the 4Prime X-Plan project; no creation performed.",
+      "proposals": [
+        {
+          "proposal_id": "PROP-4P-X2B-132-CROSS-PROJECT",
+          "project": "4Prime",
+          "local_id": "4PRIME-PRODUCT-PILOT",
+          "local_refs": [
+            "docs/operations/ACTIVE_PROJECTS.md#4Prime",
+            "docs/operations/ENGINEERING_BACKLOG.md#Product programs 4Prime",
+            "docs/roadmap-execution.md#33.3 A4"
+          ],
+          "candidate_xplan_ref": "ratexai.X2B#X2B-132",
+          "candidate_issue_id": 753,
+          "candidate_title": "FBO-P | Product, 4Prime & Pilot: identity lifecycle, UI acceptance, Pilot 100 V46",
+          "mapping_type": "CROSS_PROJECT_PILOT_REFERENCE_ONLY",
+          "status": "PROPOSED_NEEDS_OWNER_APPROVAL",
+          "owner_approval_required": true,
+          "bound": false,
+          "blocked_by": [
+            "FOURPRIME_XPLAN_PROJECT_ABSENT"
+          ],
+          "rationale": "X2B-132 FBO-P title explicitly names 'Product, 4Prime & Pilot' (identity lifecycle, UI acceptance, Pilot 100 V46); the only native X-Plan issue touching 4Prime scope. It is an X2B FBO parent, not a 4Prime backlog issue; mapping is cross-project pilot reference only and requires owner approval.",
+          "dedup_key": "4PRIME|X2B-132",
+          "writes_proposed": 0
+        },
+        {
+          "proposal_id": "PROP-4P-DOCS-BACKLOG-OWNER-PROJECT",
+          "project": "4Prime",
+          "local_id": "4PRIME-CANONICAL-BACKLOG",
+          "local_refs": [
+            "docs/operations/ACTIVE_PROJECTS.md#4Prime",
+            "docs/operations/ENGINEERING_BACKLOG.md#Product programs 4Prime",
+            "docs/operations/ENGINEERING_BACKLOG.md#Track G QUAL-11"
+          ],
+          "candidate_xplan_ref": null,
+          "candidate_issue_id": null,
+          "candidate_title": null,
+          "mapping_type": "NO_XPLAN_PROJECT_BLOCKED",
+          "status": "BLOCKED_NO_FOURPRIME_XPLAN_PROJECT",
+          "owner_approval_required": true,
+          "bound": false,
+          "blocked_by": [
+            "FOURPRIME_XPLAN_PROJECT_ABSENT"
+          ],
+          "rationale": "4Prime canonical scope (onboarding/navigation, design-system reuse, RU/EN parity, API contracts, browser QA; MR !25 review/accept; docs fallback issue 4PRIME-BACKLOG-CARDSFLOW-LAYOUT; 4P-B AddFunds order-branch parity) has no X-Plan project or issues: GET /projects returns only ratexai.{DB,H2REC,TD,X2B}. No 4Prime project or issue was created; owner must confirm/expose the 4Prime ITSPlan/X-Plan project and bounded issues before any binding.",
+          "owner_action": "Confirm and expose the 4Prime ITSPlan/X-Plan project (proposed mapping needs owner decision; not created), then map bounded 4Prime product issues; keep docs fallback until then.",
+          "dedup_key": "4PRIME|CANONICAL-BACKLOG",
+          "writes_proposed": 0
+        }
+      ],
+      "dedupe_note": "Only one native issue (X2B-132) touches 4Prime scope; no duplicate 4Prime proposal over the same candidate; no 4Prime replacement tasks created."
+    },
+    "dedupe": {
+      "duplicate_proposal_ids": [],
+      "duplicate_dedup_keys": [],
+      "unique_candidate_issues": [
+        {
+          "identifier": "X2B-134",
+          "issue_id": 755,
+          "referenced_by_proposals": [
+            "PROP-AD-03-X2B-134",
+            "PROP-AD-04-X2B-134",
+            "PROP-QUAL-10-X2B-134"
+          ]
+        },
+        {
+          "identifier": "X2B-126",
+          "issue_id": 747,
+          "referenced_by_proposals": [
+            "PROP-QUAL-10-X2B-126"
+          ]
+        },
+        {
+          "identifier": "X2B-132",
+          "issue_id": 753,
+          "referenced_by_proposals": [
+            "PROP-4P-X2B-132-CROSS-PROJECT"
+          ]
+        }
+      ],
+      "proposal_count": 6,
+      "replacement_tasks_created": 0,
+      "issues_created": 0,
+      "projects_created": 0
+    }
+  },
+  "residual_gaps": [
+    "4Prime X-Plan/ITSPlan project absent from GET /projects (ratexai.DB, ratexai.H2REC, ratexai.TD, ratexai.X2B only); 4Prime product scope has no native issue and cannot be bound until the owner confirms/creates the project.",
+    "No dedicated AlphaDev X-Plan project exists; all 4 AlphaDev mapping proposals are reference-only overlap candidates and require owner approval before any binding.",
+    "No acceptance evidence exists for X2B-69; board Done is not acceptance, so GATE_PENDING / NOT_ACCEPTED remains preserved.",
+    "Four open X2B issues are ambiguous (X2B-90, X2B-114, X2B-131, X2B-133) and need owner clarification before any mapping; no writes were made.",
+    "37 Done-column issues are historical only; their Done state is not acceptance and no acceptance evidence was verified for them.",
+    "No live X-Plan re-read was performed in this run; reconciliation uses the sanitized read-only snapshot from the closure evidence at its recorded SHA-256.",
+    "Canonical docs still carry older X2B facts in places (backlog Product programs X2B CI/CD says X2B-69 Todo/MR !449 draft; CC-05 older counts) while ACTIVE_PROJECTS.md and the snapshot record X2B-69 Done and MR !449 closed; coordinator owns any canonical doc sync."
+  ],
+  "next_action": "Owner review and approve/reject the 4 AlphaDev and 2 4Prime mapping proposals (deduplicated over X2B-134, X2B-126, X2B-132), clarify the four ambiguous issues, and confirm the 4Prime X-Plan project mapping; keep X2B-69 GATE_PENDING until explicit acceptance evidence exists; perform zero X-Plan writes until separate explicit owner authorization."
+}
