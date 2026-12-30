@@ -1,0 +1,194 @@
+{
+  "canonical_refs": [
+    "docs/operations/ENGINEERING_BACKLOG.md",
+    "docs/operations/READINESS_GATES.md",
+    "docs/operations/QUALITY_METRICS.md",
+    "docs/operations/LONGITUDINAL_BENCHMARK.md"
+  ],
+  "observed_at": "2026-12-30T14:17:27Z",
+  "schema": "alphadev.v8-qual-matrix/1",
+  "source_sha": "a2b4bd76afaad8ec89bbd7a6a0efa62f797c80ac",
+  "summary": {
+    "chain_selected_not_run": 2,
+    "contract_ready_not_run": 2,
+    "done": 4,
+    "not_qualified_not_run": 1,
+    "partial": 1,
+    "plan_ready_not_run": 1,
+    "planned_not_run": 2,
+    "total": 13
+  },
+  "tasks": [
+    {
+      "canonical_task": "Revise BENCHMARK_PROTOCOL.md for Quality First",
+      "evidence": [
+        "docs/operations/BENCHMARK_PROTOCOL.md",
+        "docs/operations/QUALITY_METRICS.md"
+      ],
+      "gap": null,
+      "id": "QUAL-01",
+      "next_action": "None for contract; reuse in new benchmark runs.",
+      "notes": "Weights 25/20/20/15/10/5/5; secondary resource metrics; Quality First rules recorded.",
+      "status": "DONE",
+      "verification": "LOCAL_VERIFIED"
+    },
+    {
+      "canonical_task": "Update READINESS_GATES.md for Quality First acceptance and rejection",
+      "evidence": [
+        "docs/operations/READINESS_GATES.md"
+      ],
+      "gap": null,
+      "id": "QUAL-02",
+      "next_action": "Keep gate statuses current; no PASS overclaim.",
+      "notes": "Quality First acceptance, critical rejection, longitudinal NOT_RUN rules recorded.",
+      "status": "DONE",
+      "verification": "LOCAL_VERIFIED"
+    },
+    {
+      "canonical_task": "Recalculate X2B-69 without speed priority",
+      "evidence": [
+        "docs/operations/BENCHMARK_RESULTS_X2B-69.md"
+      ],
+      "gap": "Not current-SHA qualification; no transfer to 2663eb4.",
+      "id": "QUAL-03",
+      "next_action": "Use as historical protocol reference only; run current qualifying tasks.",
+      "notes": "Historical reassessment: quality lead B preliminary, resource lead A, overall INSUFFICIENT_EVIDENCE; n=1 screening only.",
+      "status": "DONE",
+      "verification": "LOCAL_VERIFIED"
+    },
+    {
+      "canonical_task": "Independent code-quality rubric",
+      "evidence": [
+        "docs/operations/QUALITY_METRICS.md"
+      ],
+      "gap": null,
+      "id": "QUAL-04",
+      "next_action": "Apply in independent reviews.",
+      "notes": "Q03/Q04/Q05/Q14 rubric and critical/major/minor definitions recorded.",
+      "status": "DONE",
+      "verification": "LOCAL_VERIFIED"
+    },
+    {
+      "canonical_task": "First-pass acceptance tracking",
+      "evidence": [
+        "contracts/engineering-quality.schema.json",
+        "scripts/alphadev_analytics.py",
+        "docs/operations/evidence/v8-recovery/telemetry-knowledge-feedback.json"
+      ],
+      "gap": "No accepted-task quality receipt or dashboard correlation.",
+      "id": "QUAL-05",
+      "next_action": "After accepted real task, create verified quality receipt and analytics row.",
+      "notes": "Q02 definition and schema fields exist; 0 quality receipts; no accepted real task.",
+      "status": "CONTRACT_READY / IMPLEMENTATION_PENDING / NOT_RUN",
+      "verification": "NOT_RUN"
+    },
+    {
+      "canonical_task": "Rework iteration tracking",
+      "evidence": [
+        "contracts/engineering-quality.schema.json",
+        "docs/operations/QUALITY_METRICS.md"
+      ],
+      "gap": "No longitudinal/review rework receipt.",
+      "id": "QUAL-06",
+      "next_action": "Record review rounds and rework per accepted task.",
+      "notes": "Q09 definition and schema fields exist; no rework iterations measured on accepted tasks.",
+      "status": "CONTRACT_READY / IMPLEMENTATION_PENDING / NOT_RUN",
+      "verification": "NOT_RUN"
+    },
+    {
+      "canonical_task": "Multi-session context benchmark",
+      "evidence": [
+        "docs/operations/LONGITUDINAL_BENCHMARK.md",
+        "docs/operations/ENGINEERING_BACKLOG.md"
+      ],
+      "gap": "No sessions executed; owner/budget approval absent; live Stage/MR blocked.",
+      "id": "QUAL-07",
+      "next_action": "Select bounded task specs and execute isolated sessions with exact SHAs; record metrics.",
+      "notes": "S1-S6 protocol and chains planned: X2B x2b-fbo-release-gate-integrity, 4Prime 4prime-visual-parity-browser-qa.",
+      "status": "PLAN_READY / NOT_RUN",
+      "verification": "NOT_RUN"
+    },
+    {
+      "canonical_task": "Preserve architecture decisions",
+      "evidence": [
+        "docs/operations/LONGITUDINAL_BENCHMARK.md",
+        "docs/operations/evidence/v7/architecture-qualification.json"
+      ],
+      "gap": "No real task sessions.",
+      "id": "QUAL-08",
+      "next_action": "Run context probes on selected X2B/4Prime chain.",
+      "notes": "Architecture decision/context probes defined; tool-level context continuity tests exist, no real multi-session chain evidence.",
+      "status": "PLANNED / NOT_RUN",
+      "verification": "NOT_RUN"
+    },
+    {
+      "canonical_task": "Prevent repeated errors",
+      "evidence": [
+        "docs/operations/LONGITUDINAL_BENCHMARK.md"
+      ],
+      "gap": "No known-error recurrence measurement.",
+      "id": "QUAL-09",
+      "next_action": "Run S4/S5 probes and record prevented rework.",
+      "notes": "Known-finding/regression probes planned; no real runs.",
+      "status": "PLANNED / NOT_RUN",
+      "verification": "NOT_RUN"
+    },
+    {
+      "canonical_task": "X2B end-to-end business acceptance",
+      "evidence": [
+        "docs/operations/LONGITUDINAL_BENCHMARK.md",
+        "docs/operations/ACTIVE_PROJECTS.md",
+        "docs/operations/evidence/v8-recovery/xplan-auth-verified.json"
+      ],
+      "gap": "Live Stage/production/HOLD gates; fixed task selection and execution not run.",
+      "id": "QUAL-10",
+      "next_action": "Read authenticated X2B board snapshot, select bounded non-conflicting issue, run isolated benchmark arms.",
+      "notes": "X2B chain selected; live X-Plan read auth verified via x-api-key; no accepted real X2B task at current SHA.",
+      "status": "CHAIN_SELECTED / NOT_RUN",
+      "verification": "NOT_RUN"
+    },
+    {
+      "canonical_task": "4Prime end-to-end product acceptance",
+      "evidence": [
+        "docs/operations/LONGITUDINAL_BENCHMARK.md",
+        "docs/operations/ACTIVE_PROJECTS.md",
+        "docs/operations/evidence/v8-recovery/independent-e2e-acceptance.json"
+      ],
+      "gap": "Owner mapping for 4Prime X-Plan project/issues; local repo baseline/selection; independent acceptance.",
+      "id": "QUAL-11",
+      "next_action": "Confirm 4Prime project mapping; select bounded task from existing docs/repo; run isolated benchmark.",
+      "notes": "4Prime chain planned; no 4Prime X-Plan project; MR !25 overlap/HOLD; no accepted real 4Prime task at current SHA.",
+      "status": "CHAIN_SELECTED / NOT_RUN",
+      "verification": "NOT_RUN"
+    },
+    {
+      "canonical_task": "X-Plan integration and basic AlphaDev Analytics; Quality Metrics in Control Center",
+      "evidence": [
+        "docs/operations/evidence/v8-recovery/xplan-auth.json",
+        "docs/operations/evidence/v8-closure-20261230/xplan-auth-verified.json",
+        "docs/operations/evidence/imac-execution-node-de-20261225/de06-console-validation.json",
+        "docs/operations/evidence/v8-recovery/operational-recovery.json"
+      ],
+      "gap": "No AlphaDev/4Prime X-Plan mapping confirmed; 4Prime project absent; live telemetry/quality receipts absent.",
+      "id": "QUAL-12",
+      "next_action": "Persist authenticated snapshot, run read-only reconciliation, connect existing telemetry sources.",
+      "notes": "X-Plan read API verified with x-api-key (API 2.2.0); authenticated X2B snapshot complete 64/64 issues (boardRev 1580) and read-only reconciliation obtained 2026-12-30; 4 X2B columns; X2B-69 Done; 0 writes; local Console four screens/analytics read model exist; no X-Plan writes or live task acceptance.",
+      "status": "PARTIAL",
+      "verification": "LOCAL_VERIFIED / LIVE_READ_ONLY_AUTH_VERIFIED"
+    },
+    {
+      "canonical_task": "Independent final qualification",
+      "evidence": [
+        "docs/operations/evidence/v8-recovery/independent-e2e-acceptance.json",
+        "docs/operations/evidence/v7/governance-qualification.json",
+        "docs/operations/evidence/v7/architecture-qualification.json"
+      ],
+      "gap": "Mandatory quality, CI, live X-Plan/4Prime, Harness2, release and independent acceptance evidence incomplete.",
+      "id": "QUAL-13",
+      "next_action": "Complete evidence gates, then run independent AD-08/Harness2 acceptance; never self-approve.",
+      "notes": "Independent final acceptance has not been obtained; V8 verdict NOT_ACCEPTED/BLOCKED; release admission NOT_GRANTED; hosted governance fast-mr FAIL coverage/contract-compat gaps.",
+      "status": "NOT_QUALIFIED / NOT_RUN",
+      "verification": "BLOCKED"
+    }
+  ]
+}

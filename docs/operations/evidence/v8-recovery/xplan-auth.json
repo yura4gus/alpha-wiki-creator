@@ -26,6 +26,9 @@
   "observed_at": "2026-12-28T16:04:36Z",
   "readback_status": "BLOCKED_AUTH_401",
   "schema": "alphadev.v8-xplan-auth/1",
+  "superseded": true,
+  "superseded_by": "EV-V8-CLOSURE-XPLAN-AUTH",
+  "superseded_reason": "Earlier probe used an unsupported Authorization Bearer header and returned 401; the API requires x-api-key and verified read-only access returns 200 (API 2.2.0).",
   "writes_attempted": 0,
   "writes_performed": 0
 }

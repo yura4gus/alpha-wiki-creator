@@ -1,0 +1,21 @@
+{
+  "bindings": [
+    {
+      "alphadev": {
+        "candidate_sha": "0e2d9c5880893287169c7056af706976309dd437",
+        "evidence_refs": [
+          "docs/operations/evidence/v8-closure-20261230/xplan-x2b-snapshot-20261230.json"
+        ],
+        "run_id": "x2b-69-readback-20261230",
+        "session_id": "ses_e20211640ffeItSuKOEpCZzBeU",
+        "task_id": "x2b-69"
+      },
+      "native": {
+        "column_id": 9,
+        "identifier": "X2B-69",
+        "issue_id": 637,
+        "updated_at": "2026-12-25T14:09:45.748Z"
+      }
+    }
+  ]
+}

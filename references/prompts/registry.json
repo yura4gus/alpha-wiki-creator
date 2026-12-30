@@ -96,7 +96,7 @@
       "side_effects": "none",
       "primary": {
         "path": "docs/operations/STARTUP.md",
-        "sha256": "6723cb4012bb1c53e4c61a3ee251199f6f54da92559ef088922a095c45b52361",
+        "sha256": "7234c51f9a07970d0bc3e43b1e0541e8ad4b7860606aeebfa72091c0e8dd554a",
         "source_type": "doc",
         "description": "Operational startup reading order and read-only preflight"
       },
@@ -412,7 +412,7 @@
       "supports": [
         {
           "path": "docs/operations/READINESS_GATES.md",
-          "sha256": "d080a93fc56de600dd1a8f584a8d58beb180a155de67c15e12f143e7cc11fa6c",
+          "sha256": "318e17b5705540f51b56f24f9f20ba374451763eded8d847850a6b0cd1638eb2",
           "source_type": "doc",
           "description": "Operational readiness and G01-G15/AlphaDev gate ledger"
         },

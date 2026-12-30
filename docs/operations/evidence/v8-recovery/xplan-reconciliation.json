@@ -41,6 +41,9 @@
   "schema": "alphadev.v8-xplan-reconciliation/1",
   "source_sha": "026b77337e0bda1dc57ab3ca6b70365a7ab29afb",
   "status": "BLOCKED_AUTH_NOT_RUN",
+  "superseded": true,
+  "superseded_by": "EV-V8-CLOSURE-XPLAN-RECONCILIATION",
+  "superseded_reason": "Authenticated X-Plan X2B snapshot and read-only reconciliation obtained 2026-12-30; writes remain 0.",
   "writes": {
     "attempted": 0,
     "performed": 0,

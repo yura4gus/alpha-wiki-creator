@@ -2832,3 +2832,179 @@ deployment of the new Kit image, or production action was performed.
   catalog/migration readback; 7 co-located components extraction; deployment of
   Kit/routing image; bsc-batch external worker decision (without restoring
   rx-back).
+
+## 37. AlphaDev V8 Execution Correction Closure — First Checkpoint (2026-12-30)
+
+Status: **PARTIAL / COORDINATED_EXECUTION_IN_PROGRESS**; `CONTROLLED_OPERATIONAL_READY`
+NOT ACHIEVED; release admission NOT GRANTED. This section continues §36 without
+replacing prior evidence or creating a new backlog/framework. Detailed durable
+evidence is under `docs/operations/evidence/v8-closure-20261230/`.
+
+### Baseline pin and active execution sessions
+
+- Repository `/Users/yuragus/Documents/GitLab/alpha-wiki-creator`; branch
+  `codex/v8-operational-recovery-20261228`; PR #10 open draft (base `main`).
+  `origin/main` local PR base `98154928b8f6517ec06f4a8732bbb41a4850919a`;
+  merge-base with branch = base; baseline pin evidence
+  `docs/operations/evidence/v8-closure-20261230/baseline-pin.json`.
+- Closure commits integrated after `2663eb4`: `f440456` (AD-03B scripts
+  coverage), `29a13ef` (AD-03C tools coverage), `d433f67` (AD-02 contract
+  compatibility diff-repo + CI wiring), `ac61252` (remaining canon_registry
+  pragma coverage), `f63cb71` (coverage policy/Python-only diff/portable PG
+  test temp paths), `a2b4bd7` (`$defs`/definitions fail-closed compatibility
+  fix). Current code candidate for this checkpoint:
+  `a2b4bd76afaad8ec89bbd7a6a0efa62f797c80ac`.
+- Actual owner sessions and bounded ownership:
+  - Coordinator L3 `ses_e20211640ffeItSuKOEpCZzBeU`: integration, canonical
+    docs/evidence, worktree coordination; one writer per shared file.
+  - AD-01 audit `ses_d38b9db92ffesLPOG3hVvzP5Q5` (read-only): architecture,
+    SOLID classification, separation-of-duties review.
+  - AD-03 coverage audit `ses_d38b9d8daffeaLO3cOV4OIT6Vk` (read-only): gap and
+    remediation matrix, changed-lines integrity.
+  - AD-02/03 contracts audit `ses_d38b9d8daffdZs1igL6j6i6YMB` (read-only):
+    CI contract evidence gap and TaskSpec/FactoryTaskSpec compatibility.
+  - AD-04/06 runtime/task audit `ses_d38b9d8daffcEFFFBebmyjPeVN` (read-only):
+    rollout readiness, bounded real task candidates.
+  - AD-02 implementation `ses_d38b3af33ffeBoP9n6xy1jo1N2` (worktree
+    `ad02-contract-compat`, branch `codex/ad02-contract-compat-20261230`,
+    commit `4ad3e19`): `tools/canon_registry.py`, `tools/ci_governance.py`,
+    `.github/workflows/governance.yml`, `scripts/run_governance_local.sh`,
+    tests, canon workflow hash.
+  - AD-03B implementation `ses_d38b3af2effe9uXM7H3tUwIJ8M` (worktree
+    `ad03b-scripts-coverage`, branch `codex/ad03b-scripts-coverage-20261230`,
+    commit `e2cbca4`): five owned scripts + `tests/unit/test_ad03b_script_coverage.py`.
+  - AD-03C implementation `ses_d38b3af2bffereFLxXXeJcKZiD` (worktree
+    `ad03c-tools-coverage`, branch `codex/ad03c-tools-coverage-20261230`,
+    commit `8110fb8`): nine owned tools (not `canon_registry.py`) +
+    `tests/unit/test_ad03c_tools_coverage.py`.
+  - AD-08 independent review `ses_d38957ac9ffe5HBKt3xDQXLEAq`: independent
+    read-only verification of closure commits/evidence at `f63cb71`.
+- Isolated benchmark native worktrees prepared:
+  `bench-x2b-s10-17-native` at `37b5c771897865d369301c026f1ed98dfb97d7e5`
+  and `bench-4prime-4pb-native` at `65a5fb24575fae3d6eabbe26d5a1b45500edfbc6`.
+
+### X-Plan authentication, snapshot and read-only reconciliation
+
+- Auth recovered: API `2.2.0` with `x-api-key` from the existing Keychain
+  credential (`service=dev.value8.plan.4prime`, account `itsaplan`; value never
+  logged). `GET /settings/version`, `/projects` (4 projects: `ratexai.DB`,
+  `ratexai.H2REC`, `ratexai.TD`, `ratexai.X2B`), `/projects/ratexai.X2B` and
+  `/docs` return 200; `Authorization: Bearer` and no-auth return 401; UI root
+  redirects 307 to `/login`. The repository has no live Bearer adapter;
+  `scripts/alphadev_analytics.py` uses the existing `itsaplan-4prime` CLI which
+  sends `x-api-key`. Evidence: `EV-V8-CLOSURE-XPLAN-AUTH`;
+  prior `v8-recovery/xplan-auth.json` marked superseded.
+- Authenticated X2B snapshot: 64 issues (`boardRev` 1580), columns observed in
+  live issue rows Backlog 6 / Todo 7 / In Progress 8 / Done 9; states Backlog 5,
+  Todo 8, In Progress 13, Done 38; default `/issues` page returns 50 and omits
+  14; `limit=500` and documented cursor scan (`sort=created&dir=asc&limit=25`
+  with `startingAfter`) return the same 64 unique ids as `/issues/board`; zero
+  duplicate ids/identifiers/titles. `X2B-69` id 637 is Done (2026-12-25);
+  `completedAt` 2026-12-25T14:05:31.584Z. Evidence:
+  `EV-V8-CLOSURE-XPLAN-SNAPSHOT` (sanitized; descriptions/user IDs/secrets
+  omitted).
+- Read-only reconciliation: X2B-69 binding (`x2b-69`) yields `GATE_PENDING`
+  (`Done` without explicit acceptance evidence is not accepted), 0 planned
+  writes, `writes_performed=false`, `network_used=false`, 63 unmapped native
+  issues. GitLab readback: MR `!449` is **closed** (not merged) on 2026-12-25
+  (pipeline `3238237214` success), so prior EX-04 open-draft conflict is
+  obsolete; only open MR is `!543`; GitLab open issues are 3 (iids 14, 10, 2).
+  No 4Prime X-Plan project exists; AlphaDev/4Prime project mapping and AD/QUAL
+  mapping proposals remain owner-confirmed only; no duplicate issue/MR and zero
+  X-Plan writes. Evidence: `EV-V8-CLOSURE-XPLAN-RECONCILIATION`.
+
+### Contract compatibility implementation
+
+- Added `tools.canon_registry diff-repo` reusing existing compatibility diff
+  functions for OpenAPI/event/JSON Schema/AsyncAPI; it binds explicit baseline
+  and candidate SHAs, handles added/changed/deleted/renamed/mixed contracts,
+  fails closed on breaking changes/deletions, and emits either a canon
+  `operation=diff` receipt or documented `alphadev.ci-evidence/1` derived from
+  real per-file diff receipts. Wired into `.github/workflows/governance.yml`
+  collect step and `scripts/run_governance_local.sh`.
+- Local real evidence at candidate `a2b4bd7` vs baseline `98154928`: status
+  `PASS`, `operation=diff`, 23 contract files, 70 additive changes (22
+  `CONTRACT_FILE_ADDED` + 48 `EVENT_OPTIONAL_PROPERTY_ADDED`, including
+  FactoryCoordinatorAgent `$defs` after the `a2b4bd7` fail-closed fix), 0 breaking,
+  0 violations; local `ci_governance` Fast-MR evaluation
+  shows `contract-compatibility` `PASS` with empty blockers and exact SHA
+  binding. Tests include positive/negative controls for breaking/deleted/renamed
+  contracts and gate acceptance/rejection. Hosted rerun pending push.
+  Evidence: `EV-V8-CLOSURE-CONTRACT-COMPATIBILITY`.
+- TaskSpec / FactoryTaskSpec / model-policy compatibility: added defaulted
+  fields only; schema `$defs.FactoryTaskSpec` diff is additive; targeted root
+  and Factory tests PASS (governance context, role standard, model routing,
+  harness units/contracts).
+
+### Coverage measurement integrity and remediation
+
+- Measurement integrity verdict: the ~89% changed-lines scope is legitimate for
+  this long-lived PR (124 commits ahead of old `origin/main`; 44 changed
+  tools/scripts files: 35 added/9 modified; 40,224 changed executable lines of
+  45,158). Historical hosted `5ee86f3` is diagnosis only; baseline coverage
+  receipt is absent (regression NOT_RUN/NOT_APPLICABLE; no baseline invented);
+  local 3.14 vs hosted 3.12 differs 0.95pp line/0.65pp branch; critical-path
+  patterns have no matches. Evidence: `EV-V8-CLOSURE-COVERAGE-INTEGRITY`.
+- M0 fixes in `f63cb71`: explicit `quality/coverage-policy.json` in hosted
+  collection; changed-lines diff filtered to Python `tools/**`/`scripts/**`
+  (removes two shell UNKNOWNs); portable PG test temp dirs.
+- Unauthorized exclusion remediation: all 60 historical exclusion lines from 15
+  files (26 `# pragma: no cover` directives) removed in `f440456`, `29a13ef`,
+  `ac61252`; scripts/tools now contain zero pragma directives and focused
+  fault-injection/import-mode tests cover the previously excluded branches.
+  Evidence: `EV-V8-CLOSURE-COVERAGE-REMEDIATION`.
+- Fresh local candidate coverage at `a2b4bd7`: receipt `cr-d1abee54a83899a5` status `FAIL`: line 70.56% (32155/45574), branch 63.46% (13867/21852), changed-lines 68.85% VALUE (27980/40639, 43 Python files), exclusions 0; baseline_delta NOT_RUN (no baseline receipt); line/branch/changed-line thresholds FAIL; exclusion_policy PASS; full pytest exit 0.
+- Threshold gaps remain open (historical hosted: line 69.15% vs 80% needs
+  ~4,901 lines; branch 62.65% vs 75% needs ~2,678 branches; changed-lines 67.26%
+  vs 90% needs ~9,149 lines). Per-file remediation matrix and waves are in
+  `coverage-remediation-matrix-20261230.json`; thresholds/tests were not
+  weakened.
+
+### QUAL-01..13, runtime readiness, benchmark selection and knowledge
+
+- QUAL matrix reconciled in `EV-V8-CLOSURE-QUAL-MATRIX`: QUAL-01..04 DONE local;
+  QUAL-05/06 contract-ready/implementation pending/NOT_RUN; QUAL-07 plan
+  ready/NOT_RUN; QUAL-08/09 planned/NOT_RUN; QUAL-10/11 chain selected/NOT_RUN;
+  QUAL-12 partial (X-Plan read auth verified, local analytics/console; no live
+  writes/receipts); QUAL-13 NOT_QUALIFIED/NOT_RUN.
+- Runtime readiness: fresh read-only probes show Railway existing services
+  `agent-factory-harness` and `agent-factory-runtime` SUCCESS 1/1; Harness
+  deployment remains 2026-12-28 old pilot image; Temporal pollers
+  `factory-code`, `factory-coordinator`, `session-manager` 1/1,
+  `agent-kit-registry` 0/0, `bsc-batch` 0/0; iMac `SSH_PASS`,
+  `direct_executor_ready=true`, OpenCode authenticated (1 integration), Codex
+  logged-in, Temporal worker tmux absent. Kit 0.17.0 remains local-verified but
+  not deployed; rollback plan prepared; owner authorization required before any
+  image build/push/redeploy. Evidence: `EV-V8-CLOSURE-RUNTIME-READINESS`.
+- Selected bounded real benchmark tasks: X2B S10-17 tenant-scoped issuance order
+  readback (X2B-129 parent; baseline `37b5c7718`) and 4Prime 4P-B four AddFunds
+  order-branch parity mismatches (baseline `65a5fb24`); frozen acceptance
+  criteria, isolated native worktrees prepared; dependency/oracle setup and
+  A/B/C/D model runs not started; no scores/ranking fabricated. Evidence:
+  `EV-V8-CLOSURE-BENCHMARK-SELECTION`.
+- Knowledge/context: existing governance_context/context_continuity/
+  document_worker tooling tests PASS, document governance check PASS, wiki lint
+  0/0; provenance refs frozen for selected tasks; no accepted real task yet so
+  Document Worker feedback remains NOT_RUN (0 updates; no new registry).
+  Evidence: `EV-V8-CLOSURE-KNOWLEDGE`.
+
+### Independent review and owner dependencies
+
+- AD-08 independent review: AD-08 L3 reviewer session `ses_d38957ac9ffe5HBKt3xDQXLEAq` independently reviewed code at
+  `f63cb71`: verdict **ACCEPTED_FOR_CHECKPOINT** (not release/final acceptance); 121
+targeted tests PASS; pragma exclusion count 0; contract gate PASS with negative
+  controls fail-closed; evidence honesty accepted. Medium findings: dirty
+tree during review addressed by committing docs/evidence; root-`$defs` fail-open
+  inherited by `diff-repo` fixed in `a2b4bd7` with `$defs`/`definitions`
+  traversal and regression tests, and contract evidence regenerated (70 additive
+  changes, 0 breaking); follow-up review of `a2b4bd7` confirmed the finding
+  RESOLVED (71 tests PASS; synthetic `$defs` breaking change fails closed).
+  Evidence: `EV-V8-CLOSURE-INDEPENDENT-REVIEW`.
+- Explicit owner dependencies: merge/accept PR #10 and authorize Railway image
+  rebuild/redeploy (existing services only); supply/confirm 4Prime X-Plan
+  project mapping; Harness² scoped Vault identity; live PostgreSQL read-only
+  DSN/target authorization; benchmark run budget/authorization and dependency
+  installation; decision on TaskWorkflow separation-of-duties runtime
+  enforcement and V8 artifact ownership registration; major coverage remediation
+  or subprocess-coverage harness decision. `rx-back` remains unrestored; BSC is
+  outside the X2B/4Prime critical path.

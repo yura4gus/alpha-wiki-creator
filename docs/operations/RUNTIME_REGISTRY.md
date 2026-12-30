@@ -60,3 +60,10 @@ Service names only; private IDs/credentials remain in operator records.
   required; no writes. **Execution node iMac:** SSH_PASS/direct_executor_ready/OpenCode+Codex auth
   present; Temporal worker absent. **PostgreSQL:** no authorized live DSN/catalog probe; local
   default endpoint not running. **bsc-batch:** 0 pollers; `rx-back` not restored per restriction.
+
+## V8 closure read-only probe (2026-12-30)
+
+- **X-Plan / ITSPlan:** API `2.2.0` verified with `x-api-key` (Keychain credential, never printed); `/projects` returns `DB`, `H2REC`, `TD`, `X2B`; X2B board returns 64 issues (`boardRev` 1580); `X2B-69` is Done (2026-12-25), MR `!449` is closed (not merged), GitLab open MR !543 only; no 4Prime X-Plan project. No X-Plan writes. Evidence: `docs/operations/evidence/v8-closure-20261230/xplan-*.json`.
+- **Railway:** existing services `agent-factory-harness` and `agent-factory-runtime` both `SUCCESS`, 1/1 replicas; Harness deployment created 2026-12-28T15:26:52Z still old pilot source; no new infrastructure or deployment performed in closure pass.
+- **Temporal:** `factory-code`, `factory-coordinator`, `session-manager` workflow/activity pollers 1/1; `agent-kit-registry` 0/0; `bsc-batch` 0/0.
+- **iMac execution node:** wrapper status SSH_PASS, direct_executor_ready=true, OpenCode authenticated (1 integration), Codex logged_in; Temporal worker tmux session absent; heartbeat 2026-12-30T14:39:13Z.

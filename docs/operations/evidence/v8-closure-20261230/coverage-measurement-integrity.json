@@ -1,0 +1,520 @@
+{
+  "changed_files_priority_matrix": [
+    {
+      "changed_covered": 2598,
+      "changed_executable_lines": 9085,
+      "changed_percentage": 61.95,
+      "changed_total": 4194,
+      "path": "scripts/alphadev_console.py",
+      "status": "VALUE",
+      "uncovered_changed_lines": 1596
+    },
+    {
+      "changed_covered": 152,
+      "changed_executable_lines": 5199,
+      "changed_percentage": 11.46,
+      "changed_total": 1326,
+      "path": "tools/governance_qualification.py",
+      "status": "VALUE",
+      "uncovered_changed_lines": 1174
+    },
+    {
+      "changed_covered": 144,
+      "changed_executable_lines": 2697,
+      "changed_percentage": 11.53,
+      "changed_total": 1249,
+      "path": "tools/ci_governance.py",
+      "status": "VALUE",
+      "uncovered_changed_lines": 1105
+    },
+    {
+      "changed_covered": 2096,
+      "changed_executable_lines": 5222,
+      "changed_percentage": 66.43,
+      "changed_total": 3155,
+      "path": "tools/database_governance.py",
+      "status": "VALUE",
+      "uncovered_changed_lines": 1059
+    },
+    {
+      "changed_covered": 2042,
+      "changed_executable_lines": 6340,
+      "changed_percentage": 71.17,
+      "changed_total": 2869,
+      "path": "tools/canon_registry.py",
+      "status": "VALUE",
+      "uncovered_changed_lines": 827
+    },
+    {
+      "changed_covered": 2160,
+      "changed_executable_lines": 5511,
+      "changed_percentage": 76.33,
+      "changed_total": 2830,
+      "path": "scripts/alphadev_analytics.py",
+      "status": "VALUE",
+      "uncovered_changed_lines": 670
+    },
+    {
+      "changed_covered": 239,
+      "changed_executable_lines": 3271,
+      "changed_percentage": 27.31,
+      "changed_total": 875,
+      "path": "tools/architecture_qualification.py",
+      "status": "VALUE",
+      "uncovered_changed_lines": 636
+    },
+    {
+      "changed_covered": 1743,
+      "changed_executable_lines": 4226,
+      "changed_percentage": 73.64,
+      "changed_total": 2367,
+      "path": "scripts/operator_dashboard.py",
+      "status": "VALUE",
+      "uncovered_changed_lines": 624
+    },
+    {
+      "changed_covered": 1451,
+      "changed_executable_lines": 4180,
+      "changed_percentage": 71.97,
+      "changed_total": 2016,
+      "path": "tools/governance_data.py",
+      "status": "VALUE",
+      "uncovered_changed_lines": 565
+    },
+    {
+      "changed_covered": 1514,
+      "changed_executable_lines": 4559,
+      "changed_percentage": 72.93,
+      "changed_total": 2076,
+      "path": "tools/project_standard.py",
+      "status": "VALUE",
+      "uncovered_changed_lines": 562
+    },
+    {
+      "changed_covered": 1019,
+      "changed_executable_lines": 2613,
+      "changed_percentage": 66.0,
+      "changed_total": 1544,
+      "path": "tools/data_boundaries.py",
+      "status": "VALUE",
+      "uncovered_changed_lines": 525
+    },
+    {
+      "changed_covered": 203,
+      "changed_executable_lines": 1225,
+      "changed_percentage": 32.38,
+      "changed_total": 627,
+      "path": "tools/platform_assemble.py",
+      "status": "VALUE",
+      "uncovered_changed_lines": 424
+    },
+    {
+      "changed_covered": 1591,
+      "changed_executable_lines": 3422,
+      "changed_percentage": 79.71,
+      "changed_total": 1996,
+      "path": "tools/service_topology.py",
+      "status": "VALUE",
+      "uncovered_changed_lines": 405
+    },
+    {
+      "changed_covered": 255,
+      "changed_executable_lines": 1336,
+      "changed_percentage": 42.64,
+      "changed_total": 598,
+      "path": "tools/governance_store.py",
+      "status": "VALUE",
+      "uncovered_changed_lines": 343
+    },
+    {
+      "changed_covered": 826,
+      "changed_executable_lines": 2137,
+      "changed_percentage": 72.27,
+      "changed_total": 1143,
+      "path": "tools/context_continuity.py",
+      "status": "VALUE",
+      "uncovered_changed_lines": 317
+    },
+    {
+      "changed_covered": 949,
+      "changed_executable_lines": 2691,
+      "changed_percentage": 75.56,
+      "changed_total": 1256,
+      "path": "tools/solid_governance.py",
+      "status": "VALUE",
+      "uncovered_changed_lines": 307
+    },
+    {
+      "changed_covered": 844,
+      "changed_executable_lines": 2222,
+      "changed_percentage": 77.15,
+      "changed_total": 1094,
+      "path": "tools/architecture_governance.py",
+      "status": "VALUE",
+      "uncovered_changed_lines": 250
+    },
+    {
+      "changed_covered": 594,
+      "changed_executable_lines": 2255,
+      "changed_percentage": 71.65,
+      "changed_total": 829,
+      "path": "tools/release_bom.py",
+      "status": "VALUE",
+      "uncovered_changed_lines": 235
+    },
+    {
+      "changed_covered": 547,
+      "changed_executable_lines": 1406,
+      "changed_percentage": 70.67,
+      "changed_total": 774,
+      "path": "tools/repo_extraction.py",
+      "status": "VALUE",
+      "uncovered_changed_lines": 227
+    },
+    {
+      "changed_covered": 560,
+      "changed_executable_lines": 1572,
+      "changed_percentage": 73.11,
+      "changed_total": 766,
+      "path": "tools/xplan_reconcile.py",
+      "status": "VALUE",
+      "uncovered_changed_lines": 206
+    },
+    {
+      "changed_covered": 0,
+      "changed_executable_lines": 408,
+      "changed_percentage": 0.0,
+      "changed_total": 184,
+      "path": "scripts/alphadev_imac.py",
+      "status": "VALUE",
+      "uncovered_changed_lines": 184
+    },
+    {
+      "changed_covered": 568,
+      "changed_executable_lines": 1233,
+      "changed_percentage": 76.55,
+      "changed_total": 742,
+      "path": "scripts/scip_lookup.py",
+      "status": "VALUE",
+      "uncovered_changed_lines": 174
+    },
+    {
+      "changed_covered": 407,
+      "changed_executable_lines": 870,
+      "changed_percentage": 71.15,
+      "changed_total": 572,
+      "path": "tools/tool_decisions.py",
+      "status": "VALUE",
+      "uncovered_changed_lines": 165
+    },
+    {
+      "changed_covered": 560,
+      "changed_executable_lines": 1487,
+      "changed_percentage": 82.23,
+      "changed_total": 681,
+      "path": "tools/module_architecture.py",
+      "status": "VALUE",
+      "uncovered_changed_lines": 121
+    },
+    {
+      "changed_covered": 276,
+      "changed_executable_lines": 642,
+      "changed_percentage": 70.59,
+      "changed_total": 391,
+      "path": "scripts/architecture_routing.py",
+      "status": "VALUE",
+      "uncovered_changed_lines": 115
+    },
+    {
+      "changed_covered": 2104,
+      "changed_executable_lines": 4199,
+      "changed_percentage": 96.43,
+      "changed_total": 2182,
+      "path": "tools/coverage_governance.py",
+      "status": "VALUE",
+      "uncovered_changed_lines": 78
+    },
+    {
+      "changed_covered": 441,
+      "changed_executable_lines": 860,
+      "changed_percentage": 85.8,
+      "changed_total": 514,
+      "path": "tools/prompt_library.py",
+      "status": "VALUE",
+      "uncovered_changed_lines": 73
+    },
+    {
+      "changed_covered": 147,
+      "changed_executable_lines": 527,
+      "changed_percentage": 68.06,
+      "changed_total": 216,
+      "path": "tools/role_standard.py",
+      "status": "VALUE",
+      "uncovered_changed_lines": 69
+    },
+    {
+      "changed_covered": 265,
+      "changed_executable_lines": 602,
+      "changed_percentage": 84.66,
+      "changed_total": 313,
+      "path": "tools/qualification_common.py",
+      "status": "VALUE",
+      "uncovered_changed_lines": 48
+    },
+    {
+      "changed_covered": 182,
+      "changed_executable_lines": 324,
+      "changed_percentage": 87.08,
+      "changed_total": 209,
+      "path": "tools/document_governance_core.py",
+      "status": "VALUE",
+      "uncovered_changed_lines": 27
+    },
+    {
+      "changed_covered": 146,
+      "changed_executable_lines": 305,
+      "changed_percentage": 85.88,
+      "changed_total": 170,
+      "path": "tools/document_validation.py",
+      "status": "VALUE",
+      "uncovered_changed_lines": 24
+    },
+    {
+      "changed_covered": 91,
+      "changed_executable_lines": 207,
+      "changed_percentage": 79.82,
+      "changed_total": 114,
+      "path": "tools/xplan_planner.py",
+      "status": "VALUE",
+      "uncovered_changed_lines": 23
+    },
+    {
+      "changed_covered": 216,
+      "changed_executable_lines": 382,
+      "changed_percentage": 96.0,
+      "changed_total": 225,
+      "path": "tools/document_primitives.py",
+      "status": "VALUE",
+      "uncovered_changed_lines": 9
+    },
+    {
+      "changed_covered": 25,
+      "changed_executable_lines": 78,
+      "changed_percentage": 86.21,
+      "changed_total": 29,
+      "path": "tools/wiki_engine.py",
+      "status": "VALUE",
+      "uncovered_changed_lines": 4
+    },
+    {
+      "changed_covered": 58,
+      "changed_executable_lines": 123,
+      "changed_percentage": 100.0,
+      "changed_total": 58,
+      "path": "scripts/openflowkit_pilot.py",
+      "status": "VALUE",
+      "uncovered_changed_lines": 0
+    },
+    {
+      "changed_covered": 1,
+      "changed_executable_lines": 1,
+      "changed_percentage": 100.0,
+      "changed_total": 1,
+      "path": "tools/_agentops.py",
+      "status": "VALUE",
+      "uncovered_changed_lines": 0
+    },
+    {
+      "changed_covered": 3,
+      "changed_executable_lines": 8,
+      "changed_percentage": 100.0,
+      "changed_total": 3,
+      "path": "tools/_models.py",
+      "status": "VALUE",
+      "uncovered_changed_lines": 0
+    },
+    {
+      "changed_covered": 6,
+      "changed_executable_lines": 9,
+      "changed_percentage": 100.0,
+      "changed_total": 6,
+      "path": "tools/document_maintenance.py",
+      "status": "VALUE",
+      "uncovered_changed_lines": 0
+    },
+    {
+      "changed_covered": 2,
+      "changed_executable_lines": 29,
+      "changed_percentage": 100.0,
+      "changed_total": 2,
+      "path": "tools/document_worker.py",
+      "status": "VALUE",
+      "uncovered_changed_lines": 0
+    },
+    {
+      "changed_covered": 6,
+      "changed_executable_lines": 24,
+      "changed_percentage": 100.0,
+      "changed_total": 6,
+      "path": "tools/lint.py",
+      "status": "VALUE",
+      "uncovered_changed_lines": 0
+    },
+    {
+      "changed_covered": 21,
+      "changed_executable_lines": 58,
+      "changed_percentage": 100.0,
+      "changed_total": 21,
+      "path": "tools/release_policy.py",
+      "status": "VALUE",
+      "uncovered_changed_lines": 0
+    },
+    {
+      "changed_covered": 1,
+      "changed_executable_lines": 1,
+      "changed_percentage": 100.0,
+      "changed_total": 1,
+      "path": "tools/xplan_dry_run.py",
+      "status": "VALUE",
+      "uncovered_changed_lines": 0
+    },
+    {
+      "changed_covered": null,
+      "changed_executable_lines": 65,
+      "changed_percentage": null,
+      "changed_total": null,
+      "path": "scripts/openflowkit_smoke.sh",
+      "status": "UNKNOWN",
+      "uncovered_changed_lines": null
+    },
+    {
+      "changed_covered": null,
+      "changed_executable_lines": 488,
+      "changed_percentage": null,
+      "changed_total": null,
+      "path": "scripts/run_governance_local.sh",
+      "status": "UNKNOWN",
+      "uncovered_changed_lines": null
+    }
+  ],
+  "changed_scope_check": {
+    "assessment": "89.08% changed executable scope is legitimate for the 124-commit long-lived PR branch against old origin/main; not evidence of incorrect path selection. The branch contains 35 newly added tools/scripts files and 9 modified files. Two .sh files have no line-level coverage data and are explicit UNKNOWN.",
+    "commits_since_base": 124,
+    "diff_name_status_counts": {
+      "A": 35,
+      "D": 0,
+      "M": 9,
+      "R": 0
+    },
+    "raw_diff_stat": {
+      "deletions": 1050,
+      "files": 44,
+      "insertions": 84099
+    },
+    "tools_scripts_files_at_base": 42,
+    "tools_scripts_files_at_head": 77
+  },
+  "evidence_sha": "5ee86f381665be43e7da92f6151fc5129b72c497",
+  "evidence_status": "HISTORICAL_DIAGNOSIS_ONLY_NOT_CURRENT_CANDIDATE",
+  "fresh_local_candidate": {
+    "branch": {
+      "covered": 13867,
+      "denominator": 21852,
+      "numerator": 13867,
+      "percentage": 63.46,
+      "status": "VALUE",
+      "total": 21852
+    },
+    "changed_lines": {
+      "changed_files": 43,
+      "covered": 27980,
+      "percentage": 68.85,
+      "status": "VALUE",
+      "total": 40639,
+      "unknown_files": []
+    },
+    "exclusions": 0,
+    "line": {
+      "covered": 32155,
+      "denominator": 45574,
+      "numerator": 32155,
+      "percentage": 70.56,
+      "status": "VALUE",
+      "total": 45574
+    },
+    "note": "Historical 5ee86f3 remains diagnosis only; fresh local receipt at a2b4bd7 is the current candidate evidence; hosted rerun pending.",
+    "receipt_id": "cr-d1abee54a83899a5",
+    "source_sha": "a2b4bd76afaad8ec89bbd7a6a0efa62f797c80ac",
+    "status": "FAIL"
+  },
+  "measurement": {
+    "baseline_delta": {
+      "baseline_percentage": null,
+      "baseline_source_sha": null,
+      "candidate_percentage": 69.15,
+      "comparable": false,
+      "delta_percentage_points": null,
+      "reason": "no baseline receipt or baseline SHA supplied",
+      "status": "NOT_RUN"
+    },
+    "branch_covered": 13579,
+    "branch_percentage": 62.65,
+    "branch_total": 21676,
+    "changed_covered": 27053,
+    "changed_executable_lines": 40224,
+    "changed_files": 44,
+    "changed_percentage": 67.26,
+    "changed_scope_share_of_total_percent": 89.07,
+    "changed_status": "PARTIAL",
+    "diagnostics": [
+      "report has no embedded source SHA; bound by explicit source_sha argument",
+      "report timestamp is after observed_at; age clamped to 0"
+    ],
+    "line_covered": 31226,
+    "line_percentage": 69.15,
+    "regression_flag": false,
+    "total_executable_lines": 45158,
+    "unknown_changed_files": [
+      "scripts/openflowkit_smoke.sh",
+      "scripts/run_governance_local.sh"
+    ]
+  },
+  "measurement_checks": {
+    "baseline_receipt_present": false,
+    "changed_path_diff_command": "git diff \"$BASELINE_SHA\" \"$CANDIDATE_SHA\" -- tools scripts | parse_unified_diff -> coverage_governance --unified-diff",
+    "coverage_source_mapping": "coverage.py JSON covers tools/scripts; changed-line mapping uses unified diff; 42/44 changed files have line mapping, 2 shell scripts UNKNOWN",
+    "critical_path_matches": [],
+    "critical_policy": "patterns **/critical/**, **/security/**, **/financial/**; no matching files in current tools/scripts tree => general thresholds only",
+    "git_history_fetch_depth": "0 in governance.yml (full history); baseline object available",
+    "hosted_vs_local_delta": {
+      "branch_delta_pp": -0.65,
+      "hosted_5ee86f3_branch": 62.65,
+      "hosted_5ee86f3_line": 69.15,
+      "likely_cause": "Python 3.12 hosted vs Python 3.14 local environment/version-conditioned branches; different runner state; historical SHAs; fresh same-environment evidence needed",
+      "line_delta_pp": -0.95,
+      "local_b89c366_branch": 63.3,
+      "local_b89c366_line": 70.1
+    },
+    "merge_base_matches_pr_base": true,
+    "missing_baseline_consequence": "baseline_delta NOT_RUN; coverage_regression NOT_APPLICABLE; no fabricated baseline or regression claim"
+  },
+  "next_action": "Fresh local coverage at exact final code candidate is captured separately as EV-V8-CLOSURE-COVERAGE-FRESH; historical 5ee86f3 remains diagnosis only; do not compare across SHAs as current PASS.",
+  "observed_at": "2026-12-30T14:56:00Z",
+  "pr_merge_base": "98154928b8f6517ec06f4a8732bbb41a4850919a",
+  "receipt_id": "cr-c774dc9298167c05",
+  "schema": "alphadev.v8-coverage-measurement-integrity/1",
+  "threshold_gap": {
+    "branches_needed_to_75pct": 2678,
+    "changed_lines_needed_to_90pct": 9149,
+    "lines_needed_to_80pct": 4901,
+    "policy": {
+      "branch_minimum": 75,
+      "changed_lines_minimum": 90,
+      "line_minimum": 80,
+      "regression_allowed": false
+    },
+    "unauthorized_exclusion_files": 15,
+    "unauthorized_exclusion_lines": 60
+  },
+  "verdict": "LEGITIMATE_LONG_BRANCH_CHANGED_SCOPE; BASELINE RECEIPT ABSENT; FRESH CANDIDATE RUN REQUIRED"
+}

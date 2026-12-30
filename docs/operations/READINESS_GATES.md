@@ -315,3 +315,47 @@ Read-only/live probes and evidence are recorded under `docs/operations/evidence/
   `CONTROLLED_OPERATIONAL_READY` NOT ACHIEVED; release admission NOT GRANTED. Plugins/test
   pass and local component verification do not override coverage, hosted governance,
   runtime qualification, real-task acceptance or knowledge-feedback blockers.
+
+## V8 execution correction closure addendum (2026-12-30)
+
+- **Baseline pin:** branch `codex/v8-operational-recovery-20261228`; PR #10 open draft;
+  PR base `98154928b8f6517ec06f4a8732bbb41a4850919a` (origin/main); baseline pin evidence
+  `EV-V8-CLOSURE-BASELINE`. Closure commits: `f440456`, `29a13ef`, `d433f67`, `ac61252`,
+  `f63cb71`, `a2b4bd7`; isolated worktrees for AD-02/03B/03C and benchmark native arms.
+- **X-Plan:** read auth verified via `x-api-key` (API 2.2.0; projects DB/H2REC/TD/X2B; no
+  4Prime project); authenticated X2B snapshot 64/64 issues complete (boardRev 1580; default
+  page 50 misses 14; cursor/limit scans match; 0 duplicate ids/identifiers/titles; `X2B-69`
+  Done; MR `!449` closed not merged; 0 writes); reconciliation `GATE_PENDING` (Done without
+  explicit acceptance), 0 planned writes. Evidence `EV-V8-CLOSURE-XPLAN-AUTH`,
+  `EV-V8-CLOSURE-XPLAN-SNAPSHOT`, `EV-V8-CLOSURE-XPLAN-RECONCILIATION`; stale 401 evidence
+  marked superseded.
+- **Contract compatibility:** `canon_registry diff-repo` implemented and wired into hosted
+  collect + local wrapper; real local diff at candidate `a2b4bd7` vs baseline `98154928`:
+  PASS, 70 additive changes, 0 breaking, 0 violations (22 added contracts + 48 optional
+  properties including FactoryCoordinatorAgent `$defs`); `contract-compatibility` gate local
+  PASS; negative controls fail closed. Evidence `EV-V8-CLOSURE-CONTRACT-COMPATIBILITY`.
+- **Coverage:** measurement integrity verdict `LEGITIMATE_LONG_BRANCH_CHANGED_SCOPE;
+  BASELINE_RECEIPT_ABSENT` (89.08% changed executable scope legitimate for 124-commit PR vs
+  old origin/main; no fabricated baseline/regression); M0 explicit policy + Python-only diff
+  + portable PG test temp paths (`f63cb71`); all 60 unauthorized exclusion lines/15 files
+  (26 pragma directives) removed with tests (`f440456`,`29a13ef`,`ac61252`); scripts/tools
+  pragma count 0. Fresh local candidate coverage at `a2b4bd7`:
+  receipt `cr-d1abee54a83899a5` status `FAIL`: line 70.56% (32155/45574), branch 63.46% (13867/21852), changed-lines 68.85% VALUE (27980/40639, 43 Python files), exclusions 0; baseline_delta NOT_RUN (no baseline receipt); line/branch/changed-line thresholds FAIL; exclusion_policy PASS; full pytest exit 0. Exclusion policy PASS; thresholds still FAIL and must not be
+  weakened. Evidence `EV-V8-CLOSURE-COVERAGE-INTEGRITY`,
+  `EV-V8-CLOSURE-COVERAGE-REMEDIATION`, `EV-V8-CLOSURE-COVERAGE-FRESH`.
+- **QUAL/runtime/benchmark/knowledge:** QUAL-01..13 reconciled (`EV-V8-CLOSURE-QUAL-MATRIX`);
+  runtime read-only probes: Railway existing services SUCCESS 1/1, Temporal 3 queues 1/1,
+  `agent-kit-registry`/`bsc-batch` 0/0, iMac SSH/OpenCode/Codex ready but Temporal worker tmux
+  absent; Kit 0.17.0 rollout not deployed (owner authorization required); benchmark tasks
+  selected (X2B S10-17 baseline `37b5c7718`; 4Prime 4P-B baseline `65a5fb24`) with worktrees
+  prepared, executions not started; knowledge tooling tests PASS, accepted-task Document
+  Worker feedback not run; no new registry (`EV-V8-CLOSURE-RUNTIME-READINESS`,
+  `EV-V8-CLOSURE-BENCHMARK-SELECTION`, `EV-V8-CLOSURE-KNOWLEDGE`).
+- **Independent review:** AD-08 session `ses_d38957ac9ffe5HBKt3xDQXLEAq` verdict
+  **ACCEPTED_FOR_CHECKPOINT** (not release acceptance); medium `$defs` fail-open finding fixed
+  in `a2b4bd7`; evidence `EV-V8-CLOSURE-INDEPENDENT-REVIEW`.
+- **Status:** still **NOT_ACCEPTED / BLOCKED**; hosted rerun at final SHA, coverage threshold
+  remediation, SoD runtime enforcement, 4Prime X-Plan mapping, Railway rollout authorization,
+  Harness² Vault identity, live DB DSN, benchmark runs, accepted-task knowledge feedback and
+  independent E2E acceptance remain open. `CONTROLLED_OPERATIONAL_READY` NOT ACHIEVED;
+  release admission NOT GRANTED.

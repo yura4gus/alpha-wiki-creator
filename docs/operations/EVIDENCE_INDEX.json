@@ -1395,14 +1395,14 @@
       "kind": "xplan-reconciliation-receipt",
       "task_id": "AW-04/AW-09/ITSPLAN_TASK_BINDING_PASS",
       "project": "AlphaDev",
-      "status": "BLOCKED_AUTH_NOT_RUN",
+      "status": "SUPERSEDED_BY_EV-V8-CLOSURE-XPLAN-RECONCILIATION",
       "source_sha": "026b77337e0bda1dc57ab3ca6b70365a7ab29afb",
       "evidence_path": "docs/operations/evidence/v8-recovery/xplan-reconciliation.json",
       "key_files": [
         "xplan-reconciliation.json",
         "xplan-auth.json"
       ],
-      "notes": "tools.xplan_reconcile reconcile NOT_RUN: no authenticated X-Plan/ITSPlan snapshot (settings/version and projects returned 401; browser login absent; no 4Prime project in historical context). Zero snapshot inputs fabricated, zero planned payloads, zero writes attempted/performed. X2B-69/MR !449 conflict remains historical context; X-Plan/ITSPlan remains sole task authority."
+      "notes": "tools.xplan_reconcile reconcile NOT_RUN: no authenticated X-Plan/ITSPlan snapshot (settings/version and projects returned 401; browser login absent; no 4Prime project in historical context). Zero snapshot inputs fabricated, zero planned payloads, zero writes attempted/performed. X2B-69/MR !449 conflict remains historical context; X-Plan/ITSPlan remains sole task authority. Superseded by corrected x-api-key readback and live X2B snapshot/reconciliation 2026-12-30. Superseded by corrected x-api-key readback and live X2B snapshot/reconciliation 2026-12-30."
     },
     {
       "id": "EV-V8-NATIVE-QUALIFICATION",
@@ -1442,6 +1442,178 @@
         "independent-e2e-acceptance.json"
       ],
       "notes": "Independent E2E verdict NOT_ACCEPTED / BLOCKED; CONTROLLED_OPERATIONAL_READY false; release admission NOT_GRANTED. Deliverable statuses: canonical backlog local updated/no X-Plan write; hosted plugin-ci PASS at 5ee86f3 / governance fast-mr FAIL coverage and contract-compatibility evidence gap (timestamp fix verified); fresh coverage FAIL hosted+local; runtime/auth PARTIAL_RECOVERED; Kit/routing LOCAL_VERIFIED_DEPLOYMENT_PENDING/TARGET_UNQUALIFIED; Native-vs-AlphaDev NOT_RUN_BLOCKED; X-Plan reconciliation BLOCKED_AUTH_NOT_RUN; live telemetry/knowledge NOT_RUN_SOURCE_TASK_ABSENT; BOM local candidate not admitted. No live writes or credential transfers."
+    },
+    {
+      "id": "EV-V8-CLOSURE-BASELINE",
+      "kind": "baseline-pin",
+      "task_id": "AD-01/AD-08/AD-03-RELEASE",
+      "project": "AlphaDev",
+      "status": "PINNED_CLEAN",
+      "source_sha": "2663eb4714c711c3328e2f8cc5cbd3ff851117ac",
+      "evidence_path": "docs/operations/evidence/v8-closure-20261230/baseline-pin.json",
+      "key_files": [
+        "baseline-pin.json"
+      ],
+      "notes": "Local HEAD/PR branch codex/v8-operational-recovery-20261228 at 2663eb4 before closure commits; origin/main PR base 98154928b8f6517ec06f4a8732bbb41a4850919a; merge-base equals base; worktree clean; isolated worktrees assigned to AD-02/03B/03C and benchmark native arms; local main and PR branch same before commits; remote metadata unavailable during transient network timeout."
+    },
+    {
+      "id": "EV-V8-CLOSURE-XPLAN-AUTH",
+      "kind": "xplan-auth-verified",
+      "task_id": "AD-07/AW-04",
+      "project": "AlphaDev",
+      "status": "AUTHENTICATED_READ_ONLY_VERIFIED",
+      "source_sha": "a2b4bd76afaad8ec89bbd7a6a0efa62f797c80ac",
+      "evidence_path": "docs/operations/evidence/v8-closure-20261230/xplan-auth-verified.json",
+      "key_files": [
+        "xplan-auth-verified.json"
+      ],
+      "notes": "X-Plan API 2.2.0 verified with x-api-key from existing Keychain credential (never logged); /settings/version, /projects (4 projects DB,H2REC,TD,X2B), project X2B and /docs return 200; Authorization Bearer/no auth 401; UI root 307->/login; no bearer adapter in repository (existing scripts/alphadev_analytics.py uses itsaplan-4prime CLI x-api-key); writes 0; supersedes stale v8-recovery xplan-auth.json 401 claim (marked superseded)."
+    },
+    {
+      "id": "EV-V8-CLOSURE-XPLAN-SNAPSHOT",
+      "kind": "xplan-x2b-authenticated-snapshot",
+      "task_id": "AD-07/QUAL-10",
+      "project": "AlphaDev",
+      "status": "READ_ONLY_VERIFIED_64_ISSUES",
+      "source_sha": "a2b4bd76afaad8ec89bbd7a6a0efa62f797c80ac",
+      "evidence_path": "docs/operations/evidence/v8-closure-20261230/xplan-x2b-snapshot-20261230.json",
+      "key_files": [
+        "xplan-x2b-snapshot-20261230.json"
+      ],
+      "notes": "Authenticated sanitized X2B snapshot: API 2.2.0, boardRev 1580, 64 issues; columns Backlog 6/Todo 7/In Progress 8/Done 9; state counts Backlog 5/Todo 8/In Progress 13/Done 38; pagination verified default limit 50 omits 14 vs limit=500 and cursor scan limit=25 startingAfter yield same 64 unique ids matching board; 0 duplicate ids/identifiers/titles; X2B-69 id637 Done 2026-12-25; 4Prime project absent; descriptions/user IDs/secrets omitted; writes 0."
+    },
+    {
+      "id": "EV-V8-CLOSURE-XPLAN-RECONCILIATION",
+      "kind": "xplan-readonly-reconciliation",
+      "task_id": "AD-07/AW-09/QUAL-12",
+      "project": "AlphaDev",
+      "status": "READ_ONLY_RECONCILED_NO_WRITES",
+      "source_sha": "a2b4bd76afaad8ec89bbd7a6a0efa62f797c80ac",
+      "evidence_path": "docs/operations/evidence/v8-closure-20261230/xplan-reconciliation-report-20261230.json",
+      "key_files": [
+        "xplan-reconciliation-report-20261230.json",
+        "xplan-x2b-reconciliation-20261230.json",
+        "xplan-x2b-69-binding-20261230.json"
+      ],
+      "notes": "tools.xplan_reconcile receipt for X2B-69 -> x2b-69: GATE_PENDING (Done without explicit acceptance; acceptance NOT_ACCEPTED; 0 planned writes, writes=false, network_used=false; 63 unmapped native). Report: MR !449 closed (not merged) on 2026-12-25, EX-04 obsolete; GitLab open issues 3 (14,10,2), open MR !543; AlphaDev/4Prime X-Plan projects absent; proposed mapping X2B-134/X2B-126 needs owner confirmation; no duplicate issue/MR; no writes. Supersedes stale v8-recovery xplan-reconciliation.json."
+    },
+    {
+      "id": "EV-V8-CLOSURE-CONTRACT-COMPATIBILITY",
+      "kind": "contract-compatibility-diff-evidence",
+      "task_id": "AD-02/AD-03-RELEASE",
+      "project": "AlphaDev",
+      "status": "LOCAL_VERIFIED_GATE_PASS",
+      "source_sha": "a2b4bd76afaad8ec89bbd7a6a0efa62f797c80ac",
+      "evidence_path": "docs/operations/evidence/v8-closure-20261230/contract-compatibility-a2b4bd7.json",
+      "key_files": [
+        "contract-compatibility-a2b4bd7.json"
+      ],
+      "notes": "New canon_registry diff-repo generates real compatibility evidence for baseline 98154928 vs candidate a2b4bd7: alphadev.canon-registry-receipt/1 operation=diff, status PASS, 23 files total (22 added JSON Schema contracts + modified FactoryCoordinatorAgent schema with $defs definitions now traversed), 70 additive changes (22 CONTRACT_FILE_ADDED + 48 EVENT_OPTIONAL_PROPERTY_ADDED), 0 breaking, 0 violations, explicit baseline/source SHAs + path@sha evidence refs; integrated into governance.yml collect step and run_governance_local.sh; local ci_governance fast-mr evaluation shows contract-compatibility PASS/blockers[]; positive/negative tests added; hosted rerun pending."
+    },
+    {
+      "id": "EV-V8-CLOSURE-COVERAGE-INTEGRITY",
+      "kind": "coverage-measurement-integrity",
+      "task_id": "AD-03A",
+      "project": "AlphaDev",
+      "status": "VERIFIED_MEASUREMENT_BASELINE_RECEIPT_ABSENT",
+      "source_sha": "a2b4bd76afaad8ec89bbd7a6a0efa62f797c80ac",
+      "evidence_path": "docs/operations/evidence/v8-closure-20261230/coverage-measurement-integrity.json",
+      "key_files": [
+        "coverage-measurement-integrity.json"
+      ],
+      "notes": "Historical hosted 5ee86f3 diagnosis only: changed executable scope 40224/45158=89.08% is legitimate for 124-commit branch vs old origin/main 98154928 (44 changed tools/scripts files: 35 added/9 modified; raw +84099/-1050); default 50 pagination unrelated; 2 shell files had UNKNOWN mapping; baseline coverage receipt absent -> baseline_delta NOT_RUN and regression NOT_APPLICABLE, no fabricated baseline; local 3.14 vs hosted 3.12 differed 0.95pp line/0.65pp branch; thresholds gap line +4901, branch +2678, changed +9149; critical patterns no matches; policy explicit and Python-only diff filter added in f63cb71. Fresh local candidate receipt at a2b4bd7: line 70.56%, branch 63.46%, changed-lines 68.85%, exclusions 0 (EV-V8-CLOSURE-COVERAGE-FRESH)."
+    },
+    {
+      "id": "EV-V8-CLOSURE-COVERAGE-REMEDIATION",
+      "kind": "coverage-remediation-matrix",
+      "task_id": "AD-03/AD-03B/AD-03C",
+      "project": "AlphaDev",
+      "status": "EXCLUSIONS_REMEDIATED_THRESHOLD_GAP_OPEN",
+      "source_sha": "a2b4bd76afaad8ec89bbd7a6a0efa62f797c80ac",
+      "evidence_path": "docs/operations/evidence/v8-closure-20261230/coverage-remediation-matrix-20261230.json",
+      "key_files": [
+        "coverage-remediation-matrix-20261230.json"
+      ],
+      "notes": "60 unauthorized exclusion lines/15 files (26 pragma directives) removed in commits f440456,29a13ef,ac61252 with new tests test_ad03b_script_coverage.py, test_ad03c_tools_coverage.py, test_ad02_canon_exclusions.py; scripts/tools pragma count 0; fresh local coverage at a2b4bd7 confirms exclusions=0 and exclusion_policy PASS (line 70.56%, branch 63.46%, changed-lines 68.85%; thresholds still FAIL); M0 f63cb71 adds explicit coverage policy flag + Python-only changed diff + portable PG tests; thresholds not weakened; per-file matrix in evidence."
+    },
+    {
+      "id": "EV-V8-CLOSURE-QUAL-MATRIX",
+      "kind": "qual-01-13-matrix",
+      "task_id": "AD-06/QUAL-01..13",
+      "project": "AlphaDev",
+      "status": "RECONCILED_HONEST",
+      "source_sha": "a2b4bd76afaad8ec89bbd7a6a0efa62f797c80ac",
+      "evidence_path": "docs/operations/evidence/v8-closure-20261230/qual-matrix.json",
+      "key_files": [
+        "qual-matrix.json"
+      ],
+      "notes": "QUAL-01..04 DONE local; QUAL-05/06 contract ready/implementation pending/NOT_RUN (0 quality receipts); QUAL-07 plan ready/NOT_RUN; QUAL-08/09 planned/NOT_RUN; QUAL-10/11 chain selected/NOT_RUN; QUAL-12 partial (X-Plan API 2.2.0 authenticated snapshot 64/64/reconciliation obtained, local analytics/console; no X-Plan writes); QUAL-13 NOT_QUALIFIED/NOT_RUN; no scores/ranking fabricated."
+    },
+    {
+      "id": "EV-V8-CLOSURE-RUNTIME-READINESS",
+      "kind": "runtime-rollout-readiness",
+      "task_id": "AD-04/AD-03-RELEASE",
+      "project": "AlphaDev",
+      "status": "LOCAL_READY_DEPLOYMENT_BLOCKED_OWNER_AUTH",
+      "source_sha": "a2b4bd76afaad8ec89bbd7a6a0efa62f797c80ac",
+      "evidence_path": "docs/operations/evidence/v8-closure-20261230/runtime-rollout-readiness.json",
+      "key_files": [
+        "runtime-rollout-readiness.json"
+      ],
+      "notes": "Fresh read-only probes: Railway existing services agent-factory-harness/runtime SUCCESS 1/1; Harness latest deployment 2026-12-28 old pilot source; Temporal pollers factory-code/coordinator/session-manager 1/1, agent-kit-registry 0/0, bsc-batch 0/0; iMac SSH_PASS/direct_executor_ready/OpenCode+Codex auth, Temporal worker tmux absent; Kit 0.17.0 local qualified, image not deployed; rollback plan prepared; no live deployment; owner authorization required."
+    },
+    {
+      "id": "EV-V8-CLOSURE-BENCHMARK-SELECTION",
+      "kind": "benchmark-task-selection",
+      "task_id": "AD-06/QUAL-07/QUAL-10/QUAL-11",
+      "project": "AlphaDev",
+      "status": "TASKS_SELECTED_WORKTREES_PREPARED_EXECUTION_NOT_STARTED",
+      "source_sha": "a2b4bd76afaad8ec89bbd7a6a0efa62f797c80ac",
+      "evidence_path": "docs/operations/evidence/v8-closure-20261230/benchmark-task-selection-20261230.json",
+      "key_files": [
+        "benchmark-task-selection-20261230.json"
+      ],
+      "notes": "Selected bounded real tasks: X2B S10-17 tenant-scoped issuance order readback (X2B-129 parent; baseline 37b5c7718 in /Users/yuragus/Documents/GitLab/4prime) and 4Prime 4P-B four AddFunds order-branch parity mismatches (baseline 65a5fb24 in 4prime-app staging); isolated native worktrees created; frozen acceptance criteria and A/B/C/D arm rules; dependencies/oracle runs and model executions not launched; no scores/ranking fabricated."
+    },
+    {
+      "id": "EV-V8-CLOSURE-KNOWLEDGE",
+      "kind": "knowledge-context-readiness",
+      "task_id": "AD-05/AW-07/AW-13",
+      "project": "AlphaDev",
+      "status": "CTX_TOOLING_VERIFIED_ACCEPTED_FEEDBACK_NOT_RUN",
+      "source_sha": "a2b4bd76afaad8ec89bbd7a6a0efa62f797c80ac",
+      "evidence_path": "docs/operations/evidence/v8-closure-20261230/knowledge-context-readiness.json",
+      "key_files": [
+        "knowledge-context-readiness.json"
+      ],
+      "notes": "Existing governance_context/context_continuity/document_worker tooling tests PASS; document_worker check PASS and wiki lint 0/0; provenance refs frozen for selected tasks; no accepted real task yet so Document Worker feedback not applied (0 updates; no new registry)."
+    },
+    {
+      "id": "EV-V8-CLOSURE-INDEPENDENT-REVIEW",
+      "kind": "independent-checkpoint-review",
+      "task_id": "AD-08",
+      "project": "AlphaDev",
+      "status": "ACCEPTED_FOR_CHECKPOINT_NOT_RELEASE_ACCEPTANCE",
+      "source_sha": "a2b4bd76afaad8ec89bbd7a6a0efa62f797c80ac",
+      "evidence_path": "docs/operations/evidence/v8-closure-20261230/independent-review-checkpoint1.json",
+      "key_files": [
+        "independent-review-checkpoint1.json"
+      ],
+      "notes": "AD-08 L3 independent reviewer session ses_d38957ac9ffe5HBKt3xDQXLEAq reviewed code at f63cb71; verdict ACCEPTED_FOR_CHECKPOINT (not release acceptance); 121 targeted tests PASS; pragma count 0; contract diff gate PASS and negative controls fail closed; evidence honesty accepted; medium findings: dirty worktree during review addressed by committing docs/evidence/re-pin, root-$defs fail-open fixed in a2b4bd7 with tests and regenerated evidence; low metadata findings fixed; residual hosted rerun/coverage thresholds/deploy/benchmark/Vault/DB gaps remain. Follow-up review of a2b4bd7 confirmed MEDIUM $defs fail-open finding RESOLVED (71 tests PASS; synthetic root-$defs breaking change fails; 70 additive/0 breaking contract evidence)."
+    },
+    {
+      "id": "EV-V8-CLOSURE-COVERAGE-FRESH",
+      "kind": "fresh-local-native-coverage-full-suite",
+      "task_id": "AD-03/AD-03A/AD-03-RELEASE",
+      "project": "AlphaDev",
+      "status": "LOCAL_SUITE_PASS_COVERAGE_THRESHOLDS_FAIL_EXCLUSIONS_PASS",
+      "source_sha": "a2b4bd76afaad8ec89bbd7a6a0efa62f797c80ac",
+      "evidence_path": "docs/operations/evidence/v8-closure-20261230/coverage-receipt-a2b4bd7.json",
+      "key_files": [
+        "coverage-receipt-a2b4bd7.json",
+        "pytest-full-a2b4bd7.log"
+      ],
+      "notes": "Fresh clean-checkout run at exact code candidate a2b4bd76afaad8ec89bbd7a6a0efa62f797c80ac (worktree coverage-a2b4bd7, pytest exit 0, 2 skipped ephemeral-benchmark tests): receipt cr-d1abee54a83899a5 status FAIL; line 70.56% (32155/45574), branch 63.46% (13867/21852), changed-lines 68.85% VALUE (27980/40639, 43 files, 0 unknown), exclusions 0 -> exclusion_policy PASS; baseline_delta NOT_RUN (no baseline receipt); thresholds 80/75/90 not weakened and still FAIL; hosted rerun pending."
     }
   ]
 }

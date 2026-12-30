@@ -1,0 +1,268 @@
+{
+  "active_agents": [
+    {
+      "level": "L3",
+      "role": "Coordinator",
+      "session_id": "ses_e20211640ffeItSuKOEpCZzBeU",
+      "status": "ACTIVE",
+      "work": "integration, docs/evidence, worktree coordination"
+    },
+    {
+      "level": "L2",
+      "role": "AD-01 architecture/SOLID audit",
+      "session_id": "ses_d38b9db92ffesLPOG3hVvzP5Q5",
+      "status": "COMPLETED",
+      "work": "read-only architecture/ownership/SoD audit; found TaskWorkflow SoD runtime gap and implicit agents/** ownership"
+    },
+    {
+      "level": "L2",
+      "role": "AD-03 coverage audit",
+      "session_id": "ses_d38b9d8daffeaLO3cOV4OIT6Vk",
+      "status": "COMPLETED",
+      "work": "read-only coverage gap/changed-lines integrity/remediation matrix"
+    },
+    {
+      "level": "L2",
+      "role": "AD-02/03 contracts audit",
+      "session_id": "ses_d38b9d8daffdZs1igL6j6i6YMB",
+      "status": "COMPLETED",
+      "work": "read-only contract compatibility and TaskSpec/FactoryTaskSpec analysis"
+    },
+    {
+      "level": "L2",
+      "role": "AD-04/06 runtime/tasks audit",
+      "session_id": "ses_d38b9d8daffcEFFFBebmyjPeVN",
+      "status": "COMPLETED",
+      "work": "read-only runtime readiness and real task candidate selection"
+    },
+    {
+      "branch": "codex/ad02-contract-compat-20261230",
+      "commit": "4ad3e19",
+      "level": "L2",
+      "role": "AD-02 contract compatibility owner",
+      "session_id": "ses_d38b3af33ffeBoP9n6xy1jo1N2",
+      "status": "COMPLETED",
+      "worktree": "ad02-contract-compat"
+    },
+    {
+      "branch": "codex/ad03b-scripts-coverage-20261230",
+      "commit": "e2cbca4",
+      "level": "L1/L2",
+      "role": "AD-03B scripts coverage owner",
+      "session_id": "ses_d38b3af2effe9uXM7H3tUwIJ8M",
+      "status": "COMPLETED",
+      "worktree": "ad03b-scripts-coverage"
+    },
+    {
+      "branch": "codex/ad03c-tools-coverage-20261230",
+      "commit": "8110fb8",
+      "level": "L1/L2",
+      "role": "AD-03C tools coverage owner",
+      "session_id": "ses_d38b3af2bffereFLxXXeJcKZiD",
+      "status": "COMPLETED",
+      "worktree": "ad03c-tools-coverage"
+    },
+    {
+      "commit_reviewed": "f63cb71",
+      "level": "L3",
+      "role": "AD-08 independent reviewer",
+      "session_id": "ses_d38957ac9ffe5HBKt3xDQXLEAq",
+      "status": "COMPLETED",
+      "verdict": "ACCEPTED_FOR_CHECKPOINT"
+    }
+  ],
+  "benchmark": {
+    "evidence_ref": "benchmark-task-selection-20261230.json",
+    "ranking": null,
+    "scores": null,
+    "status": "SELECTED_WORKTREES_PREPARED_EXECUTION_NOT_STARTED",
+    "tasks": [
+      {
+        "id": "X2B-S10-17-issuance-order-readback",
+        "sha": "37b5c771897865d369301c026f1ed98dfb97d7e5"
+      },
+      {
+        "id": "4PRIME-4P-B-AddFunds-order-branch-parity",
+        "sha": "65a5fb24575fae3d6eabbe26d5a1b45500edfbc6"
+      }
+    ]
+  },
+  "branch": "codex/v8-operational-recovery-20261228",
+  "code_sha": "a2b4bd76afaad8ec89bbd7a6a0efa62f797c80ac",
+  "commits": [
+    {
+      "sha": "f440456",
+      "subject": "test(alphadev): cover AD-03B script defensive branches"
+    },
+    {
+      "sha": "29a13ef",
+      "subject": "test(ad03c): cover tool defensive branches and script fallbacks"
+    },
+    {
+      "sha": "d433f67",
+      "subject": "feat(governance): emit contract compatibility diff evidence"
+    },
+    {
+      "sha": "ac61252",
+      "subject": "test(governance): cover remaining canon_registry defensive exclusions"
+    },
+    {
+      "sha": "f63cb71",
+      "subject": "fix(ci): scope coverage diff to Python and make PG tests portable"
+    },
+    {
+      "sha": "a2b4bd7",
+      "subject": "fix(governance): diff named JSON Schema definitions fail-closed"
+    }
+  ],
+  "contract_compatibility": {
+    "additive_changes": 70,
+    "baseline_sha": "98154928",
+    "breaking_changes": 0,
+    "changes_total": 70,
+    "code_sha": "a2b4bd7",
+    "evidence_ref": "contract-compatibility-a2b4bd7.json",
+    "files_total": 23,
+    "gate_blockers": [],
+    "gate_status": "PASS",
+    "hosted_rerun": "PENDING",
+    "operation": "diff",
+    "result": "PASS",
+    "schema": "alphadev.canon-registry-receipt/1",
+    "status": "LOCAL_VERIFIED_GATE_PASS",
+    "violations": 0
+  },
+  "coverage": {
+    "evidence_refs": [
+      "coverage-measurement-integrity.json",
+      "coverage-remediation-matrix-20261230.json"
+    ],
+    "exclusions_current": 0,
+    "fresh_receipt": {
+      "branch": {
+        "covered": 13867,
+        "denominator": 21852,
+        "numerator": 13867,
+        "percentage": 63.46,
+        "status": "VALUE",
+        "total": 21852
+      },
+      "changed_lines": {
+        "changed_files": 43,
+        "covered": 27980,
+        "percentage": 68.85,
+        "status": "VALUE",
+        "total": 40639,
+        "unknown_files": []
+      },
+      "evidence_file": "coverage-receipt-a2b4bd7.json",
+      "exclusion_policy": "PASS",
+      "exclusions": 0,
+      "full_pytest_exit_code": 0,
+      "line": {
+        "covered": 32155,
+        "denominator": 45574,
+        "numerator": 32155,
+        "percentage": 70.56,
+        "status": "VALUE",
+        "total": 45574
+      },
+      "receipt_id": "cr-d1abee54a83899a5",
+      "status": "FAIL",
+      "thresholds_weakened": false
+    },
+    "historical_diagnosis_sha": "5ee86f3",
+    "measurement_integrity_verdict": "LEGITIMATE_LONG_BRANCH_CHANGED_SCOPE; BASELINE_RECEIPT_ABSENT",
+    "remediation": "60/60 historical unauthorized exclusion lines removed; tests added; thresholds still FAIL line/branch/changed-lines; top-file matrix recorded",
+    "thresholds_weakened": false
+  },
+  "file_ownership": {
+    "AD-02": "tools/canon_registry.py, tools/ci_governance.py, .github/workflows/governance.yml, scripts/run_governance_local.sh, tests/unit/test_canon_registry.py, tests/unit/test_ci_governance.py, tests/unit/test_ad02_canon_exclusions.py, tests/unit/test_ad02_defs_compat.py, governance/canon-ownership.json",
+    "AD-03A/CI": "tests/unit/test_data_boundaries.py, tests/unit/test_governance_store.py, .github/workflows/governance.yml, scripts/run_governance_local.sh (coordinator integration of M0/M2a)",
+    "AD-03B": "scripts/alphadev_analytics.py, scripts/alphadev_console.py, scripts/architecture_routing.py, scripts/openflowkit_pilot.py, scripts/operator_dashboard.py, tests/unit/test_ad03b_script_coverage.py",
+    "AD-03C": "tools/architecture_governance.py, tools/data_boundaries.py, tools/doctor.py, tools/governance_store.py, tools/platform_assemble.py, tools/release_bom.py, tools/service_topology.py, tools/solid_governance.py, tools/xplan_reconcile.py, tests/unit/test_ad03c_tools_coverage.py",
+    "Coordinator": "canonical docs, docs/operations/evidence/v8-closure-20261230/**"
+  },
+  "git_baseline": {
+    "evidence_ref": "baseline-pin.json",
+    "local_head_at_pin": "2663eb4714c711c3328e2f8cc5cbd3ff851117ac",
+    "merge_base": "98154928b8f6517ec06f4a8732bbb41a4850919a",
+    "origin_main": "98154928b8f6517ec06f4a8732bbb41a4850919a",
+    "working_tree_clean_at_code_commit": true
+  },
+  "independent_review": {
+    "evidence_ref": "independent-review-checkpoint1.json",
+    "not_release_acceptance": true,
+    "session_id": "ses_d38957ac9ffe5HBt3xDQXLEAq",
+    "verdict": "ACCEPTED_FOR_CHECKPOINT"
+  },
+  "knowledge": {
+    "evidence_ref": "knowledge-context-readiness.json",
+    "status": "CTX_TOOLING_VERIFIED_ACCEPTED_TASK_FEEDBACK_NOT_RUN"
+  },
+  "observed_at": "2026-12-30T15:01:44Z",
+  "overall": {
+    "controlled_operational_ready": false,
+    "independent_e2e": "NOT_ACCEPTED_BLOCKED",
+    "release_admission": "RELEASE_ADMISSION_NOT_GRANTED"
+  },
+  "owner_dependencies": [
+    "merge/accept PR #10 and authorize Railway image rebuild/redeploy existing services only",
+    "confirm 4Prime X-Plan project mapping (ratexai.4PRIME)",
+    "Harness2 scoped Vault identity",
+    "live PostgreSQL read-only DSN/target authorization",
+    "benchmark dependency setup and run budget/authorization",
+    "decision on TaskWorkflow separation-of-duties runtime enforcement and agents/** ownership registration",
+    "major coverage remediation or subprocess-coverage harness decision"
+  ],
+  "pr": {
+    "base": "main",
+    "base_sha": "98154928b8f6517ec06f4a8732bbb41a4850919a",
+    "number": 10,
+    "state": "OPEN_DRAFT"
+  },
+  "qual_matrix": {
+    "evidence_ref": "qual-matrix.json",
+    "summary": {
+      "chain_selected_not_run": 2,
+      "contract_ready_not_run": 2,
+      "done": 4,
+      "not_qualified_not_run": 1,
+      "partial": 1,
+      "plan_ready_not_run": 1,
+      "planned_not_run": 2
+    }
+  },
+  "runtime_readiness": {
+    "evidence_ref": "runtime-rollout-readiness.json",
+    "imac": "SSH_PASS; direct_executor_ready; OpenCode authenticated; Codex logged_in; Temporal worker tmux absent",
+    "kit_017_deployed": false,
+    "live_deployment_performed": false,
+    "railway": "existing harness/runtime SUCCESS 1/1; old pilot image",
+    "status": "LOCAL_READY_DEPLOYMENT_BLOCKED_OWNER_AUTHORIZATION",
+    "temporal": "factory-code/factory-coordinator/session-manager 1/1 wf+activity; agent-kit-registry 0/0; bsc-batch 0/0"
+  },
+  "schema": "alphadev.v8-first-checkpoint/1",
+  "status": "PARTIAL / COORDINATED_EXECUTION_IN_PROGRESS",
+  "xplan_snapshot": {
+    "4prime_project": "absent from /projects; owner mapping required",
+    "api_version": "2.2.0",
+    "board_rev": 1580,
+    "columns": 4,
+    "evidence_ref": "xplan-x2b-snapshot-20261230.json",
+    "gitlab_mr_449": "closed (not merged) 2026-12-25; prior EX-04 open-draft conflict obsolete; open MR !543 only",
+    "header": "x-api-key",
+    "issues": 64,
+    "pagination": "default 50 misses 14; limit=500 and cursor scan limit=25 startingAfter match board; complete 64 unique; 0 duplicate ids/identifiers/titles",
+    "project": "ratexai.X2B",
+    "state_counts": {
+      "Backlog": 5,
+      "Done": 38,
+      "In Progress": 13,
+      "Todo": 8
+    },
+    "status": "AUTHENTICATED_READ_ONLY_VERIFIED_64_ISSUES",
+    "writes": 0,
+    "x2b_69": "id=637 Done 2026-12-25; completedAt 2026-12-25T14:05:31.584Z; no explicit acceptance -> GATE_PENDING"
+  }
+}

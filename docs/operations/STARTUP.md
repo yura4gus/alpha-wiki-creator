@@ -79,3 +79,7 @@ health; QUAL/readiness gates; latest confirmed engineering receipts. Verify four
 Factory/Temporal/Harness²/Document Worker/PostgreSQL/GitLab/GitHub/runtime availability,
 (4) current QUAL/MR/unfinished task states. Historic PASS is not current runtime PASS. Final master
 spec: `docs/roadmap-execution.md` §34.13; backlog Track H: `docs/operations/ENGINEERING_BACKLOG.md`.
+
+## V8 closure update (2026-12-30)
+
+X-Plan/ITSPlan read auth is verified with `x-api-key` (API 2.2.0; projects DB/H2REC/TD/X2B; no 4Prime X-Plan project; 4Prime mapping still owner-gated). X2B board has 64 issues; `X2B-69` is Done and MR `!449` is closed (not merged), so the earlier open-draft conflict is obsolete. No X-Plan writes are authorized. Fresh local probes are in `docs/operations/evidence/v8-closure-20261230/`; current candidate work is on branch `codex/v8-operational-recovery-20261228`; no new infrastructure.
