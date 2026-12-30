@@ -1,0 +1,184 @@
+{
+  "schema": "alphadev.package-artifact-smoke/1",
+  "repo_root": "/private/var/folders/y8/615f29r920b7rjkmk6lz6lfh0000gn/T/opencode/factory-v1-integration-worktree",
+  "work_dir": "/private/var/folders/y8/615f29r920b7rjkmk6lz6lfh0000gn/T/opencode/artifact-smoke-0.9.0-work",
+  "source_sha": "14ea4a69f03ed4313a75129384405d9f794b01e4",
+  "worktree_dirty": false,
+  "plugin_version": "0.9.0",
+  "factory_version": "0.2.0",
+  "offline_requested": true,
+  "offline_fallback_used": false,
+  "include_factory_harness_extra": true,
+  "python_executable": "/Users/yuragus/Documents/GitLab/alpha-wiki-creator/.venv/bin/python",
+  "artifacts": [
+    {
+      "kind": "plugin_wheel",
+      "filename": "alpha_wiki-0.9.0-py3-none-any.whl",
+      "sha256": "19a05184dc09f51a1561fdfd4ece517d50fa21e908c8d115d5f1a9df88271d5e",
+      "size_bytes": 926153
+    },
+    {
+      "kind": "plugin_sdist",
+      "filename": "alpha_wiki-0.9.0.tar.gz",
+      "sha256": "ba9803d5b5ddc7abe4f2cb616447bcd134260dac83c079f10baaf2e0f5553119",
+      "size_bytes": 3288437
+    },
+    {
+      "kind": "factory_wheel",
+      "filename": "agent_factory-0.2.0-py3-none-any.whl",
+      "sha256": "c465a00773854b25dc21fe0caf1bd85c85fe2e4fb76e5f837d4322de4ffd4a4c",
+      "size_bytes": 149278
+    },
+    {
+      "kind": "factory_sdist",
+      "filename": "agent_factory-0.2.0.tar.gz",
+      "sha256": "5f669711cacf5826712367ae7ab482a72c1c80c2ca4a3ab2a580961ec66f8f65",
+      "size_bytes": 375374
+    }
+  ],
+  "checks": [
+    {
+      "name": "version-expectation-plugin",
+      "command": "pyproject.toml [project].version (0.9.0) == expected_plugin_version (0.9.0)",
+      "exit_code": 0,
+      "status": "PASS",
+      "duration_seconds": 0.0,
+      "stdout_tail": "pyproject plugin version=0.9.0, override=None"
+    },
+    {
+      "name": "version-expectation-factory",
+      "command": "factory/pyproject.toml [project].version (0.2.0) == expected_factory_version (0.2.0)",
+      "exit_code": 0,
+      "status": "PASS",
+      "duration_seconds": 0.0,
+      "stdout_tail": "pyproject factory version=0.2.0, override=None"
+    },
+    {
+      "name": "build-plugin",
+      "command": "/Users/yuragus/.local/bin/uv build --wheel --sdist --out-dir /private/var/folders/y8/615f29r920b7rjkmk6lz6lfh0000gn/T/opencode/artifact-smoke-0.9.0-work/dist-plugin --offline /private/var/folders/y8/615f29r920b7rjkmk6lz6lfh0000gn/T/opencode/factory-v1-integration-worktree",
+      "exit_code": 0,
+      "status": "PASS",
+      "duration_seconds": 2.2536,
+      "stdout_tail": ""
+    },
+    {
+      "name": "build-factory",
+      "command": "/Users/yuragus/.local/bin/uv build --wheel --sdist --out-dir /private/var/folders/y8/615f29r920b7rjkmk6lz6lfh0000gn/T/opencode/artifact-smoke-0.9.0-work/dist-factory --offline /private/var/folders/y8/615f29r920b7rjkmk6lz6lfh0000gn/T/opencode/factory-v1-integration-worktree/factory",
+      "exit_code": 0,
+      "status": "PASS",
+      "duration_seconds": 0.7924,
+      "stdout_tail": ""
+    },
+    {
+      "name": "verify-artifacts-plugin",
+      "command": "sha256+metadata verification in /private/var/folders/y8/615f29r920b7rjkmk6lz6lfh0000gn/T/opencode/artifact-smoke-0.9.0-work/dist-plugin",
+      "exit_code": 0,
+      "status": "PASS",
+      "duration_seconds": 0.0,
+      "stdout_tail": "alpha_wiki-0.9.0-py3-none-any.whl: METADATA Name='alpha-wiki' Version='0.9.0' (expected 'alpha-wiki' '0.9.0')\nalpha_wiki-0.9.0.tar.gz: sdist pyproject=[('alpha-wiki', '0.9.0')] PKG-INFO versions=['0.9.0'] (expected 'alpha-wiki' '0.9.0')"
+    },
+    {
+      "name": "verify-artifacts-factory",
+      "command": "sha256+metadata verification in /private/var/folders/y8/615f29r920b7rjkmk6lz6lfh0000gn/T/opencode/artifact-smoke-0.9.0-work/dist-factory",
+      "exit_code": 0,
+      "status": "PASS",
+      "duration_seconds": 0.0,
+      "stdout_tail": "agent_factory-0.2.0-py3-none-any.whl: METADATA Name='agent-factory' Version='0.2.0' (expected 'agent-factory' '0.2.0')\nagent_factory-0.2.0.tar.gz: sdist pyproject=[('agent-factory', '0.2.0')] PKG-INFO versions=['0.2.0'] (expected 'agent-factory' '0.2.0')"
+    },
+    {
+      "name": "venv-plugin-create",
+      "command": "/Users/yuragus/.local/bin/uv venv /private/var/folders/y8/615f29r920b7rjkmk6lz6lfh0000gn/T/opencode/artifact-smoke-0.9.0-work/venv-plugin --python /Users/yuragus/Documents/GitLab/alpha-wiki-creator/.venv/bin/python",
+      "exit_code": 0,
+      "status": "PASS",
+      "duration_seconds": 0.0149,
+      "stdout_tail": ""
+    },
+    {
+      "name": "venv-plugin-install-wheel",
+      "command": "/Users/yuragus/.local/bin/uv pip install --python /private/var/folders/y8/615f29r920b7rjkmk6lz6lfh0000gn/T/opencode/artifact-smoke-0.9.0-work/venv-plugin/bin/python --offline /private/var/folders/y8/615f29r920b7rjkmk6lz6lfh0000gn/T/opencode/artifact-smoke-0.9.0-work/dist-plugin/alpha_wiki-0.9.0-py3-none-any.whl",
+      "exit_code": 0,
+      "status": "PASS",
+      "duration_seconds": 0.085,
+      "stdout_tail": ""
+    },
+    {
+      "name": "venv-plugin-import-and-version",
+      "command": "/private/var/folders/y8/615f29r920b7rjkmk6lz6lfh0000gn/T/opencode/artifact-smoke-0.9.0-work/venv-plugin/bin/python -c 'import importlib.metadata as md, sys\nfrom pathlib import Path\nexpected, venv_root_s = sys.argv[1], sys.argv[2]\nimport tools.doctor, tools.lint, tools.status, tools.release_audit\nvenv_root = Path(venv_root_s).resolve()\nactual = md.version(\"alpha-wiki\")\nassert actual == expected, f\"alpha-wiki version {actual!r} != {expected!r}\"\nfor m in (tools, tools.doctor, tools.lint, tools.status, tools.release_audit):\n    p = Path(m.__file__).resolve()\n    assert p.is_relative_to(venv_root), f\"{m.__name__} loaded from {p} outside {venv_root}\"\nprint(f\"PLUGIN_VENV_OK alpha-wiki={actual} venv={venv_root}\")' 0.9.0 /private/var/folders/y8/615f29r920b7rjkmk6lz6lfh0000gn/T/opencode/artifact-smoke-0.9.0-work/venv-plugin",
+      "exit_code": 0,
+      "status": "PASS",
+      "duration_seconds": 0.9702,
+      "stdout_tail": "PLUGIN_VENV_OK alpha-wiki=0.9.0 venv=/private/var/folders/y8/615f29r920b7rjkmk6lz6lfh0000gn/T/opencode/artifact-smoke-0.9.0-work/venv-plugin\n"
+    },
+    {
+      "name": "venv-factory-base-create",
+      "command": "/Users/yuragus/.local/bin/uv venv /private/var/folders/y8/615f29r920b7rjkmk6lz6lfh0000gn/T/opencode/artifact-smoke-0.9.0-work/venv-factory-base --python /Users/yuragus/Documents/GitLab/alpha-wiki-creator/.venv/bin/python",
+      "exit_code": 0,
+      "status": "PASS",
+      "duration_seconds": 0.0156,
+      "stdout_tail": ""
+    },
+    {
+      "name": "venv-factory-base-install-wheel",
+      "command": "/Users/yuragus/.local/bin/uv pip install --python /private/var/folders/y8/615f29r920b7rjkmk6lz6lfh0000gn/T/opencode/artifact-smoke-0.9.0-work/venv-factory-base/bin/python --offline /private/var/folders/y8/615f29r920b7rjkmk6lz6lfh0000gn/T/opencode/artifact-smoke-0.9.0-work/dist-factory/agent_factory-0.2.0-py3-none-any.whl",
+      "exit_code": 0,
+      "status": "PASS",
+      "duration_seconds": 0.0997,
+      "stdout_tail": ""
+    },
+    {
+      "name": "venv-factory-base-import-and-version",
+      "command": "/private/var/folders/y8/615f29r920b7rjkmk6lz6lfh0000gn/T/opencode/artifact-smoke-0.9.0-work/venv-factory-base/bin/python -c 'import importlib.metadata as md, importlib.util, sys\nfrom pathlib import Path\nexpected, venv_root_s = sys.argv[1], sys.argv[2]\nimport agent_factory\nimport agent_factory.models, agent_factory.workflows, agent_factory.client, agent_factory.launcher\nvenv_root = Path(venv_root_s).resolve()\nactual = md.version(\"agent-factory\")\nassert actual == expected, f\"agent-factory version {actual!r} != {expected!r}\"\nassert importlib.util.find_spec(\"temporal_agent_kit\") is None, \"temporal_agent_kit present in base install\"\nfor m in (agent_factory, agent_factory.models, agent_factory.workflows, agent_factory.client, agent_factory.launcher):\n    p = Path(m.__file__).resolve()\n    assert p.is_relative_to(venv_root), f\"{m.__name__} loaded from {p} outside {venv_root}\"\nprint(f\"FACTORY_BASE_OK agent-factory={actual} temporal_agent_kit=absent venv={venv_root}\")' 0.2.0 /private/var/folders/y8/615f29r920b7rjkmk6lz6lfh0000gn/T/opencode/artifact-smoke-0.9.0-work/venv-factory-base",
+      "exit_code": 0,
+      "status": "PASS",
+      "duration_seconds": 2.3984,
+      "stdout_tail": "FACTORY_BASE_OK agent-factory=0.2.0 temporal_agent_kit=absent venv=/private/var/folders/y8/615f29r920b7rjkmk6lz6lfh0000gn/T/opencode/artifact-smoke-0.9.0-work/venv-factory-base\n"
+    },
+    {
+      "name": "venv-factory-base-client-help",
+      "command": "/private/var/folders/y8/615f29r920b7rjkmk6lz6lfh0000gn/T/opencode/artifact-smoke-0.9.0-work/venv-factory-base/bin/python -m agent_factory.client --help",
+      "exit_code": 0,
+      "status": "PASS",
+      "duration_seconds": 0.5962,
+      "stdout_tail": "usage: agent-factory [-h] [--address ADDRESS] {start,decide,status,cancel} ...\n\npositional arguments:\n  {start,decide,status,cancel}\n\noptions:\n  -h, --help            show this help message and exit\n  --address ADDRESS     Temporal address override (default:\n                        FACTORY_TEMPORAL_ADDRESS, TEMPORAL_* env config, then\n                        localhost:7233)\n"
+    },
+    {
+      "name": "venv-factory-base-launcher-help",
+      "command": "/private/var/folders/y8/615f29r920b7rjkmk6lz6lfh0000gn/T/opencode/artifact-smoke-0.9.0-work/venv-factory-base/bin/python -m agent_factory.launcher --help",
+      "exit_code": 0,
+      "status": "PASS",
+      "duration_seconds": 0.6383,
+      "stdout_tail": "usage: agent-factory [-h] [--address ADDRESS] {up,status,receipt} ...\n\npositional arguments:\n  {up,status,receipt}\n    up                 start Temporal if needed, run a worker, admit tasks\n    status             show harness liveness, state and receipt for a task\n    receipt            validate and summarize a terminal receipt\n\noptions:\n  -h, --help           show this help message and exit\n  --address ADDRESS    Temporal address (default localhost:7233)\n"
+    },
+    {
+      "name": "venv-factory-harness-create",
+      "command": "/Users/yuragus/.local/bin/uv venv /private/var/folders/y8/615f29r920b7rjkmk6lz6lfh0000gn/T/opencode/artifact-smoke-0.9.0-work/venv-factory-harness --python /Users/yuragus/Documents/GitLab/alpha-wiki-creator/.venv/bin/python",
+      "exit_code": 0,
+      "status": "PASS",
+      "duration_seconds": 0.0144,
+      "stdout_tail": ""
+    },
+    {
+      "name": "venv-factory-harness-install-wheel-extra",
+      "command": "/Users/yuragus/.local/bin/uv pip install --python /private/var/folders/y8/615f29r920b7rjkmk6lz6lfh0000gn/T/opencode/artifact-smoke-0.9.0-work/venv-factory-harness/bin/python --offline '/private/var/folders/y8/615f29r920b7rjkmk6lz6lfh0000gn/T/opencode/artifact-smoke-0.9.0-work/dist-factory/agent_factory-0.2.0-py3-none-any.whl[harness]'",
+      "exit_code": 0,
+      "status": "PASS",
+      "duration_seconds": 0.2542,
+      "stdout_tail": ""
+    },
+    {
+      "name": "venv-factory-harness-import-and-version",
+      "command": "/private/var/folders/y8/615f29r920b7rjkmk6lz6lfh0000gn/T/opencode/artifact-smoke-0.9.0-work/venv-factory-harness/bin/python -c 'import importlib.metadata as md, sys\nfrom pathlib import Path\nexpected, venv_root_s = sys.argv[1], sys.argv[2]\nimport agent_factory.harness\nimport agent_factory.harness.tools as harness_tools\nvenv_root = Path(venv_root_s).resolve()\nactual_f = md.version(\"agent-factory\")\nactual_tak = md.version(\"temporal-agent-kit\")\nassert actual_f == expected, f\"agent-factory version {actual_f!r} != {expected!r}\"\nassert actual_tak == \"0.17.0\", f\"temporal-agent-kit {actual_tak!r} != '\"'\"'0.17.0'\"'\"'\"\nassert Path(agent_factory.harness.__file__).resolve().is_relative_to(venv_root)\nassert Path(harness_tools.__file__).resolve().is_relative_to(venv_root)\nprint(f\"FACTORY_HARNESS_OK agent-factory={actual_f} temporal-agent-kit={actual_tak} venv={venv_root}\")' 0.2.0 /private/var/folders/y8/615f29r920b7rjkmk6lz6lfh0000gn/T/opencode/artifact-smoke-0.9.0-work/venv-factory-harness",
+      "exit_code": 0,
+      "status": "PASS",
+      "duration_seconds": 3.4957,
+      "stdout_tail": "FACTORY_HARNESS_OK agent-factory=0.2.0 temporal-agent-kit=0.17.0 venv=/private/var/folders/y8/615f29r920b7rjkmk6lz6lfh0000gn/T/opencode/artifact-smoke-0.9.0-work/venv-factory-harness\n"
+    }
+  ],
+  "status": "PASS",
+  "not_run": [
+    "Railway deployment/runtime smoke",
+    "live Temporal Cloud workflow execution",
+    "paid model calls"
+  ],
+  "offline_attempts": []
+}
