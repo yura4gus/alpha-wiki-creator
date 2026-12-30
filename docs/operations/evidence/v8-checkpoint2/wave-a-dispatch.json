@@ -1,0 +1,166 @@
+{
+  "execution_policy": {
+    "isolated_worktree_per_writer": true,
+    "no_force_push": true,
+    "no_new_framework": true,
+    "one_controlled_integration_branch": "codex/v8-operational-recovery-20261228",
+    "one_writer_per_file": true
+  },
+  "observed_at": "2026-12-30T15:48:37Z",
+  "schema": "alphadev.v8-checkpoint2-wave-a-dispatch/1",
+  "source_sha": "2d94ce064b3f5f3fef48493a1ed96112dd07e4bf",
+  "status": "DISPATCHED_RUNNING",
+  "tasks": [
+    {
+      "branch": "codex/ad04a-factory-cancel-20261230",
+      "id": "AD-04A",
+      "integrated_commit": "efa2b3f",
+      "owned_files": [
+        "factory/src/agent_factory/batch/client.py",
+        "factory/src/agent_factory/batch/status.py",
+        "factory/tests/test_batch_harness.py",
+        "factory/tests/test_batch_cancel_regression.py"
+      ],
+      "priority": "P0",
+      "result": "root cause stale describe RUNNING after durable receipt terminal/closure; cancel_batch now waits bounded handle.result and verifies CANCELED+receipt, batch_status settles transient race; pre-fix 1/12 fail reproduced, post-fix 20/20 pass; 8 new regression tests + 42 batch tests PASS; synthetic merge tree identical (not merge-specific)",
+      "scope": "Factory cancellation regression (test_batch_harness.py:182)",
+      "session_id": "ses_d385d8624ffeDmqnC117Nlr0Je",
+      "status": "COMPLETED_INTEGRATED",
+      "worktree": "v8-checkpoint2-worktrees/ad04a-factory-cancel"
+    },
+    {
+      "branch": "codex/ad04b-sod-enforcement-20261230",
+      "id": "AD-04B",
+      "owned_files": [
+        "factory/src/agent_factory/models.py",
+        "factory/src/agent_factory/workflows.py",
+        "factory/src/agent_factory/client.py",
+        "factory/src/agent_factory/harness/tools.py",
+        "factory/tests/test_workflows.py",
+        "factory/tests/test_sod_enforcement.py"
+      ],
+      "priority": "P0",
+      "scope": "TaskWorkflow separation-of-duties and exact candidate SHA enforcement",
+      "session_id": "ses_d385d8623ffeZm4vZxz3Su8LXa",
+      "status": "RUNNING",
+      "worktree": "v8-checkpoint2-worktrees/ad04b-sod-enforcement"
+    },
+    {
+      "branch": "codex/ad01a-ownership-20261230",
+      "id": "AD-01A",
+      "integrated_commit": "624cfbe",
+      "owned_files": [
+        "architecture/module-boundaries.json",
+        "governance/canon-ownership.json",
+        "docs/operations/evidence/v8-checkpoint2/ad01a-ownership.json"
+      ],
+      "priority": "P0",
+      "result": "agents/** + V8 artifact ownership mapped to platform_composition; canon overlay entries added; 111+ tests/validators PASS; AD-04B contract recommendation recorded",
+      "scope": "Ownership resolution for agents/** and SoD actor/SHA policy definition",
+      "session_id": "ses_d385d847dffelpWTx238fDMjS4",
+      "status": "COMPLETED_INTEGRATED",
+      "worktree": "v8-checkpoint2-worktrees/ad01a-ownership"
+    },
+    {
+      "branch": "codex/ad03a-coverage-measurement-20261230",
+      "id": "AD-03A",
+      "integrated_commit": "6f4b269",
+      "owned_files": [
+        "docs/operations/evidence/v8-checkpoint2/ad03a-coverage-measurement.json",
+        "docs/operations/evidence/v8-checkpoint2/baseline-coverage-receipt*.json"
+      ],
+      "priority": "P0",
+      "result": "baseline receipt cr-3bd8ee4dd5571781 at 98154928: pytest 411 pass, line 83.48%, branch 74.15%, status FAIL (branch<75 + 2 old exclusions); subprocess experiment gains +366/+790/+412 lines and +213/+277/+89 branches; top gaps ranked; no production/threshold changes",
+      "scope": "Baseline coverage receipt attempt + subprocess coverage controlled experiment + top-uncovered ranking",
+      "session_id": "ses_d385d847dffd9fmAjTKfsX0mcL",
+      "status": "COMPLETED_INTEGRATED",
+      "worktree": "v8-checkpoint2-worktrees/ad03a-coverage-measurement"
+    },
+    {
+      "branch": "codex/ad03b-coverage-wave2-20261230",
+      "id": "AD-03B",
+      "owned_files": [
+        "scripts/alphadev_console.py",
+        "scripts/operator_dashboard.py",
+        "scripts/alphadev_analytics.py",
+        "scripts/alphadev_imac.py",
+        "scripts/scip_lookup.py",
+        "scripts/architecture_routing.py",
+        "scripts/openflowkit_pilot.py",
+        "tests/unit/test_ad03b_wave2_coverage.py"
+      ],
+      "prior_failed_session": "ses_d385d847dffcDkFZhmXztT0VuJ",
+      "priority": "P0",
+      "scope": "Wave 2 scripts coverage expansion (high-impact scripts)",
+      "session_id": "ses_d37d63738ffewbmBFpTztvtSPH",
+      "status": "RUNNING_RETRY_AFTER_TRANSIENT_AGENT_NETWORK_ERROR",
+      "worktree": "v8-checkpoint2-worktrees/ad03b-coverage-wave2"
+    },
+    {
+      "branch": "codex/ad03c-coverage-wave2-20261230",
+      "id": "AD-03C",
+      "owned_files": [
+        "tools/ci_governance.py",
+        "tools/governance_qualification.py",
+        "tools/architecture_qualification.py",
+        "tools/platform_assemble.py",
+        "tools/governance_store.py",
+        "tools/release_bom.py",
+        "tools/service_topology.py",
+        "tests/unit/test_ad03c_wave2_coverage.py"
+      ],
+      "prior_failed_session": "ses_d385d847cffehYFLIcjNSgBBdt",
+      "priority": "P0",
+      "scope": "Wave 2 tools coverage expansion (high-impact tools)",
+      "session_id": "ses_d37d63738ffd1BqwEpEei0WeFM",
+      "status": "RUNNING_RETRY_AFTER_TRANSIENT_AGENT_NETWORK_ERROR",
+      "worktree": "v8-checkpoint2-worktrees/ad03c-coverage-wave2"
+    },
+    {
+      "id": "AD-06A/06B",
+      "owned_files": [
+        "node_modules (ignored) inside isolated benchmark worktrees only"
+      ],
+      "prior_failed_session": "ses_d385d8240ffeth0DztUoMXdFfS",
+      "priority": "P0",
+      "scope": "Qualification environment dependency install + baseline tests + equivalent Native/AlphaDev worktrees",
+      "session_id": "ses_d37d63732ffe1uRbbb35FQ7jYn",
+      "status": "RUNNING_RETRY_AFTER_TRANSIENT_AGENT_NETWORK_ERROR",
+      "worktrees": [
+        "v8-closure-worktrees/bench-x2b-s10-17-native",
+        "v8-closure-worktrees/bench-4prime-4pb-native"
+      ]
+    },
+    {
+      "branch": "codex/ad07a-xplan-reconcile-20261230",
+      "id": "AD-07A",
+      "integrated_commit": "4dad572",
+      "owned_files": [
+        "tests/unit/test_ad07a_xplan_pagination.py",
+        "docs/operations/evidence/v8-checkpoint2/ad07a-xplan-reconciliation.json"
+      ],
+      "priority": "P1",
+      "result": "9 pagination regression tests PASS; 64 issues classified (15 existing ownership incl mapped X2B-69, 37 historical, 5 irrelevant, 4 ambiguous, 3 mapping_required); 6 proposals owner-approval required; 0 writes",
+      "scope": "X-Plan pagination regression coverage + classification of 63 unmapped native issues + mapping proposals",
+      "session_id": "ses_d385d823fffe183Df4x8NOUzAT",
+      "status": "COMPLETED_INTEGRATED",
+      "worktree": "v8-checkpoint2-worktrees/ad07a-xplan-reconcile"
+    },
+    {
+      "branch": "codex/ad03d-subprocess-coverage-20261230",
+      "id": "AD-03D",
+      "owned_files": [
+        ".github/workflows/governance.yml",
+        "scripts/run_governance_local.sh",
+        "tests/unit/test_v7_a04_coverage_ci.py",
+        "docs/operations/evidence/v8-checkpoint2/ad03d-subprocess-coverage.json"
+      ],
+      "prior_failed_session": "ses_d384a051bffeExyPKraaK1Apo1",
+      "priority": "P0",
+      "scope": "Implement standard coverage.py subprocess coverage integration in hosted/local collection and measure full-suite delta",
+      "session_id": "ses_d37d63733ffePvsa1Vmeoil9vq",
+      "status": "RUNNING_RETRY_AFTER_TRANSIENT_AGENT_NETWORK_ERROR",
+      "worktree": "v8-checkpoint2-worktrees/ad03d-subprocess-coverage"
+    }
+  ]
+}

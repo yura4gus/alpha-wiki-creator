@@ -1508,7 +1508,7 @@
       "key_files": [
         "contract-compatibility-a2b4bd7.json"
       ],
-      "notes": "New canon_registry diff-repo generates real compatibility evidence for baseline 98154928 vs candidate a2b4bd7: alphadev.canon-registry-receipt/1 operation=diff, status PASS, 23 files total (22 added JSON Schema contracts + modified FactoryCoordinatorAgent schema with $defs definitions now traversed), 70 additive changes (22 CONTRACT_FILE_ADDED + 48 EVENT_OPTIONAL_PROPERTY_ADDED), 0 breaking, 0 violations, explicit baseline/source SHAs + path@sha evidence refs; integrated into governance.yml collect step and run_governance_local.sh; local ci_governance fast-mr evaluation shows contract-compatibility PASS/blockers[]; positive/negative tests added; hosted rerun pending."
+      "notes": "New canon_registry diff-repo generates real compatibility evidence for baseline 98154928 vs candidate a2b4bd7: alphadev.canon-registry-receipt/1 operation=diff, status PASS, 23 files total (22 added JSON Schema contracts + modified FactoryCoordinatorAgent schema with $defs definitions now traversed), 70 additive changes (22 CONTRACT_FILE_ADDED + 48 EVENT_OPTIONAL_PROPERTY_ADDED), 0 breaking, 0 violations, explicit baseline/source SHAs + path@sha evidence refs; integrated into governance.yml collect step and run_governance_local.sh; local ci_governance fast-mr evaluation shows contract-compatibility PASS/blockers[]; positive/negative tests added; hosted rerun pending. Hosted rerun at 2d94ce0 confirmed contract-compatibility PASS (EV-V8-CHECKPOINT2-HOSTED-CI)."
     },
     {
       "id": "EV-V8-CLOSURE-COVERAGE-INTEGRITY",
@@ -1613,7 +1613,96 @@
         "coverage-receipt-a2b4bd7.json",
         "pytest-full-a2b4bd7.log"
       ],
-      "notes": "Fresh clean-checkout run at exact code candidate a2b4bd76afaad8ec89bbd7a6a0efa62f797c80ac (worktree coverage-a2b4bd7, pytest exit 0, 2 skipped ephemeral-benchmark tests): receipt cr-d1abee54a83899a5 status FAIL; line 70.56% (32155/45574), branch 63.46% (13867/21852), changed-lines 68.85% VALUE (27980/40639, 43 files, 0 unknown), exclusions 0 -> exclusion_policy PASS; baseline_delta NOT_RUN (no baseline receipt); thresholds 80/75/90 not weakened and still FAIL; hosted rerun pending."
+      "notes": "Fresh clean-checkout run at exact code candidate a2b4bd76afaad8ec89bbd7a6a0efa62f797c80ac (worktree coverage-a2b4bd7, pytest exit 0, 2 skipped ephemeral-benchmark tests): receipt cr-d1abee54a83899a5 status FAIL; line 70.56% (32155/45574), branch 63.46% (13867/21852), changed-lines 68.85% VALUE (27980/40639, 43 files, 0 unknown), exclusions 0 -> exclusion_policy PASS; baseline_delta NOT_RUN (no baseline receipt); thresholds 80/75/90 not weakened and still FAIL; hosted rerun pending. Hosted rerun at 2d94ce0: cr-43028be7e446f1bb line 70.55% / branch 63.50% / changed 68.84% VALUE, exclusions 0 PASS, thresholds FAIL; only remaining Fast-MR failure (EV-V8-CHECKPOINT2-HOSTED-CI)."
+    },
+    {
+      "id": "EV-V8-CHECKPOINT2-HOSTED-CI",
+      "kind": "hosted-ci-checkpoint2",
+      "task_id": "AD-03-RELEASE/AD-03-CI/AD-04A/AD-08A",
+      "project": "AlphaDev",
+      "status": "CONTRACT_COMPATIBILITY_HOSTED_PASS; FAST_MR_COVERAGE_ONLY_FAIL; PR_PLUGIN_CI_FACTORY_CANCEL_FAIL",
+      "source_sha": "2d94ce064b3f5f3fef48493a1ed96112dd07e4bf",
+      "evidence_path": "docs/operations/evidence/v8-checkpoint2/hosted-ci-2d94ce0.json",
+      "key_files": [
+        "hosted-ci-2d94ce0.json",
+        "hosted-fast-mr-ledger-2d94ce0.json",
+        "hosted-coverage-receipt-2d94ce0.json",
+        "hosted-contract-compatibility-2d94ce0.json",
+        "hosted-targeted-tests-2d94ce0.json"
+      ],
+      "notes": "Hosted at 2d94ce0: push plugin-ci run 52777405910 SUCCESS; PR plugin-ci run 52777411665 FAILURE only factory job (tests/test_batch_harness.py::test_coordinator_submits_reads_and_cancels_batch_jobs expected CANCELED got RUNNING; job 163357356630; P0 AD-04A dispatched); governance run 52777411737 collect success fast-mr FAIL 6/7 required PASS: contract-compatibility HOSTED PASS (diff receipt 70 additive/0 breaking, baseline 98154928, source 2d94ce0), contract-schema/architecture/module/database/targeted PASS; coverage only FAIL (receipt cr-43028be7e446f1bb line 70.55% 32154/45574, branch 63.50% 13875/21852, changed-lines 68.84% VALUE 27977/40639 43 files, exclusions 0 PASS, baseline_delta NOT_RUN); full-qa/release skipped."
+    },
+    {
+      "id": "EV-V8-CHECKPOINT2-WAVE-A-DISPATCH",
+      "kind": "agent-dispatch-record",
+      "task_id": "AD-04A/AD-04B/AD-01A/AD-03A/AD-03B/AD-03C/AD-06A/AD-06B/AD-07A",
+      "project": "AlphaDev",
+      "status": "DISPATCHED_RUNNING",
+      "source_sha": "2d94ce064b3f5f3fef48493a1ed96112dd07e4bf",
+      "evidence_path": "docs/operations/evidence/v8-checkpoint2/wave-a-dispatch.json",
+      "key_files": [
+        "wave-a-dispatch.json"
+      ],
+      "notes": "Wave A dispatched to actual background subagent sessions in isolated worktrees with exclusive file ownership: AD-04A ses_d385d8624ffeDmqnC117Nlr0Je; AD-04B ses_d385d8623ffeZm4vZxz3Su8LXa; AD-01A ses_d385d847dffelpWTx238fDMjS4; AD-03A ses_d385d847dffd9fmAjTKfsX0mcL; AD-03B ses_d385d847dffcDkFZhmXztT0VuJ; AD-03C ses_d385d847cffehYFLIcjNSgBBdt; AD-06A/06B ses_d385d8240ffeth0DztUoMXdFfS; AD-07A ses_d385d823fffe183Df4x8NOUzAT. One controlled integration branch; no force-push/new framework."
+    },
+    {
+      "id": "EV-V8-CHECKPOINT2-AD07A-XPLAN",
+      "kind": "xplan-reconciliation-taxonomy-and-pagination-tests",
+      "task_id": "AD-07A/AD-07",
+      "project": "AlphaDev",
+      "status": "COMPLETED_LOCAL_VERIFIED_NO_WRITES",
+      "source_sha": "4dad572",
+      "evidence_path": "docs/operations/evidence/v8-checkpoint2/ad07a-xplan-reconciliation.json",
+      "key_files": [
+        "ad07a-xplan-reconciliation.json",
+        "tests/unit/test_ad07a_xplan_pagination.py"
+      ],
+      "notes": "Pagination regression tests 9 PASS + existing xplan_reconcile 9 PASS; classification of all 64 issues: existing ownership 15 (incl mapped X2B-69), historical 37, irrelevant 5, ambiguous 4 (X2B-90,114,131,133), mapping_required 3 (X2B-126,132,134); 6 mapping proposals (AlphaDev 4: AD-03/AD-04/QUAL-10 to X2B-134/126; 4Prime 2: X2B-132 and docs backlog owner project) all PROPOSED_NEEDS_OWNER_APPROVAL; X2B-69 remains GATE_PENDING; zero reads/writes/network; no replacement tasks/projects."
+    },
+    {
+      "id": "EV-V8-CHECKPOINT2-AD01A-OWNERSHIP",
+      "kind": "v8-ownership-and-sod-policy",
+      "task_id": "AD-01A/AD-01-OWNERSHIP",
+      "project": "AlphaDev",
+      "status": "COMPLETED_LOCAL_VERIFIED",
+      "source_sha": "624cfbe",
+      "evidence_path": "docs/operations/evidence/v8-checkpoint2/ad01a-ownership.json",
+      "key_files": [
+        "ad01a-ownership.json",
+        "architecture/module-boundaries.json",
+        "governance/canon-ownership.json",
+        "tools/canon_registry.py"
+      ],
+      "notes": "agents/**, agents/roles.json, agents/model-registry.json and docs/architecture/V8-AGENT-ENGINEERING-STANDARD.md mapped to platform_composition owned_paths; canon discovery allowlist for agents policy files/standard doc + overlay hashes added; module architecture PASS 0 violations, architecture PASS, canon validate PASS 102 records/96 overlay entries stale 0; 111 tests + 26 qualification tests PASS; AD-04B actor identity/candidate SHA enforcement contract recommendation recorded."
+    },
+    {
+      "id": "EV-V8-CHECKPOINT2-AD03A-MEASUREMENT",
+      "kind": "baseline-coverage-and-subprocess-experiment",
+      "task_id": "AD-03A/AD-03",
+      "project": "AlphaDev",
+      "status": "COMPLETED_BASELINE_FAIL_HONEST_SUBPROCESS_EXPERIMENT_PASS",
+      "source_sha": "6f4b269",
+      "evidence_path": "docs/operations/evidence/v8-checkpoint2/ad03a-coverage-measurement.json",
+      "key_files": [
+        "ad03a-coverage-measurement.json",
+        "coverage-receipt-baseline-9815492.json"
+      ],
+      "notes": "Baseline 98154928 coverage from detached temp worktree: pytest exit 0 411 passed; receipt cr-3bd8ee4dd5571781 status FAIL (line 83.48% 4673/5598, branch 74.15% 1578/2128 <75, 2 historical unauthorized exclusions in tools/doctor.py; changed-lines NOT_RUN). Controlled subprocess coverage experiment with standard COVERAGE_PROCESS_START/sitecustomize/parallel/combine verified same SHA/source, relative paths, merges/cleanup, equivalent exit 0: target A +366 lines/+213 branches, B +790/+277, C +412/+89; top uncovered modules ranked from matrix/fresh receipt; recommends measurement decision (AD-03D dispatched)."
+    },
+    {
+      "id": "EV-V8-CHECKPOINT2-AD04A-FACTORY-CANCEL",
+      "kind": "factory-cancellation-regression-fix",
+      "task_id": "AD-04A/AD-04-EXEC",
+      "project": "AlphaDev",
+      "status": "COMPLETED_LOCAL_VERIFIED_PENDING_HOSTED",
+      "source_sha": "efa2b3f",
+      "evidence_path": "docs/operations/evidence/v8-checkpoint2/hosted-ci-2d94ce0.json",
+      "key_files": [
+        "factory/src/agent_factory/batch/client.py",
+        "factory/src/agent_factory/batch/status.py",
+        "factory/tests/test_batch_cancel_regression.py"
+      ],
+      "notes": "Root cause reproduced: finalize_batch writes durable BATCH_CANCELED receipt while describe still RUNNING until workflow close event; old cancel_batch returned stale RUNNING after timeout. Fix bounds handle.result timeout and requires temporal_status CANCELED + BATCH_CANCELED matching valid receipt else BatchCancelTimeout/BatchCancelError; batch_status settles transient receipt/RUNNING mismatch with bounded result wait; repeat cancel idempotent. Synthetic merge 36e5a5f tree identical to 2d94ce0 (not merge-specific). Pre-fix 1/12 loop failed; post-fix 20/20 loop pass; 8 new regression tests + 42 batch tests PASS; full factory suite had two unrelated test_workflows failures at verification time (standalone test_workflows passed; residual monitor)."
     }
   ]
 }
