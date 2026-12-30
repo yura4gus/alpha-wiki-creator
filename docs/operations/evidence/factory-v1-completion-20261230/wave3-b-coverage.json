@@ -1,0 +1,340 @@
+{
+  "schema": "alphadev.wave3-coverage-evidence/1",
+  "task_id": "AD-03E-WAVE3-PROJ-GOV-RE",
+  "backlog_ref": "AD-03-RELEASE",
+  "branch": "codex/ad03e-wave3-proj-gov-re-20261231",
+  "base_sha": "ac7ab324e4074aad516982ad99c0dc73ccc373f7",
+  "verified_code_commit_sha": "aa68094dfd68e35bacc687228b4848ec709e1b00",
+  "test_files_commit_sha": "aa68094dfd68e35bacc687228b4848ec709e1b00",
+  "measured_at_utc": "2026-12-30T21:32:01Z",
+  "python_executable": "/Users/yuragus/Documents/GitLab/alpha-wiki-creator/.venv/bin/python",
+  "measurement_method": {
+    "baseline_tree": "clean git archive extract of base_sha (no new test files)",
+    "after_tree": "clean worktree at verified_code_commit_sha (worktree porcelain empty at measurement)",
+    "coverage_source": "tools.project_standard,tools.governance_data,tools.release_evidence",
+    "coverage_flags": [
+      "--branch"
+    ],
+    "pytest_flags": [
+      "-p",
+      "no:cacheprovider",
+      "-o",
+      "addopts=",
+      "-q"
+    ],
+    "data_files_outside_repo": true,
+    "same_tree_ab_note": "Same-tree A/B comparison of the identical fixed baseline test files plus the 3 new wave3 test files in the after run; baseline_target_lines_executed is measured from baseline runs without new files."
+  },
+  "fixed_baseline_test_files": [
+    "tests/unit/test_project_standard.py",
+    "tests/unit/test_governance_data.py",
+    "tests/unit/test_release_evidence.py"
+  ],
+  "new_test_files": [
+    "tests/unit/test_ad03e_wave3_project_standard.py",
+    "tests/unit/test_ad03e_wave3_governance_data.py",
+    "tests/unit/test_ad03e_wave3_release_evidence.py"
+  ],
+  "target_metric": {
+    "metric_name": "net_new_target_uncovered_lines_executed",
+    "net_new_target_uncovered_lines_executed": 1174,
+    "target_threshold": 800,
+    "met": true,
+    "stretch_target": 900,
+    "stretch_met": true,
+    "target_lines_total": 1181,
+    "baseline_target_lines_executed": 0,
+    "after_target_lines_executed": 1174,
+    "per_module_net_new": {
+      "tools/project_standard.py": 507,
+      "tools/governance_data.py": 485,
+      "tools/release_evidence.py": 182
+    },
+    "remaining_uncovered_target_lines": {
+      "tools/project_standard.py": [
+        731,
+        1355
+      ],
+      "tools/governance_data.py": [
+        2080,
+        2098,
+        2349,
+        2546
+      ],
+      "tools/release_evidence.py": [
+        1011
+      ],
+      "note": "7 remaining target lines are defensive/unreachable guards (e.g. impossible boolean conjunction, redundant post-loop fallback return after parser.error)."
+    }
+  },
+  "per_file": {
+    "tools/project_standard.py": {
+      "target_lines_total": 509,
+      "baseline_target_lines_executed": 0,
+      "after_target_lines_executed": 507,
+      "net_new_target_lines_executed": 507,
+      "before": {
+        "num_statements": 2076,
+        "covered_lines": 1510,
+        "missing_lines": 566,
+        "line_percent": 69.2456,
+        "num_branches": 1026,
+        "covered_branches": 638,
+        "missing_branches": 388,
+        "branch_percent": 62.1832,
+        "excluded_lines": 0
+      },
+      "after": {
+        "num_statements": 2076,
+        "covered_lines": 2068,
+        "missing_lines": 8,
+        "line_percent": 97.6467,
+        "num_branches": 1026,
+        "covered_branches": 961,
+        "missing_branches": 65,
+        "branch_percent": 93.6647,
+        "excluded_lines": 0
+      }
+    },
+    "tools/governance_data.py": {
+      "target_lines_total": 489,
+      "baseline_target_lines_executed": 0,
+      "after_target_lines_executed": 485,
+      "net_new_target_lines_executed": 485,
+      "before": {
+        "num_statements": 2016,
+        "covered_lines": 1442,
+        "missing_lines": 574,
+        "line_percent": 66.7589,
+        "num_branches": 1236,
+        "covered_branches": 729,
+        "missing_branches": 507,
+        "branch_percent": 58.9806,
+        "excluded_lines": 0
+      },
+      "after": {
+        "num_statements": 2016,
+        "covered_lines": 1997,
+        "missing_lines": 19,
+        "line_percent": 97.294,
+        "num_branches": 1236,
+        "covered_branches": 1167,
+        "missing_branches": 69,
+        "branch_percent": 94.4175,
+        "excluded_lines": 0
+      }
+    },
+    "tools/release_evidence.py": {
+      "target_lines_total": 183,
+      "baseline_target_lines_executed": 0,
+      "after_target_lines_executed": 182,
+      "net_new_target_lines_executed": 182,
+      "before": {
+        "num_statements": 1034,
+        "covered_lines": 851,
+        "missing_lines": 183,
+        "line_percent": 77.4793,
+        "num_branches": 418,
+        "covered_branches": 274,
+        "missing_branches": 144,
+        "branch_percent": 65.5502,
+        "excluded_lines": 0
+      },
+      "after": {
+        "num_statements": 1034,
+        "covered_lines": 1033,
+        "missing_lines": 1,
+        "line_percent": 98.416,
+        "num_branches": 418,
+        "covered_branches": 396,
+        "missing_branches": 22,
+        "branch_percent": 94.7368,
+        "excluded_lines": 0
+      }
+    }
+  },
+  "combined_coverage_summary": {
+    "before": {
+      "num_statements": 5126,
+      "covered_lines": 3803,
+      "line_percent": 69.7412,
+      "num_branches": 2680,
+      "covered_branches": 1641,
+      "branch_percent": 61.2313,
+      "excluded_lines": 0
+    },
+    "after": {
+      "num_statements": 5126,
+      "covered_lines": 5098,
+      "line_percent": 97.6428,
+      "num_branches": 2680,
+      "covered_branches": 2524,
+      "branch_percent": 94.1791,
+      "excluded_lines": 0
+    }
+  },
+  "verification": {
+    "baseline_clean_archive_coverage": {
+      "command": [
+        "/Users/yuragus/Documents/GitLab/alpha-wiki-creator/.venv/bin/python",
+        "-m",
+        "coverage",
+        "run",
+        "--branch",
+        "--source=tools.project_standard,tools.governance_data,tools.release_evidence",
+        "--data-file=/private/var/folders/y8/615f29r920b7rjkmk6lz6lfh0000gn/T/opencode/wave3b-cov/base.cov",
+        "-m",
+        "pytest",
+        "-p",
+        "no:cacheprovider",
+        "-o",
+        "addopts=",
+        "-q",
+        "tests/unit/test_project_standard.py",
+        "tests/unit/test_governance_data.py",
+        "tests/unit/test_release_evidence.py"
+      ],
+      "cwd": "/private/var/folders/y8/615f29r920b7rjkmk6lz6lfh0000gn/T/opencode/wave3b-cov/base-src",
+      "exit_code": 0,
+      "passed": 60,
+      "failed": 0,
+      "skipped": 0,
+      "errors": 0,
+      "duration_seconds": 12.884,
+      "output_summary_tail": [
+        "................................................ [ 80%]",
+        "............                                                             [100%]",
+        "60 passed, 24 subtests passed in 12.36s"
+      ],
+      "source_sha": "ac7ab324e4074aad516982ad99c0dc73ccc373f7",
+      "clean_git_archive_extract": true,
+      "coverage_data_file": "/private/var/folders/y8/615f29r920b7rjkmk6lz6lfh0000gn/T/opencode/wave3b-cov/base.cov",
+      "coverage_json": "/private/var/folders/y8/615f29r920b7rjkmk6lz6lfh0000gn/T/opencode/wave3b-cov/base-cov.json"
+    },
+    "after_worktree_coverage_fixed_baseline_plus_new": {
+      "command": [
+        "/Users/yuragus/Documents/GitLab/alpha-wiki-creator/.venv/bin/python",
+        "-m",
+        "coverage",
+        "run",
+        "--branch",
+        "--source=tools.project_standard,tools.governance_data,tools.release_evidence",
+        "--data-file=/private/var/folders/y8/615f29r920b7rjkmk6lz6lfh0000gn/T/opencode/wave3b-cov/after.cov",
+        "-m",
+        "pytest",
+        "-p",
+        "no:cacheprovider",
+        "-o",
+        "addopts=",
+        "-q",
+        "tests/unit/test_project_standard.py",
+        "tests/unit/test_governance_data.py",
+        "tests/unit/test_release_evidence.py",
+        "tests/unit/test_ad03e_wave3_project_standard.py",
+        "tests/unit/test_ad03e_wave3_governance_data.py",
+        "tests/unit/test_ad03e_wave3_release_evidence.py"
+      ],
+      "cwd": "/private/var/folders/y8/615f29r920b7rjkmk6lz6lfh0000gn/T/opencode/v8-checkpoint2-worktrees/ad03e-wave3-proj-gov-re",
+      "exit_code": 0,
+      "passed": 332,
+      "failed": 0,
+      "skipped": 0,
+      "errors": 0,
+      "duration_seconds": 21.821,
+      "output_summary_tail": [
+        "........................................................................ [ 79%]",
+        "....................................................................     [100%]",
+        "332 passed, 24 subtests passed in 21.27s"
+      ],
+      "source_sha": "aa68094dfd68e35bacc687228b4848ec709e1b00",
+      "worktree_clean_at_run": true,
+      "coverage_data_file": "/private/var/folders/y8/615f29r920b7rjkmk6lz6lfh0000gn/T/opencode/wave3b-cov/after.cov",
+      "coverage_json": "/private/var/folders/y8/615f29r920b7rjkmk6lz6lfh0000gn/T/opencode/wave3b-cov/after-cov.json"
+    },
+    "new_files_only_pytest": {
+      "command": [
+        "/Users/yuragus/Documents/GitLab/alpha-wiki-creator/.venv/bin/python",
+        "-m",
+        "pytest",
+        "-p",
+        "no:cacheprovider",
+        "-o",
+        "addopts=",
+        "-q",
+        "tests/unit/test_ad03e_wave3_project_standard.py",
+        "tests/unit/test_ad03e_wave3_governance_data.py",
+        "tests/unit/test_ad03e_wave3_release_evidence.py"
+      ],
+      "cwd": "/private/var/folders/y8/615f29r920b7rjkmk6lz6lfh0000gn/T/opencode/v8-checkpoint2-worktrees/ad03e-wave3-proj-gov-re",
+      "exit_code": 0,
+      "passed": 272,
+      "failed": 0,
+      "skipped": 0,
+      "errors": 0,
+      "duration_seconds": 4.374,
+      "output_summary_tail": [
+        "........................................................................ [ 79%]",
+        "........................................................                 [100%]",
+        "272 passed in 4.06s"
+      ],
+      "source_sha": "aa68094dfd68e35bacc687228b4848ec709e1b00",
+      "worktree_clean_at_run": true
+    },
+    "cross_pollution_single_pytest_process": {
+      "command": [
+        "/Users/yuragus/Documents/GitLab/alpha-wiki-creator/.venv/bin/python",
+        "-m",
+        "pytest",
+        "-p",
+        "no:cacheprovider",
+        "-o",
+        "addopts=",
+        "-q",
+        "tests/unit/test_ad03e_wave3_project_standard.py",
+        "tests/unit/test_ad03e_wave3_governance_data.py",
+        "tests/unit/test_ad03e_wave3_release_evidence.py",
+        "tests/unit/test_release_audit.py",
+        "tests/unit/test_prompt_library.py"
+      ],
+      "cwd": "/private/var/folders/y8/615f29r920b7rjkmk6lz6lfh0000gn/T/opencode/v8-checkpoint2-worktrees/ad03e-wave3-proj-gov-re",
+      "exit_code": 0,
+      "passed": 297,
+      "failed": 0,
+      "skipped": 0,
+      "errors": 0,
+      "duration_seconds": 5.656,
+      "output_summary_tail": [
+        "........................................................................ [ 96%]",
+        ".........                                                                [100%]",
+        "297 passed in 5.27s"
+      ],
+      "source_sha": "aa68094dfd68e35bacc687228b4848ec709e1b00",
+      "worktree_clean_at_run": true
+    },
+    "git_status_porcelain_after_all_runs": {
+      "command": [
+        "git",
+        "status",
+        "--porcelain"
+      ],
+      "exit_code": 0,
+      "porcelain_output": "",
+      "clean": true
+    }
+  },
+  "frozen_dbbcb71_files_unchanged": true,
+  "frozen_dbbcb71_commit": "dbbcb71822effe3149379c2e00f9b9238343a04a",
+  "frozen_dbbcb71_files_checked_count": 71,
+  "tracked_files_modified_count": 0,
+  "exclusions_added": 0,
+  "excluded_lines_in_measured_modules": 0,
+  "thresholds_changed": false,
+  "repo_side_effects_verified_clean": true,
+  "not_run": [
+    "Full-repository coverage and full quality gate ledger \u2014 controller responsibility on final integrated SHA",
+    "Live network / GitHub API calls (gh api mocked via injected runner or protected-evidence files)",
+    "Real Docker daemon / docker image inspect (mocked via injected runner)",
+    "Live PostgreSQL replay or external database mutation",
+    "Paid LLM / external model provider calls"
+  ]
+}
