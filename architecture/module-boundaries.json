@@ -557,7 +557,8 @@
         "scripts.harness2_alpha_wiki",
         "tools.coverage_governance",
         "tools.architecture_qualification",
-        "tools.governance_qualification"
+        "tools.governance_qualification",
+        "tools.release_evidence"
       ],
       "owned_paths": [
         "tools/release_check.py",

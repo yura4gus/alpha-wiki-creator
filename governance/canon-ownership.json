@@ -29,7 +29,7 @@
     },
     {
       "source_path": ".github/workflows/governance.yml",
-      "content_sha256": "13d379d5d302b1025f19d269532fd93f4f7aeb674f5039f817ba576c06785adc",
+      "content_sha256": "6511ccc9f49d71588fa08d5d9cc369ca61c0556184f3de9903e7a52b7be8439a",
       "owner": "platform_composition",
       "owner_status": "EXPLICIT",
       "consumers": [],
@@ -156,7 +156,7 @@
         "tools/governance_qualification.py"
       ],
       "consumers_status": "EXPLICIT",
-      "content_sha256": "12ba66c87ef0d9453a252011824d9eafe5dd7536bb0e817d7a9a72bfa32c986b",
+      "content_sha256": "87d3f18a1979214862465a62df47fbb73712f3a875121775f03509653d328d48",
       "evidence_refs": [
         "architecture/module-boundaries.json#bounded_contexts.engineering_governance.owned_paths",
         "tools/module_architecture.py",
@@ -178,7 +178,7 @@
         "tools/governance_qualification.py"
       ],
       "consumers_status": "EXPLICIT",
-      "content_sha256": "73c9a505867d0cd40de13e3b0193b4474eda7886f0b4e802d2488f86cdf3b6e3",
+      "content_sha256": "d35ca02f03f00fcc2a003d25ec0670a54e887c9890bf8d9e60652823b9d1c0ec",
       "evidence_refs": [
         "architecture/module-boundaries.json#bounded_contexts.engineering_governance.owned_paths",
         "tools/module_architecture.py",
