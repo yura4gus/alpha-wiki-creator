@@ -1,0 +1,538 @@
+{
+  "authority_notice": {
+    "backlog_reference": "docs/operations/ENGINEERING_BACKLOG.md (AW-01..15, Track AD-V8, Checkpoint 2 Wave A IDs) and docs/roadmap-execution.md",
+    "not_a_task_manager": true,
+    "purpose": "Bounded, evidence-linked execution/dispatch plan for OpenCode subagents under V8 standard (AGENTS.md V8 section, docs/architecture/V8-AGENT-ENGINEERING-STANDARD.md). Task IDs reference or extend existing AW-*/AD-* workstreams; local task tracking here does not replace X-Plan.",
+    "sole_task_authority": "X-Plan / ITSPlan (read-only verified; zero X-Plan writes performed or authorized by this plan)"
+  },
+  "controller": {
+    "handoff_branch": "codex/factory-v1-completion-handoff-20261230",
+    "handoff_worktree": "/private/var/folders/y8/615f29r920b7rjkmk6lz6lfh0000gn/T/opencode/factory-v1-handoff-worktree",
+    "integration_branch": "codex/factory-v1-wave-a-integration-20261230",
+    "integration_worktree": "/private/var/folders/y8/615f29r920b7rjkmk6lz6lfh0000gn/T/opencode/factory-v1-integration-worktree",
+    "origin_branch_sha": "2d94ce064b3f5f3fef48493a1ed96112dd07e4bf",
+    "outgoing_coordinator_session_id": "ses_e20211640ffeItSuKOEpCZzBeU",
+    "outgoing_preservation_commit": "26c237ab4f355722a6a42757a002380050ec56ae",
+    "pinned_base_sha": "efa2b3fb79935739cbaf6d86c0ff22e5fb4ebc8b",
+    "role": "Single integration writer and single writer for shared canonical/backlog/ownership files (unless explicitly delegated to one task at a time with disjoint set).",
+    "session_id": "ses_d5dc0ee22ffe0SXs9MZL2nBRgC"
+  },
+  "dispatch_mechanics": {
+    "cross_session_existing_child": "For children originally spawned by outgoing coordinator (AD-03C ses_d37d63738ffd1BqwEpEei0WeFM, AD-03D ses_d37d63733ffePvsa1Vmeoil9vq): use execute -> tools.opencode.session.prompt({sessionID, queue:true, text}) and verify via SQLite read-only session_message/session_part + OS processes + worktree git log. Never spawn a duplicate subagent on their worktrees.",
+    "follow_up_same_child": "For a child session spawned by THIS controller: subagent(sessionID=<child session>, prompt=<bounded follow-up>) when idle.",
+    "new_subagent": "Call subagent tool (agent='general', description=<short>, prompt=<bounded brief with worktree path, base SHA, owned files, commands, acceptance, stop conditions, evidence format>) after controller creates the isolated worktree at exact base SHA. Omit model parameter unless user explicitly specified one.",
+    "pre_fanout_snapshot": "Controller pins git HEAD SHA and (for dirty shared checkout) tools.worktree_snapshot; subagents never fetch/pull/reset shared refs independently."
+  },
+  "global_rules": [
+    "One writer per file and per worktree. Disjoint owned_files enforced before dispatch. Never edit another active agent's worktree or branch.",
+    "Do NOT spawn nested subagents from L1/L2 subagents. Do NOT resume/duplicate a running session with a second writer on the same worktree.",
+    "Cross-session follow-ups to existing child sessions (e.g. sessions originally spawned by outgoing coordinator ses_e20211640ffeItSuKOEpCZzBeU) use tools.opencode.session.prompt({sessionID, queue: true, text}) after confirming session is idle (or for non-interrupting notes while running) — never spawn a fresh subagent on the same worktree.",
+    "Never push, merge PRs, create/push tags, publish releases, build/redeploy Railway, run live DB migrations, or write to X-Plan without explicit owner GO recorded for that exact action.",
+    "Never copy tokens, API keys, cookies or private keys between machines or into repo/logs/receipts. Direct ssh/scp/sftp/rsync/mosh to iMac are forbidden; only validated alphadev-imac wrapper.",
+    "Never weaken test assertions, timing bounds, coverage thresholds (line 80 / branch 75 / changed 90; critical 90/85/95), exclusion policy, SoD rules, or evaluator contracts (agent_factory.acceptance, tools.ci_governance profiles, tools.release_bom modes) to manufacture PASS.",
+    "UNKNOWN is not zero; NOT_RUN is not PASS; STALE receipt is not current. Every receipt binds exact 40-hex candidate/source SHA (and baseline SHA where required) and fresh UTC observed_at.",
+    "Separation of duties: implementer session cannot be independent reviewer/approver. Independent reviewer is a distinct session, reviews exact candidate SHA, and any subsequent commit invalidates approval and requires re-review.",
+    "Evidence durability: qualification receipts and reports are committed under docs/operations/evidence/ (or stored as durable CI/release artifacts referenced by digest). Ephemeral /tmp or $TMPDIR paths are provenance only and must be copied into durable stores before relying on them.",
+    "Temporal workflow determinism: workflow code must not read mutable files/network/time directly for decisions; load external policy via activity recorded in history and guard new behavior with workflow.patched so pre-existing histories replay unchanged.",
+    "Host execution serialization: run at most ONE full-repository coverage/pytest run (and avoid concurrent heavy full-coverage suites during Temporal timing-sensitive tests) to prevent wall-clock timing flakes such as test_three_concurrent_tasks_with_disjoint_ownership (elapsed < 9.0s). Verify clean git status before full runs because provenance-sensitive tests fail on dirty/untracked files.",
+    "Python environments: Factory tests use /Users/yuragus/Documents/GitLab/alpha-wiki-creator/factory/.venv/bin/python with PYTHONPATH=<worktree>/factory/src and -o addopts='' (live FACTORY_LIVE_* flags unset unless explicitly running owner-approved live gate). Root governance tests use /Users/yuragus/Documents/GitLab/alpha-wiki-creator/.venv/bin/python (or uv run --locked where matching CI).",
+    "Canonical document rule: README.md, AGENTS.md, CHANGELOG.md, docs/README.md, docs/quickstart.md, docs/roadmap-execution.md and wiki/** follow document_worker plan/apply and wiki/log.md recording; subagents prepare proposed canonical edits/diffs for controller rather than editing canonical files directly unless explicitly assigned.",
+    "Quota guard: OpenCode Go weekly limit errors occurred at 18:33-18:34Z on deepseek-v4.1-flash (resumed later on another credential). Keep fan-out bounded (<=3-4 concurrent writers), never set model parameter unless user explicitly requested a specific model, and check real process/session progress rather than session_v2.idle_outcome alone."
+  ],
+  "observed_at": "2026-12-30T18:49:35Z",
+  "owner_decisions": [
+    {
+      "blocks": [
+        "release tag/publish scope",
+        "acceptance bundle evaluation scope",
+        "CONTROLLED_OPERATIONAL_READY"
+      ],
+      "id": "OD-1",
+      "options": [
+        "A: R1 package release (Alpha-Wiki plugin + Factory wheel/sdist) with full plugin-ci + Fast-MR + release-candidate gates; remote BSC/rx-back out of scope.",
+        "B: R1 + R2 Factory remote control-plane release on existing Railway services with historical 16-gate acceptance where BSC canary gates (deferred BSC/rx-back) have explicit, scoped, versioned, time-bounded owner exceptions recorded (evaluator code unchanged).",
+        "C: Full V8 platform R3 (AW-01..15 + AD-V8 incl. X2B/4Prime accepted tasks, Harness2 live, knowledge feedback) — largest scope, blocked on OD-5 external credentials/budget."
+      ],
+      "question": "Which release target and gate applicability does the owner want now?",
+      "recommendation": "Stage A then B with explicit scoped owner exceptions for deferred BSC/rx-back; never claim R3/CONTROLLED_OPERATIONAL_READY until C gates genuinely pass."
+    },
+    {
+      "blocks": [
+        "pyproject/manifest version bump",
+        "CHANGELOG/README version section",
+        "release tag name"
+      ],
+      "id": "OD-2",
+      "question": "Exact semantic versions for next release: root plugin (currently 0.8.2, README references v0.8.1) and factory (currently 0.1.0)?",
+      "recommendation": "Plugin 0.9.0 (new Kit 0.17, model routing, V8 contracts and strict SoD behavior on new histories) or 0.8.3 if owner prefers patch; Factory 0.2.0 (Kit 0.17 + SoD/routing feature change). Must bump before publish because Claude plugin update caches by version string."
+    },
+    {
+      "blocks": [
+        "hosted full-qa run",
+        "PR #10 update/merge",
+        "release tag workflow governance-release",
+        "package publication"
+      ],
+      "id": "OD-3",
+      "question": "GitHub remote operations GO: push integration branch (non-PR push to rehearse hosted full-qa), update PR #10 head, merge PR #10 after required checks + independent review, create/push release tag (v* or alphadev-release-*) and publish GitHub Release artifacts?",
+      "recommendation": "Approve non-PR branch push for Full-QA rehearsal first; PR merge and tag/release as separate explicit steps only after independent PASS."
+    },
+    {
+      "blocks": [
+        "R2 verification",
+        "live runtime-identity image digest from Railway",
+        "AD-03-KIT DEPLOYMENT_PENDING closure"
+      ],
+      "constraints": [
+        "no new Railway services/projects",
+        "no public Console domain/auth weakening",
+        "bsc-batch has 0 Railway pollers (external compute only)"
+      ],
+      "id": "OD-4",
+      "question": "Railway R2 rollout GO on EXISTING services only: rebuild/redeploy agent-factory-runtime and agent-factory-harness from merged candidate SHA, drain/migrate session-manager -> AgentKitRegistry, run live typed E2E/restart/SoD negative checks, rollback plan to prior image 4a7d018?"
+    },
+    {
+      "blocks": [
+        "AW-06",
+        "AD-06-QUAL model runs",
+        "AD-08-E2E",
+        "AW-13 knowledge feedback",
+        "R3"
+      ],
+      "id": "OD-5",
+      "question": "External credentials/DSN/budget for R3: (a) scoped Vault identity for Harness2 live in approved local custody; (b) live PostgreSQL read-only DSN if required; (c) model-run budget authorization for AD-06 Native-vs-AlphaDev benchmark runs (X2B S10-17 at 37b5c771897865d369301c026f1ed98dfb97d7e5 and 4Prime 4P-B at 65a5fb24575fae3d6eabbe26d5a1b45500edfbc6) and Factory E2E OpenCode reviewer/executor calls; (d) iMac live model quota verification via native auth (no token copy)?"
+    },
+    {
+      "blocks": [
+        "X-Plan task binding beyond dry-run",
+        "AW-09 write closure",
+        "AD-08-E2E X-Plan readback"
+      ],
+      "id": "OD-6",
+      "question": "X-Plan mapping and write authorization: approve mapping of the 6 proposed X2B issue mappings (AD-07A reconciliation), decide handling for absent 4Prime project (projects currently DB/H2REC/TD/X2B only), and explicitly authorize or decline any X-Plan writes for task binding/status? Default remains read-only dry-run."
+    },
+    {
+      "blocks": [
+        "uncontrolled parallel fan-out"
+      ],
+      "id": "OD-7",
+      "question": "Subagent model quota/spend policy after OpenCode Go weekly usage-limit interruption at 18:33Z (deepseek-v4.1-flash): confirm current working credential/account Extra Usage policy and maximum concurrent subagents/model budget before large Wave B/C fan-out?",
+      "recommendation": "Cap concurrent writers at 3-4, keep default model selection (do not force deepseek-v4.1-flash when limited), pause fan-out on repeated weekly-limit errors rather than creating retry storms."
+    }
+  ],
+  "plan_id": "factory-v1-completion-20261230",
+  "schema": "alphadev.subagent-dispatch-plan/1",
+  "waves": [
+    {
+      "entry_condition": "Handoff confirmed (done 18:27:21Z).",
+      "exit_condition": "All Wave A child commits integrated on integration branch; integration worktree clean; targeted + full Factory offline suite and root governance tests run on exact integration HEAD; fresh merged full coverage measured on quiet host; backlog/evidence/readiness updated in Git by controller only.",
+      "goal": "Collect terminal results of running Wave A children and integrate sequentially into clean isolated integration branch without touching dirty shared checkout.",
+      "tasks": [
+        {
+          "backlog_ref": "AD-03B-COVERAGE-WAVE2",
+          "id": "AD-03B-COVERAGE-WAVE2",
+          "independent_review": "Pending AD-08A / spot audit for meaningful assertions (agent self-report says placeholder if False/or True removed and wrong assertions corrected against real script behavior).",
+          "integrated_commit": "86119f646db57faf82a8c3fc8956c1da6dc36cc3",
+          "level": "L1",
+          "session_id": "ses_d37d63738ffewbmBFpTztvtSPH",
+          "source_commit": "1ec5d2dc437089e07aa2658846e74b2fa654a06d",
+          "status": "COMPLETED_INTEGRATED_CANDIDATE",
+          "verification": "202 passed, exit 0 in combined 12-file AD-03B focused set + AD-07A pagination + canon_registry on clean integration worktree."
+        },
+        {
+          "backlog_ref": "AD-03C-COVERAGE-WAVE2",
+          "branch": "codex/ad03c-coverage-wave2-20261230",
+          "controller_integration_checks": [
+            "git status clean in child worktree",
+            "only tests/unit/test_ad03c_* files changed (flag any production tool edit for separate review)",
+            "grep for pragma: no cover / coverage exclude / sys.stdout global leaks / unscoped monkeypatch.undo()",
+            "run new AD-03B + AD-03C tests + their target existing test files in ONE pytest process without coverage first, then under coverage"
+          ],
+          "id": "AD-03C-COVERAGE-WAVE2",
+          "level": "L1",
+          "next_action": "Wait for child idle notification / session idle + clean worktree; confirm final commit SHA and test report; then controller cherry-picks onto integration branch and runs AD-03B+AD-03C new tests together (cross-pollution check). Never cherry-pick while active.",
+          "observed_commit_so_far": "9ed9c278e6e5b50d7aa5596e738e035915f37792",
+          "owned_files_observed": [
+            "tests/unit/test_ad03c_wave2_arch_qual.py",
+            "tests/unit/test_ad03c_wave2_coverage.py",
+            "tests/unit/test_ad03c_wave2_gov_qual.py",
+            "tests/unit/test_ad03c_wave2_service_topology.py"
+          ],
+          "session_id": "ses_d37d63738ffd1BqwEpEei0WeFM",
+          "status": "RUNNING_RESUME_DO_NOT_DUPLICATE",
+          "worktree": "/private/var/folders/y8/615f29r920b7rjkmk6lz6lfh0000gn/T/opencode/v8-checkpoint2-worktrees/ad03c-coverage-wave2"
+        },
+        {
+          "backlog_ref": "AD-03-KIT / AD-03-RELEASE (tracked as AD-03D in wave-a-dispatch.json)",
+          "branch": "codex/ad03d-subprocess-coverage-20261230",
+          "controller_notes": [
+            "Queued controller note already delivered to session_inbox (delivery=queue): before/after provenance — ad03d-before-c3e6fc1 ran inside branch worktree at c3e6fc1, so clean base measurement must run in detached worktree at exact base SHA (6f4b269 or c3e6fc1^) and clean after worktree at exact final commit SHA with identical flags; commit durable receipt/summary.",
+            "c3e6fc1 touched governance/canon-ownership.json which AD-01A also modified: controller resolves cherry-pick conflict preserving BOTH AD-01A ownership additions and AD-03D workflow hash update (or updates hashes via canon_registry tooling after merge).",
+            "Check run_governance_local.sh trap handling: trap cleanup_cov_tmp EXIT / trap - EXIT inside collect_evidence must not clobber a pre-existing script EXIT trap (verify).",
+            "Verify no leftover .coverage* files in child worktree after runs and clean git status at completion."
+          ],
+          "id": "AD-03D-SUBPROCESS-COVERAGE",
+          "level": "L1",
+          "next_action": "Let running full coverage measurement finish (was at ~48-50% at 18:46Z, progressing); do not kill PID 11844/11871.",
+          "observed_commit_so_far": "c3e6fc1b558055f52148e0d0ad0627c8200890b0",
+          "owned_files": [
+            ".github/workflows/governance.yml",
+            "scripts/run_governance_local.sh",
+            "tests/unit/test_v7_a04_coverage_ci.py",
+            "docs/operations/evidence/v8-checkpoint2/ad03d-subprocess-coverage.json",
+            "governance/canon-ownership.json (only content_sha256 of .github/workflows/governance.yml)",
+            "ci/README.md"
+          ],
+          "session_id": "ses_d37d63733ffePvsa1Vmeoil9vq",
+          "status": "RUNNING_RESUME_DO_NOT_DUPLICATE",
+          "worktree": "/private/var/folders/y8/615f29r920b7rjkmk6lz6lfh0000gn/T/opencode/v8-checkpoint2-worktrees/ad03d-subprocess-coverage"
+        },
+        {
+          "acceptance": "6 controller review findings closed with tests; replay of pre-SoD histories unaffected; targeted suites exit 0; full offline Factory suite run and honestly reported; clean worktree; no live tests enabled; no threshold/assertion weakening.",
+          "backlog_ref": "AD-04B-SOD-ENFORCEMENT / AD-04-ESC",
+          "base_sha": "d32e4982ed840a9a1787e493ef17296c9ea359b0",
+          "branch": "codex/ad04b2-sod-hardening-20261230",
+          "depends_on": [
+            "d32e498 (already based on AD-04A + AD-04B)"
+          ],
+          "id": "AD-04B-2-SOD-HARDENING",
+          "level": "L1",
+          "owned_files": [
+            "factory/src/agent_factory/{models,workflows,activities,reviewer,client,launcher}.py",
+            "factory/src/agent_factory/harness/{models,tools,coordinator}.py",
+            "factory/tests/{test_sod_enforcement,test_workflows,test_harness_units,test_harness_integration,test_remote_acceptance,acceptance_remote,test_harness_live,test_harness_console_live}.py",
+            "factory/tests/test_launcher_sod.py (new)",
+            "docs/operations/evidence/v8-checkpoint2/ad04b2-sod-hardening.json (new)"
+          ],
+          "session_id": "ses_d37bce46cffeV1Bh28rbRYgcdb",
+          "status": "RUNNING_CONTROLLER_SUBAGENT",
+          "stop_conditions": "Needs out-of-scope file, agents/roles.json schema rewrite, or SoD weakening -> stop BLOCKED and report.",
+          "worktree": "/private/var/folders/y8/615f29r920b7rjkmk6lz6lfh0000gn/T/opencode/v8-checkpoint2-worktrees/ad04b2-sod-hardening"
+        },
+        {
+          "acceptance": [
+            "Integration branch clean, linear understandable commit history, all child commits referenced by source SHA in backlog/evidence.",
+            "Outgoing dirty snapshot (26c237a) merged/preserved; shared checkout at /Users/yuragus/Documents/GitLab/alpha-wiki-creator NOT modified.",
+            "Factory full offline suite on clean integration worktree exit 0 (or exact residual failures reported honestly with no waiver claimed).",
+            "Fresh full root coverage receipt via integrated run_governance_local.sh collect on exact integration SHA on quiet host; report real line/branch/changed/exclusions values vs 80/75/90.",
+            "python3 .alpha-wiki/run.py -m tools.document_worker check --root . --config .alpha-wiki/config.yaml PASS; module_architecture check, architecture_governance validate, solid_governance check run and results recorded."
+          ],
+          "backlog_ref": "controller integration duty (AD-04A/01A/03A/03B/03C/03D/04B/04B-2/07A)",
+          "depends_on": [
+            "AD-03C-COVERAGE-WAVE2",
+            "AD-03D-SUBPROCESS-COVERAGE",
+            "AD-04B-2-SOD-HARDENING"
+          ],
+          "id": "WAVE-A-INTEGRATION-CLOSEOUT",
+          "level": "L2 controller",
+          "owned_files": [
+            "integration branch merges/cherry-picks in factory-v1-integration-worktree",
+            "docs/operations/ENGINEERING_BACKLOG.md",
+            "docs/operations/EVIDENCE_INDEX.json",
+            "docs/operations/READINESS_GATES.md",
+            "docs/operations/evidence/v8-checkpoint2/wave-a-dispatch.json",
+            "governance/canon-ownership.json (integration hash reconciliation only)",
+            "architecture/module-boundaries.json and architecture/dependency-baseline.json (only if controller-integrated new modules require mapping)"
+          ],
+          "status": "IN_PROGRESS_CONTROLLER_ONLY"
+        }
+      ],
+      "wave": "A-closeout"
+    },
+    {
+      "entry_condition": "Wave A integrated on a clean integration commit I1; AD-03D subprocess collection merged (for B-CI) and full coverage measured on I1 (for B-COV3).",
+      "goal": "Close remaining local quality gates, real Full-QA evidence producers and reproducible versioned package artifacts before any push/tag.",
+      "max_parallel_writers": 3,
+      "tasks": [
+        {
+          "acceptance_commands": [
+            "python -m pytest tests/unit/test_release_evidence.py tests/unit/test_ci_governance.py tests/unit/test_v7_a04_coverage_ci.py -q -p no:cacheprovider (exit 0)",
+            "Local collect rehearsal on clean detached worktree at exact candidate SHA producing receipts; run tools.ci_governance plan/evaluate --profile full-qa against evidence dir and save honest ledger (must PASS every gate except externally-supplied independent-evidence/release-bom when review bundle intentionally absent — ledger must honestly FAIL those two and exit non-zero, proving fail-closed behavior).",
+            "With a clearly labelled TEST FIXTURE reviewer bundle in unit tests only (never committed as real release evidence), verify parser accepts well-formed independent=true receipt and rejects tampered SHA/reviewer."
+          ],
+          "backlog_ref": "AD-03-RELEASE / QUAL-05-13 / V7-A04",
+          "controller_retained_files": [
+            "tools/ci_governance.py (no profile/threshold relaxation; only touch if a genuine parser bug is proven and approved separately)",
+            "governance/canon-ownership.json (subagent reports sha256 for governance.yml and new files; controller updates)",
+            "architecture/**"
+          ],
+          "depends_on": [
+            "WAVE-A-INTEGRATION-CLOSEOUT (at minimum AD-03D integrated)"
+          ],
+          "dispatch_status": "PLANNED_READY_AFTER_AD03D_INTEGRATED",
+          "id": "AD-03-FULLQA-PRODUCERS",
+          "level": "L2",
+          "must_satisfy_ci_governance_contract": [
+            "Read tools/ci_governance.py classify_artifact and _evaluate_artifact lines 1220-1300 and 1788-1875 before coding.",
+            "ci-evidence required keys: schema='alphadev.ci-evidence/1', gate_id in GATE_SPECS, status, source_sha (40-hex == candidate), observed_at_utc (ISO UTC), evidence_refs (non-empty list).",
+            "critical-invariants and contract-tests also require checks: non-empty list where EVERY item is a Mapping with status PASS.",
+            "independent-evidence requires data.independent is True and non-empty reviewer string — MUST come from imported external reviewer receipt, never auto-generated.",
+            "runtime-identity requires details.runtime_identity.{image, digest} with digest matching sha256 64hex.",
+            "release-route requires details.release_route.{route non-empty, authorized True, protected True, duplicate_deployment_route False}.",
+            "observed_at_utc must be <= ledger observed_at (no FUTURE skew: update observed-at.txt AFTER all producers in collect-evidence complete).",
+            "Do NOT include optional input_digest unless computed via ci_governance exact gate input digest; omit baseline_sha on non-baseline gates unless matching expected baseline.",
+            "Ensure governance.yml uploads any additional receipt files inside EVIDENCE_DIR so governance-full-qa and governance-release --evidence download sees them (they download artifact governance-evidence from same run).",
+            "Do not change FULL_QA_REQUIRED or RELEASE_REQUIRED gate sets or FAST_MR thresholds."
+          ],
+          "negative_tests_required": [
+            "Failed invariant/contract pytest command -> receipt status FAIL, non-PASS check, CLI exit non-zero.",
+            "Missing external independent review bundle -> independent-evidence NOT synthesized (gate stays NOT_RUN/missing and evaluate exits non-zero).",
+            "independent=false or empty reviewer or wrong source_sha or future/stale observed_at_utc in review bundle -> rejected/FAIL by ci_governance evaluate.",
+            "Draft BOM validation receipt (mode=draft) or acceptance_status != PASS -> release-bom gate FAIL.",
+            "Placeholder/invalid sha256 digest or missing release_route protection flag -> gate FAIL."
+          ],
+          "owned_files": [
+            "tools/release_evidence.py (NEW focused producer module — stdlib + existing repo helpers only)",
+            "tests/unit/test_release_evidence.py (NEW)",
+            "scripts/run_governance_local.sh",
+            ".github/workflows/governance.yml",
+            "ci/README.md",
+            "tests/unit/test_v7_a04_coverage_ci.py (only if CI assertions need update; verify no conflict after AD-03D merged)",
+            "docs/operations/evidence/factory-v1-completion-20261230/ad03-fullqa-producers-receipt.json (NEW)"
+          ],
+          "scope": "Produce REAL ci-evidence receipts for critical-invariants and contract-tests from real pytest runs (non-empty checks derived from real exit codes; failing command -> receipt status FAIL and exit non-zero). Wire honest import path for external independent-evidence receipt (independent=true, reviewer from real reviewer artifact) and release-bom validation receipt produced AFTER independent review; never synthesize independent=true or acceptance PASS in CI. Add release-stage runtime-identity (from real docker image digest / verified build metadata bound to CANDIDATE_SHA, never placeholder digest) and release-route (from real protected branch/tag protection and existing deployment route config evidence, fail closed when unverified). Also add candidate_sha==source_sha cross-check hardening in BOM validation path if controller approves touching tools/release_bom.py (otherwise report exact patch for controller).",
+          "stop_conditions": "Any temptation to auto-sign independent=true, fake image digest, mark acceptance PASS without reviewer receipt, or weaken profile/gate checks -> STOP BLOCKED.",
+          "worktree_policy": "New isolated worktree branched from exact integration HEAD I_ci"
+        },
+        {
+          "acceptance": [
+            "Zero pragma: no cover, coverage: exclude, or config exclusion additions.",
+            "Target module tests + existing module tests pass together in one process exit 0 (no global state/stdout/cwd leaks).",
+            "Focused coverage delta measured in temp dir outside repo with exact base/target SHAs; merged full receipt measured by controller on quiet clean host after integration.",
+            "Clean worktree at finish; durable evidence JSON with exact numbers."
+          ],
+          "activation_rule": "Dispatch ONLY if fresh merged receipt still fails line<80, branch<75 or changed<90 (or critical module threshold). Do NOT dispatch redundant waves once thresholds genuinely pass.",
+          "backlog_ref": "AD-03-RELEASE (coverage remediation continuation after AD-03B/03C)",
+          "depends_on": [
+            "WAVE-A-INTEGRATION-CLOSEOUT fresh merged coverage receipt"
+          ],
+          "dispatch_status": "PLANNED_AFTER_MERGED_COVERAGE_MEASUREMENT",
+          "forbidden_files": [
+            "tools/** and scripts/** production source (report real bugs separately; do not mix coverage wave with source refactors)",
+            "quality/coverage-policy.json",
+            "pyproject.toml",
+            ".coveragerc",
+            "setup.cfg",
+            "tox.ini",
+            "tests/unit/test_ad03b_*",
+            "tests/unit/test_ad03c_*",
+            "tests/unit/test_v7_a04_coverage_ci.py"
+          ],
+          "id": "AD-03-COVERAGE-WAVE3",
+          "level": "L1",
+          "owned_files": [
+            "ONLY new test files matching tests/unit/test_ad03e_wave3_<module>.py (unique prefix test_ad03e_, never reuse test_ad03b_* or test_ad03c_* names)",
+            "docs/operations/evidence/factory-v1-completion-20261230/ad03-coverage-wave3.json (NEW)"
+          ],
+          "scope": "Write meaningful behavioral tests (assert real outputs, error handling, branch conditions; no vacuous calls, no if False/or True placeholders, proper monkeypatch/tmp_path scoping with automatic cleanup and restored cwd/stdout/env) for top uncovered modules ranked by fresh merged uncovered-lines/changed-lines deficit (from controller-review fresh receipt). Run without coverage and with coverage for target modules to prove real line AND branch gains.",
+          "worktree_policy": "Isolated worktree from measured integration SHA; ONE coverage writer/measurement at a time on host"
+        },
+        {
+          "acceptance": [
+            "Smoke receipt binds exact git commit SHA, package version(s), artifact sha256 digests, clean-venv path basename (no private secrets), timestamps and exit codes; refuses to claim smoke PASS for stale artifacts (hash mismatch -> FAIL).",
+            "Factory wheel imports agent_factory and runs basic CLI/help smoke outside repo checkout.",
+            "All release_audit tests pass; no threshold/check removals.",
+            "Canonical README/CHANGELOG edits handed to controller as exact patch/proposal (with version from OD-2), not committed directly by subagent."
+          ],
+          "backlog_ref": "AD-03-RELEASE / tools/release_audit.py / docs/docs-publishing.md / factory/RELEASE.md",
+          "controller_retained_canonical_files": [
+            "pyproject.toml (root version — controller applies exact version + uv lock check)",
+            "README.md",
+            "CHANGELOG.md",
+            ".claude-plugin/plugin.json / marketplace manifests (verify all manifest files carrying version; controller applies consistent bump + document_worker for canonical md)"
+          ],
+          "depends_on": [
+            "WAVE-A-INTEGRATION-CLOSEOUT (Factory code stable for smoke)"
+          ],
+          "dispatch_status": "PLANNED_AFTER_WAVE_A_CODE_INTEGRATED (version strings applied once OD-2 answered or delegated)",
+          "id": "AD-03-PKG-RELEASE",
+          "level": "L2",
+          "owned_files": [
+            "tools/release_audit.py (only if strengthening fresh version-bound smoke verification; never relax existing checks)",
+            "tests/unit/test_release_audit.py (or existing release audit test file — verify name first)",
+            "NEW tools/package_release_smoke.py (parameterized clean-install wheel/sdist smoke producing JSON receipt with package versions, wheel/sdist sha256, install exit codes, import/CLI checks)",
+            "NEW tests/unit/test_package_release_smoke.py",
+            "factory/RELEASE.md (update release record for candidate while preserving historical v0.8.2 record)",
+            "tools/release_policy.py (MODULE DOCSTRING ONLY: fix stale (44,45) mention to actual supported revision (2,) — zero code behavior change)",
+            "factory/pyproject.toml (version bump ONLY to exact owner-approved version once OD-2 given; check README/dependencies consistency)",
+            "docs/operations/evidence/factory-v1-completion-20261230/ad03-package-release-evidence.json (NEW)"
+          ],
+          "scope": "Verify every plugin manifest and pyproject version location via repo search (release_audit checks). Build reproducible plugin wheel/sdist and Factory wheel/sdist (python -m build or uv build) into clean temp artifact dir, verify two builds digest reproducibility where build backend supports it, install into fresh clean venvs WITHOUT source tree on sys.path, run fresh smoke recording exact version + wheel/sdist SHA256 + timestamps + exit codes, run release_audit and claude plugin validate (if binary present; else record NOT_RUN with exact reason, never claim PASS).",
+          "worktree_policy": "Isolated worktree from exact integration HEAD"
+        }
+      ],
+      "wave": "B-local-ci-package-closure"
+    },
+    {
+      "entry_condition": "Wave B local closure complete: real coverage PASS (80/75/90, exclusions 0), SoD tests PASS, package smoke PASS, all local architecture/contract/invariant checks PASS.",
+      "goal": "Freeze exact candidate SHA, obtain genuine independent review and real integration acceptance, validate release_candidate BOM, rehearse hosted full-qa and release ledgers.",
+      "tasks": [
+        {
+          "backlog_ref": "AD-03-RELEASE",
+          "depends_on": [
+            "Wave B complete",
+            "OD-2 version numbers"
+          ],
+          "id": "C-RC-ASSEMBLY",
+          "level": "L2 controller (+ bounded L2 assembly subagent if needed on non-overlapping scripts)",
+          "steps": [
+            "Freeze exact candidate commit SHA C (clean worktree, clean git status, exact version metadata committed).",
+            "Run real 11-component test matrix from clean worktree: for co-located components map each canonical component to its REAL test files/modules in this monorepo (document exact mapping; never run only 1 trivial test for agent_factory — run full Factory offline suite for agent_factory and full relevant suites for others). Record per-component exit codes, pass/fail/skip counts and logs as durable CI/evidence artifacts.",
+            "Produce real integration receipt with status PASS ONLY IF all mapped component suites and cross-component contract/integration tests exit 0 at exact SHA C; bind component_shas for all 11 CANONICAL_COMPONENTS (for co-located components component git_sha == C or exact subrepo SHA per release_bom contract — inspect how release/candidate-manifest.json previously assigned SHAs and keep consistent with release_bom component git_sha rules).",
+            "Build component/package artifacts into durable build output dir (outside Git tree or CI artifact dir) with sha256 digests; prepare BOM skeleton with candidate_sha=C, exact semver versions, git_sha values, artifact_digest values, artifact_file relative paths, dependencies, integration_receipt (initially NOT_RUN until integration receipt verified), acceptance (NOT_RUN until independent reviewer PASS)."
+          ]
+        },
+        {
+          "backlog_ref": "AD-08A-INDEPENDENT-QA (already PLANNED in backlog) / AD-08-E2E (checkpoint scope only — not R3 acceptance)",
+          "deliverables": [
+            "Review report JSON + Markdown summary with verdict PASS_FOR_RELEASE_CANDIDATE or REJECTED, exact candidate_sha C, reviewer session_id and identity, checks list (every check real status PASS/FAIL with command/exit_code), findings and residual non-release blockers.",
+            "If and ONLY IF verdict PASS and all critical checks PASS and reviewer identity is distinct from all implementer sessions: emit alphadev.ci-evidence/1 receipt {schema:'alphadev.ci-evidence/1', gate_id:'independent-evidence', status:'PASS', independent:true, reviewer:<reviewer identity/session id>, source_sha:C, observed_at_utc, evidence_refs:[durable review report path + sha256], checks:[...all PASS...], environment:'ci' or omit}. Note: verify environment compatibility with ledger evaluation environment (omit environment or use 'ci' consistent with hosted).",
+            "Provide explicit acceptance statement/artifact for BOM acceptance.status='PASS' with evidence_refs pointing to this review report (only after all preconditions verified)."
+          ],
+          "depends_on": [
+            "C-RC-ASSEMBLY candidate SHA C and complete test/coverage/smoke/integration receipts"
+          ],
+          "dispatch_status": "PLANNED_AFTER_CANDIDATE_FREEZE",
+          "id": "AD-08A-INDEPENDENT-QA",
+          "invalidation_rule": "Any commit changing code, tests, packaging metadata or CI after C invalidates this review. Controller must create new C' and re-dispatch independent reviewer (may resume same reviewer session for delta review with full new SHA binding and new report).",
+          "level": "L2/L3 independent reviewer (never an implementer of Wave A/B code; fresh session, no shared implementer context claims)",
+          "owned_files": [
+            "READ-ONLY on repo code. Writes ONLY its own review report + independent-evidence receipt into docs/operations/evidence/factory-v1-completion-20261230/independent-review-<sha12>/ (committed by controller after reviewer finishes so reviewer cannot review a moving tree)."
+          ],
+          "scope": [
+            "Verify git ancestry/merge identity of C: all claimed Wave A/B commits present, no force-push/history rewrite, clean git status, PR/branch SHAs match claimed receipts.",
+            "Independently re-run negative SoD controls on C: self-review rejected, self-approval rejected, adapter label as approver rejected, label-only review rejected in V8 role mode, wrong/stale candidate SHA decision rejected, double decision rejected, candidate change invalidates approval, legacy pre-SoD history replay succeeds.",
+            "Independently re-run Factory cancellation regression and offline Factory suite (or verify logs + spot re-run with exact exit codes); verify full coverage receipt source_sha == C, thresholds not weakened, exclusions unauthorized count == 0 and coverage.json hashes/summary consistent.",
+            "Verify package smoke receipt hashes match freshly built wheel/sdist or verify artifacts directly; verify release_audit and contract-compatibility (0 breaking) receipts bind C and real baseline.",
+            "Inspect for secret leakage, forbidden credential copies, fake/vacuous tests added by coverage waves (spot-check meaningful assertion density across test_ad03b_*, test_ad03c_*, test_ad03e_*), and verify release_bom draft/skeleton fields honestly reflect component co-location/test status."
+          ],
+          "session_policy": "New session spawned after all code commits for C; record reviewer session_id, model/provider, started_at. Reviewer works READ-ONLY in a dedicated clean worktree at exact SHA C (no code edits in review worktree)."
+        },
+        {
+          "backlog_ref": "AD-03-RELEASE",
+          "depends_on": [
+            "AD-08A-INDEPENDENT-QA PASS on exact C",
+            "C-RC-ASSEMBLY integration PASS on exact C"
+          ],
+          "id": "C-BOM-RC-VALIDATION",
+          "level": "L2",
+          "steps": [
+            "Update BOM acceptance.status='PASS' with acceptance.evidence_refs = real reviewer report/receipt paths, and compatibility.integration_receipt.status='PASS' with integration receipt evidence_ref and exact component_shas — all referencing C.",
+            "Run python -m tools.release_bom validate --bom <build-dir>/release-bom.rc.json --mode release_candidate --artifact-root <artifact-dir> --source-sha <C> --observed-at <UTC now> --output <build-dir>/release-bom-validation.json (omit --repo-root or ensure repo HEAD == C, since _cli_validate with --source-sha omits repo_root by default).",
+            "Verify receipt: status PASS, valid true, verdict RELEASE_CANDIDATE_VALID, mode release_candidate, acceptance_status PASS, source_sha == C, findings has no ERROR, evidence.artifact_verification == 'VERIFIED' (or exact passing value emitted by release_bom — confirm field value from code, not guess).",
+            "Place release-bom-validation.json where governance evidence collection imports it (per B-CI mechanism) along with independent-evidence receipt and real runtime-identity/release-route evidence for release profile rehearsal.",
+            "Run local ci_governance evaluate --profile full-qa and --profile release (with real prior ledgers and baseline SHA) in clean worktree at exact C; save ledgers. Any NOT_RUN/FAIL must remain visible — never edit ledger JSON by hand."
+          ]
+        },
+        {
+          "backlog_ref": "AD-03-RELEASE",
+          "depends_on": [
+            "C-BOM-RC-VALIDATION local PASS",
+            "Owner OD-3 GO for push"
+          ],
+          "id": "C-HOSTED-REHEARSAL",
+          "level": "L2 controller (owner-gated remote action)",
+          "steps": [
+            "With OD-3 approval push exact integration/candidate branch (non-PR push triggers plugin-ci push and governance full-qa); if testing Fast-MR update draft PR #10 via approved push to its head branch or a new draft PR per owner preference.",
+            "Verify hosted plugin-ci, governance fast-mr (on PR), governance-full-qa (on push) all PASS at exact GitHub SHA via gh run view / GitHub API; save sanitized run/ledger receipts under docs/operations/evidence/.",
+            "Do NOT push tag or merge PR until independent review still binds exact pushed SHA and owner gives explicit merge/tag GO. For governance-release rehearsal before tagging, run local release ledger evaluation with prior hosted ledgers (downloaded via gh run download and verified same candidate SHA + input digests) — tag push itself requires separate OD-3 tag authorization."
+          ]
+        }
+      ],
+      "wave": "C-candidate-independent-review-bom-ci"
+    },
+    {
+      "entry_condition": "Explicit owner OD-4 GO (and OD-3 merge/push GO if deploying from merged main SHA per factory/HANDOFF release policy). R1/CI/independent review evidence green.",
+      "goal": "Deploy exact candidate SHA to EXISTING Railway Factory services, migrate Agent Kit registry queue and prove R2 runtime at exact image digest/source SHA.",
+      "owner_gates": [
+        "OD-4",
+        "OD-3"
+      ],
+      "tasks": [
+        {
+          "backlog_ref": "AW-01, AW-02, AD-03-KIT (DEPLOYMENT_PENDING -> DEPLOYED_VERIFIED)",
+          "id": "AW-01-02-RAILWAY-TEMPORAL-ROLLOUT",
+          "level": "L2 operator (controlled, owner-authorized)",
+          "rollback_triggers": [
+            "Deployment not SUCCESS within bounded window, pollers missing for factory-code/factory-coordinator/agent-kit-registry, session-manager new in-flight tasks on legacy queue, /api/* 5xx or auth regressions, Temporal workflow non-determinism/replay errors on old histories.",
+            "Rollback action: restore previous Railway deployment/image 4a7d018 on both existing services and verify legacy queues restored; record rollback receipt."
+          ],
+          "steps": [
+            "Pre-deploy read-only snapshot: current Railway deployments IDs, image digests, source SHA 4a7d018, variables NAMES only (never print secret values), Temporal task queue pollers (factory-code, factory-coordinator, session-manager, agent-kit-registry, bsc-batch) and open/running workflow counts on legacy SessionManager/TaskWorkflow queues.",
+            "Drain/quiesce legacy submissions: stop new submissions to old coordinator/harness endpoints or drain running workflows per factory/RAILWAY.md runbook; let old pollers finish in-flight or use versioned task queue routing to avoid double-claiming by old workers during the ~5 min old-poller linger.",
+            "Build/push/redeploy ONLY existing services agent-factory-runtime and agent-factory-harness from merged candidate SHA using existing factory/scripts/railway_deploy.sh or repo-documented Railway flow (never create new service/project). Preserve rollback target (previous deployment/image 4a7d018).",
+            "Migrate session-manager -> AgentKitRegistry: ensure AgentKitRegistry workflow is served by restarted harness (agent-kit-registry poller present), legacy session-manager queue drained to 0 in-flight before removing old poller; bsc-batch Railway pollers MUST remain 0.",
+            "Capture real runtime-identity receipt ONLY NOW (or verify CI-built image digest equals deployed digest): details.runtime_identity.image + sha256 digest + source_sha == candidate SHA + deployment verification evidence_refs. If Railway builds image remotely, record actual image digest from Railway deployment metadata and verify running container reports candidate git SHA (add/verify /api version or build SHA endpoint read-only — never fabricate)."
+          ],
+          "tasks_ref": "Wave D-1"
+        },
+        {
+          "backlog_ref": "AW-03, AD-03-KIT, AW-12",
+          "depends_on": [
+            "AW-01-02-RAILWAY-TEMPORAL-ROLLOUT"
+          ],
+          "id": "AW-03-LIVE-API-E2E",
+          "level": "L2",
+          "steps": [
+            "Via private API (operator credentials from private env, never printed): typed submit -> status polling -> review -> approve with explicit exact reviewed candidate_sha and independent approver identity (post-AD-04B-2 contract) -> PR_OPEN or documented local PR outcome, then cancel path on a second task (expect CANCELED + receipt, verifying AD-04A at deployed SHA).",
+            "Negative SoD checks on live workflow: approver == implementer rejected; missing/wrong candidate_sha rejected; adapter by rejected.",
+            "Worker restart / Railway service restart mid-flight test: in-flight task resumes without duplicate worktree side effects or duplicate PRs; receipt hash/digest consistent.",
+            "X-Plan binding via dry-run adapter only (0 X-Plan writes) readback on real X2B issue snapshot (X2B-69 or owner-selected open issue, clearly labelled dry-run).",
+            "Collect Temporal poller snapshot after restart window (>5 min or verified poller identities) and save durable evidence under docs/operations/evidence/factory-v1-r2-<sha12>/."
+          ]
+        }
+      ],
+      "wave": "D-R2-runtime-rollout-owner-gated"
+    },
+    {
+      "entry_condition": "R2 verified on exact SHA, explicit owner OD-5 and OD-6 authorizations (and OD-1 scope confirms full R3 intended).",
+      "goal": "Real independent business/operational acceptance on real projects and live Harness2/DB/X-Plan integrations; only path to CONTROLLED_OPERATIONAL_READY.",
+      "owner_gates": [
+        "OD-5",
+        "OD-6",
+        "OD-1 (if R3 scope confirmed)"
+      ],
+      "tasks": [
+        {
+          "backlog_ref": "AW-06",
+          "blocked_by": "Scoped Vault AppRole/token absent in approved local custody (BLOCKED_AUTH).",
+          "id": "AW-06-HARNESS2-LIVE",
+          "level": "L2 verification operator",
+          "steps": [
+            "Owner supplies scoped Vault identity natively on executing host (never copy tokens).",
+            "Run Harness2 live qualification independently on exact candidate SHA and real task receipt; Harness2 verifies only, never executes Factory tasks."
+          ]
+        },
+        {
+          "acceptance": "QUAL-01..13 receipts computed by documented tools with exact SHAs and raw logs committed durably; independent reviewer validates comparability and no metric fabrication; no efficiency improvement claimed unless comparable accepted-task measurements prove it.",
+          "backlog_ref": "AD-06-QUAL / QUAL-01..13",
+          "depends_on": [
+            "AD-06 env qualification (DONE: worktrees ready and clean)",
+            "OD-5 model-run budget authorization"
+          ],
+          "id": "AD-06-QUAL-MODEL-RUNS",
+          "level": "L2 benchmark operator + independent scoring reviewer",
+          "scope": "Execute Native vs AlphaDev Core comparative benchmark runs on X2B S10-17 (37b5c771897865d369301c026f1ed98dfb97d7e5) and 4Prime 4P-B (65a5fb24575fae3d6eabbe26d5a1b45500edfbc6) in the prepared isolated benchmark worktrees/branches. Account for X2B baseline CARD_ISSUANCE exclusion (404 ORDER_NOT_FOUND) in frozen task scope so arms remain comparable. Measure real accepted completion, review iterations, defect/rejection rates, context/cost/token metrics with billed provenance or UNKNOWN (never estimate provider cost as zero). Optional SCIP/SpannerCG arms only per frozen protocol; SpannerCG optional until integrity qualification."
+        },
+        {
+          "backlog_ref": "AW-10, AW-11, AW-12, AW-13, AW-14, AW-15, AD-05-CONTEXT, AD-08-E2E",
+          "depends_on": [
+            "AW-06-HARNESS2-LIVE",
+            "AD-06-QUAL-MODEL-RUNS (per OD-1 scope)",
+            "AW-03-LIVE-API-E2E",
+            "OD-6 if X-Plan write binding chosen"
+          ],
+          "id": "AW-10-AW-14-AW-15-E2E-ACCEPTANCE",
+          "level": "L3 independent acceptance (distinct from implementers and rollout operator)",
+          "steps": [
+            "Run real accepted tasks on X2B and/or 4Prime through Factory (goal decomposition -> isolated parallel execution where applicable -> independent review/SoD -> verified outcome; session recovery demonstrated on an interrupted task without duplicate implementation, formal recovery receipt).",
+            "Knowledge feedback via Document Worker: accepted task updates owning canonical docs/wiki using plan/apply with stale-plan rejection and idempotent replay tests on current config; wiki lint and document_worker check PASS.",
+            "Telemetry/Analytics correlation (AD-07-DATA): role/team/model/run/attempt/receipt correlated without double counting; UNKNOWN not zero.",
+            "Independent acceptance session records AW-15 operational release verdict and READINESS_GATES update (and X-Plan write ONLY if OD-6 explicitly authorizes). CONTROLLED_OPERATIONAL_READY remains false if any mandatory gate or QUAL critical rejection rule fails."
+          ]
+        }
+      ],
+      "wave": "E-R3-independent-acceptance-owner-gated"
+    }
+  ]
+}

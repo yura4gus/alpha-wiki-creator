@@ -1,0 +1,161 @@
+{
+  "branch": "codex/v8-operational-recovery-20261228",
+  "claims": {
+    "hosted_contract_compatibility_pass": true,
+    "hosted_coverage_pass": false,
+    "hosted_governance_fast_mr_pass": false,
+    "hosted_plugin_ci_pr_pass": false,
+    "hosted_plugin_ci_push_pass": true,
+    "release_admission_granted": false
+  },
+  "contract_compatibility": {
+    "baseline_sha": "98154928b8f6517ec06f4a8732bbb41a4850919a",
+    "breaking": false,
+    "operation": "diff",
+    "source_sha": "2d94ce064b3f5f3fef48493a1ed96112dd07e4bf",
+    "status": "PASS",
+    "summary": {
+      "additive_changes": 70,
+      "breaking_changes": 0,
+      "changes_total": 70,
+      "compatible_changes": 0,
+      "errors": 0,
+      "files_total": 23,
+      "info": 0,
+      "records_checked": 0,
+      "skipped_files_total": 31,
+      "suppressed": 0,
+      "violations_total": 0,
+      "warnings": 0
+    }
+  },
+  "coverage": {
+    "baseline_delta": {
+      "baseline_percentage": null,
+      "baseline_source_sha": null,
+      "candidate_percentage": 70.55,
+      "comparable": false,
+      "delta_percentage_points": null,
+      "reason": "no baseline receipt or baseline SHA supplied",
+      "status": "NOT_RUN"
+    },
+    "branch": {
+      "covered": 13875,
+      "denominator": 21852,
+      "numerator": 13875,
+      "percentage": 63.5,
+      "status": "VALUE",
+      "total": 21852
+    },
+    "changed_lines": {
+      "changed_files": 43,
+      "covered": 27977,
+      "percentage": 68.84,
+      "status": "VALUE",
+      "total": 40639,
+      "unknown_files": []
+    },
+    "exclusion_policy": "PASS",
+    "exclusions": 0,
+    "line": {
+      "covered": 32154,
+      "denominator": 45574,
+      "numerator": 32154,
+      "percentage": 70.55,
+      "status": "VALUE",
+      "total": 45574
+    },
+    "receipt_id": "cr-43028be7e446f1bb",
+    "source_sha": "2d94ce064b3f5f3fef48493a1ed96112dd07e4bf",
+    "status": "FAIL"
+  },
+  "governance": {
+    "conclusion": "failure",
+    "fast_mr": {
+      "gates": [
+        {
+          "blockers": [],
+          "id": "contract-schema",
+          "status": "PASS"
+        },
+        {
+          "blockers": [],
+          "id": "contract-compatibility",
+          "status": "PASS"
+        },
+        {
+          "blockers": [],
+          "id": "architecture-dependency",
+          "status": "PASS"
+        },
+        {
+          "blockers": [],
+          "id": "module-boundary",
+          "status": "PASS"
+        },
+        {
+          "blockers": [],
+          "id": "database-migration",
+          "status": "PASS"
+        },
+        {
+          "blockers": [],
+          "id": "targeted-tests",
+          "status": "PASS"
+        },
+        {
+          "blockers": [
+            {
+              "code": "EVIDENCE_FAIL",
+              "message": "alphadev.coverage-receipt/1 receipt status is FAIL"
+            }
+          ],
+          "id": "coverage",
+          "status": "FAIL"
+        }
+      ],
+      "required_failed": 1,
+      "required_passed": 6,
+      "required_total": 7,
+      "verdict": "FAIL"
+    },
+    "jobs": {
+      "collect-evidence": "success",
+      "governance-fast-mr": "failure",
+      "governance-full-qa": "skipped",
+      "governance-release": "skipped"
+    },
+    "run_id": 52777411737,
+    "status": "completed",
+    "url": "https://github.com/yura4gus/alpha-wiki-creator/actions/runs/52777411737"
+  },
+  "observed_at": "2026-12-30T15:48:37Z",
+  "pr_number": 10,
+  "pr_plugin_ci": {
+    "conclusion": "failure",
+    "failure": {
+      "assertion": "canceled.temporal_status == 'CANCELED' (actual 'RUNNING')",
+      "classification": "P0 Factory cancellation regression; dispatched AD-04A; push run passed, PR synthetic merge tree differs? object 36e5a5f9fd93a18627f8d98849a2ba9392f7ac87 inspected; see workspace warp",
+      "job_id": 163357356630,
+      "synthetic_merge_tree_check": "git diff 2d94ce0 36e5a5f9fd93a18627f8d98849a2ba9392f7ac87 is empty; merge tree identical to tested head; failure is nondeterministic cancellation/status readback race, not merge-specific code difference",
+      "test": "tests/test_batch_harness.py::test_coordinator_submits_reads_and_cancels_batch_jobs"
+    },
+    "jobs": {
+      "factory": "failure",
+      "openflowkit": "success",
+      "test": "success"
+    },
+    "run_id": 52777411665,
+    "status": "completed",
+    "url": "https://github.com/yura4gus/alpha-wiki-creator/actions/runs/52777411665"
+  },
+  "push_plugin_ci": {
+    "conclusion": "success",
+    "run_id": 52777405910,
+    "status": "completed",
+    "url": "https://github.com/yura4gus/alpha-wiki-creator/actions/runs/52777405910"
+  },
+  "schema": "alphadev.v8-checkpoint2-hosted-ci/1",
+  "tested_sha": "2d94ce064b3f5f3fef48493a1ed96112dd07e4bf",
+  "verdict": "CONTRACT_COMPATIBILITY_HOSTED_PASS; FAST_MR_COVERAGE_ONLY_FAILURE; PR_FACTORY_CANCEL_TEST_FLAKY_FAILURE"
+}

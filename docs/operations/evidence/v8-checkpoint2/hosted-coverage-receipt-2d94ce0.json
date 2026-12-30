@@ -1,0 +1,661 @@
+{
+  "artifact_ref": "/home/runner/work/_temp/governance-evidence/coverage.json",
+  "artifact_sha256": "dbdc545437da792c58f28cb31250982076d3ee359abacb324e10db5452482113",
+  "baseline_delta": {
+    "baseline_percentage": null,
+    "baseline_source_sha": null,
+    "candidate_percentage": 70.55,
+    "comparable": false,
+    "delta_percentage_points": null,
+    "reason": "no baseline receipt or baseline SHA supplied",
+    "status": "NOT_RUN"
+  },
+  "baseline_sha": null,
+  "breakouts": {
+    "branch": {
+      "covered": 13875,
+      "denominator": 21852,
+      "numerator": 13875,
+      "percentage": 63.5,
+      "status": "VALUE",
+      "total": 21852
+    },
+    "function": {
+      "covered": null,
+      "denominator": null,
+      "numerator": null,
+      "percentage": null,
+      "status": "UNKNOWN",
+      "total": null
+    },
+    "line": {
+      "covered": 32154,
+      "denominator": 45574,
+      "numerator": 32154,
+      "percentage": 70.55,
+      "status": "VALUE",
+      "total": 45574
+    }
+  },
+  "changed_lines": {
+    "changed_files": 43,
+    "covered": 27977,
+    "denominator": 40639,
+    "files": [
+      {
+        "changed_lines": 5511,
+        "covered": 2170,
+        "denominator": 2833,
+        "numerator": 2170,
+        "path": "scripts/alphadev_analytics.py",
+        "percentage": 76.6,
+        "reason": null,
+        "status": "VALUE",
+        "total": 2833
+      },
+      {
+        "changed_lines": 9085,
+        "covered": 2725,
+        "denominator": 4202,
+        "numerator": 2725,
+        "path": "scripts/alphadev_console.py",
+        "percentage": 64.85,
+        "reason": null,
+        "status": "VALUE",
+        "total": 4202
+      },
+      {
+        "changed_lines": 408,
+        "covered": 0,
+        "denominator": 184,
+        "numerator": 0,
+        "path": "scripts/alphadev_imac.py",
+        "percentage": 0.0,
+        "reason": null,
+        "status": "VALUE",
+        "total": 184
+      },
+      {
+        "changed_lines": 642,
+        "covered": 280,
+        "denominator": 395,
+        "numerator": 280,
+        "path": "scripts/architecture_routing.py",
+        "percentage": 70.89,
+        "reason": null,
+        "status": "VALUE",
+        "total": 395
+      },
+      {
+        "changed_lines": 123,
+        "covered": 62,
+        "denominator": 62,
+        "numerator": 62,
+        "path": "scripts/openflowkit_pilot.py",
+        "percentage": 100.0,
+        "reason": null,
+        "status": "VALUE",
+        "total": 62
+      },
+      {
+        "changed_lines": 4226,
+        "covered": 1747,
+        "denominator": 2371,
+        "numerator": 1747,
+        "path": "scripts/operator_dashboard.py",
+        "percentage": 73.68,
+        "reason": null,
+        "status": "VALUE",
+        "total": 2371
+      },
+      {
+        "changed_lines": 1233,
+        "covered": 568,
+        "denominator": 742,
+        "numerator": 568,
+        "path": "scripts/scip_lookup.py",
+        "percentage": 76.55,
+        "reason": null,
+        "status": "VALUE",
+        "total": 742
+      },
+      {
+        "changed_lines": 1,
+        "covered": 1,
+        "denominator": 1,
+        "numerator": 1,
+        "path": "tools/_agentops.py",
+        "percentage": 100.0,
+        "reason": null,
+        "status": "VALUE",
+        "total": 1
+      },
+      {
+        "changed_lines": 8,
+        "covered": 3,
+        "denominator": 3,
+        "numerator": 3,
+        "path": "tools/_models.py",
+        "percentage": 100.0,
+        "reason": null,
+        "status": "VALUE",
+        "total": 3
+      },
+      {
+        "changed_lines": 2222,
+        "covered": 848,
+        "denominator": 1096,
+        "numerator": 848,
+        "path": "tools/architecture_governance.py",
+        "percentage": 77.37,
+        "reason": null,
+        "status": "VALUE",
+        "total": 1096
+      },
+      {
+        "changed_lines": 3271,
+        "covered": 239,
+        "denominator": 875,
+        "numerator": 239,
+        "path": "tools/architecture_qualification.py",
+        "percentage": 27.31,
+        "reason": null,
+        "status": "VALUE",
+        "total": 875
+      },
+      {
+        "changed_lines": 7355,
+        "covered": 2291,
+        "denominator": 3217,
+        "numerator": 2291,
+        "path": "tools/canon_registry.py",
+        "percentage": 71.22,
+        "reason": null,
+        "status": "VALUE",
+        "total": 3217
+      },
+      {
+        "changed_lines": 2710,
+        "covered": 144,
+        "denominator": 1262,
+        "numerator": 144,
+        "path": "tools/ci_governance.py",
+        "percentage": 11.41,
+        "reason": null,
+        "status": "VALUE",
+        "total": 1262
+      },
+      {
+        "changed_lines": 2137,
+        "covered": 826,
+        "denominator": 1143,
+        "numerator": 826,
+        "path": "tools/context_continuity.py",
+        "percentage": 72.27,
+        "reason": null,
+        "status": "VALUE",
+        "total": 1143
+      },
+      {
+        "changed_lines": 4199,
+        "covered": 2104,
+        "denominator": 2182,
+        "numerator": 2104,
+        "path": "tools/coverage_governance.py",
+        "percentage": 96.43,
+        "reason": null,
+        "status": "VALUE",
+        "total": 2182
+      },
+      {
+        "changed_lines": 2613,
+        "covered": 1247,
+        "denominator": 1546,
+        "numerator": 1247,
+        "path": "tools/data_boundaries.py",
+        "percentage": 80.66,
+        "reason": null,
+        "status": "VALUE",
+        "total": 1546
+      },
+      {
+        "changed_lines": 5222,
+        "covered": 2096,
+        "denominator": 3155,
+        "numerator": 2096,
+        "path": "tools/database_governance.py",
+        "percentage": 66.43,
+        "reason": null,
+        "status": "VALUE",
+        "total": 3155
+      },
+      {
+        "changed_lines": 1,
+        "covered": 1,
+        "denominator": 1,
+        "numerator": 1,
+        "path": "tools/doctor.py",
+        "percentage": 100.0,
+        "reason": null,
+        "status": "VALUE",
+        "total": 1
+      },
+      {
+        "changed_lines": 324,
+        "covered": 182,
+        "denominator": 209,
+        "numerator": 182,
+        "path": "tools/document_governance_core.py",
+        "percentage": 87.08,
+        "reason": null,
+        "status": "VALUE",
+        "total": 209
+      },
+      {
+        "changed_lines": 9,
+        "covered": 6,
+        "denominator": 6,
+        "numerator": 6,
+        "path": "tools/document_maintenance.py",
+        "percentage": 100.0,
+        "reason": null,
+        "status": "VALUE",
+        "total": 6
+      },
+      {
+        "changed_lines": 382,
+        "covered": 216,
+        "denominator": 225,
+        "numerator": 216,
+        "path": "tools/document_primitives.py",
+        "percentage": 96.0,
+        "reason": null,
+        "status": "VALUE",
+        "total": 225
+      },
+      {
+        "changed_lines": 305,
+        "covered": 146,
+        "denominator": 170,
+        "numerator": 146,
+        "path": "tools/document_validation.py",
+        "percentage": 85.88,
+        "reason": null,
+        "status": "VALUE",
+        "total": 170
+      },
+      {
+        "changed_lines": 29,
+        "covered": 2,
+        "denominator": 2,
+        "numerator": 2,
+        "path": "tools/document_worker.py",
+        "percentage": 100.0,
+        "reason": null,
+        "status": "VALUE",
+        "total": 2
+      },
+      {
+        "changed_lines": 4180,
+        "covered": 1458,
+        "denominator": 2016,
+        "numerator": 1458,
+        "path": "tools/governance_data.py",
+        "percentage": 72.32,
+        "reason": null,
+        "status": "VALUE",
+        "total": 2016
+      },
+      {
+        "changed_lines": 5199,
+        "covered": 152,
+        "denominator": 1326,
+        "numerator": 152,
+        "path": "tools/governance_qualification.py",
+        "percentage": 11.46,
+        "reason": null,
+        "status": "VALUE",
+        "total": 1326
+      },
+      {
+        "changed_lines": 1336,
+        "covered": 457,
+        "denominator": 604,
+        "numerator": 457,
+        "path": "tools/governance_store.py",
+        "percentage": 75.66,
+        "reason": null,
+        "status": "VALUE",
+        "total": 604
+      },
+      {
+        "changed_lines": 24,
+        "covered": 6,
+        "denominator": 6,
+        "numerator": 6,
+        "path": "tools/lint.py",
+        "percentage": 100.0,
+        "reason": null,
+        "status": "VALUE",
+        "total": 6
+      },
+      {
+        "changed_lines": 1487,
+        "covered": 560,
+        "denominator": 681,
+        "numerator": 560,
+        "path": "tools/module_architecture.py",
+        "percentage": 82.23,
+        "reason": null,
+        "status": "VALUE",
+        "total": 681
+      },
+      {
+        "changed_lines": 1225,
+        "covered": 208,
+        "denominator": 632,
+        "numerator": 208,
+        "path": "tools/platform_assemble.py",
+        "percentage": 32.91,
+        "reason": null,
+        "status": "VALUE",
+        "total": 632
+      },
+      {
+        "changed_lines": 4559,
+        "covered": 1514,
+        "denominator": 2076,
+        "numerator": 1514,
+        "path": "tools/project_standard.py",
+        "percentage": 72.93,
+        "reason": null,
+        "status": "VALUE",
+        "total": 2076
+      },
+      {
+        "changed_lines": 860,
+        "covered": 441,
+        "denominator": 514,
+        "numerator": 441,
+        "path": "tools/prompt_library.py",
+        "percentage": 85.8,
+        "reason": null,
+        "status": "VALUE",
+        "total": 514
+      },
+      {
+        "changed_lines": 602,
+        "covered": 265,
+        "denominator": 313,
+        "numerator": 265,
+        "path": "tools/qualification_common.py",
+        "percentage": 84.66,
+        "reason": null,
+        "status": "VALUE",
+        "total": 313
+      },
+      {
+        "changed_lines": 2255,
+        "covered": 602,
+        "denominator": 834,
+        "numerator": 602,
+        "path": "tools/release_bom.py",
+        "percentage": 72.18,
+        "reason": null,
+        "status": "VALUE",
+        "total": 834
+      },
+      {
+        "changed_lines": 58,
+        "covered": 21,
+        "denominator": 21,
+        "numerator": 21,
+        "path": "tools/release_policy.py",
+        "percentage": 100.0,
+        "reason": null,
+        "status": "VALUE",
+        "total": 21
+      },
+      {
+        "changed_lines": 1406,
+        "covered": 547,
+        "denominator": 774,
+        "numerator": 547,
+        "path": "tools/repo_extraction.py",
+        "percentage": 70.67,
+        "reason": null,
+        "status": "VALUE",
+        "total": 774
+      },
+      {
+        "changed_lines": 527,
+        "covered": 147,
+        "denominator": 216,
+        "numerator": 147,
+        "path": "tools/role_standard.py",
+        "percentage": 68.06,
+        "reason": null,
+        "status": "VALUE",
+        "total": 216
+      },
+      {
+        "changed_lines": 3422,
+        "covered": 1619,
+        "denominator": 2000,
+        "numerator": 1619,
+        "path": "tools/service_topology.py",
+        "percentage": 80.95,
+        "reason": null,
+        "status": "VALUE",
+        "total": 2000
+      },
+      {
+        "changed_lines": 2691,
+        "covered": 990,
+        "denominator": 1260,
+        "numerator": 990,
+        "path": "tools/solid_governance.py",
+        "percentage": 78.57,
+        "reason": null,
+        "status": "VALUE",
+        "total": 1260
+      },
+      {
+        "changed_lines": 870,
+        "covered": 407,
+        "denominator": 572,
+        "numerator": 407,
+        "path": "tools/tool_decisions.py",
+        "percentage": 71.15,
+        "reason": null,
+        "status": "VALUE",
+        "total": 572
+      },
+      {
+        "changed_lines": 78,
+        "covered": 25,
+        "denominator": 29,
+        "numerator": 25,
+        "path": "tools/wiki_engine.py",
+        "percentage": 86.21,
+        "reason": null,
+        "status": "VALUE",
+        "total": 29
+      },
+      {
+        "changed_lines": 1,
+        "covered": 1,
+        "denominator": 1,
+        "numerator": 1,
+        "path": "tools/xplan_dry_run.py",
+        "percentage": 100.0,
+        "reason": null,
+        "status": "VALUE",
+        "total": 1
+      },
+      {
+        "changed_lines": 207,
+        "covered": 91,
+        "denominator": 114,
+        "numerator": 91,
+        "path": "tools/xplan_planner.py",
+        "percentage": 79.82,
+        "reason": null,
+        "status": "VALUE",
+        "total": 114
+      },
+      {
+        "changed_lines": 1572,
+        "covered": 562,
+        "denominator": 768,
+        "numerator": 562,
+        "path": "tools/xplan_reconcile.py",
+        "percentage": 73.18,
+        "reason": null,
+        "status": "VALUE",
+        "total": 768
+      }
+    ],
+    "numerator": 27977,
+    "percentage": 68.84,
+    "reason": null,
+    "source": "unified_diff",
+    "status": "VALUE",
+    "total": 40639,
+    "unknown_files": []
+  },
+  "critical_modules": [],
+  "diagnostics": [
+    "report has no embedded source SHA; bound by explicit source_sha argument",
+    "report timestamp is after observed_at; age clamped to 0"
+  ],
+  "duplicates": [],
+  "evidence_ref": "coverage-receipt:cr-43028be7e446f1bb",
+  "exclusions": {
+    "approvals": [],
+    "count": 0,
+    "files": [],
+    "patterns": [],
+    "policy_authorized": true,
+    "violations": []
+  },
+  "freshness": {
+    "age_seconds": 0,
+    "max_age_seconds": 86400,
+    "observed_at_utc": "2026-12-30T15:09:53Z",
+    "report_timestamp_utc": "2026-12-30T15:14:59Z",
+    "status": "FRESH",
+    "timestamp_source": "report_metadata"
+  },
+  "gate_checks": [
+    {
+      "actual": null,
+      "detail": "report bound to candidate 2d94ce064b3f5f3fef48493a1ed96112dd07e4bf by explicit source_sha argument",
+      "id": "exact_sha_verification",
+      "status": "PASS",
+      "threshold": "2d94ce064b3f5f3fef48493a1ed96112dd07e4bf"
+    },
+    {
+      "actual": 0,
+      "detail": "report age 0s within max 86400s",
+      "id": "report_freshness",
+      "status": "PASS",
+      "threshold": 86400
+    },
+    {
+      "actual": 70.55,
+      "detail": "line coverage: 70.55% is below required minimum 80%",
+      "id": "line_threshold",
+      "status": "FAIL",
+      "threshold": 80
+    },
+    {
+      "actual": 63.5,
+      "detail": "branch coverage: 63.5% is below required minimum 75%",
+      "id": "branch_threshold",
+      "status": "FAIL",
+      "threshold": 75
+    },
+    {
+      "actual": 68.84,
+      "detail": "changed-lines coverage: 68.84% is below required minimum 90%",
+      "id": "changed_lines_threshold",
+      "status": "FAIL",
+      "threshold": 90
+    },
+    {
+      "actual": null,
+      "detail": "no baseline declared: no baseline receipt or baseline SHA supplied",
+      "id": "coverage_regression",
+      "status": "NOT_APPLICABLE",
+      "threshold": null
+    },
+    {
+      "actual": 0,
+      "detail": "0 excluded line(s); all authorized by policy patterns/approvals",
+      "id": "exclusion_policy",
+      "status": "PASS",
+      "threshold": 0
+    }
+  ],
+  "gate_status": "FAIL",
+  "observed_at_utc": "2026-12-30T15:09:53Z",
+  "pipeline_id": "github-52777411737-1",
+  "policy": {
+    "critical": {
+      "patterns": [
+        "**/critical/**",
+        "**/security/**",
+        "**/financial/**"
+      ],
+      "thresholds": {
+        "branch_minimum": 85,
+        "changed_lines_minimum": 95,
+        "line_minimum": 90,
+        "regression_allowed": false
+      }
+    },
+    "exclusions": {
+      "allowed_patterns": [],
+      "approved": []
+    },
+    "freshness": {
+      "max_age_seconds": 86400
+    },
+    "profile_id": "alphadev-utility-default",
+    "thresholds": {
+      "branch_minimum": 75,
+      "changed_lines_minimum": 90,
+      "line_minimum": 80,
+      "regression_allowed": false
+    }
+  },
+  "project_id": "alpha-wiki-creator",
+  "receipt_id": "cr-43028be7e446f1bb",
+  "regression_flag": false,
+  "repository_id": "alpha-wiki-creator",
+  "schema": "alphadev.coverage-receipt/1",
+  "source_sha": "2d94ce064b3f5f3fef48493a1ed96112dd07e4bf",
+  "status": "FAIL",
+  "summary": {
+    "covered": 32154,
+    "denominator": 45574,
+    "numerator": 32154,
+    "percentage": 70.55,
+    "status": "VALUE",
+    "total": 45574,
+    "unit": "lines"
+  },
+  "test_suite": "pytest-full",
+  "tool": {
+    "format": "coverage.py-json",
+    "name": "coverage.py",
+    "version": "7.13.5"
+  },
+  "verification": {
+    "basis": "explicit_argument",
+    "candidate_source_sha": "2d94ce064b3f5f3fef48493a1ed96112dd07e4bf",
+    "report_source_sha": null,
+    "status": "VERIFIED"
+  }
+}

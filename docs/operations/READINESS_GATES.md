@@ -359,3 +359,30 @@ Read-only/live probes and evidence are recorded under `docs/operations/evidence/
   Harness² Vault identity, live DB DSN, benchmark runs, accepted-task knowledge feedback and
   independent E2E acceptance remain open. `CONTROLLED_OPERATIONAL_READY` NOT ACHIEVED;
   release admission NOT GRANTED.
+
+## V8 checkpoint 2 hosted CI and Wave A dispatch update (2026-12-30)
+
+- **Hosted `2d94ce0`:** push `plugin-ci` run 52777405910 **SUCCESS**; PR `plugin-ci`
+  run 52777411665 **FAILURE** only in `factory` job: `tests/test_batch_harness.py:182`
+  `test_coordinator_submits_reads_and_cancels_batch_jobs` expected `CANCELED`, actual
+  `RUNNING` (test/openflowkit PASS; job 163357356630; synthetic merge
+  `36e5a5f9fd93a18627f8d98849a2ba9392f7ac87`); P0 task **AD-04A** dispatched to fix
+  cancellation acknowledgement/stale readback deterministically without weakening tests.
+- **Governance run 52777411737:** collect-evidence success; Fast-MR **6/7 required PASS,
+  1 FAIL, 0 NOT_RUN**: contract-schema, **contract-compatibility HOSTED PASS** (diff receipt
+  baseline `98154928` candidate `2d94ce0`, 70 additive/0 breaking/0 violations),
+  architecture-dependency, module-boundary, database-migration, targeted-tests PASS;
+  **coverage only FAIL** (`cr-43028be7e446f1bb`: line 70.55% 32154/45574, branch 63.50%
+  13875/21852, changed-lines 68.84% VALUE 27977/40639, exclusions 0 -> exclusion_policy
+  PASS; baseline_delta NOT_RUN); full-qa/release skipped. Evidence
+  `docs/operations/evidence/v8-checkpoint2/hosted-ci-2d94ce0.json`
+  (`EV-V8-CHECKPOINT2-HOSTED-CI`).
+- **Wave A dispatched (actual sessions/worktrees):** AD-04A
+  `ses_d385d8624ffeDmqnC117Nlr0Je`; AD-04B `ses_d385d8623ffeZm4vZxz3Su8LXa`; AD-01A
+  `ses_d385d847dffelpWTx238fDMjS4`; AD-03A `ses_d385d847dffd9fmAjTKfsX0mcL`; AD-03B
+  `ses_d385d847dffcDkFZhmXztT0VuJ`; AD-03C `ses_d385d847cffehYFLIcjNSgBBdt`;
+  AD-06A/06B `ses_d385d8240ffeth0DztUoMXdFfS`; AD-07A
+  `ses_d385d823fffe183Df4x8NOUzAT`; all isolated worktrees with exclusive file ownership
+  (`EV-V8-CHECKPOINT2-WAVE-A-DISPATCH`). AD-08A independent verification is next after
+  Wave A commits. Overall still PARTIAL; no release admission or
+  `CONTROLLED_OPERATIONAL_READY`.

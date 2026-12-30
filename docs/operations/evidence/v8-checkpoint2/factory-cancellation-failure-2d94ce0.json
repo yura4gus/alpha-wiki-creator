@@ -1,0 +1,23 @@
+{
+  "dispatched_task": "AD-04A-FACTORY-CANCEL",
+  "disposition": "P0 fix dispatched to ses_d385d8624ffeDmqnC117Nlr0Je; no assertions/retries/sleeps allowed to hide race; verify cancellation API contract and add timeout/repeat-cancel/recovery tests",
+  "failure": {
+    "actual": "RUNNING",
+    "assertion": "assert canceled.temporal_status == 'CANCELED'",
+    "expected": "CANCELED"
+  },
+  "job": "factory",
+  "job_id": 163357356630,
+  "merge_tree_identical_to_head": true,
+  "observed_at": "2026-12-30T15:48:37Z",
+  "other_jobs": {
+    "openflowkit": "success",
+    "test": "success"
+  },
+  "run_id": 52777411665,
+  "schema": "alphadev.v8-factory-cancellation-failure/1",
+  "source_sha": "2d94ce064b3f5f3fef48493a1ed96112dd07e4bf",
+  "synthetic_merge_sha": "36e5a5f9fd93a18627f8d98849a2ba9392f7ac87",
+  "test": "tests/test_batch_harness.py::test_coordinator_submits_reads_and_cancels_batch_jobs",
+  "workflow": "plugin-ci"
+}

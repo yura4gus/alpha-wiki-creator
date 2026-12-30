@@ -1,0 +1,1448 @@
+{
+  "baseline_sha": "98154928b8f6517ec06f4a8732bbb41a4850919a",
+  "checks": [],
+  "diff": {
+    "baseline_sha": "98154928b8f6517ec06f4a8732bbb41a4850919a",
+    "breaking": false,
+    "changes": [
+      {
+        "classification": "ADDITIVE",
+        "code": "CONTRACT_FILE_ADDED",
+        "evidence": [
+          "contracts/agent-context-binding.schema.json@2d94ce064b3f5f3fef48493a1ed96112dd07e4bf"
+        ],
+        "message": "json_schema contract added: contracts/agent-context-binding.schema.json",
+        "path": "contracts/agent-context-binding.schema.json",
+        "rule": "contract-compatibility",
+        "severity": "INFO"
+      },
+      {
+        "classification": "ADDITIVE",
+        "code": "CONTRACT_FILE_ADDED",
+        "evidence": [
+          "contracts/alphadev-analytics.schema.json@2d94ce064b3f5f3fef48493a1ed96112dd07e4bf"
+        ],
+        "message": "json_schema contract added: contracts/alphadev-analytics.schema.json",
+        "path": "contracts/alphadev-analytics.schema.json",
+        "rule": "contract-compatibility",
+        "severity": "INFO"
+      },
+      {
+        "classification": "ADDITIVE",
+        "code": "CONTRACT_FILE_ADDED",
+        "evidence": [
+          "contracts/canon-registry.schema.json@2d94ce064b3f5f3fef48493a1ed96112dd07e4bf"
+        ],
+        "message": "json_schema contract added: contracts/canon-registry.schema.json",
+        "path": "contracts/canon-registry.schema.json",
+        "rule": "contract-compatibility",
+        "severity": "INFO"
+      },
+      {
+        "classification": "ADDITIVE",
+        "code": "CONTRACT_FILE_ADDED",
+        "evidence": [
+          "contracts/ci-governance.schema.json@2d94ce064b3f5f3fef48493a1ed96112dd07e4bf"
+        ],
+        "message": "json_schema contract added: contracts/ci-governance.schema.json",
+        "path": "contracts/ci-governance.schema.json",
+        "rule": "contract-compatibility",
+        "severity": "INFO"
+      },
+      {
+        "classification": "ADDITIVE",
+        "code": "CONTRACT_FILE_ADDED",
+        "evidence": [
+          "contracts/console-view-model.schema.json@2d94ce064b3f5f3fef48493a1ed96112dd07e4bf"
+        ],
+        "message": "json_schema contract added: contracts/console-view-model.schema.json",
+        "path": "contracts/console-view-model.schema.json",
+        "rule": "contract-compatibility",
+        "severity": "INFO"
+      },
+      {
+        "classification": "ADDITIVE",
+        "code": "CONTRACT_FILE_ADDED",
+        "evidence": [
+          "contracts/data-ownership.schema.json@2d94ce064b3f5f3fef48493a1ed96112dd07e4bf"
+        ],
+        "message": "json_schema contract added: contracts/data-ownership.schema.json",
+        "path": "contracts/data-ownership.schema.json",
+        "rule": "contract-compatibility",
+        "severity": "INFO"
+      },
+      {
+        "classification": "ADDITIVE",
+        "code": "CONTRACT_FILE_ADDED",
+        "evidence": [
+          "contracts/database-governance.schema.json@2d94ce064b3f5f3fef48493a1ed96112dd07e4bf"
+        ],
+        "message": "json_schema contract added: contracts/database-governance.schema.json",
+        "path": "contracts/database-governance.schema.json",
+        "rule": "contract-compatibility",
+        "severity": "INFO"
+      },
+      {
+        "classification": "ADDITIVE",
+        "code": "CONTRACT_FILE_ADDED",
+        "evidence": [
+          "contracts/engineering-architecture.schema.json@2d94ce064b3f5f3fef48493a1ed96112dd07e4bf"
+        ],
+        "message": "json_schema contract added: contracts/engineering-architecture.schema.json",
+        "path": "contracts/engineering-architecture.schema.json",
+        "rule": "contract-compatibility",
+        "severity": "INFO"
+      },
+      {
+        "classification": "ADDITIVE",
+        "code": "CONTRACT_FILE_ADDED",
+        "evidence": [
+          "contracts/engineering-profile.schema.json@2d94ce064b3f5f3fef48493a1ed96112dd07e4bf"
+        ],
+        "message": "json_schema contract added: contracts/engineering-profile.schema.json",
+        "path": "contracts/engineering-profile.schema.json",
+        "rule": "contract-compatibility",
+        "severity": "INFO"
+      },
+      {
+        "classification": "ADDITIVE",
+        "code": "CONTRACT_FILE_ADDED",
+        "evidence": [
+          "contracts/engineering-quality.schema.json@2d94ce064b3f5f3fef48493a1ed96112dd07e4bf"
+        ],
+        "message": "json_schema contract added: contracts/engineering-quality.schema.json",
+        "path": "contracts/engineering-quality.schema.json",
+        "rule": "contract-compatibility",
+        "severity": "INFO"
+      },
+      {
+        "classification": "ADDITIVE",
+        "code": "CONTRACT_FILE_ADDED",
+        "evidence": [
+          "contracts/governance-qualification.schema.json@2d94ce064b3f5f3fef48493a1ed96112dd07e4bf"
+        ],
+        "message": "json_schema contract added: contracts/governance-qualification.schema.json",
+        "path": "contracts/governance-qualification.schema.json",
+        "rule": "contract-compatibility",
+        "severity": "INFO"
+      },
+      {
+        "classification": "ADDITIVE",
+        "code": "CONTRACT_FILE_ADDED",
+        "evidence": [
+          "contracts/governance-telemetry.schema.json@2d94ce064b3f5f3fef48493a1ed96112dd07e4bf"
+        ],
+        "message": "json_schema contract added: contracts/governance-telemetry.schema.json",
+        "path": "contracts/governance-telemetry.schema.json",
+        "rule": "contract-compatibility",
+        "severity": "INFO"
+      },
+      {
+        "classification": "ADDITIVE",
+        "code": "CONTRACT_FILE_ADDED",
+        "evidence": [
+          "contracts/independent-qualification.schema.json@2d94ce064b3f5f3fef48493a1ed96112dd07e4bf"
+        ],
+        "message": "json_schema contract added: contracts/independent-qualification.schema.json",
+        "path": "contracts/independent-qualification.schema.json",
+        "rule": "contract-compatibility",
+        "severity": "INFO"
+      },
+      {
+        "classification": "ADDITIVE",
+        "code": "CONTRACT_FILE_ADDED",
+        "evidence": [
+          "contracts/module-architecture.schema.json@2d94ce064b3f5f3fef48493a1ed96112dd07e4bf"
+        ],
+        "message": "json_schema contract added: contracts/module-architecture.schema.json",
+        "path": "contracts/module-architecture.schema.json",
+        "rule": "contract-compatibility",
+        "severity": "INFO"
+      },
+      {
+        "classification": "ADDITIVE",
+        "code": "CONTRACT_FILE_ADDED",
+        "evidence": [
+          "contracts/platform-integration.schema.json@2d94ce064b3f5f3fef48493a1ed96112dd07e4bf"
+        ],
+        "message": "json_schema contract added: contracts/platform-integration.schema.json",
+        "path": "contracts/platform-integration.schema.json",
+        "rule": "contract-compatibility",
+        "severity": "INFO"
+      },
+      {
+        "classification": "ADDITIVE",
+        "code": "CONTRACT_FILE_ADDED",
+        "evidence": [
+          "contracts/release-bom.schema.json@2d94ce064b3f5f3fef48493a1ed96112dd07e4bf"
+        ],
+        "message": "json_schema contract added: contracts/release-bom.schema.json",
+        "path": "contracts/release-bom.schema.json",
+        "rule": "contract-compatibility",
+        "severity": "INFO"
+      },
+      {
+        "classification": "ADDITIVE",
+        "code": "CONTRACT_FILE_ADDED",
+        "evidence": [
+          "contracts/repository-extraction.schema.json@2d94ce064b3f5f3fef48493a1ed96112dd07e4bf"
+        ],
+        "message": "json_schema contract added: contracts/repository-extraction.schema.json",
+        "path": "contracts/repository-extraction.schema.json",
+        "rule": "contract-compatibility",
+        "severity": "INFO"
+      },
+      {
+        "classification": "ADDITIVE",
+        "code": "CONTRACT_FILE_ADDED",
+        "evidence": [
+          "contracts/service-connectivity.schema.json@2d94ce064b3f5f3fef48493a1ed96112dd07e4bf"
+        ],
+        "message": "json_schema contract added: contracts/service-connectivity.schema.json",
+        "path": "contracts/service-connectivity.schema.json",
+        "rule": "contract-compatibility",
+        "severity": "INFO"
+      },
+      {
+        "classification": "ADDITIVE",
+        "code": "CONTRACT_FILE_ADDED",
+        "evidence": [
+          "contracts/solid-engineering-policy.schema.json@2d94ce064b3f5f3fef48493a1ed96112dd07e4bf"
+        ],
+        "message": "json_schema contract added: contracts/solid-engineering-policy.schema.json",
+        "path": "contracts/solid-engineering-policy.schema.json",
+        "rule": "contract-compatibility",
+        "severity": "INFO"
+      },
+      {
+        "classification": "ADDITIVE",
+        "code": "CONTRACT_FILE_ADDED",
+        "evidence": [
+          "contracts/tool-decision.schema.json@2d94ce064b3f5f3fef48493a1ed96112dd07e4bf"
+        ],
+        "message": "json_schema contract added: contracts/tool-decision.schema.json",
+        "path": "contracts/tool-decision.schema.json",
+        "rule": "contract-compatibility",
+        "severity": "INFO"
+      },
+      {
+        "classification": "ADDITIVE",
+        "code": "CONTRACT_FILE_ADDED",
+        "evidence": [
+          "contracts/xplan-sync.schema.json@2d94ce064b3f5f3fef48493a1ed96112dd07e4bf"
+        ],
+        "message": "json_schema contract added: contracts/xplan-sync.schema.json",
+        "path": "contracts/xplan-sync.schema.json",
+        "rule": "contract-compatibility",
+        "severity": "INFO"
+      },
+      {
+        "classification": "ADDITIVE",
+        "code": "EVENT_OPTIONAL_PROPERTY_ADDED",
+        "evidence": [
+          "factory/harness/FactoryCoordinatorAgent.schema.json#/$defs/FactoryTaskSpec/properties/acceptance_criteria"
+        ],
+        "message": "optional event field added: acceptance_criteria",
+        "path": "factory/harness/FactoryCoordinatorAgent.schema.json#/$defs/FactoryTaskSpec/properties/acceptance_criteria",
+        "rule": "event-schema-compatibility",
+        "severity": "INFO"
+      },
+      {
+        "classification": "ADDITIVE",
+        "code": "EVENT_OPTIONAL_PROPERTY_ADDED",
+        "evidence": [
+          "factory/harness/FactoryCoordinatorAgent.schema.json#/$defs/FactoryTaskSpec/properties/agent_id"
+        ],
+        "message": "optional event field added: agent_id",
+        "path": "factory/harness/FactoryCoordinatorAgent.schema.json#/$defs/FactoryTaskSpec/properties/agent_id",
+        "rule": "event-schema-compatibility",
+        "severity": "INFO"
+      },
+      {
+        "classification": "ADDITIVE",
+        "code": "EVENT_OPTIONAL_PROPERTY_ADDED",
+        "evidence": [
+          "factory/harness/FactoryCoordinatorAgent.schema.json#/$defs/FactoryTaskSpec/properties/authorization"
+        ],
+        "message": "optional event field added: authorization",
+        "path": "factory/harness/FactoryCoordinatorAgent.schema.json#/$defs/FactoryTaskSpec/properties/authorization",
+        "rule": "event-schema-compatibility",
+        "severity": "INFO"
+      },
+      {
+        "classification": "ADDITIVE",
+        "code": "EVENT_OPTIONAL_PROPERTY_ADDED",
+        "evidence": [
+          "factory/harness/FactoryCoordinatorAgent.schema.json#/$defs/FactoryTaskSpec/properties/candidate_sha"
+        ],
+        "message": "optional event field added: candidate_sha",
+        "path": "factory/harness/FactoryCoordinatorAgent.schema.json#/$defs/FactoryTaskSpec/properties/candidate_sha",
+        "rule": "event-schema-compatibility",
+        "severity": "INFO"
+      },
+      {
+        "classification": "ADDITIVE",
+        "code": "EVENT_OPTIONAL_PROPERTY_ADDED",
+        "evidence": [
+          "factory/harness/FactoryCoordinatorAgent.schema.json#/$defs/FactoryTaskSpec/properties/canon_refs"
+        ],
+        "message": "optional event field added: canon_refs",
+        "path": "factory/harness/FactoryCoordinatorAgent.schema.json#/$defs/FactoryTaskSpec/properties/canon_refs",
+        "rule": "event-schema-compatibility",
+        "severity": "INFO"
+      },
+      {
+        "classification": "ADDITIVE",
+        "code": "EVENT_OPTIONAL_PROPERTY_ADDED",
+        "evidence": [
+          "factory/harness/FactoryCoordinatorAgent.schema.json#/$defs/FactoryTaskSpec/properties/checkpoint_ref"
+        ],
+        "message": "optional event field added: checkpoint_ref",
+        "path": "factory/harness/FactoryCoordinatorAgent.schema.json#/$defs/FactoryTaskSpec/properties/checkpoint_ref",
+        "rule": "event-schema-compatibility",
+        "severity": "INFO"
+      },
+      {
+        "classification": "ADDITIVE",
+        "code": "EVENT_OPTIONAL_PROPERTY_ADDED",
+        "evidence": [
+          "factory/harness/FactoryCoordinatorAgent.schema.json#/$defs/FactoryTaskSpec/properties/delegation_depth"
+        ],
+        "message": "optional event field added: delegation_depth",
+        "path": "factory/harness/FactoryCoordinatorAgent.schema.json#/$defs/FactoryTaskSpec/properties/delegation_depth",
+        "rule": "event-schema-compatibility",
+        "severity": "INFO"
+      },
+      {
+        "classification": "ADDITIVE",
+        "code": "EVENT_OPTIONAL_PROPERTY_ADDED",
+        "evidence": [
+          "factory/harness/FactoryCoordinatorAgent.schema.json#/$defs/FactoryTaskSpec/properties/execution_node"
+        ],
+        "message": "optional event field added: execution_node",
+        "path": "factory/harness/FactoryCoordinatorAgent.schema.json#/$defs/FactoryTaskSpec/properties/execution_node",
+        "rule": "event-schema-compatibility",
+        "severity": "INFO"
+      },
+      {
+        "classification": "ADDITIVE",
+        "code": "EVENT_OPTIONAL_PROPERTY_ADDED",
+        "evidence": [
+          "factory/harness/FactoryCoordinatorAgent.schema.json#/$defs/FactoryTaskSpec/properties/handoff_ref"
+        ],
+        "message": "optional event field added: handoff_ref",
+        "path": "factory/harness/FactoryCoordinatorAgent.schema.json#/$defs/FactoryTaskSpec/properties/handoff_ref",
+        "rule": "event-schema-compatibility",
+        "severity": "INFO"
+      },
+      {
+        "classification": "ADDITIVE",
+        "code": "EVENT_OPTIONAL_PROPERTY_ADDED",
+        "evidence": [
+          "factory/harness/FactoryCoordinatorAgent.schema.json#/$defs/FactoryTaskSpec/properties/max_delegation_depth"
+        ],
+        "message": "optional event field added: max_delegation_depth",
+        "path": "factory/harness/FactoryCoordinatorAgent.schema.json#/$defs/FactoryTaskSpec/properties/max_delegation_depth",
+        "rule": "event-schema-compatibility",
+        "severity": "INFO"
+      },
+      {
+        "classification": "ADDITIVE",
+        "code": "EVENT_OPTIONAL_PROPERTY_ADDED",
+        "evidence": [
+          "factory/harness/FactoryCoordinatorAgent.schema.json#/$defs/FactoryTaskSpec/properties/model_policy"
+        ],
+        "message": "optional event field added: model_policy",
+        "path": "factory/harness/FactoryCoordinatorAgent.schema.json#/$defs/FactoryTaskSpec/properties/model_policy",
+        "rule": "event-schema-compatibility",
+        "severity": "INFO"
+      },
+      {
+        "classification": "ADDITIVE",
+        "code": "EVENT_OPTIONAL_PROPERTY_ADDED",
+        "evidence": [
+          "factory/harness/FactoryCoordinatorAgent.schema.json#/$defs/FactoryTaskSpec/properties/parent_run_id"
+        ],
+        "message": "optional event field added: parent_run_id",
+        "path": "factory/harness/FactoryCoordinatorAgent.schema.json#/$defs/FactoryTaskSpec/properties/parent_run_id",
+        "rule": "event-schema-compatibility",
+        "severity": "INFO"
+      },
+      {
+        "classification": "ADDITIVE",
+        "code": "EVENT_OPTIONAL_PROPERTY_ADDED",
+        "evidence": [
+          "factory/harness/FactoryCoordinatorAgent.schema.json#/$defs/FactoryTaskSpec/properties/parent_session_id"
+        ],
+        "message": "optional event field added: parent_session_id",
+        "path": "factory/harness/FactoryCoordinatorAgent.schema.json#/$defs/FactoryTaskSpec/properties/parent_session_id",
+        "rule": "event-schema-compatibility",
+        "severity": "INFO"
+      },
+      {
+        "classification": "ADDITIVE",
+        "code": "EVENT_OPTIONAL_PROPERTY_ADDED",
+        "evidence": [
+          "factory/harness/FactoryCoordinatorAgent.schema.json#/$defs/FactoryTaskSpec/properties/parent_task_id"
+        ],
+        "message": "optional event field added: parent_task_id",
+        "path": "factory/harness/FactoryCoordinatorAgent.schema.json#/$defs/FactoryTaskSpec/properties/parent_task_id",
+        "rule": "event-schema-compatibility",
+        "severity": "INFO"
+      },
+      {
+        "classification": "ADDITIVE",
+        "code": "EVENT_OPTIONAL_PROPERTY_ADDED",
+        "evidence": [
+          "factory/harness/FactoryCoordinatorAgent.schema.json#/$defs/FactoryTaskSpec/properties/project_profile"
+        ],
+        "message": "optional event field added: project_profile",
+        "path": "factory/harness/FactoryCoordinatorAgent.schema.json#/$defs/FactoryTaskSpec/properties/project_profile",
+        "rule": "event-schema-compatibility",
+        "severity": "INFO"
+      },
+      {
+        "classification": "ADDITIVE",
+        "code": "EVENT_OPTIONAL_PROPERTY_ADDED",
+        "evidence": [
+          "factory/harness/FactoryCoordinatorAgent.schema.json#/$defs/FactoryTaskSpec/properties/prompt_stage"
+        ],
+        "message": "optional event field added: prompt_stage",
+        "path": "factory/harness/FactoryCoordinatorAgent.schema.json#/$defs/FactoryTaskSpec/properties/prompt_stage",
+        "rule": "event-schema-compatibility",
+        "severity": "INFO"
+      },
+      {
+        "classification": "ADDITIVE",
+        "code": "EVENT_OPTIONAL_PROPERTY_ADDED",
+        "evidence": [
+          "factory/harness/FactoryCoordinatorAgent.schema.json#/$defs/FactoryTaskSpec/properties/required_tests"
+        ],
+        "message": "optional event field added: required_tests",
+        "path": "factory/harness/FactoryCoordinatorAgent.schema.json#/$defs/FactoryTaskSpec/properties/required_tests",
+        "rule": "event-schema-compatibility",
+        "severity": "INFO"
+      },
+      {
+        "classification": "ADDITIVE",
+        "code": "EVENT_OPTIONAL_PROPERTY_ADDED",
+        "evidence": [
+          "factory/harness/FactoryCoordinatorAgent.schema.json#/$defs/FactoryTaskSpec/properties/result_destination"
+        ],
+        "message": "optional event field added: result_destination",
+        "path": "factory/harness/FactoryCoordinatorAgent.schema.json#/$defs/FactoryTaskSpec/properties/result_destination",
+        "rule": "event-schema-compatibility",
+        "severity": "INFO"
+      },
+      {
+        "classification": "ADDITIVE",
+        "code": "EVENT_OPTIONAL_PROPERTY_ADDED",
+        "evidence": [
+          "factory/harness/FactoryCoordinatorAgent.schema.json#/$defs/FactoryTaskSpec/properties/role_id"
+        ],
+        "message": "optional event field added: role_id",
+        "path": "factory/harness/FactoryCoordinatorAgent.schema.json#/$defs/FactoryTaskSpec/properties/role_id",
+        "rule": "event-schema-compatibility",
+        "severity": "INFO"
+      },
+      {
+        "classification": "ADDITIVE",
+        "code": "EVENT_OPTIONAL_PROPERTY_ADDED",
+        "evidence": [
+          "factory/harness/FactoryCoordinatorAgent.schema.json#/$defs/FactoryTaskSpec/properties/run_id"
+        ],
+        "message": "optional event field added: run_id",
+        "path": "factory/harness/FactoryCoordinatorAgent.schema.json#/$defs/FactoryTaskSpec/properties/run_id",
+        "rule": "event-schema-compatibility",
+        "severity": "INFO"
+      },
+      {
+        "classification": "ADDITIVE",
+        "code": "EVENT_OPTIONAL_PROPERTY_ADDED",
+        "evidence": [
+          "factory/harness/FactoryCoordinatorAgent.schema.json#/$defs/FactoryTaskSpec/properties/session_id"
+        ],
+        "message": "optional event field added: session_id",
+        "path": "factory/harness/FactoryCoordinatorAgent.schema.json#/$defs/FactoryTaskSpec/properties/session_id",
+        "rule": "event-schema-compatibility",
+        "severity": "INFO"
+      },
+      {
+        "classification": "ADDITIVE",
+        "code": "EVENT_OPTIONAL_PROPERTY_ADDED",
+        "evidence": [
+          "factory/harness/FactoryCoordinatorAgent.schema.json#/$defs/FactoryTaskSpec/properties/source_sha"
+        ],
+        "message": "optional event field added: source_sha",
+        "path": "factory/harness/FactoryCoordinatorAgent.schema.json#/$defs/FactoryTaskSpec/properties/source_sha",
+        "rule": "event-schema-compatibility",
+        "severity": "INFO"
+      },
+      {
+        "classification": "ADDITIVE",
+        "code": "EVENT_OPTIONAL_PROPERTY_ADDED",
+        "evidence": [
+          "factory/harness/FactoryCoordinatorAgent.schema.json#/$defs/FactoryTaskSpec/properties/task_brief"
+        ],
+        "message": "optional event field added: task_brief",
+        "path": "factory/harness/FactoryCoordinatorAgent.schema.json#/$defs/FactoryTaskSpec/properties/task_brief",
+        "rule": "event-schema-compatibility",
+        "severity": "INFO"
+      },
+      {
+        "classification": "ADDITIVE",
+        "code": "EVENT_OPTIONAL_PROPERTY_ADDED",
+        "evidence": [
+          "factory/harness/FactoryCoordinatorAgent.schema.json#/$defs/FactoryTaskSpec/properties/team_id"
+        ],
+        "message": "optional event field added: team_id",
+        "path": "factory/harness/FactoryCoordinatorAgent.schema.json#/$defs/FactoryTaskSpec/properties/team_id",
+        "rule": "event-schema-compatibility",
+        "severity": "INFO"
+      },
+      {
+        "classification": "ADDITIVE",
+        "code": "EVENT_OPTIONAL_PROPERTY_ADDED",
+        "evidence": [
+          "factory/harness/FactoryCoordinatorAgent.schema.json#/$defs/SubmitTask/properties/spec/properties/acceptance_criteria"
+        ],
+        "message": "optional event field added: acceptance_criteria",
+        "path": "factory/harness/FactoryCoordinatorAgent.schema.json#/$defs/SubmitTask/properties/spec/properties/acceptance_criteria",
+        "rule": "event-schema-compatibility",
+        "severity": "INFO"
+      },
+      {
+        "classification": "ADDITIVE",
+        "code": "EVENT_OPTIONAL_PROPERTY_ADDED",
+        "evidence": [
+          "factory/harness/FactoryCoordinatorAgent.schema.json#/$defs/SubmitTask/properties/spec/properties/agent_id"
+        ],
+        "message": "optional event field added: agent_id",
+        "path": "factory/harness/FactoryCoordinatorAgent.schema.json#/$defs/SubmitTask/properties/spec/properties/agent_id",
+        "rule": "event-schema-compatibility",
+        "severity": "INFO"
+      },
+      {
+        "classification": "ADDITIVE",
+        "code": "EVENT_OPTIONAL_PROPERTY_ADDED",
+        "evidence": [
+          "factory/harness/FactoryCoordinatorAgent.schema.json#/$defs/SubmitTask/properties/spec/properties/authorization"
+        ],
+        "message": "optional event field added: authorization",
+        "path": "factory/harness/FactoryCoordinatorAgent.schema.json#/$defs/SubmitTask/properties/spec/properties/authorization",
+        "rule": "event-schema-compatibility",
+        "severity": "INFO"
+      },
+      {
+        "classification": "ADDITIVE",
+        "code": "EVENT_OPTIONAL_PROPERTY_ADDED",
+        "evidence": [
+          "factory/harness/FactoryCoordinatorAgent.schema.json#/$defs/SubmitTask/properties/spec/properties/candidate_sha"
+        ],
+        "message": "optional event field added: candidate_sha",
+        "path": "factory/harness/FactoryCoordinatorAgent.schema.json#/$defs/SubmitTask/properties/spec/properties/candidate_sha",
+        "rule": "event-schema-compatibility",
+        "severity": "INFO"
+      },
+      {
+        "classification": "ADDITIVE",
+        "code": "EVENT_OPTIONAL_PROPERTY_ADDED",
+        "evidence": [
+          "factory/harness/FactoryCoordinatorAgent.schema.json#/$defs/SubmitTask/properties/spec/properties/canon_refs"
+        ],
+        "message": "optional event field added: canon_refs",
+        "path": "factory/harness/FactoryCoordinatorAgent.schema.json#/$defs/SubmitTask/properties/spec/properties/canon_refs",
+        "rule": "event-schema-compatibility",
+        "severity": "INFO"
+      },
+      {
+        "classification": "ADDITIVE",
+        "code": "EVENT_OPTIONAL_PROPERTY_ADDED",
+        "evidence": [
+          "factory/harness/FactoryCoordinatorAgent.schema.json#/$defs/SubmitTask/properties/spec/properties/checkpoint_ref"
+        ],
+        "message": "optional event field added: checkpoint_ref",
+        "path": "factory/harness/FactoryCoordinatorAgent.schema.json#/$defs/SubmitTask/properties/spec/properties/checkpoint_ref",
+        "rule": "event-schema-compatibility",
+        "severity": "INFO"
+      },
+      {
+        "classification": "ADDITIVE",
+        "code": "EVENT_OPTIONAL_PROPERTY_ADDED",
+        "evidence": [
+          "factory/harness/FactoryCoordinatorAgent.schema.json#/$defs/SubmitTask/properties/spec/properties/delegation_depth"
+        ],
+        "message": "optional event field added: delegation_depth",
+        "path": "factory/harness/FactoryCoordinatorAgent.schema.json#/$defs/SubmitTask/properties/spec/properties/delegation_depth",
+        "rule": "event-schema-compatibility",
+        "severity": "INFO"
+      },
+      {
+        "classification": "ADDITIVE",
+        "code": "EVENT_OPTIONAL_PROPERTY_ADDED",
+        "evidence": [
+          "factory/harness/FactoryCoordinatorAgent.schema.json#/$defs/SubmitTask/properties/spec/properties/execution_node"
+        ],
+        "message": "optional event field added: execution_node",
+        "path": "factory/harness/FactoryCoordinatorAgent.schema.json#/$defs/SubmitTask/properties/spec/properties/execution_node",
+        "rule": "event-schema-compatibility",
+        "severity": "INFO"
+      },
+      {
+        "classification": "ADDITIVE",
+        "code": "EVENT_OPTIONAL_PROPERTY_ADDED",
+        "evidence": [
+          "factory/harness/FactoryCoordinatorAgent.schema.json#/$defs/SubmitTask/properties/spec/properties/handoff_ref"
+        ],
+        "message": "optional event field added: handoff_ref",
+        "path": "factory/harness/FactoryCoordinatorAgent.schema.json#/$defs/SubmitTask/properties/spec/properties/handoff_ref",
+        "rule": "event-schema-compatibility",
+        "severity": "INFO"
+      },
+      {
+        "classification": "ADDITIVE",
+        "code": "EVENT_OPTIONAL_PROPERTY_ADDED",
+        "evidence": [
+          "factory/harness/FactoryCoordinatorAgent.schema.json#/$defs/SubmitTask/properties/spec/properties/max_delegation_depth"
+        ],
+        "message": "optional event field added: max_delegation_depth",
+        "path": "factory/harness/FactoryCoordinatorAgent.schema.json#/$defs/SubmitTask/properties/spec/properties/max_delegation_depth",
+        "rule": "event-schema-compatibility",
+        "severity": "INFO"
+      },
+      {
+        "classification": "ADDITIVE",
+        "code": "EVENT_OPTIONAL_PROPERTY_ADDED",
+        "evidence": [
+          "factory/harness/FactoryCoordinatorAgent.schema.json#/$defs/SubmitTask/properties/spec/properties/model_policy"
+        ],
+        "message": "optional event field added: model_policy",
+        "path": "factory/harness/FactoryCoordinatorAgent.schema.json#/$defs/SubmitTask/properties/spec/properties/model_policy",
+        "rule": "event-schema-compatibility",
+        "severity": "INFO"
+      },
+      {
+        "classification": "ADDITIVE",
+        "code": "EVENT_OPTIONAL_PROPERTY_ADDED",
+        "evidence": [
+          "factory/harness/FactoryCoordinatorAgent.schema.json#/$defs/SubmitTask/properties/spec/properties/parent_run_id"
+        ],
+        "message": "optional event field added: parent_run_id",
+        "path": "factory/harness/FactoryCoordinatorAgent.schema.json#/$defs/SubmitTask/properties/spec/properties/parent_run_id",
+        "rule": "event-schema-compatibility",
+        "severity": "INFO"
+      },
+      {
+        "classification": "ADDITIVE",
+        "code": "EVENT_OPTIONAL_PROPERTY_ADDED",
+        "evidence": [
+          "factory/harness/FactoryCoordinatorAgent.schema.json#/$defs/SubmitTask/properties/spec/properties/parent_session_id"
+        ],
+        "message": "optional event field added: parent_session_id",
+        "path": "factory/harness/FactoryCoordinatorAgent.schema.json#/$defs/SubmitTask/properties/spec/properties/parent_session_id",
+        "rule": "event-schema-compatibility",
+        "severity": "INFO"
+      },
+      {
+        "classification": "ADDITIVE",
+        "code": "EVENT_OPTIONAL_PROPERTY_ADDED",
+        "evidence": [
+          "factory/harness/FactoryCoordinatorAgent.schema.json#/$defs/SubmitTask/properties/spec/properties/parent_task_id"
+        ],
+        "message": "optional event field added: parent_task_id",
+        "path": "factory/harness/FactoryCoordinatorAgent.schema.json#/$defs/SubmitTask/properties/spec/properties/parent_task_id",
+        "rule": "event-schema-compatibility",
+        "severity": "INFO"
+      },
+      {
+        "classification": "ADDITIVE",
+        "code": "EVENT_OPTIONAL_PROPERTY_ADDED",
+        "evidence": [
+          "factory/harness/FactoryCoordinatorAgent.schema.json#/$defs/SubmitTask/properties/spec/properties/project_profile"
+        ],
+        "message": "optional event field added: project_profile",
+        "path": "factory/harness/FactoryCoordinatorAgent.schema.json#/$defs/SubmitTask/properties/spec/properties/project_profile",
+        "rule": "event-schema-compatibility",
+        "severity": "INFO"
+      },
+      {
+        "classification": "ADDITIVE",
+        "code": "EVENT_OPTIONAL_PROPERTY_ADDED",
+        "evidence": [
+          "factory/harness/FactoryCoordinatorAgent.schema.json#/$defs/SubmitTask/properties/spec/properties/prompt_stage"
+        ],
+        "message": "optional event field added: prompt_stage",
+        "path": "factory/harness/FactoryCoordinatorAgent.schema.json#/$defs/SubmitTask/properties/spec/properties/prompt_stage",
+        "rule": "event-schema-compatibility",
+        "severity": "INFO"
+      },
+      {
+        "classification": "ADDITIVE",
+        "code": "EVENT_OPTIONAL_PROPERTY_ADDED",
+        "evidence": [
+          "factory/harness/FactoryCoordinatorAgent.schema.json#/$defs/SubmitTask/properties/spec/properties/required_tests"
+        ],
+        "message": "optional event field added: required_tests",
+        "path": "factory/harness/FactoryCoordinatorAgent.schema.json#/$defs/SubmitTask/properties/spec/properties/required_tests",
+        "rule": "event-schema-compatibility",
+        "severity": "INFO"
+      },
+      {
+        "classification": "ADDITIVE",
+        "code": "EVENT_OPTIONAL_PROPERTY_ADDED",
+        "evidence": [
+          "factory/harness/FactoryCoordinatorAgent.schema.json#/$defs/SubmitTask/properties/spec/properties/result_destination"
+        ],
+        "message": "optional event field added: result_destination",
+        "path": "factory/harness/FactoryCoordinatorAgent.schema.json#/$defs/SubmitTask/properties/spec/properties/result_destination",
+        "rule": "event-schema-compatibility",
+        "severity": "INFO"
+      },
+      {
+        "classification": "ADDITIVE",
+        "code": "EVENT_OPTIONAL_PROPERTY_ADDED",
+        "evidence": [
+          "factory/harness/FactoryCoordinatorAgent.schema.json#/$defs/SubmitTask/properties/spec/properties/role_id"
+        ],
+        "message": "optional event field added: role_id",
+        "path": "factory/harness/FactoryCoordinatorAgent.schema.json#/$defs/SubmitTask/properties/spec/properties/role_id",
+        "rule": "event-schema-compatibility",
+        "severity": "INFO"
+      },
+      {
+        "classification": "ADDITIVE",
+        "code": "EVENT_OPTIONAL_PROPERTY_ADDED",
+        "evidence": [
+          "factory/harness/FactoryCoordinatorAgent.schema.json#/$defs/SubmitTask/properties/spec/properties/run_id"
+        ],
+        "message": "optional event field added: run_id",
+        "path": "factory/harness/FactoryCoordinatorAgent.schema.json#/$defs/SubmitTask/properties/spec/properties/run_id",
+        "rule": "event-schema-compatibility",
+        "severity": "INFO"
+      },
+      {
+        "classification": "ADDITIVE",
+        "code": "EVENT_OPTIONAL_PROPERTY_ADDED",
+        "evidence": [
+          "factory/harness/FactoryCoordinatorAgent.schema.json#/$defs/SubmitTask/properties/spec/properties/session_id"
+        ],
+        "message": "optional event field added: session_id",
+        "path": "factory/harness/FactoryCoordinatorAgent.schema.json#/$defs/SubmitTask/properties/spec/properties/session_id",
+        "rule": "event-schema-compatibility",
+        "severity": "INFO"
+      },
+      {
+        "classification": "ADDITIVE",
+        "code": "EVENT_OPTIONAL_PROPERTY_ADDED",
+        "evidence": [
+          "factory/harness/FactoryCoordinatorAgent.schema.json#/$defs/SubmitTask/properties/spec/properties/source_sha"
+        ],
+        "message": "optional event field added: source_sha",
+        "path": "factory/harness/FactoryCoordinatorAgent.schema.json#/$defs/SubmitTask/properties/spec/properties/source_sha",
+        "rule": "event-schema-compatibility",
+        "severity": "INFO"
+      },
+      {
+        "classification": "ADDITIVE",
+        "code": "EVENT_OPTIONAL_PROPERTY_ADDED",
+        "evidence": [
+          "factory/harness/FactoryCoordinatorAgent.schema.json#/$defs/SubmitTask/properties/spec/properties/task_brief"
+        ],
+        "message": "optional event field added: task_brief",
+        "path": "factory/harness/FactoryCoordinatorAgent.schema.json#/$defs/SubmitTask/properties/spec/properties/task_brief",
+        "rule": "event-schema-compatibility",
+        "severity": "INFO"
+      },
+      {
+        "classification": "ADDITIVE",
+        "code": "EVENT_OPTIONAL_PROPERTY_ADDED",
+        "evidence": [
+          "factory/harness/FactoryCoordinatorAgent.schema.json#/$defs/SubmitTask/properties/spec/properties/team_id"
+        ],
+        "message": "optional event field added: team_id",
+        "path": "factory/harness/FactoryCoordinatorAgent.schema.json#/$defs/SubmitTask/properties/spec/properties/team_id",
+        "rule": "event-schema-compatibility",
+        "severity": "INFO"
+      },
+      {
+        "classification": "ADDITIVE",
+        "code": "CONTRACT_FILE_ADDED",
+        "evidence": [
+          "governance/canon-ownership.schema.json@2d94ce064b3f5f3fef48493a1ed96112dd07e4bf"
+        ],
+        "message": "json_schema contract added: governance/canon-ownership.schema.json",
+        "path": "governance/canon-ownership.schema.json",
+        "rule": "contract-compatibility",
+        "severity": "INFO"
+      }
+    ],
+    "compatibility_kinds": [
+      "json_schema"
+    ],
+    "files": [
+      {
+        "baseline_blob_sha": null,
+        "baseline_content_sha256": null,
+        "baseline_kind": null,
+        "baseline_path": null,
+        "breaking": false,
+        "change": "added",
+        "changes_total": 1,
+        "evidence_refs": [
+          "contracts/agent-context-binding.schema.json@2d94ce064b3f5f3fef48493a1ed96112dd07e4bf"
+        ],
+        "kind": "json_schema",
+        "path": "contracts/agent-context-binding.schema.json",
+        "status": "PASS",
+        "target_blob_sha": "91dc20374d3d483a01e6194cdcf29c82f0c4044d",
+        "target_content_sha256": "3b74fdd2941bdfce0f283957dbca27d800d0f80ee7f8cbbe6ab0417f6eb19ea9",
+        "target_kind": "json_schema",
+        "target_path": "contracts/agent-context-binding.schema.json",
+        "violations_total": 0
+      },
+      {
+        "baseline_blob_sha": null,
+        "baseline_content_sha256": null,
+        "baseline_kind": null,
+        "baseline_path": null,
+        "breaking": false,
+        "change": "added",
+        "changes_total": 1,
+        "evidence_refs": [
+          "contracts/alphadev-analytics.schema.json@2d94ce064b3f5f3fef48493a1ed96112dd07e4bf"
+        ],
+        "kind": "json_schema",
+        "path": "contracts/alphadev-analytics.schema.json",
+        "status": "PASS",
+        "target_blob_sha": "250edfffa33f5473c7eef558ba3ae40f2c52d198",
+        "target_content_sha256": "2d620531a0e98a8b8d8ba4a7f4bbf6ab66ad764db45fccb0740aea29326861ea",
+        "target_kind": "json_schema",
+        "target_path": "contracts/alphadev-analytics.schema.json",
+        "violations_total": 0
+      },
+      {
+        "baseline_blob_sha": null,
+        "baseline_content_sha256": null,
+        "baseline_kind": null,
+        "baseline_path": null,
+        "breaking": false,
+        "change": "added",
+        "changes_total": 1,
+        "evidence_refs": [
+          "contracts/canon-registry.schema.json@2d94ce064b3f5f3fef48493a1ed96112dd07e4bf"
+        ],
+        "kind": "json_schema",
+        "path": "contracts/canon-registry.schema.json",
+        "status": "PASS",
+        "target_blob_sha": "9c3f79fa14bbbccad349992499272b97b4cd1220",
+        "target_content_sha256": "ba86d92c381277f08214286b751eca1b50d2b74c6d8ea24e082823f7a126689b",
+        "target_kind": "json_schema",
+        "target_path": "contracts/canon-registry.schema.json",
+        "violations_total": 0
+      },
+      {
+        "baseline_blob_sha": null,
+        "baseline_content_sha256": null,
+        "baseline_kind": null,
+        "baseline_path": null,
+        "breaking": false,
+        "change": "added",
+        "changes_total": 1,
+        "evidence_refs": [
+          "contracts/ci-governance.schema.json@2d94ce064b3f5f3fef48493a1ed96112dd07e4bf"
+        ],
+        "kind": "json_schema",
+        "path": "contracts/ci-governance.schema.json",
+        "status": "PASS",
+        "target_blob_sha": "3c3f8180bc0ee6649eb8b4c7a4b667ce78c17406",
+        "target_content_sha256": "b1f295ea2baa7c292e294cc0004e819cf410b2239509dcc0cb779dcf26dd656e",
+        "target_kind": "json_schema",
+        "target_path": "contracts/ci-governance.schema.json",
+        "violations_total": 0
+      },
+      {
+        "baseline_blob_sha": null,
+        "baseline_content_sha256": null,
+        "baseline_kind": null,
+        "baseline_path": null,
+        "breaking": false,
+        "change": "added",
+        "changes_total": 1,
+        "evidence_refs": [
+          "contracts/console-view-model.schema.json@2d94ce064b3f5f3fef48493a1ed96112dd07e4bf"
+        ],
+        "kind": "json_schema",
+        "path": "contracts/console-view-model.schema.json",
+        "status": "PASS",
+        "target_blob_sha": "c16b29bd51629b6439b642a5153a7cafe883d3f6",
+        "target_content_sha256": "91d1a2094da423c84f52fbc9d9e7b68027f75c42a2ee6925fd1b3923f8efdf1d",
+        "target_kind": "json_schema",
+        "target_path": "contracts/console-view-model.schema.json",
+        "violations_total": 0
+      },
+      {
+        "baseline_blob_sha": null,
+        "baseline_content_sha256": null,
+        "baseline_kind": null,
+        "baseline_path": null,
+        "breaking": false,
+        "change": "added",
+        "changes_total": 1,
+        "evidence_refs": [
+          "contracts/data-ownership.schema.json@2d94ce064b3f5f3fef48493a1ed96112dd07e4bf"
+        ],
+        "kind": "json_schema",
+        "path": "contracts/data-ownership.schema.json",
+        "status": "PASS",
+        "target_blob_sha": "08c2eead898d4f7ea71c78b636ff1e701ed8e1ac",
+        "target_content_sha256": "163ef6fa5a089253ccd849fa3e5d94445229b41aeb3bb35dbe3acebe2a704988",
+        "target_kind": "json_schema",
+        "target_path": "contracts/data-ownership.schema.json",
+        "violations_total": 0
+      },
+      {
+        "baseline_blob_sha": null,
+        "baseline_content_sha256": null,
+        "baseline_kind": null,
+        "baseline_path": null,
+        "breaking": false,
+        "change": "added",
+        "changes_total": 1,
+        "evidence_refs": [
+          "contracts/database-governance.schema.json@2d94ce064b3f5f3fef48493a1ed96112dd07e4bf"
+        ],
+        "kind": "json_schema",
+        "path": "contracts/database-governance.schema.json",
+        "status": "PASS",
+        "target_blob_sha": "1878b4fa087eefb95dfb8c1d5e450df153d4645f",
+        "target_content_sha256": "df32eb7faca475233d1f2853a9eadff1fd7131d3b03363c10ea944bda8cc8eb0",
+        "target_kind": "json_schema",
+        "target_path": "contracts/database-governance.schema.json",
+        "violations_total": 0
+      },
+      {
+        "baseline_blob_sha": null,
+        "baseline_content_sha256": null,
+        "baseline_kind": null,
+        "baseline_path": null,
+        "breaking": false,
+        "change": "added",
+        "changes_total": 1,
+        "evidence_refs": [
+          "contracts/engineering-architecture.schema.json@2d94ce064b3f5f3fef48493a1ed96112dd07e4bf"
+        ],
+        "kind": "json_schema",
+        "path": "contracts/engineering-architecture.schema.json",
+        "status": "PASS",
+        "target_blob_sha": "bac974d95c039df32991c021f585e01c82879e56",
+        "target_content_sha256": "ad797c9a3c6dc2e2ea1462cfe7236aae73d3f817bcb67f9d506225daaa5827d8",
+        "target_kind": "json_schema",
+        "target_path": "contracts/engineering-architecture.schema.json",
+        "violations_total": 0
+      },
+      {
+        "baseline_blob_sha": null,
+        "baseline_content_sha256": null,
+        "baseline_kind": null,
+        "baseline_path": null,
+        "breaking": false,
+        "change": "added",
+        "changes_total": 1,
+        "evidence_refs": [
+          "contracts/engineering-profile.schema.json@2d94ce064b3f5f3fef48493a1ed96112dd07e4bf"
+        ],
+        "kind": "json_schema",
+        "path": "contracts/engineering-profile.schema.json",
+        "status": "PASS",
+        "target_blob_sha": "0ab8248dd09c1e42e893cfbfc94eddc3de04b5e7",
+        "target_content_sha256": "3115599def3ed3341958bf6e75634a2119494ba07da1bb972ca61d2f00b94084",
+        "target_kind": "json_schema",
+        "target_path": "contracts/engineering-profile.schema.json",
+        "violations_total": 0
+      },
+      {
+        "baseline_blob_sha": null,
+        "baseline_content_sha256": null,
+        "baseline_kind": null,
+        "baseline_path": null,
+        "breaking": false,
+        "change": "added",
+        "changes_total": 1,
+        "evidence_refs": [
+          "contracts/engineering-quality.schema.json@2d94ce064b3f5f3fef48493a1ed96112dd07e4bf"
+        ],
+        "kind": "json_schema",
+        "path": "contracts/engineering-quality.schema.json",
+        "status": "PASS",
+        "target_blob_sha": "4c6cae14f289d814feb3f57325f5ac403b725502",
+        "target_content_sha256": "9c8f0bc03da1af811691d10ad1a1fb6892eb9ae65f052de427d76ebe97f3ddca",
+        "target_kind": "json_schema",
+        "target_path": "contracts/engineering-quality.schema.json",
+        "violations_total": 0
+      },
+      {
+        "baseline_blob_sha": null,
+        "baseline_content_sha256": null,
+        "baseline_kind": null,
+        "baseline_path": null,
+        "breaking": false,
+        "change": "added",
+        "changes_total": 1,
+        "evidence_refs": [
+          "contracts/governance-qualification.schema.json@2d94ce064b3f5f3fef48493a1ed96112dd07e4bf"
+        ],
+        "kind": "json_schema",
+        "path": "contracts/governance-qualification.schema.json",
+        "status": "PASS",
+        "target_blob_sha": "997638dc73c30a322f1e7734acd8f760590536f9",
+        "target_content_sha256": "fff74e548a8af4baf8f52bf8a527d7f86b9186f37e44247d09ad142f9c7b2816",
+        "target_kind": "json_schema",
+        "target_path": "contracts/governance-qualification.schema.json",
+        "violations_total": 0
+      },
+      {
+        "baseline_blob_sha": null,
+        "baseline_content_sha256": null,
+        "baseline_kind": null,
+        "baseline_path": null,
+        "breaking": false,
+        "change": "added",
+        "changes_total": 1,
+        "evidence_refs": [
+          "contracts/governance-telemetry.schema.json@2d94ce064b3f5f3fef48493a1ed96112dd07e4bf"
+        ],
+        "kind": "json_schema",
+        "path": "contracts/governance-telemetry.schema.json",
+        "status": "PASS",
+        "target_blob_sha": "4dcc7efad98ecf9fcae0b1b43487daff21762ba3",
+        "target_content_sha256": "ca3b4bb551e1e34d6e667d5bb744a73312a2dde716a8887aa98efde6f16f0ee8",
+        "target_kind": "json_schema",
+        "target_path": "contracts/governance-telemetry.schema.json",
+        "violations_total": 0
+      },
+      {
+        "baseline_blob_sha": null,
+        "baseline_content_sha256": null,
+        "baseline_kind": null,
+        "baseline_path": null,
+        "breaking": false,
+        "change": "added",
+        "changes_total": 1,
+        "evidence_refs": [
+          "contracts/independent-qualification.schema.json@2d94ce064b3f5f3fef48493a1ed96112dd07e4bf"
+        ],
+        "kind": "json_schema",
+        "path": "contracts/independent-qualification.schema.json",
+        "status": "PASS",
+        "target_blob_sha": "49153ec6de9a5410e0bd529c1963e1066ae35c07",
+        "target_content_sha256": "a27d1962ccab836bcaa6cbd30c6188dcef25691d7670d912735eeff6b9fb4314",
+        "target_kind": "json_schema",
+        "target_path": "contracts/independent-qualification.schema.json",
+        "violations_total": 0
+      },
+      {
+        "baseline_blob_sha": null,
+        "baseline_content_sha256": null,
+        "baseline_kind": null,
+        "baseline_path": null,
+        "breaking": false,
+        "change": "added",
+        "changes_total": 1,
+        "evidence_refs": [
+          "contracts/module-architecture.schema.json@2d94ce064b3f5f3fef48493a1ed96112dd07e4bf"
+        ],
+        "kind": "json_schema",
+        "path": "contracts/module-architecture.schema.json",
+        "status": "PASS",
+        "target_blob_sha": "d57693ffe0836eaa38a10395df77f4b2d1c2dfe4",
+        "target_content_sha256": "bed3aa55e1aeaed63a7c5b35a083ed7a114ebfa883d30fb02f5eb7d0d1f43bd8",
+        "target_kind": "json_schema",
+        "target_path": "contracts/module-architecture.schema.json",
+        "violations_total": 0
+      },
+      {
+        "baseline_blob_sha": null,
+        "baseline_content_sha256": null,
+        "baseline_kind": null,
+        "baseline_path": null,
+        "breaking": false,
+        "change": "added",
+        "changes_total": 1,
+        "evidence_refs": [
+          "contracts/platform-integration.schema.json@2d94ce064b3f5f3fef48493a1ed96112dd07e4bf"
+        ],
+        "kind": "json_schema",
+        "path": "contracts/platform-integration.schema.json",
+        "status": "PASS",
+        "target_blob_sha": "60343be84e2e66f0ddaf228bf3cafac6fa9c7208",
+        "target_content_sha256": "8d93d142f4c6303c88516bda6f6ed73582817784e290327d2a9494f3c72b11ab",
+        "target_kind": "json_schema",
+        "target_path": "contracts/platform-integration.schema.json",
+        "violations_total": 0
+      },
+      {
+        "baseline_blob_sha": null,
+        "baseline_content_sha256": null,
+        "baseline_kind": null,
+        "baseline_path": null,
+        "breaking": false,
+        "change": "added",
+        "changes_total": 1,
+        "evidence_refs": [
+          "contracts/release-bom.schema.json@2d94ce064b3f5f3fef48493a1ed96112dd07e4bf"
+        ],
+        "kind": "json_schema",
+        "path": "contracts/release-bom.schema.json",
+        "status": "PASS",
+        "target_blob_sha": "95dd0116b36841ee12515a46fd5a1653ef8626f1",
+        "target_content_sha256": "fb308b2018416b4fe1717e81c01ffdf22bee991e016048b888030916fc2d2bbe",
+        "target_kind": "json_schema",
+        "target_path": "contracts/release-bom.schema.json",
+        "violations_total": 0
+      },
+      {
+        "baseline_blob_sha": null,
+        "baseline_content_sha256": null,
+        "baseline_kind": null,
+        "baseline_path": null,
+        "breaking": false,
+        "change": "added",
+        "changes_total": 1,
+        "evidence_refs": [
+          "contracts/repository-extraction.schema.json@2d94ce064b3f5f3fef48493a1ed96112dd07e4bf"
+        ],
+        "kind": "json_schema",
+        "path": "contracts/repository-extraction.schema.json",
+        "status": "PASS",
+        "target_blob_sha": "46f70dfd97dc346d823a963927171a16f0a158b3",
+        "target_content_sha256": "8c8c4e695ca6e6a22d925474a4bd1ef25edd57974146a6a6efac16fbc482e1bc",
+        "target_kind": "json_schema",
+        "target_path": "contracts/repository-extraction.schema.json",
+        "violations_total": 0
+      },
+      {
+        "baseline_blob_sha": null,
+        "baseline_content_sha256": null,
+        "baseline_kind": null,
+        "baseline_path": null,
+        "breaking": false,
+        "change": "added",
+        "changes_total": 1,
+        "evidence_refs": [
+          "contracts/service-connectivity.schema.json@2d94ce064b3f5f3fef48493a1ed96112dd07e4bf"
+        ],
+        "kind": "json_schema",
+        "path": "contracts/service-connectivity.schema.json",
+        "status": "PASS",
+        "target_blob_sha": "1de5a1a51a93a515f698951e1f8028ab284ae162",
+        "target_content_sha256": "e5b3843db1d897e848544061982dd7983d2b7a933ebde97c38306eaa0c287f5b",
+        "target_kind": "json_schema",
+        "target_path": "contracts/service-connectivity.schema.json",
+        "violations_total": 0
+      },
+      {
+        "baseline_blob_sha": null,
+        "baseline_content_sha256": null,
+        "baseline_kind": null,
+        "baseline_path": null,
+        "breaking": false,
+        "change": "added",
+        "changes_total": 1,
+        "evidence_refs": [
+          "contracts/solid-engineering-policy.schema.json@2d94ce064b3f5f3fef48493a1ed96112dd07e4bf"
+        ],
+        "kind": "json_schema",
+        "path": "contracts/solid-engineering-policy.schema.json",
+        "status": "PASS",
+        "target_blob_sha": "73674175f0c828cacf29054700d4af7f8d048c15",
+        "target_content_sha256": "454c62e63d3738d24a297df984f58a2186653f0d2c333c3193e9e7825773c534",
+        "target_kind": "json_schema",
+        "target_path": "contracts/solid-engineering-policy.schema.json",
+        "violations_total": 0
+      },
+      {
+        "baseline_blob_sha": null,
+        "baseline_content_sha256": null,
+        "baseline_kind": null,
+        "baseline_path": null,
+        "breaking": false,
+        "change": "added",
+        "changes_total": 1,
+        "evidence_refs": [
+          "contracts/tool-decision.schema.json@2d94ce064b3f5f3fef48493a1ed96112dd07e4bf"
+        ],
+        "kind": "json_schema",
+        "path": "contracts/tool-decision.schema.json",
+        "status": "PASS",
+        "target_blob_sha": "fbbdf0df009d99a27782b5b223f19038b11ebd0e",
+        "target_content_sha256": "bf47533648e2112042941dcfd32270dc7488a8282ba4dcc6f2411b0b25402ac8",
+        "target_kind": "json_schema",
+        "target_path": "contracts/tool-decision.schema.json",
+        "violations_total": 0
+      },
+      {
+        "baseline_blob_sha": null,
+        "baseline_content_sha256": null,
+        "baseline_kind": null,
+        "baseline_path": null,
+        "breaking": false,
+        "change": "added",
+        "changes_total": 1,
+        "evidence_refs": [
+          "contracts/xplan-sync.schema.json@2d94ce064b3f5f3fef48493a1ed96112dd07e4bf"
+        ],
+        "kind": "json_schema",
+        "path": "contracts/xplan-sync.schema.json",
+        "status": "PASS",
+        "target_blob_sha": "4043088a98a66eeb0438ccdf134304c6adea2da4",
+        "target_content_sha256": "73beb208e77faeb4b58c0b9003feef9875f4cafecc768d732e8521594433e841",
+        "target_kind": "json_schema",
+        "target_path": "contracts/xplan-sync.schema.json",
+        "violations_total": 0
+      },
+      {
+        "baseline_blob_sha": "035cc8cee5c101b1cdf899200d0186ddbbcb2a83",
+        "baseline_content_sha256": "e4408c71637433d7d036565a3d45ba9ac3bdd83939bb00c4e03eb8ce8ef0b3ad",
+        "baseline_kind": "json_schema",
+        "baseline_path": "factory/harness/FactoryCoordinatorAgent.schema.json",
+        "breaking": false,
+        "change": "modified",
+        "changes_total": 48,
+        "evidence_refs": [
+          "factory/harness/FactoryCoordinatorAgent.schema.json@2d94ce064b3f5f3fef48493a1ed96112dd07e4bf",
+          "factory/harness/FactoryCoordinatorAgent.schema.json@98154928b8f6517ec06f4a8732bbb41a4850919a"
+        ],
+        "kind": "json_schema",
+        "path": "factory/harness/FactoryCoordinatorAgent.schema.json",
+        "status": "PASS",
+        "target_blob_sha": "2771e6588c7d58cfbf0b5cba0b9c4a9a093db36e",
+        "target_content_sha256": "7c10b9c9d88e4cdb2bde84e6c3b7587f8abea8b600cbbdf524dd1c5ba7f1b18b",
+        "target_kind": "json_schema",
+        "target_path": "factory/harness/FactoryCoordinatorAgent.schema.json",
+        "violations_total": 0
+      },
+      {
+        "baseline_blob_sha": null,
+        "baseline_content_sha256": null,
+        "baseline_kind": null,
+        "baseline_path": null,
+        "breaking": false,
+        "change": "added",
+        "changes_total": 1,
+        "evidence_refs": [
+          "governance/canon-ownership.schema.json@2d94ce064b3f5f3fef48493a1ed96112dd07e4bf"
+        ],
+        "kind": "json_schema",
+        "path": "governance/canon-ownership.schema.json",
+        "status": "PASS",
+        "target_blob_sha": "194d3d108e38a67e982a11516496aa9261827c14",
+        "target_content_sha256": "93bebc32a4c0f347c8cebc4fbb15e23a16b5171890188a631d7c2b9017aaaccc",
+        "target_kind": "json_schema",
+        "target_path": "governance/canon-ownership.schema.json",
+        "violations_total": 0
+      }
+    ],
+    "kind": "json_schema",
+    "policy": {
+      "allow_additive": true,
+      "allow_enum_expansion": true,
+      "allow_optional_event_fields": true,
+      "allow_remove_optional_fields": false,
+      "allow_type_widening": true
+    },
+    "skipped_files": [
+      {
+        "change": "A",
+        "path": ".github/workflows/governance.yml",
+        "reason": "contract_type_not_compatibility_applicable:yaml_policy"
+      },
+      {
+        "change": "M",
+        "path": ".github/workflows/plugin-ci.yml",
+        "reason": "contract_type_not_compatibility_applicable:yaml_policy"
+      },
+      {
+        "change": "M",
+        "path": "AGENTS.md",
+        "reason": "contract_type_not_compatibility_applicable:agents_standard"
+      },
+      {
+        "change": "A",
+        "path": "alphadev.yaml",
+        "reason": "contract_type_not_compatibility_applicable:yaml_policy"
+      },
+      {
+        "change": "A",
+        "path": "architecture/dependency-baseline.json",
+        "reason": "contract_type_not_compatibility_applicable:yaml_policy"
+      },
+      {
+        "change": "A",
+        "path": "architecture/module-boundaries.json",
+        "reason": "contract_type_not_compatibility_applicable:yaml_policy"
+      },
+      {
+        "change": "A",
+        "path": "architecture/profile.json",
+        "reason": "contract_type_not_compatibility_applicable:yaml_policy"
+      },
+      {
+        "change": "A",
+        "path": "architecture/solid-policy.json",
+        "reason": "contract_type_not_compatibility_applicable:yaml_policy"
+      },
+      {
+        "change": "A",
+        "path": "ci/governance-gates.gitlab-ci.yml",
+        "reason": "contract_type_not_compatibility_applicable:yaml_policy"
+      },
+      {
+        "change": "A",
+        "path": "contracts/coverage-receipt.schema.json",
+        "reason": "contract_type_not_compatibility_applicable:coverage_policy"
+      },
+      {
+        "change": "A",
+        "path": "database/alphadev/analytics/migrations/0001_init.sql",
+        "reason": "contract_type_not_compatibility_applicable:migration"
+      },
+      {
+        "change": "A",
+        "path": "database/alphadev/analytics/migrations/0002_governance_read_model.sql",
+        "reason": "contract_type_not_compatibility_applicable:migration"
+      },
+      {
+        "change": "A",
+        "path": "database/alphadev/context/migrations/0001_init.sql",
+        "reason": "contract_type_not_compatibility_applicable:migration"
+      },
+      {
+        "change": "A",
+        "path": "database/alphadev/core/migrations/0001_init.sql",
+        "reason": "contract_type_not_compatibility_applicable:migration"
+      },
+      {
+        "change": "A",
+        "path": "database/alphadev/factory/migrations/0001_init.sql",
+        "reason": "contract_type_not_compatibility_applicable:migration"
+      },
+      {
+        "change": "A",
+        "path": "database/alphadev/governance/migrations/0001_init.sql",
+        "reason": "contract_type_not_compatibility_applicable:migration"
+      },
+      {
+        "change": "A",
+        "path": "database/alphadev/grants/0001_module_grants.sql",
+        "reason": "contract_type_not_compatibility_applicable:sql_schema"
+      },
+      {
+        "change": "A",
+        "path": "database/alphadev/integrations/migrations/0001_init.sql",
+        "reason": "contract_type_not_compatibility_applicable:migration"
+      },
+      {
+        "change": "A",
+        "path": "database/alphadev/knowledge/migrations/0001_init.sql",
+        "reason": "contract_type_not_compatibility_applicable:migration"
+      },
+      {
+        "change": "A",
+        "path": "database/alphadev/quality/migrations/0001_init.sql",
+        "reason": "contract_type_not_compatibility_applicable:migration"
+      },
+      {
+        "change": "A",
+        "path": "database/alphadev/roles/0001_roles.sql",
+        "reason": "contract_type_not_compatibility_applicable:sql_schema"
+      },
+      {
+        "change": "A",
+        "path": "database/alphadev/roles/0002_schemas.sql",
+        "reason": "contract_type_not_compatibility_applicable:sql_schema"
+      },
+      {
+        "change": "A",
+        "path": "docs/operations/evidence/v7/collector-coverage-receipt.json",
+        "reason": "contract_type_not_compatibility_applicable:coverage_policy"
+      },
+      {
+        "change": "A",
+        "path": "docs/operations/evidence/v7/collector-coverage-report.json",
+        "reason": "contract_type_not_compatibility_applicable:coverage_policy"
+      },
+      {
+        "change": "A",
+        "path": "docs/operations/evidence/v8-closure-20261230/coverage-measurement-integrity.json",
+        "reason": "contract_type_not_compatibility_applicable:coverage_policy"
+      },
+      {
+        "change": "A",
+        "path": "docs/operations/evidence/v8-closure-20261230/coverage-receipt-a2b4bd7.json",
+        "reason": "contract_type_not_compatibility_applicable:coverage_policy"
+      },
+      {
+        "change": "A",
+        "path": "docs/operations/evidence/v8-closure-20261230/coverage-remediation-matrix-20261230.json",
+        "reason": "contract_type_not_compatibility_applicable:coverage_policy"
+      },
+      {
+        "change": "A",
+        "path": "docs/operations/evidence/v8-recovery/coverage-receipt.json",
+        "reason": "contract_type_not_compatibility_applicable:coverage_policy"
+      },
+      {
+        "change": "A",
+        "path": "docs/operations/evidence/v8-recovery/hosted-coverage-receipt-026b773.json",
+        "reason": "contract_type_not_compatibility_applicable:coverage_policy"
+      },
+      {
+        "change": "A",
+        "path": "docs/operations/evidence/v8-recovery/hosted-coverage-receipt-5ee86f3.json",
+        "reason": "contract_type_not_compatibility_applicable:coverage_policy"
+      },
+      {
+        "change": "A",
+        "path": "quality/coverage-policy.json",
+        "reason": "contract_type_not_compatibility_applicable:coverage_policy"
+      }
+    ],
+    "target_sha": "2d94ce064b3f5f3fef48493a1ed96112dd07e4bf"
+  },
+  "exceptions": {
+    "applied": [],
+    "provided": 0,
+    "rejected": []
+  },
+  "observed_at": "2026-12-30T15:09:53Z",
+  "ok": true,
+  "operation": "diff",
+  "policy": {
+    "allow_additive": true,
+    "allow_enum_expansion": true,
+    "allow_optional_event_fields": true,
+    "allow_remove_optional_fields": false,
+    "allow_type_widening": true
+  },
+  "project_id": "alpha-wiki-creator",
+  "repository_id": "alpha-wiki-creator",
+  "schema": "alphadev.canon-registry-receipt/1",
+  "source_sha": "2d94ce064b3f5f3fef48493a1ed96112dd07e4bf",
+  "status": "PASS",
+  "summary": {
+    "additive_changes": 70,
+    "breaking_changes": 0,
+    "changes_total": 70,
+    "compatible_changes": 0,
+    "errors": 0,
+    "files_total": 23,
+    "info": 0,
+    "records_checked": 0,
+    "skipped_files_total": 31,
+    "suppressed": 0,
+    "violations_total": 0,
+    "warnings": 0
+  },
+  "version": 1,
+  "violations": []
+}
