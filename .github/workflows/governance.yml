@@ -83,17 +83,76 @@ jobs:
           OBSERVED_AT="$(date -u +%Y-%m-%dT%H:%M:%SZ)"
           printf '%s\n' "$OBSERVED_AT" > "$EVIDENCE_DIR/observed-at.txt"
 
-          # Run the real project test suite with native coverage.py. A failing
-          # test run is recorded honestly in evidence and fails the profile
-          # job after its ledger has been written.
+          # Run the real project test suite with native coverage.py and count
+          # Python subprocess execution via standard coverage.py support:
+          # COVERAGE_PROCESS_START + sitecustomize coverage.process_startup()
+          # + [run] parallel=True + coverage combine. A failing test run is
+          # recorded honestly in evidence and fails the profile job after its
+          # ledger has been written.
+          rm -f "$EVIDENCE_DIR/.coverage" "$EVIDENCE_DIR"/.coverage.*
+          COV_TMP="$(mktemp -d "${RUNNER_TEMP:-/tmp}/ad03d-coverage.XXXXXX")"
+          cleanup_cov_tmp() {
+            if [ -n "${COV_TMP:-}" ]; then rm -rf "$COV_TMP"; COV_TMP=""; fi
+          }
+          trap cleanup_cov_tmp EXIT
+          mkdir -p "$COV_TMP/hook" "$COV_TMP/plugin"
+          printf 'import coverage\ncoverage.process_startup()\n' > "$COV_TMP/hook/sitecustomize.py"
+          cat > "$COV_TMP/plugin/coverage_subprocess_plugin.py" <<'PY'
+          import os
+
+          hook = os.environ.get("COVERAGE_SUBPROCESS_HOOK")
+          rcfile = os.environ.get("COVERAGE_SUBPROCESS_RC")
+          if rcfile:
+              os.environ["COVERAGE_PROCESS_START"] = rcfile
+          if hook:
+              existing = os.environ.get("PYTHONPATH", "")
+              parts = [part for part in existing.split(os.pathsep) if part]
+              if hook not in parts:
+                  os.environ["PYTHONPATH"] = os.pathsep.join([hook, *parts])
+          PY
+          cat > "$COV_TMP/coveragerc" <<EOF
+          [run]
+          branch = True
+          source =
+              tools
+              scripts
+          omit =
+              tests/*
+          parallel = True
+          relative_files = True
+          data_file = $EVIDENCE_DIR/.coverage
+          EOF
           set +e
-          uv run python -m coverage run --branch --source=tools,scripts --omit='tests/*' -m pytest -q
+          COVERAGE_FILE="$EVIDENCE_DIR/.coverage" \
+          COVERAGE_RCFILE="$COV_TMP/coveragerc" \
+          COVERAGE_SUBPROCESS_RC="$COV_TMP/coveragerc" \
+          COVERAGE_SUBPROCESS_HOOK="$COV_TMP/hook" \
+          PYTHONPATH="$COV_TMP/plugin${PYTHONPATH:+:$PYTHONPATH}" \
+          uv run python -m coverage run --branch --source=tools,scripts --omit='tests/*' -m pytest -q -p coverage_subprocess_plugin
           TEST_RC=$?
           set -e
           printf '%s\n' "$TEST_RC" > "$EVIDENCE_DIR/test-exit-code.txt"
 
           set +e
-          uv run python -m coverage json -o "$EVIDENCE_DIR/coverage.json"
+          COVERAGE_FILE="$EVIDENCE_DIR/.coverage" \
+            uv run python -m coverage combine --rcfile="$COV_TMP/coveragerc" \
+            > "$EVIDENCE_DIR/coverage-combine.log" 2>&1
+          COMBINE_RC=$?
+          if [ "$COMBINE_RC" -eq 0 ]; then
+            COVERAGE_FILE="$EVIDENCE_DIR/.coverage" \
+              uv run python -m coverage json --rcfile="$COV_TMP/coveragerc" -o "$EVIDENCE_DIR/coverage.json"
+            COVERAGE_JSON_RC=$?
+          else
+            COVERAGE_JSON_RC=$COMBINE_RC
+          fi
+          set -e
+          rm -f "$EVIDENCE_DIR"/.coverage.*
+          printf '%s\n' "$COMBINE_RC" > "$EVIDENCE_DIR/coverage-combine.exit"
+          printf '%s\n' "$COVERAGE_JSON_RC" > "$EVIDENCE_DIR/coverage-json.exit"
+          cleanup_cov_tmp
+          trap - EXIT
+
+          set +e
           COVERAGE_ARGS=(
             --report "$EVIDENCE_DIR/coverage.json"
             --project-id alpha-wiki-creator

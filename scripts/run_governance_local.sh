@@ -58,6 +58,14 @@ PROFILE="all"
 PYTHON_CMD="${PYTHON:-python3}"
 CONFIG_PATH=""
 PIPELINE_ID="local-v7-a04"
+COV_TMP=""
+
+cleanup_cov_tmp() {
+  if [ -n "${COV_TMP:-}" ]; then
+    rm -rf "$COV_TMP"
+    COV_TMP=""
+  fi
+}
 
 while [ "$#" -gt 0 ]; do
   case "$1" in
@@ -156,6 +164,16 @@ check("workflow_full_qa_profile", "--profile full-qa" in text)
 check("workflow_release_profile", "--profile release" in text)
 check("workflow_targeted_tests_artifact", '"targeted-tests.json"' in text or "targeted-tests.json" in text)
 check("workflow_uploads_evidence_always", "if: always()" in text and "governance-evidence" in text)
+for marker in (
+    "COVERAGE_PROCESS_START",
+    "sitecustomize.py",
+    "coverage.process_startup()",
+    "parallel = True",
+    "relative_files = True",
+    "coverage combine",
+    "trap cleanup_cov_tmp EXIT",
+):
+    check(f"workflow_subprocess_coverage:{marker}", marker in text, marker)
 
 for module in (
     "coverage_governance",
@@ -233,6 +251,16 @@ if script.is_file():
         "quality/coverage-policy.json",
     ):
         check(f"script_real_command:{needle}", needle in stext)
+    for marker in (
+        "COVERAGE_PROCESS_START",
+        "sitecustomize.py",
+        "coverage.process_startup()",
+        "parallel = True",
+        "relative_files = True",
+        "coverage combine",
+        "trap cleanup_cov_tmp EXIT",
+    ):
+        check(f"script_subprocess_coverage:{marker}", marker in stext, marker)
 
 def _file_sha(path):
     return hashlib.sha256(path.read_bytes()).hexdigest() if path.is_file() else None
@@ -300,19 +328,66 @@ collect_evidence() {
   if [ -n "$BASELINE_SHA" ]; then printf '%s\n' "$BASELINE_SHA" > "$EVIDENCE_DIR/baseline-sha.txt"; fi
 
   echo "[collect] native coverage + pytest (candidate $CANDIDATE_SHA)"
-  local test_rc coverage_json_rc
+  local test_rc combine_rc coverage_json_rc
+  rm -f "$EVIDENCE_DIR/.coverage" "$EVIDENCE_DIR"/.coverage.*
+  COV_TMP="$(mktemp -d "${TMPDIR:-/tmp}/ad03d-coverage.XXXXXX")"
+  trap cleanup_cov_tmp EXIT
+  mkdir -p "$COV_TMP/hook" "$COV_TMP/plugin"
+  printf 'import coverage\ncoverage.process_startup()\n' > "$COV_TMP/hook/sitecustomize.py"
+  cat > "$COV_TMP/plugin/coverage_subprocess_plugin.py" <<'PY'
+import os
+
+hook = os.environ.get("COVERAGE_SUBPROCESS_HOOK")
+rcfile = os.environ.get("COVERAGE_SUBPROCESS_RC")
+if rcfile:
+    os.environ["COVERAGE_PROCESS_START"] = rcfile
+if hook:
+    existing = os.environ.get("PYTHONPATH", "")
+    parts = [part for part in existing.split(os.pathsep) if part]
+    if hook not in parts:
+        os.environ["PYTHONPATH"] = os.pathsep.join([hook, *parts])
+PY
+  cat > "$COV_TMP/coveragerc" <<EOF
+[run]
+branch = True
+source =
+    tools
+    scripts
+omit =
+    tests/*
+parallel = True
+relative_files = True
+data_file = $EVIDENCE_DIR/.coverage
+EOF
   set +e
-  ( cd "$TARGET_ROOT" && TZ=UTC PYTHONDONTWRITEBYTECODE=1 COVERAGE_FILE="$EVIDENCE_DIR/.coverage" \
+  ( cd "$TARGET_ROOT" && TZ=UTC PYTHONDONTWRITEBYTECODE=1 \
+      COVERAGE_FILE="$EVIDENCE_DIR/.coverage" \
+      COVERAGE_RCFILE="$COV_TMP/coveragerc" \
+      COVERAGE_SUBPROCESS_RC="$COV_TMP/coveragerc" \
+      COVERAGE_SUBPROCESS_HOOK="$COV_TMP/hook" \
+      PYTHONPATH="$COV_TMP/plugin${PYTHONPATH:+:$PYTHONPATH}" \
       "${PY_CMD[@]}" -m coverage run --branch --source=tools,scripts --omit='tests/*' \
-      -m pytest -q -p no:cacheprovider ) > "$EVIDENCE_DIR/pytest.log" 2>&1
+      -m pytest -q -p no:cacheprovider -p coverage_subprocess_plugin ) > "$EVIDENCE_DIR/pytest.log" 2>&1
   test_rc=$?
   printf '%s\n' "$test_rc" > "$EVIDENCE_DIR/test-exit-code.txt"
   ( cd "$TARGET_ROOT" && COVERAGE_FILE="$EVIDENCE_DIR/.coverage" \
-      "${PY_CMD[@]}" -m coverage json -o "$EVIDENCE_DIR/coverage.json" ) \
-      > "$EVIDENCE_DIR/coverage-json.stdout" 2> "$EVIDENCE_DIR/coverage-json.stderr"
-  coverage_json_rc=$?
+      "${PY_CMD[@]}" -m coverage combine --rcfile="$COV_TMP/coveragerc" ) \
+      > "$EVIDENCE_DIR/coverage-combine.log" 2>&1
+  combine_rc=$?
+  if [ "$combine_rc" -eq 0 ]; then
+    ( cd "$TARGET_ROOT" && COVERAGE_FILE="$EVIDENCE_DIR/.coverage" \
+        "${PY_CMD[@]}" -m coverage json --rcfile="$COV_TMP/coveragerc" -o "$EVIDENCE_DIR/coverage.json" ) \
+        > "$EVIDENCE_DIR/coverage-json.stdout" 2> "$EVIDENCE_DIR/coverage-json.stderr"
+    coverage_json_rc=$?
+  else
+    coverage_json_rc=$combine_rc
+  fi
   set -e
+  rm -f "$EVIDENCE_DIR"/.coverage.*
+  printf '%s\n' "$combine_rc" > "$EVIDENCE_DIR/coverage-combine.exit"
   printf '%s\n' "$coverage_json_rc" > "$EVIDENCE_DIR/coverage-json.exit"
+  cleanup_cov_tmp
+  trap - EXIT
 
   if [ "$coverage_json_rc" -eq 0 ] && [ -f "$EVIDENCE_DIR/coverage.json" ]; then
     local cov_args=(

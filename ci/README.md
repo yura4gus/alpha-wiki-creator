@@ -21,8 +21,11 @@ It never installs packages, calls the network, writes secrets or deploys anythin
 
 The workflow uses `tools/ci_governance.py` and existing validators (`tools/canon_registry.py`,
 `tools/module_architecture.py`, `tools/architecture_governance.py`, `tools/data_boundaries.py`,
-`tools/coverage_governance.py`). `.github/workflows/governance.yml` is preserved at base
-commit `9e16934` so the canonical ownership overlay stays current; it relies on the
+`tools/coverage_governance.py`). `.github/workflows/governance.yml` collects parent and Python
+subprocess coverage using standard coverage.py support (`COVERAGE_PROCESS_START`, a temporary
+`sitecustomize.py` calling `coverage.process_startup()`, `parallel = True`, and
+`coverage combine`) and its canonical ownership overlay content hash is kept current in
+`governance/canon-ownership.json`; it relies on the
 collector's built-in default policy whose thresholds (line 80 / branch 75 / changed-lines 90;
 critical 90 / 85 / 95; empty exclusions) match `quality/coverage-policy.json`. The local
 wrapper passes `--policy quality/coverage-policy.json` explicitly and always supplies the
@@ -53,8 +56,12 @@ PYTHON=/path/to/venv/bin/python ./scripts/run_governance_local.sh collect \
   --observed-at "$OBSERVED_AT" --pipeline-id local-v7-a04
 ```
 
-This runs `python -m coverage run --branch --source=tools,scripts --omit='tests/*' -m pytest -q`,
-`python -m coverage json`, `tools.coverage_governance` (with `quality/coverage-policy.json`),
+This runs `python -m coverage run --branch --source=tools,scripts --omit='tests/*' -m pytest -q`
+with standard coverage.py subprocess collection (`COVERAGE_PROCESS_START` + temporary
+`sitecustomize.py`/pytest plugin + `[run] parallel = True` + `relative_files = True`), then
+`python -m coverage combine` and `python -m coverage json`; temporary hook/config files and
+stale coverage data are cleaned up while `coverage.json` remains the exact-SHA evidence.
+It then runs `tools.coverage_governance` (with `quality/coverage-policy.json`),
 `tools.canon_registry validate`, `tools.module_architecture check`,
 `tools.architecture_governance validate`, `tools.data_boundaries validate` and writes the
 `targeted-tests.json` evidence receipt. Collection records test/validator exit codes honestly;

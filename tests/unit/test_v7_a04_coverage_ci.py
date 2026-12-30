@@ -174,7 +174,15 @@ class WorkflowStructureTests(unittest.TestCase):
         for required in (
             "uv sync --dev --locked",
             "python -m coverage run --branch --source=tools,scripts --omit='tests/*' -m pytest -q",
+            "python -m coverage combine",
             "python -m coverage json",
+            "COVERAGE_PROCESS_START",
+            "sitecustomize.py",
+            "coverage.process_startup()",
+            "parallel = True",
+            "relative_files = True",
+            "coverage_subprocess_plugin",
+            "trap cleanup_cov_tmp EXIT",
             "python -m tools.coverage_governance",
             '--source-sha "$CANDIDATE_SHA"',
             "python -m tools.canon_registry",
@@ -300,6 +308,204 @@ class WorkflowStructureTests(unittest.TestCase):
             "hosted",
         ):
             self.assertIn(required, text, required)
+
+
+class SubprocessCoverageIntegrationTests(unittest.TestCase):
+    REQUIRED_MARKERS = (
+        "COVERAGE_PROCESS_START",
+        "sitecustomize.py",
+        "coverage.process_startup()",
+        "parallel = True",
+        "relative_files = True",
+        "coverage combine",
+        "coverage_subprocess_plugin",
+        "trap cleanup_cov_tmp EXIT",
+    )
+
+    def test_workflow_and_wrapper_share_subprocess_coverage_contract(self) -> None:
+        workflow = WORKFLOW.read_text(encoding="utf-8")
+        wrapper = WRAPPER.read_text(encoding="utf-8")
+        for label, text in (("workflow", workflow), ("wrapper", wrapper)):
+            for marker in self.REQUIRED_MARKERS:
+                self.assertIn(marker, text, f"{label} missing {marker}")
+            self.assertIn(
+                'rm -f "$EVIDENCE_DIR/.coverage" "$EVIDENCE_DIR"/.coverage.*',
+                text,
+                f"{label} must remove stale coverage data before collection",
+            )
+            self.assertIn("branch = True", text, f"{label} must keep branch coverage")
+            self.assertRegex(
+                text,
+                r"source =\s*\n\s*tools\s*\n\s*scripts",
+                f"{label} must keep source identity",
+            )
+            self.assertRegex(
+                text,
+                r"omit =\s*\n\s*tests/\*",
+                f"{label} must keep test omission",
+            )
+
+    def test_real_cli_subprocess_coverage_merges_with_relative_paths(self) -> None:
+        wrapper_text = WRAPPER.read_text(encoding="utf-8")
+        match = re.search(
+            r"cat > \"\$COV_TMP/plugin/coverage_subprocess_plugin\.py\" <<'PY'\n(.*?)\nPY\n",
+            wrapper_text,
+            flags=re.DOTALL,
+        )
+        self.assertIsNotNone(match, "wrapper subprocess coverage plugin missing")
+        plugin_source = match.group(1)
+
+        with tempfile.TemporaryDirectory(prefix="ad03d-subprocess-coverage-") as tmp:
+            root = Path(tmp)
+            hook_dir = root / "hook"
+            plugin_dir = root / "plugin"
+            data_dir = root / "data"
+            hook_dir.mkdir()
+            plugin_dir.mkdir()
+            data_dir.mkdir()
+            (hook_dir / "sitecustomize.py").write_text(
+                "import coverage\ncoverage.process_startup()\n",
+                encoding="utf-8",
+            )
+            (plugin_dir / "coverage_subprocess_plugin.py").write_text(
+                plugin_source + "\n",
+                encoding="utf-8",
+            )
+            data_file = data_dir / ".coverage"
+            rcfile = root / "coveragerc"
+            rcfile.write_text(
+                "\n".join(
+                    [
+                        "[run]",
+                        "branch = True",
+                        "source =",
+                        "    tools",
+                        "    scripts",
+                        "omit =",
+                        "    tests/*",
+                        "parallel = True",
+                        "relative_files = True",
+                        f"data_file = {data_file}",
+                        "",
+                    ]
+                ),
+                encoding="utf-8",
+            )
+            ignored = {
+                "COVERAGE_PROCESS_START",
+                "COVERAGE_RCFILE",
+                "COVERAGE_FILE",
+                "COVERAGE_SUBPROCESS_RC",
+                "COVERAGE_SUBPROCESS_HOOK",
+                "COVERAGE_CORE",
+                "COV_CORE_CONFIG",
+                "COV_CORE_DATAFILE",
+                "COV_CORE_SOURCE",
+                "COV_CORE_BRANCH",
+                "COV_CORE_CONTEXT",
+            }
+            env = {
+                key: value
+                for key, value in os.environ.items()
+                if key not in ignored and key != "PYTHONPATH"
+            }
+            env.update(
+                {
+                    "TZ": "UTC",
+                    "PYTHONDONTWRITEBYTECODE": "1",
+                    "COVERAGE_FILE": str(data_file),
+                    "COVERAGE_RCFILE": str(rcfile),
+                    "COVERAGE_SUBPROCESS_RC": str(rcfile),
+                    "COVERAGE_SUBPROCESS_HOOK": str(hook_dir),
+                    "PYTHONPATH": f"{plugin_dir}:{ROOT}",
+                }
+            )
+            node = (
+                "tests/unit/test_tool_decisions.py::ToolDecisionCliTests::"
+                "test_validate_cli_exit_zero_and_deterministic_json"
+            )
+            run = subprocess.run(
+                [
+                    sys.executable,
+                    "-m",
+                    "coverage",
+                    "run",
+                    "--branch",
+                    "--source=tools,scripts",
+                    "--omit=tests/*",
+                    "-m",
+                    "pytest",
+                    "-q",
+                    "-p",
+                    "no:cacheprovider",
+                    "-p",
+                    "coverage_subprocess_plugin",
+                    node,
+                ],
+                cwd=ROOT,
+                env=env,
+                capture_output=True,
+                text=True,
+                timeout=180,
+                check=False,
+            )
+            self.assertEqual(run.returncode, 0, run.stdout + run.stderr)
+            parallel_files = sorted(data_dir.glob(".coverage.*"))
+            self.assertGreaterEqual(len(parallel_files), 2, parallel_files)
+
+            combine = subprocess.run(
+                [
+                    sys.executable,
+                    "-m",
+                    "coverage",
+                    "combine",
+                    "--rcfile",
+                    str(rcfile),
+                ],
+                cwd=ROOT,
+                env=env,
+                capture_output=True,
+                text=True,
+                timeout=120,
+                check=False,
+            )
+            self.assertEqual(combine.returncode, 0, combine.stdout + combine.stderr)
+            self.assertIn("Combined data file", combine.stdout)
+            self.assertIn("Skipping duplicate data", combine.stdout)
+            self.assertTrue(data_file.is_file())
+            self.assertEqual(sorted(data_dir.glob(".coverage.*")), [])
+
+            json_path = root / "coverage.json"
+            report = subprocess.run(
+                [
+                    sys.executable,
+                    "-m",
+                    "coverage",
+                    "json",
+                    "--rcfile",
+                    str(rcfile),
+                    "-o",
+                    str(json_path),
+                ],
+                cwd=ROOT,
+                env=env,
+                capture_output=True,
+                text=True,
+                timeout=120,
+                check=False,
+            )
+            self.assertEqual(report.returncode, 0, report.stdout + report.stderr)
+            payload = json.loads(json_path.read_text(encoding="utf-8"))
+            files = payload["files"]
+            self.assertTrue(files)
+            for key in files:
+                self.assertFalse(key.startswith("/"), key)
+                self.assertTrue(key.startswith(("tools/", "scripts/")), key)
+                self.assertNotIn(str(ROOT), key)
+                self.assertNotIn(str(root), key)
+            target = files["tools/tool_decisions.py"]["summary"]
+            self.assertGreaterEqual(target["covered_lines"], 300)
+            self.assertGreaterEqual(target["covered_branches"], 100)
 
 
 class LocalWrapperTests(unittest.TestCase):
