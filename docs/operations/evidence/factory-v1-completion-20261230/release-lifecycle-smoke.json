@@ -1,0 +1,30 @@
+{
+  "schema": "alphadev.release-lifecycle-smoke/1",
+  "version": "0.8.2",
+  "source_sha": "fb325eba94682827505de59ad97954d5530b4035",
+  "worktree_dirty": false,
+  "observed_at": "2026-12-30T20:54:36Z",
+  "status": "PASS",
+  "checks": [
+    {
+      "name": "Claude/Codex doctor",
+      "status": "PASS",
+      "message": "26 pass, 2 warn, 0 fail"
+    },
+    {
+      "name": "Ingest/query/status/review",
+      "status": "PASS",
+      "message": "1 ingested page(s), 3 query hit(s)"
+    },
+    {
+      "name": "Canonical document worker",
+      "status": "PASS",
+      "message": "document edits and wiki/log.md are synchronized"
+    },
+    {
+      "name": "Render exports",
+      "status": "PASS",
+      "message": "Mermaid, DOT, and static HTML exports exist"
+    }
+  ]
+}
