@@ -1,6 +1,6 @@
 {
   "schema": "alpha-wiki.operations.evidence-index/v1",
-  "generated_at": "2026-12-28",
+  "generated_at": "2026-12-31",
   "note": "Local evidence references; temp paths under the operator temp root are ephemeral and were cleaned by a host restart during V7 (missing = UNKNOWN/NOT_RUN, never PASS). Durable V7 receipts live under docs/operations/evidence/v7/. Re-run verification before relying on older entries. Never store credentials in this file.",
   "temp_root": "/private/var/folders/y8/615f29r920b7rjkmk6lz6lfh0000gn/T/opencode",
   "repositories": [
@@ -1703,6 +1703,148 @@
         "factory/tests/test_batch_cancel_regression.py"
       ],
       "notes": "Root cause reproduced: finalize_batch writes durable BATCH_CANCELED receipt while describe still RUNNING until workflow close event; old cancel_batch returned stale RUNNING after timeout. Fix bounds handle.result timeout and requires temporal_status CANCELED + BATCH_CANCELED matching valid receipt else BatchCancelTimeout/BatchCancelError; batch_status settles transient receipt/RUNNING mismatch with bounded result wait; repeat cancel idempotent. Synthetic merge 36e5a5f tree identical to 2d94ce0 (not merge-specific). Pre-fix 1/12 loop failed; post-fix 20/20 loop pass; 8 new regression tests + 42 batch tests PASS; full factory suite had two unrelated test_workflows failures at verification time (standalone test_workflows passed; residual monitor)."
+    },
+    {
+      "id": "EV-V8-CHECKPOINT2-AD04B-SOD",
+      "kind": "taskworkflow-sod-exact-sha-enforcement",
+      "task_id": "AD-04B-SOD-ENFORCEMENT",
+      "project": "AlphaDev",
+      "status": "COMPLETED_LOCAL_INTEGRATED_IN_CONTROLLER_BRANCH_NOT_PUSHED",
+      "source_sha": "882d14a276edcd4c3f24fe3cdf244de5cb219690",
+      "evidence_path": "docs/operations/evidence/v8-checkpoint2/wave-a-dispatch.json",
+      "key_files": [
+        "workflows.py",
+        "models.py",
+        "client.py",
+        "harness/tools.py",
+        "test_sod_enforcement.py"
+      ],
+      "notes": "Source commit 882d14a integrated on controller branch as d32e498 (TaskWorkflow SOD_PATCH_ID, approval_context query, review/approval audit entries). Controller review identified 6 residual SoD/determinism/launcher/harness gaps closed by AD-04B-2 (EV-V8-CHECKPOINT2-AD04B2-SOD-HARDENING). Local integration branch only; PR #10 remote head still 2d94ce0."
+    },
+    {
+      "id": "EV-V8-CHECKPOINT2-AD03B-WAVE2",
+      "kind": "wave2-scripts-coverage-tests",
+      "task_id": "AD-03B-COVERAGE-WAVE2",
+      "project": "AlphaDev",
+      "status": "COMPLETED_LOCAL_INTEGRATED_IN_CONTROLLER_BRANCH_NOT_PUSHED",
+      "source_sha": "1ec5d2dc437089e07aa2658846e74b2fa654a06d",
+      "evidence_path": "docs/operations/evidence/v8-checkpoint2/wave-a-dispatch.json",
+      "key_files": [
+        "tests/unit/test_ad03b_wave2_coverage.py",
+        "tests/unit/test_ad03b_wave2_analytics.py",
+        "tests/unit/test_ad03b_wave2_dashboard.py",
+        "tests/unit/test_ad03b_wave2_console.py"
+      ],
+      "notes": "Integrated on controller branch as 86119f6; 4 new test files only, 0 tracked file modifications, 0 exclusions; focused 7 scripts line 70.15->95.23%, branch 60.83->88.89% (focused in-process measurement); controller check 202 passed exit 0 at 86119f6. Final global changed-lines receipt pending Wave 3 and fresh run."
+    },
+    {
+      "id": "EV-V8-CHECKPOINT2-AD03C-WAVE2",
+      "kind": "wave2-tools-coverage-tests",
+      "task_id": "AD-03C-COVERAGE-WAVE2",
+      "project": "AlphaDev",
+      "status": "COMPLETED_LOCAL_INTEGRATED_IN_CONTROLLER_BRANCH_NOT_PUSHED",
+      "source_sha": "9ed9c278e6e5b50d7aa5596e738e035915f37792",
+      "evidence_path": "docs/operations/evidence/v8-checkpoint2/wave-a-dispatch.json",
+      "key_files": [
+        "tests/unit/test_ad03c_wave2_coverage.py",
+        "tests/unit/test_ad03c_wave2_arch_qual.py",
+        "tests/unit/test_ad03c_wave2_gov_qual.py",
+        "tests/unit/test_ad03c_wave2_service_topology.py"
+      ],
+      "notes": "Integrated on controller branch as 1a238e5; 4 new test files only, 0 production changes. Agent selected focused subset 226 passed; seven tools line 43.41->97.29%, branch 41.73->94.66% (focused subset, not full-repo receipt)."
+    },
+    {
+      "id": "EV-V8-CHECKPOINT2-AD03D-SUBPROCESS",
+      "kind": "coverage-py-subprocess-collection",
+      "task_id": "AD-03D-SUBPROCESS-COVERAGE",
+      "project": "AlphaDev",
+      "status": "COMPLETED_LOCAL_INTEGRATED_LINE_AND_COMBINE_PASS_BRANCH_CHANGED_FAIL_HONEST",
+      "source_sha": "c3e6fc1b558055f52148e0d0ad0627c8200890b0",
+      "evidence_path": "docs/operations/evidence/v8-checkpoint2/ad03d-subprocess-coverage.json",
+      "key_files": [
+        "ad03d-subprocess-coverage.json",
+        "coverage-receipt-ad03d-before-c3e6fc1.json",
+        "coverage-receipt-ad03d-c3e6fc1.json",
+        "scripts/run_governance_local.sh",
+        ".github/workflows/governance.yml"
+      ],
+      "notes": "Evidence commit ee502b2 (controller integration 43da413+9137133). Same clean tree c3e6fc1 A/B: line 70.57->80.63% PASS (+4584 lines), branch 63.50->69.48% (+1308 branches, FAIL <75), changed 68.87->80.07% (+4555 changed lines, FAIL <90), exclusions 0, pytest 964 passed/2 skipped exit 0, pytest log sha-identical, combine exit 0 (665 parallel files merged, 0 residual). Hosted CI NOT_RUN (OD-3)."
+    },
+    {
+      "id": "EV-V8-CHECKPOINT2-AD06-ENV",
+      "kind": "benchmark-environment-qualification",
+      "task_id": "AD-06A/06B-BENCH-ENV",
+      "project": "AlphaDev",
+      "status": "ENV_QUALIFIED_MODEL_RUNS_NOT_RUN_BUDGET_OD5_PENDING",
+      "source_sha": "ac7ab324e4074aad516982ad99c0dc73ccc373f7",
+      "evidence_path": "docs/operations/evidence/v8-checkpoint2/ad06-bench-env-qualification.json",
+      "key_files": [
+        "ad06-bench-env-qualification.json"
+      ],
+      "notes": "Four clean isolated benchmark worktrees on X2B 37b5c771897865d369301c026f1ed98dfb97d7e5 and 4Prime 65a5fb24575fae3d6eabbe26d5a1b45500edfbc6; lockfiles unchanged, npm ls verified, baseline tests PASS; X2B CARD_ISSUANCE exclusion causes 404 ORDER_NOT_FOUND confirmed on baseline. 0 model runs executed (owner budget authorization OD-5 open). Durable copy of AD-06 report (sha256 recorded in controller-review.json)."
+    },
+    {
+      "id": "EV-V8-CHECKPOINT2-AD04B2-SOD-HARDENING",
+      "kind": "sod-hardening-review-remediation",
+      "task_id": "AD-04B-2-SOD-HARDENING",
+      "project": "AlphaDev",
+      "status": "COMPLETED_LOCAL_VERIFIED_IN_CONTROLLER_BRANCH_NOT_PUSHED",
+      "source_sha": "c891b0e5a7a190ac9c88eff7d1135304f4bd4e94",
+      "evidence_path": "docs/operations/evidence/v8-checkpoint2/ad04b2-sod-hardening.json",
+      "key_files": [
+        "ad04b2-sod-hardening.json",
+        "factory/src/agent_factory/workflows.py",
+        "factory/tests/test_sod_enforcement.py",
+        "factory/tests/test_launcher_sod.py"
+      ],
+      "notes": "Session ses_d37bce46cffeV1Bh28rbRYgcdb; code commit c891b0e + evidence e7235fe integrated on controller branch (184c4a3, af03085); closes 6 controller review findings incl. V8 reviewer fail-open, role_id-in-author-keys, activity-loaded role policy determinism and launcher --approve-by crash. Agent full offline Factory 264 passed/16 skipped exit 0; controller post-schema-regen run on dd14900 also 264 passed/16 skipped exit 0; strict schema lock restored in b732307. Live tests NOT_RUN."
+    },
+    {
+      "id": "EV-FACTORY-V1-PKG-SMOKE-TOOLING",
+      "kind": "package-artifact-and-lifecycle-smoke-tooling",
+      "task_id": "AD-03-PKG-RELEASE/AD-03-RELEASE",
+      "project": "AlphaDev",
+      "status": "TOOLING_VERIFIED_PRE_OD2_VERSION_BUMP",
+      "source_sha": "c30bc031ec43c4aa2a9b00732b5b4d60f5ef8e6d",
+      "evidence_path": "docs/operations/evidence/factory-v1-completion-20261230/ad03-package-smoke-tooling.json",
+      "key_files": [
+        "ad03-package-smoke-tooling.json",
+        "tools/release_smoke.py",
+        "tools/release_audit.py",
+        "factory/RELEASE.md"
+      ],
+      "notes": "Real uv build + 3 clean venv wheel smoke PASS 17/17 checks (plugin wheel; factory base without temporal_agent_kit; factory harness extra with Kit 0.17.0); offline uv cache missed so online fallback used and recorded honestly; claude plugin validate PASS. release_audit strengthened to fail closed on stale/mismatched smoke version, missing/invalid Source SHA or non-ancestor commit. Integrated on controller branch (a428001, 809de35); release_audit READY locally pre-bump at 0.8.2; version bump awaits OD-2."
+    },
+    {
+      "id": "EV-FACTORY-V1-FULLQA-PRODUCERS",
+      "kind": "full-qa-release-evidence-producers-and-import",
+      "task_id": "AD-03-FULLQA-PRODUCERS/AD-03-RELEASE",
+      "project": "AlphaDev",
+      "status": "IMPLEMENTED_LOCAL_VERIFIED_HOSTED_NOT_RUN_INDEPENDENT_REVIEW_REQUIRED",
+      "source_sha": "6158b01c56c159f15389af9e3beea6c1e6b14832",
+      "evidence_path": "docs/operations/evidence/factory-v1-completion-20261230/ad03-fullqa-producers-notes.json",
+      "key_files": [
+        "ad03-fullqa-producers-notes.json",
+        "tools/release_evidence.py",
+        "tests/unit/test_release_evidence.py",
+        "ci/README.md"
+      ],
+      "notes": "tools/release_evidence.py invariants/contract-tests run real pytest and JUnit with PASS/FAIL checks; import-review verifies external reviewer report (identity non-adapter, independent from implementers, exact SHA, verdict PASS, zero unresolved critical/high/blocking findings) and runs real release_bom release_candidate validation + bom_file_sha256 check before atomic copy of 2 verified receipts. Curated suites measured 85 invariant tests (24.9s) and 27 contract tests (6.4s) PASS. Full-QA/release profiles unchanged (9/12). Hosted runs and genuine AD-08A bundle NOT_RUN; release-route needs real GitHub ruleset protection (currently fail-closed)."
+    },
+    {
+      "id": "EV-FACTORY-V1-HANDOFF-REVIEW-PLAN",
+      "kind": "controller-handoff-review-and-dispatch-plan",
+      "task_id": "HANDOFF/RELEASE-PLAN",
+      "project": "AlphaDev",
+      "status": "CURRENT_LOCAL_CONTROLLER_HANDOFF_PLAN",
+      "source_sha": "9fef779aaef9cd29e63993fffd8823eaf698ff4f",
+      "evidence_path": "docs/operations/evidence/factory-v1-completion-20261230/controller-review.json",
+      "key_files": [
+        "factory/HANDOFF.md",
+        "controller-review.json",
+        "subagent-dispatch-plan.json"
+      ],
+      "notes": "Official cross-session handoff confirmed 2026-12-30T18:27:21Z; outgoing dirty snapshot preserved byte-identically in commit 26c237a. Includes owner decisions OD-1..OD-7, release levels R1/R2/R3 separation, CI/BOM structural traps verified in code, waves B-E bounded subagent specs. Not a second task manager; X-Plan remains sole task authority (0 writes)."
     }
   ]
 }

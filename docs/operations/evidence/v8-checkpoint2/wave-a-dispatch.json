@@ -1,4 +1,72 @@
 {
+  "controller_integration": {
+    "controller_session_id": "ses_d5dc0ee22ffe0SXs9MZL2nBRgC",
+    "handoff_branch": "codex/factory-v1-completion-handoff-20261230",
+    "handoff_confirmed_at": "2026-12-30T18:27:21Z",
+    "integration_branch": "codex/factory-v1-wave-a-integration-20261230",
+    "integration_snapshot_sha": "ac7ab324e4074aad516982ad99c0dc73ccc373f7",
+    "note": "Single-writer integration on isolated controller branch; shared checkout dirty files never reset/stashed/overwritten. Integration commit SHAs below are local commits on codex/factory-v1-wave-a-integration-20261230 (not pushed, not merged to PR #10 head yet).",
+    "outgoing_coordinator_session_id": "ses_e20211640ffeItSuKOEpCZzBeU",
+    "push_performed": false,
+    "shared_checkout_branch": "codex/v8-operational-recovery-20261228 (left at efa2b3f; outgoing dirty files preserved byte-identically in commit 26c237ab4f355722a6a42757a002380050ec56ae and merged via dd14900)",
+    "wave_b_subtasks": {
+      "AD-03-FULLQA-PRODUCERS": {
+        "controller_profile_manifest_commits": [
+          "6232430",
+          "ac7ab32"
+        ],
+        "integrated_commits": [
+          "4e5a3b4",
+          "0fd9cb8"
+        ],
+        "session_id": "ses_d37668356ffejsLF8PkoKUV8Ns",
+        "source_commits": [
+          "6158b01c56c159f15389af9e3beea6c1e6b14832",
+          "bbaebbd89a04dc47b2389d776995aea4e617d494"
+        ],
+        "status": "COMPLETED_INTEGRATED_HOSTED_NOT_RUN"
+      },
+      "AD-03-PKG-RELEASE-TOOLING": {
+        "integrated_commits": [
+          "a428001",
+          "809de35"
+        ],
+        "session_id": "ses_d37aaa874ffeVw86MT74S0yLPs",
+        "source_commits": [
+          "c30bc031ec43c4aa2a9b00732b5b4d60f5ef8e6d",
+          "1c2344846a168c87abb0a4a03889b3b19440828e"
+        ],
+        "status": "COMPLETED_INTEGRATED_VERSION_BUMP_PENDING_OD2"
+      },
+      "AD-03E-WAVE3-DB-CANON": {
+        "session_id": "ses_d37346cbfffeKZI6GQjdNsOAY2",
+        "status": "RUNNING_DISPATCHED",
+        "target": "new changed-line coverage in database_governance + canon_registry only in NEW test files"
+      },
+      "AD-03E-WAVE3-PROJ-GOV-RE": {
+        "session_id": "ses_d37346cbfffdZK3rvDMQRYTRkN",
+        "status": "RUNNING_DISPATCHED",
+        "target": "new changed-line coverage in project_standard + governance_data + release_evidence only in NEW test files"
+      },
+      "AD-04B-2-SOD-HARDENING": {
+        "controller_schema_test_closeout_commit": "b732307",
+        "integrated_commits": [
+          "184c4a3",
+          "af03085"
+        ],
+        "session_id": "ses_d37bce46cffeV1Bh28rbRYgcdb",
+        "source_commits": [
+          "c891b0e5a7a190ac9c88eff7d1135304f4bd4e94",
+          "e7235fefa9c68dd0f326451f9dfb507636c40897"
+        ],
+        "status": "COMPLETED_INTEGRATED"
+      },
+      "AD-08A-INDEPENDENT-QA": {
+        "session_id": null,
+        "status": "PLANNED_AFTER_CANDIDATE_FREEZE_AND_OD2"
+      }
+    }
+  },
   "execution_policy": {
     "isolated_worktree_per_writer": true,
     "no_force_push": true,
@@ -6,10 +74,10 @@
     "one_controlled_integration_branch": "codex/v8-operational-recovery-20261228",
     "one_writer_per_file": true
   },
-  "observed_at": "2026-12-30T15:48:37Z",
+  "observed_at": "2026-12-30T21:15:17Z",
   "schema": "alphadev.v8-checkpoint2-wave-a-dispatch/1",
   "source_sha": "2d94ce064b3f5f3fef48493a1ed96112dd07e4bf",
-  "status": "DISPATCHED_RUNNING",
+  "status": "INTEGRATED_IN_CONTROLLER_BRANCH",
   "tasks": [
     {
       "branch": "codex/ad04a-factory-cancel-20261230",
@@ -31,6 +99,7 @@
     {
       "branch": "codex/ad04b-sod-enforcement-20261230",
       "id": "AD-04B",
+      "integrated_commit": "d32e498",
       "owned_files": [
         "factory/src/agent_factory/models.py",
         "factory/src/agent_factory/workflows.py",
@@ -40,9 +109,11 @@
         "factory/tests/test_sod_enforcement.py"
       ],
       "priority": "P0",
+      "result": "TaskWorkflow SoD + exact candidate SHA patch SOD_PATCH_ID integrated on controller branch (d32e498); controller review found 6 residual gaps tracked and closed by AD-04B-2 (see wave_b_subtasks).",
       "scope": "TaskWorkflow separation-of-duties and exact candidate SHA enforcement",
       "session_id": "ses_d385d8623ffeZm4vZxz3Su8LXa",
-      "status": "RUNNING",
+      "source_commit": "882d14a276edcd4c3f24fe3cdf244de5cb219690",
+      "status": "COMPLETED_INTEGRATED_WITH_FOLLOWUP",
       "worktree": "v8-checkpoint2-worktrees/ad04b-sod-enforcement"
     },
     {
@@ -79,6 +150,7 @@
     {
       "branch": "codex/ad03b-coverage-wave2-20261230",
       "id": "AD-03B",
+      "integrated_commit": "86119f6",
       "owned_files": [
         "scripts/alphadev_console.py",
         "scripts/operator_dashboard.py",
@@ -91,14 +163,17 @@
       ],
       "prior_failed_session": "ses_d385d847dffcDkFZhmXztT0VuJ",
       "priority": "P0",
+      "result": "4 new test files only (0 production/tracked test changes): test_ad03b_wave2_{coverage,analytics,dashboard,console}.py. Agent focused delta on 7 assigned scripts line 70.15->95.23% (+2733 lines), branch 60.83->88.89% (+1506 branches), 152 focused tests passed, 0 exclusions. Controller verification on integration 86119f6: 202 passed exit 0 with AD-07A/canon tests. Global merged changed-lines still <90 pending Wave 3.",
       "scope": "Wave 2 scripts coverage expansion (high-impact scripts)",
       "session_id": "ses_d37d63738ffewbmBFpTztvtSPH",
-      "status": "RUNNING_RETRY_AFTER_TRANSIENT_AGENT_NETWORK_ERROR",
+      "source_commit": "1ec5d2dc437089e07aa2658846e74b2fa654a06d",
+      "status": "COMPLETED_INTEGRATED",
       "worktree": "v8-checkpoint2-worktrees/ad03b-coverage-wave2"
     },
     {
       "branch": "codex/ad03c-coverage-wave2-20261230",
       "id": "AD-03C",
+      "integrated_commit": "1a238e5",
       "owned_files": [
         "tools/ci_governance.py",
         "tools/governance_qualification.py",
@@ -111,9 +186,11 @@
       ],
       "prior_failed_session": "ses_d385d847cffehYFLIcjNSgBBdt",
       "priority": "P0",
+      "result": "4 new test files only (test_ad03c_wave2_{coverage,arch_qual,gov_qual,service_topology}.py); 0 production changes. Agent selected focused subset 226 passed, seven tools line 43.41->97.29%, branch 41.73->94.66%. Integrated in controller branch 1a238e5; full-suite integration issues observed were baseline snapshot/prompt pin diffs and frozen-test modifications from AD-03-PKG, resolved by controller without weakening checks.",
       "scope": "Wave 2 tools coverage expansion (high-impact tools)",
       "session_id": "ses_d37d63738ffd1BqwEpEei0WeFM",
-      "status": "RUNNING_RETRY_AFTER_TRANSIENT_AGENT_NETWORK_ERROR",
+      "source_commit": "9ed9c278e6e5b50d7aa5596e738e035915f37792",
+      "status": "COMPLETED_INTEGRATED",
       "worktree": "v8-checkpoint2-worktrees/ad03c-coverage-wave2"
     },
     {
@@ -123,9 +200,10 @@
       ],
       "prior_failed_session": "ses_d385d8240ffeth0DztUoMXdFfS",
       "priority": "P0",
+      "result": "4 clean isolated benchmark worktrees verified via npm ls lockfile check and baseline tests (0 lockfile changes): X2B S10-17 at 37b5c771897865d369301c026f1ed98dfb97d7e5 (Native + AlphaDev arms), 4Prime 4P-B at 65a5fb24575fae3d6eabbe26d5a1b45500edfbc6 (Native + AlphaDev arms). X2B baseline confirmed CARD_ISSUANCE excluded from list -> 404 ORDER_NOT_FOUND. 0 model runs executed (owner budget authorization OD-5 pending). Durable report committed at docs/operations/evidence/v8-checkpoint2/ad06-bench-env-qualification.json.",
       "scope": "Qualification environment dependency install + baseline tests + equivalent Native/AlphaDev worktrees",
       "session_id": "ses_d37d63732ffe1uRbbb35FQ7jYn",
-      "status": "RUNNING_RETRY_AFTER_TRANSIENT_AGENT_NETWORK_ERROR",
+      "status": "ENV_QUALIFIED_WORKTREES_READY_MODEL_RUNS_NOT_RUN",
       "worktrees": [
         "v8-closure-worktrees/bench-x2b-s10-17-native",
         "v8-closure-worktrees/bench-4prime-4pb-native"
@@ -148,7 +226,9 @@
     },
     {
       "branch": "codex/ad03d-subprocess-coverage-20261230",
+      "evidence_commit": "ee502b24a84ce9029b28f904d6dcd2955690950c",
       "id": "AD-03D",
+      "integrated_commit": "9137133",
       "owned_files": [
         ".github/workflows/governance.yml",
         "scripts/run_governance_local.sh",
@@ -157,9 +237,11 @@
       ],
       "prior_failed_session": "ses_d384a051bffeExyPKraaK1Apo1",
       "priority": "P0",
+      "result": "Standard coverage.py subprocess collection integrated in controller branch (43da413, 9137133). Same-clean-tree A/B at c3e6fc1: line 70.57->80.63% PASS, branch 63.50->69.48% FAIL, changed 68.87->80.07% FAIL, pytest logs sha-identical 964 passed/2 skipped exit 0, combine exit 0 (665 parallel files merged, 0 residual), exclusions 0. Receipts committed. Hosted execution NOT_RUN (OD-3).",
       "scope": "Implement standard coverage.py subprocess coverage integration in hosted/local collection and measure full-suite delta",
       "session_id": "ses_d37d63733ffePvsa1Vmeoil9vq",
-      "status": "RUNNING_RETRY_AFTER_TRANSIENT_AGENT_NETWORK_ERROR",
+      "source_commit": "c3e6fc1b558055f52148e0d0ad0627c8200890b0",
+      "status": "COMPLETED_INTEGRATED",
       "worktree": "v8-checkpoint2-worktrees/ad03d-subprocess-coverage"
     }
   ]

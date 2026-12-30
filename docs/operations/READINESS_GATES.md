@@ -386,3 +386,70 @@ Read-only/live probes and evidence are recorded under `docs/operations/evidence/
   (`EV-V8-CHECKPOINT2-WAVE-A-DISPATCH`). AD-08A independent verification is next after
   Wave A commits. Overall still PARTIAL; no release admission or
   `CONTROLLED_OPERATIONAL_READY`.
+
+## V8 checkpoint 2 controller handoff and Wave A/B local integration reconciliation (2026-12-31)
+
+- **Handoff and single writer:** handoff confirmed 2026-12-30T18:27:21Z from outgoing
+  coordinator `ses_e20211640ffeItSuKOEpCZzBeU` to incoming controller
+  `ses_d5dc0ee22ffe0SXs9MZL2nBRgC`. Controller integrates on local isolated branch
+  `codex/factory-v1-wave-a-integration-20261230` (worktree `factory-v1-integration-worktree`).
+  Shared checkout `/Users/yuragus/Documents/GitLab/alpha-wiki-creator` on
+  `codex/v8-operational-recovery-20261228` was left at `efa2b3f` with its dirty files
+  untouched (byte-identical snapshot preserved in Git commit `26c237a`, merged via `dd14900`).
+  **No push, PR merge, tag, Railway deploy, DB migration or X-Plan write was performed.**
+- **Wave A integrated locally (source -> controller branch):** AD-04A `efa2b3f`; AD-01A
+  `624cfbe`; AD-03A `6f4b269`; AD-07A `4dad572`; AD-04B `882d14a` -> `d32e498`; AD-03B
+  `1ec5d2d` -> `86119f6`; AD-03C `9ed9c27` -> `1a238e5`; AD-03D `c3e6fc1`+`ee502b2` ->
+  `43da413`+`9137133`; AD-06 env worktrees qualified (0 model runs, evidence
+  `EV-V8-CHECKPOINT2-AD06-ENV`). AD-08A independent QA still `PLANNED` after candidate freeze.
+- **Wave B integrated locally:** `AD-04B-2` SoD hardening (`c891b0e`+`e7235fe` ->
+  `184c4a3`+`af03085`) plus controller closeout `b732307` (coordinator schema regenerated
+  with official CLI, +42/-0 additive optional lines, strict schema equality restored,
+  context integration stub tests aligned with replay/SoD paths, live launcher test fixtures
+  aligned statically); `AD-03-PKG` smoke/audit tooling (`a428001`+`809de35`) with strengthened
+  `release_audit` fresh version-bound smoke check; `AD-03-FULLQA-PRODUCERS` (`4e5a3b4`+
+  `0fd9cb8`) real `critical-invariants`/`contract-tests` producers, strict external review
+  `import-review` verifier (zero files written on rejection) and real `runtime-identity`/
+  `release-route` producers. Controller integration commits `fb325eb` (frozen `dbbcb71` test
+  byte-identity restored with new tests moved to new files, `tools.release_evidence` module
+  mapped, `dependency-baseline.json` refreshed via official generator with 0 violations and
+  `baseline_violations=[]`, prompt hash synced), `6232430` (`profile.json` and
+  `solid-policy.json` library profile mapping + policy digest) and `ac7ab32` (alphadev profile
+  fixture + `.alphadev/manifest.json` sync).
+- **Local verification receipts at exact commits (no overclaim):**
+  - Full offline Factory pytest on clean integration commit `dd14900`: **264 passed,
+    16 skipped, 0 failed, exit 0** (`192.39s`; all skips are `FACTORY_LIVE_*`/opt-in live
+    gates; `factory/` tree unchanged from `dd14900` to `ac7ab32`).
+  - Root targeted verification: at `6232430` 12-file batch had `203 passed, 4 failed`
+    (3 from fixture profile `UNMAPPED_MODULE` and 1 `.alphadev/manifest.json` hash drift);
+    after `ac7ab32` fix the 3 affected files passed together **67 passed, 0 failed, exit 0**
+    (`169.92s`). A single clean full-pytest/coverage run at final candidate SHA with
+    `test-exit-code=0` is still pending after Wave 3.
+  - `tools.release_audit`: **Verdict READY, 8 PASS / 0 WARN / 0 FAIL, exit 0** using real fresh
+    lifecycle smoke `docs/release-smoke-2026-12-30.md` (`Version: 0.8.2`, `Source SHA`
+    verified existing commit and ancestor of HEAD; pre-`OD-2` version). `claude plugin
+    validate .`: **PASS exit 0** (non-blocking `ICON_MISSING` warning only).
+    `module_architecture check` PASS (0 violations, 0 cycles, 0 new), `architecture_governance
+    validate` PASS (0 violations, clean SHA), `solid_governance check` (library) PASS (0
+    findings, ratchet ok), `canon_registry` ownership overlay hashes all match, prompt
+    registry `verify` OK (`issues=[]`), `document_worker check` PASS.
+  - Interim coverage diagnostic (detached `dd14900`, AD-03D subprocess collection + AD-03B/C
+    tests, `test-exit-code` was 1 at that intermediate point): line **87.21% PASS**, branch
+    **78.05% PASS**, exclusions **0 PASS**, changed lines **~87.3% FAIL (<90%)**. Wave 3
+    coverage A/B dispatched on `ac7ab32` in new test files only. Final coverage receipt at
+    exact candidate SHA with tests exit 0 is required; this interim diagnostic is not a
+    release receipt.
+- **Release readiness gate status unchanged (do not conflate local integration with release):**
+  - G01–G15 operational readiness states, platform release admission and `QUAL` acceptance
+    gates are **NOT advanced to PASS** by this note. `CONTROLLED_OPERATIONAL_READY` remains
+    **false**; overall release verdict remains **`NOT_ACCEPTED / RELEASE_ADMISSION_NOT_GRANTED`**.
+  - Remaining mandatory gates/decisions: Wave 3 changed-lines closure + final clean full
+    coverage/pytest PASS; `OD-2` version bump + canonical `CHANGELOG.md`/`README.md` update via
+    `document_worker` + post-bump fresh smoke; `OD-3` push/hosted CI/tag authorization (owner
+    flag: `governance.yml` release job also matches `v*` tags so plugin `vX.Y.Z` tags trigger
+    platform release ledger; and `release-route` requires real active GitHub tag rulesets/
+    branch protection which currently return fail-closed until verified); `AD-08A` genuine
+    independent review bundle on exact candidate SHA; `OD-4` Railway R2 rollout on existing
+    services with `session-manager` -> `AgentKitRegistry` drain/migration; `OD-5`/`OD-6`
+    Harness² Vault identity, live DB DSN if applicable, AD-06 model-run budget, X-Plan mapping/
+    write policy for R3.
