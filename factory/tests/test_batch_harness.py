@@ -181,8 +181,14 @@ async def test_coordinator_submits_reads_and_cancels_batch_jobs(
             assert canceled.error == "", canceled.error
             assert canceled.temporal_status == "CANCELED"
             assert canceled.receipt_status == "BATCH_CANCELED"
+            assert canceled.state == "BATCH_CANCELED"
             assert receipts.validate(
                 json.loads(receipts.receipt_path(state, "batch-hb-cancel").read_text())) == []
+            repeat, _events = await ask(client, "cancel_batch", {"job_id": "hb-cancel"})
+            assert repeat.error == "", repeat.error
+            assert repeat.temporal_status == "CANCELED"
+            assert repeat.receipt_status == "BATCH_CANCELED"
+            assert repeat.receipt_digest == canceled.receipt_digest
             time.sleep(0.5)
             with pytest.raises(ProcessLookupError):
                 os.kill(pid, 0)

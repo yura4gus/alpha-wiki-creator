@@ -7,7 +7,7 @@ import json
 from pathlib import Path
 from typing import Any
 
-from temporalio.client import Client
+from temporalio.client import Client, WorkflowFailureError
 
 from .. import receipts
 from ..config import Config
@@ -15,6 +15,7 @@ from .models import workflow_id
 from .workflow import BatchWorkflow
 
 _TERMINAL = {"BATCH_SUCCESS", "BATCH_FAILED", "BATCH_CANCELED"}
+_CLOSED = {"COMPLETED", "FAILED", "CANCELED", "TERMINATED", "TIMED_OUT"}
 
 
 def receipt_doc(state_dir: Path | str, job_id: str) -> dict | None:
@@ -71,8 +72,15 @@ def _error(exc: BaseException) -> str:
     return text[:500]
 
 
-async def batch_status(client: Client, job_id: str) -> dict[str, Any]:
-    """Query the live workflow and merge the durable receipt; never invents state."""
+async def batch_status(client: Client, job_id: str, *,
+                       settle_timeout: float = 5.0) -> dict[str, Any]:
+    """Query the live workflow and merge the durable receipt; never invents state.
+
+    A terminal receipt is written by the workflow's last activity, so it can be
+    visible briefly before Temporal records the workflow close event. When that
+    transient receipt-terminal/RUNNING pair is observed, wait (bounded) for the
+    close event and re-describe instead of returning a stale RUNNING snapshot.
+    """
     document = receipt_doc(Config.from_env().state_dir, job_id)
     status: dict[str, Any] = {
         "job_id": job_id,
@@ -92,6 +100,25 @@ async def batch_status(client: Client, job_id: str) -> dict[str, Any]:
             status["error"] = _error(exc)
             return status
         status["error"] = f"describe failed: {_error(exc)}"
+    if (status["receipt_status"] in _TERMINAL
+            and status["temporal_status"] not in _CLOSED
+            and settle_timeout > 0):
+        closed = False
+        try:
+            await asyncio.wait_for(handle.result(), timeout=settle_timeout)
+            closed = True
+        except WorkflowFailureError:
+            closed = True
+        except Exception as exc:  # bounded wait failed: keep the truthful snapshot
+            if not status["error"]:
+                status["error"] = f"wait for workflow close failed: {_error(exc)}"
+        if closed:
+            try:
+                described = await asyncio.wait_for(handle.describe(), timeout=5)
+                status["temporal_status"] = described.status.name
+            except Exception as exc:
+                if not status["error"]:
+                    status["error"] = f"describe failed: {_error(exc)}"
     try:
         status["state"] = await asyncio.wait_for(handle.query(BatchWorkflow.state), timeout=5)
     except Exception as exc:
