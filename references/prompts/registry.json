@@ -357,7 +357,7 @@
         },
         {
           "path": "pyproject.toml",
-          "sha256": "93b1d06c18633021080ca2bdf55b279ddf4968bb3169047268b5d7b909b695ef",
+          "sha256": "189e2ee39ac4b21df71d3e9c303b740e5da3fffafb0e74000bfb733e2746f523",
           "source_type": "config",
           "description": "Package test configuration and repository test entrypoint"
         },
