@@ -1,9 +1,9 @@
 {
   "schema": "alphadev.release-lifecycle-smoke/1",
   "version": "0.9.0",
-  "source_sha": "db608bc7dedf8f3c7f5ff512dca0c5380162b84e",
+  "source_sha": "108cd55d1129b90e83e51dedca83dd712de28434",
   "worktree_dirty": false,
-  "observed_at": "2026-12-30T22:46:40Z",
+  "observed_at": "2026-12-31T12:26:37Z",
   "status": "PASS",
   "checks": [
     {
