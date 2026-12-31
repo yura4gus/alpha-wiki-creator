@@ -587,6 +587,7 @@ class ImportReviewTests(unittest.TestCase):
             dest_dir=self.dest,
             candidate_sha=cand,
             repo_root=self.repo,
+            now=OBSERVED,
             observed_at=OBSERVED,
             artifact_root=ARTIFACTS_DIR,
             implementer_ids=["implementer-sess-01"],
@@ -654,6 +655,7 @@ class ImportReviewTests(unittest.TestCase):
         rc_cli = release_evidence.main(
             [
                 "import-review",
+                "--now", OBSERVED,
                 "--bundle-dir",
                 str(self.bundle),
                 "--dest-dir",
@@ -874,6 +876,7 @@ class ImportReviewTests(unittest.TestCase):
             rc1 = release_evidence.main(
                 [
                     "import-review",
+                    "--now", OBSERVED,
                     "--bundle-dir",
                     str(self.tmp / "nonexistent-bundle"),
                     "--dest-dir",
@@ -897,6 +900,7 @@ class ImportReviewTests(unittest.TestCase):
             rc2 = release_evidence.main(
                 [
                     "import-review",
+                    "--now", OBSERVED,
                     "--bundle-dir",
                     str(self.bundle),
                     "--dest-dir",
