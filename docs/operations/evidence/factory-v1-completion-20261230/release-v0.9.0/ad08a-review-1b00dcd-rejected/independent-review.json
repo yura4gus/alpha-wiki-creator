@@ -1,0 +1,463 @@
+{
+  "schema": "alphadev.independent-review-report/1",
+  "candidate_sha": "1b00dcd09a507060e85b76c981d2ad42205dad69",
+  "source_sha": "1b00dcd09a507060e85b76c981d2ad42205dad69",
+  "release_scope": "R1_PACKAGE_RELEASE_CANDIDATE",
+  "verdict": "REJECTED",
+  "review_completion": "COMPLETED",
+  "reviewer": "ad08a-independent-qa-ses_d36d81272ffe",
+  "reviewer_session_id": "ses_d36d81272ffe3T5VJugcYy3v65",
+  "independent": true,
+  "implementer_session_ids": [
+    "ses_e20211640ffeItSuKOEpCZzBeU",
+    "ses_d5dc0ee22ffe0SXs9MZL2nBRgC",
+    "ses_d385d8623ffeZm4vZxz3Su8LXa",
+    "ses_d37bce46cffeV1Bh28rbRYgcdb",
+    "ses_d37aaa874ffeVw86MT74S0yLPs",
+    "ses_d37668356ffejsLF8PkoKUV8Ns",
+    "ses_d385d8624ffeDmqnC117Nlr0Je",
+    "ses_d37d63738ffewbmBFpTztvtSPH",
+    "ses_d37d63738ffd1BqwEpEei0WeFM",
+    "ses_d37d63733ffePvsa1Vmeoil9vq",
+    "ses_d37346cbfffeKZI6GQjdNsOAY2",
+    "ses_d37346cbfffdZK3rvDMQRYTRkN"
+  ],
+  "observed_at": "2026-12-31T12:18:30Z",
+  "findings": [
+    {
+      "id": "F-AD08A-001",
+      "severity": "high",
+      "blocking": true,
+      "resolved": false,
+      "status": "open",
+      "title": "Stale prompt-registry SHA-256 pin for pyproject.toml after 0.9.0 version bump breaks prompt verification, Factory test-stage context binding, and 4 root tests",
+      "requirement": "Candidate release scope requires full root pytest exit_code == 0 with failures == 0 and errors == 0, and deterministic prompt registry source pins matching pinned files (prompt_library verify).",
+      "observed_failure": "Commit db608bc bumped pyproject.toml version 0.8.2 -> 0.9.0, changing pyproject.toml sha256 from 93b1d06c18633021080ca2bdf55b279ddf4968bb3169047268b5d7b909b695ef to 189e2ee39ac4b21df71d3e9c303b740e5da3fffafb0e74000bfb733e2746f523, without updating the support pin in references/prompts/registry.json:360 (stage 'test' supports entry for pyproject.toml). 1) Deterministic CLI `python -m tools.prompt_library verify` exits 1 with status=FAIL (stages_ok=7/8, stage 'test' FAIL: 'support pyproject.toml: CHANGED (expected 93b1d06c..., actual 189e2ee...)', detail 'source hash differs from registry (stale provenance)'). 2) Full root pytest at 1b00dcd exits 1 (5 failed, 1580 passed, 2 skipped overall); 4 of the 5 failures are caused by this stale pin: tests/unit/test_factory_context_integration.py::FactoryContextIntegrationTests::test_real_current_repo_binding_and_build_context_record_every_surface (line 383; also reproduced in isolated file run rc=1, 1 failed 4 passed), tests/unit/test_prompt_library.py::test_all_registry_sources_verify_and_hashes_match (line 112), tests/unit/test_prompt_library.py::test_no_secrets_or_absolute_paths_in_metadata_and_output (line 300), tests/unit/test_prompt_library.py::test_stale_source_detection_and_resolve_rejection (baseline assert at line 323 fails before test mutation). 3) Functional (non-test-only) impact: factory/src/agent_factory/governance_context.py _prompt_source_ref compares pinned blob sha256 to registry expected sha256 (lines 559-566) and marks support:pyproject.toml status='INVALID', freshness='STALE', authoritative=False, so the 'test' stage prompt bundle is built with status='INVALID' and verification='FAIL' (lines 765-775) for candidate base SHA.",
+      "affected_step": "Root full pytest; prompt_library verify; Factory build_context prompt registry verification for test stage at candidate SHA; full-coverage / targeted-tests governance gates on re-run.",
+      "corrective_action": "Update references/prompts/registry.json test-stage support entry for pyproject.toml sha256 from 93b1d06c18633021080ca2bdf55b279ddf4968bb3169047268b5d7b909b695ef to the actual new pyproject.toml sha256 189e2ee39ac4b21df71d3e9c303b740e5da3fffafb0e74000bfb733e2746f523 (1-line data pin refresh; do NOT edit frozen tests/unit/test_prompt_library.py, which passes unchanged once the pin is current). Exact change is included in remediation_simulation.patch_text. Commit on a new commit (changes candidate SHA), then re-run prompt_library verify and full root pytest and obtain a fresh independent review bound to the new SHA. Note: if any later commit touches pyproject.toml again (or any other registry-pinned file such as governance.yml/AGENTS.md/docs), re-verify `python -m tools.prompt_library verify` before tagging.",
+      "evidence_refs": [
+        "references/prompts/registry.json",
+        "pyproject.toml",
+        "tests/unit/test_prompt_library.py",
+        "tests/unit/test_factory_context_integration.py",
+        "factory/src/agent_factory/governance_context.py"
+      ],
+      "related_checks": [
+        "prompt-library-verify",
+        "fci-prompt-registry-repro-isolated",
+        "root-full-pytest-offline"
+      ]
+    },
+    {
+      "id": "F-AD08A-002",
+      "severity": "high",
+      "blocking": true,
+      "resolved": false,
+      "status": "open",
+      "title": "Python 3.12 incompatibility in test_catalog_self_check_errors_and_scan_edges Path.stat monkeypatch aborts root pytest with INTERNALERROR (hosted plugin-ci test job FAILED)",
+      "requirement": "pyproject.toml declares requires-python >=3.12 and .github/workflows/plugin-ci.yml test job runs on Python 3.12 (`uv run pytest --cov=tools --cov=scripts --cov-report=term-missing`); candidate must pass its CI Python test suite.",
+      "observed_failure": "tests/unit/test_ad03c_wave2_service_topology.py:1346 monkeypatches global pathlib.Path.stat (st.Path is pathlib.Path) with `lambda self: SimpleNamespace(st_size=2 * 1024 * 1024) if self.name == \"big.py\" else original_stat(self)` (accepts no keyword args and returns SimpleNamespace lacking st_mode). On Python 3.12, Path.is_file() executes `S_ISREG(self.stat().st_mode)` (lib/python3.12/pathlib.py line 892), raising `AttributeError: 'types.SimpleNamespace' object has no attribute 'st_mode'` at tools/service_topology.py:985 (`if not path.is_file()` in _factory_contract_ids) from test line 1354 (confirmed by direct isolated test-body invocation on Python 3.12.13). Pytest then crashes with INTERNALERROR while formatting the failure report because Path.exists() calls `self.stat(follow_symlinks=follow_symlinks)` against the lambda -> `TypeError: <lambda>() got an unexpected keyword argument 'follow_symlinks'`. Because makereport aborts before fixture teardown, Path.stat remains monkeypatched and pytest_sessionfinish (cleanup_dead_symlinks -> is_symlink -> lstat -> self.stat(follow_symlinks=False)) raises TypeError again, exiting 1. Independent local repro on Python 3.12.13 (factory/.venv interpreter): exit_code=1, INTERNALERROR (py312-catalog-monkeypatch-repro). The same test PASSES on Python 3.14.4 only because Python 3.14 Path.is_file uses `os.path.isfile(self)` (bypassing Path.stat) — verified by direct test-body run on 3.14.4 ('TEST BODY PASSED on 3.14.4'). Hosted CI confirmation: run 52856363517 at headSha 1b00dcd09a507060e85b76c981d2ad42205dad69 completed with status='completed', conclusion='failure'. Job 'test' (Python 3.12.16, ubuntu-latest) failed with IDENTICAL TypeError follow_symlinks traces in _format_failed_longrepr and cleanup_dead_symlinks/cleanup_numbered_dir after exactly 274 passing dots (72+72+72+58 = 274, test indices 0..273), aborting at 0-based index 274 = test_catalog_self_check_errors_and_scan_edges. Jobs 'factory' and 'openflowkit' succeeded (conclusion='success'). Critical sequencing note: because Python 3.12 CI aborts at index 274, hosted CI never executed test_factory_context_integration.py (index ~1057), test_prompt_library.py or test_release_evidence.py — F-AD08A-001 and F-AD08A-003 still fail independently once F-AD08A-002 is fixed.",
+      "affected_step": "Hosted plugin-ci job `test` (Python 3.12); any root pytest / coverage run on Python 3.12 (supported minimum Python and CI interpreter).",
+      "corrective_action": "In non-frozen test file tests/unit/test_ad03c_wave2_service_topology.py (introduced in 1a238e5, NOT among the 71 frozen tests of dbbcb71), replace the lambda at line 1346 with a signature- and contract-compatible fake that accepts (*args, **kwargs), delegates to original_stat(self, *args, **kwargs) and returns an object that also preserves st_mode (SimpleNamespace(st_size=2 * 1024 * 1024, st_mode=real.st_mode) for big.py, real stat result otherwise). Exact replacement in remediation_simulation.patch_text. Verified on Python 3.12.13 (full file test_ad03c_wave2_service_topology.py passes, exit 0) and Python 3.14.4. Push to a new commit and confirm hosted plugin-ci job `test` completes without INTERNALERROR (and reaches test_release_evidence / test_factory_context_integration green after F-AD08A-001 and F-AD08A-003 are fixed too).",
+      "evidence_refs": [
+        "tests/unit/test_ad03c_wave2_service_topology.py",
+        "tools/service_topology.py",
+        ".github/workflows/plugin-ci.yml"
+      ],
+      "related_checks": [
+        "py312-catalog-monkeypatch-repro",
+        "root-full-pytest-offline"
+      ]
+    },
+    {
+      "id": "F-AD08A-003",
+      "severity": "high",
+      "blocking": true,
+      "resolved": false,
+      "status": "open",
+      "title": "Wall-clock time-bomb fixture in ImportReviewTests expired at 2026-12-31T12:00:00Z (hardcoded OBSERVED checked against real wall clock)",
+      "requirement": "Root pytest suite must pass deterministically with failures == 0 and errors == 0 regardless of wall-clock execution date/time.",
+      "observed_failure": "tests/unit/test_release_evidence.py:35 hardcodes `OBSERVED = \"2026-12-30T12:00:00Z\"`, which _make_bom_and_review (line 154) writes as review report `observed_at`. `ImportReviewTests.test_happy_path_writes_exact_two_verified_receipts_and_passes_ci_governance` calls `self._run_import()` without `now` (line 605) and calls `release_evidence.main(['import-review', ...])` without `--now` (line 654). In tools/release_evidence.py (lines 838-839), verify_review_bundle checks review report observed_at freshness with `now_dt = _parse_ts(now) if now is not None else datetime.now(timezone.utc)` and `max_age_seconds=86400` (24h). Therefore from real UTC time 2026-12-31T12:00:00Z onward this committed test ALWAYS fails deterministically with `review-report-freshness: review report timestamp missing/stale/future: '2026-12-30T12:00:00Z'` (at reproduction clock 2026-12-31T12:10:44Z diff was 87044.0s > 86400s). It failed in full root pytest at 1b00dcd (1 of the 5 failures) AND in an isolated ImportReviewTests run at current clock (`1 failed, 6 passed, 19 deselected, 17 subtests passed in 4.45s`, exit_code=1, JUnit tests=24 failures=1 errors=0 skipped=0 session time 4.452s; -k selects 7 test methods + subtests). This is NOT merely a transient artifact of the host laptop sleeping during our full root run: host clock is genuinely at 2026-12-31 >12:00 UTC and any run after that timestamp fails. Other 6 ImportReviewTests methods already pass `now` explicitly (e.g. line 926 `now=OBSERVED`) or otherwise pass; file was added in 4e5a3b4 and is NOT among the 71 frozen dbbcb71 tests.",
+      "affected_step": "Root full pytest (tests/unit/test_release_evidence.py) and local full-coverage / test gates on any run after 2026-12-31T12:00:00Z; also blocks CI once Python 3.12 INTERNALERROR (F-AD08A-002) is fixed.",
+      "corrective_action": "In non-frozen tests/unit/test_release_evidence.py bind the fixture clock for non-expiry cases: (a) add `now=OBSERVED` to default kwargs dict in `ImportReviewTests._run_import` (placed before `kwargs.update(overrides)` so explicit `now=...` overrides in boundary tests still win); (b) add `\"--now\", OBSERVED` to the `release_evidence.main([...])` `import-review` argv in `test_happy_path...`. Exact diff in remediation_simulation.patch_text. Verified on scratch copy: full tests/unit/test_release_evidence.py passes at real clock 2026-12-31T12:2xZ on both Python 3.14.4 and Python 3.12.13.",
+      "evidence_refs": [
+        "tests/unit/test_release_evidence.py",
+        "tools/release_evidence.py"
+      ],
+      "related_checks": [
+        "import-review-timebomb-repro",
+        "root-full-pytest-offline"
+      ]
+    }
+  ],
+  "checks": [
+    {
+      "id": "provenance-git-integrity",
+      "command": "/Users/yuragus/Documents/GitLab/alpha-wiki-creator/.venv/bin/python /private/var/folders/y8/615f29r920b7rjkmk6lz6lfh0000gn/T/opencode/ad08a-review-tmp/check1_provenance.py",
+      "exit_code": 0,
+      "duration_seconds": 1.189,
+      "status": "PASS",
+      "details": "{\"head\": \"1b00dcd09a507060e85b76c981d2ad42205dad69\", \"status_porcelain_empty\": true, \"ancestors_ok\": [\"efa2b3fb79935739cbaf6d86c0ff22e5fb4ebc8b\", \"2d94ce064b3f5f3fef48493a1ed96112dd07e4bf\"], \"remote_integration\": \"1b00dcd09a507060e85b76c981d2ad42205dad69\", \"remote_pr10_branch\": \"2d94ce064b3f5f3fef48493a1ed96112dd07e4bf\", \"tag_v0_9_0_absent\": true, \"key_files_present\": 11}"
+    },
+    {
+      "id": "no-threshold-exclusion-test-weakening",
+      "command": "/Users/yuragus/Documents/GitLab/alpha-wiki-creator/.venv/bin/python /private/var/folders/y8/615f29r920b7rjkmk6lz6lfh0000gn/T/opencode/ad08a-review-tmp/check2_gates_frozen.py",
+      "exit_code": 0,
+      "duration_seconds": 0.331,
+      "status": "PASS",
+      "details": "{\"coverage_policy_commits_touching_file\": [\"97b37ad79969e24a3e7d593b4fa410685dc90ca5\"], \"coverage_policy_unchanged_since_introduction\": true, \"coverage_policy_diff_vs_2d94ce0_efa2b3f_d0e4818_empty\": true, \"note_98154928\": \"98154928 (2026-11-25 merge PR #9) predates creation of quality/coverage-policy.json in 97b37ad; diff vs 98154928 is pure file addition with unchanged strict thresholds, not a weakening\", \"thresholds\": {\"branch_minimum\": 75, \"changed_lines_minimum\": 90, \"line_minimum\": 80, \"regression_allowed\": false}, \"critical_thresholds\": {\"branch_minimum\": 85, \"changed_lines_minimum\": 95, \"line_minimum\": 90, \"regression_allowed\": false}, \"approved_exclusions\": 0, \"frozen_tests\": 71, \"missing\": [], \"changed\": [], \"ci_governance_diff_empty\": true, \"acceptance_diff_empty\": true, \"gate_counts\": {\"fast_mr\": 7, \"full_qa\": 9, \"release\": 12}, \"governance_release_tags\": [\"alphadev-release-*\"], \"governance_release_if\": \"${{ always() && github.event_name == 'push' && startsWith(github.ref, 'refs/tags/alphadev-release-') }}\"}"
+    },
+    {
+      "id": "version-metadata-changelog-readme",
+      "command": "/Users/yuragus/Documents/GitLab/alpha-wiki-creator/.venv/bin/python /private/var/folders/y8/615f29r920b7rjkmk6lz6lfh0000gn/T/opencode/ad08a-review-tmp/check3_versions.py",
+      "exit_code": 0,
+      "duration_seconds": 0.038,
+      "status": "PASS",
+      "details": "{\"plugin_version\": \"0.9.0\", \"claude_plugin_version\": \"0.9.0\", \"codex_plugin_version\": \"0.9.0\", \"marketplace_metadata_version\": \"0.9.0\", \"marketplace_plugins_versions\": [\"0.9.0\"], \"factory_version\": \"0.2.0\", \"harness_extra\": [\"temporal-agent-kit[ui]==0.17.0\"], \"changelog_0_9_0_present\": true, \"historical_changelog_preserved\": true, \"readme_release_line\": \"- Release version: **0.9.0** (release candidate metadata; latest published GitHub release: [`v0.8.2`](https://github.com/yura4gus/alpha-wiki-creator/releases/tag/v0.8.2))\", \"readme_no_dead_v0_9_0_tag_link\": true}"
+    },
+    {
+      "id": "uv-lock-check-root",
+      "command": "uv lock --check",
+      "exit_code": 0,
+      "duration_seconds": 0.097,
+      "status": "PASS",
+      "details": "[stderr]\nUsing CPython 3.14.4\nResolved 14 packages in 19ms"
+    },
+    {
+      "id": "uv-lock-check-factory",
+      "command": "uv lock --check",
+      "exit_code": 0,
+      "duration_seconds": 0.024,
+      "status": "PASS",
+      "details": "[stderr]\nUsing CPython 3.14.4\nResolved 71 packages in 5ms"
+    },
+    {
+      "id": "document-worker-check",
+      "command": "/Users/yuragus/Documents/GitLab/alpha-wiki-creator/.venv/bin/python -m tools.document_worker check --root . --config .alpha-wiki/config.yaml",
+      "exit_code": 0,
+      "duration_seconds": 0.319,
+      "status": "PASS",
+      "details": "PASS document governance"
+    },
+    {
+      "id": "document-worker-check-base-head3",
+      "command": "/Users/yuragus/Documents/GitLab/alpha-wiki-creator/.venv/bin/python -m tools.document_worker check --root . --config .alpha-wiki/config.yaml --base HEAD~3",
+      "exit_code": 0,
+      "duration_seconds": 0.189,
+      "status": "PASS",
+      "details": "PASS document governance"
+    },
+    {
+      "id": "module-architecture-check",
+      "command": "/Users/yuragus/Documents/GitLab/alpha-wiki-creator/.venv/bin/python -m tools.module_architecture check --root . --policy architecture/module-boundaries.json --baseline architecture/dependency-baseline.json --json",
+      "exit_code": 0,
+      "duration_seconds": 4.283,
+      "status": "PASS",
+      "details": "{\"status\": \"PASS\", \"violations\": [], \"summary\": {\"baseline_violation_count\": 0, \"context_cycle_count\": 0, \"entrypoint_count\": 69, \"external_dependency_count\": 14, \"external_import_occurrences\": 99, \"file_count\": 118, \"internal_import_occurrences\": 607, \"module_count\": 118, \"module_cycle_count\": 0, \"module_edge_count\": 200, \"new_violation_count\": 0, \"package_count\": 5, \"resolved_violation_count\": 0, \"scope_roots\": [\"tools\", \"scripts\", \"factory/src\"], \"stdlib_dependency_count\": 49, \"total_lines\": 108004, \"unchanged_violation_count\": 0, \"unresolved_internal_import_count\": 0, \"violation_count\": 0}}"
+    },
+    {
+      "id": "architecture-governance-validate",
+      "command": "/Users/yuragus/Documents/GitLab/alpha-wiki-creator/.venv/bin/python -m tools.architecture_governance validate --repo . --profile architecture/profile.json",
+      "exit_code": 0,
+      "duration_seconds": 1.51,
+      "status": "PASS",
+      "details": "{\"status\": \"PASS\", \"violations\": []}"
+    },
+    {
+      "id": "solid-governance-check",
+      "command": "/Users/yuragus/Documents/GitLab/alpha-wiki-creator/.venv/bin/python -m tools.solid_governance check --root . --policy architecture/solid-policy.json --profile library --json",
+      "exit_code": 0,
+      "duration_seconds": 3.102,
+      "status": "PASS",
+      "details": "{\"status\": \"PASS\", \"checks\": [{\"detail\": \"source_sha=1b00dcd09a507060e85b76c981d2ad42205dad69 state=clean dirty_entry_count=0\", \"id\": \"provenance\", \"status\": \"PASS\"}, {\"detail\": \"architecture_governance raw status=PASS; 0 new errors; 0 baselined debt item(s)\", \"id\": \"architecture_policy\", \"status\": \"PASS\"}, {\"detail\": \"no Python Protocol/ABC port interface classes found in configured port layer\", \"id\": \"solid_isp_interfaces\", \"status\": \"SKIPPED\"}, {\"detail\": \"no Python port interfaces found; adapter registration/coverage not applicable\", \"id\": \"solid_adapter_contracts_static\", \"status\": \"SKIPPED\"}, {\"detail\": \"baseline=policy_embedded new=0 baselined=0 resolved=0 reason=ok\", \"id\": \"adoption_ratchet\", \"status\": \"PASS\"}, {\"detail\": \"0 exception(s) applied; 0 finding(s) suppressed; 0 expired\", \"id\": \"exceptions_lifecycle\", \"status\": \"PASS\"}]}"
+    },
+    {
+      "id": "project-standard-validate",
+      "command": "/Users/yuragus/Documents/GitLab/alpha-wiki-creator/.venv/bin/python -m tools.project_standard validate --target .",
+      "exit_code": 0,
+      "duration_seconds": 0.253,
+      "status": "PASS",
+      "details": "{\"status\": \"PASS\", \"manifest_status\": \"MATCH\", \"findings\": 0, \"warnings\": 0}"
+    },
+    {
+      "id": "claude-plugin-validate",
+      "command": "/opt/homebrew/bin/claude plugin validate .",
+      "exit_code": 0,
+      "duration_seconds": 0.932,
+      "status": "PASS",
+      "details": "Validating marketplace manifest: /private/var/folders/y8/615f29r920b7rjkmk6lz6lfh0000gn/T/opencode/ad08a-review-worktree/.claude-plugin/marketplace.json\n\nPlugin directory checks for /private/var/folders/y8/615f29r920b7rjkmk6lz6lfh0000gn/T/opencode/ad08a-review-worktree. The plugin directory is the catalog that plugins are submitted to; this is a subset of what it runs.\n\n⚠ Found 1 plugin directory warning:\n\n  ❯ .claude-plugin/plugin.json icon: No icon (ICON_MISSING). No icon found in the plugin. The validator looked for `icon` in plugin.json and for a file at .claude-plugin/icon.png or .svg, assets/icon.png or .svg, or a similar path.\n    Fix: Add a square PNG to the plugin folder at .claude-plugin/icon.png, or set `icon` in plugin.json to the path of a square PNG or JPEG in the plugin: 512 to 2048 px on each side, under 2 MB. SVG and WebP are not accepted. That file may become the listing icon only once: the first time the plugin is saved or submitted in the developer portal. Adding or changing it later does not change the icon.\n\nAbout these checks:\n\n  ❯ This folder also holds a marketplace manifest. The plugin directory treats such a folder as a plugin, so these checks cover only the plugin in this folder. To check another plugin that the marketplace lists, run validate on that plugin's folder.\n\nThese plugin directory checks do not change the result below.\n\nThe directory also runs a safety scan and a policy review that this command does not.\n\n✔ Validation passed"
+    },
+    {
+      "id": "release-audit",
+      "command": "/Users/yuragus/Documents/GitLab/alpha-wiki-creator/.venv/bin/python -m tools.release_audit --root .",
+      "exit_code": 0,
+      "duration_seconds": 0.135,
+      "status": "PASS",
+      "details": "# Alpha-Wiki Release Audit\n\n- Verdict: READY\n- Pass: 8\n- Warn: 0\n- Fail: 0\n\n## Gates\n\n- PASS `skill-command-surface`: 16 skills and commands present\n- PASS `deterministic-tools`: 25 release-critical tools present\n- PASS `release-docs`: core release docs and compatibility matrix exist\n- PASS `packaging`: quickstart and changelog exist\n- PASS `fresh-install-smoke`: recorded in docs/release-smoke-2026-12-30.md (version 0.9.0; Source SHA db608bc7dedf8f3c7f5ff512dca0c5380162b84e verified as commit object and ancestor of HEAD)\n- PASS `version-metadata`: version 0.9.0 metadata and changelog are aligned\n- PASS `trust-depth`: claim/contract/contradiction tools exist as deterministic sanity checks\n- PASS `platform`: Claude and Codex plugin, instructions, native subagent hooks, installer, and docs are packaged"
+    },
+    {
+      "id": "factory-sod-cancel-replay-suites",
+      "command": "/Users/yuragus/Documents/GitLab/alpha-wiki-creator/factory/.venv/bin/python -m pytest -p no:cacheprovider -o addopts= -q --tb=short tests/test_sod_enforcement.py tests/test_launcher_sod.py tests/test_batch_cancel_regression.py tests/test_batch_harness.py tests/test_workflows.py tests/test_harness_integration.py tests/test_harness_units.py --junitxml=/private/var/folders/y8/615f29r920b7rjkmk6lz6lfh0000gn/T/opencode/ad08a-review-tmp/ad08a-sod-targeted.xml",
+      "exit_code": 0,
+      "duration_seconds": 179.767,
+      "status": "PASS",
+      "details": "JUnit tests=74 failures=0 errors=0 skipped=1; exit=0; tail: .............................................................s.......... [ 97%]\n..                                                                       [100%]\n73 passed, 1 skipped in 178.90s (0:02:58)"
+    },
+    {
+      "id": "factory-full-offline-suite",
+      "command": "cd <rw>/factory && PYTHONDONTWRITEBYTECODE=1 PYTHONPATH=<rw>/factory/src (FACTORY_LIVE_* unset) /Users/yuragus/Documents/GitLab/alpha-wiki-creator/factory/.venv/bin/python -m pytest -o addopts='' -q -p no:cacheprovider",
+      "exit_code": 0,
+      "duration_seconds": 225.437,
+      "status": "PASS",
+      "details": "JUnit tests=280 failures=0 errors=0 skipped=16; summary='264 passed, 16 skipped in 223.85s (0:03:43)' (expected 264 passed, 16 skipped matched)"
+    },
+    {
+      "id": "factory-sod-source-spotcheck",
+      "command": "/Users/yuragus/Documents/GitLab/alpha-wiki-creator/.venv/bin/python /private/var/folders/y8/615f29r920b7rjkmk6lz6lfh0000gn/T/opencode/ad08a-review-tmp/check4_sod_source.py",
+      "exit_code": 0,
+      "duration_seconds": 0.044,
+      "status": "PASS",
+      "details": "{\"workflow_ast_file_io_calls\": [], \"author_identity_fields\": [\"agent_id\", \"session_id\", \"run_id\"], \"role_id_excluded_from_author_keys\": true, \"policy_loaded_via_execute_activity_load_role_policy_activity\": true, \"sod_patch_id\": \"ad04b-sod-enforcement-v1\", \"v8_role_mode_requires_session_or_non_adapter_actor\": true, \"decision_exact_candidate_sha_and_author_independence\": true, \"single_use_decision_enforced\": true, \"candidate_change_invalidation_enforced\": true, \"audit_receipts\": [\"review_audit\", \"approval_audit\"]}"
+    },
+    {
+      "id": "root-full-pytest-offline",
+      "command": "cd <rw> && PYTHONDONTWRITEBYTECODE=1 PYTHONPATH=<rw> (FACTORY_LIVE_* unset) /Users/yuragus/Documents/GitLab/alpha-wiki-creator/.venv/bin/python -m pytest -p no:cacheprovider -o addopts='' -q --tb=short --junitxml=<tmp>/ad08a-root-pytest.xml",
+      "exit_code": 1,
+      "duration_seconds": 1108.423,
+      "status": "FAIL",
+      "details": "{\"junit\": {\"tests\": 1701, \"failures\": 5, \"errors\": 0, \"skipped\": 2}, \"pytest_terminal_summary\": \"5 failed, 1580 passed, 2 skipped, 1 warning, 114 subtests passed in 1108.53s (0:18:28)\", \"duration_basis\": \"JUnit <testsuite time> session time (1108.423s; pytest terminal reports 1108.53s = 0:18:28). Wrapper epoch wall delta (47198.861s) was inflated by ~12.8h host sleep/clock jump during session and is not used as test duration.\", \"failed_test_cases\": [{\"classname\": \"tests.unit.test_factory_context_integration.FactoryContextIntegrationTests\", \"name\": \"test_real_current_repo_binding_and_build_context_record_every_surface\", \"type\": \"failure\", \"message\": \"AssertionError: False is not true : ['test: support pyproject.toml: CHANGED (expected 93b1d06c18633021080ca2bdf55b279ddf4968bb3169047268b5d7b909b695ef, actual 189e2ee39ac4b21df71d3e9c303b740e5da3fffafb0e74000bfb733e2746f523)']\"}, {\"classname\": \"tests.unit.test_prompt_library\", \"name\": \"test_all_registry_sources_verify_and_hashes_match\", \"type\": \"failure\", \"message\": \"assert (False is True)\"}, {\"classname\": \"tests.unit.test_prompt_library\", \"name\": \"test_no_secrets_or_absolute_paths_in_metadata_and_output\", \"type\": \"failure\", \"message\": \"assert False is True\"}, {\"classname\": \"tests.unit.test_prompt_library\", \"name\": \"test_stale_source_detection_and_resolve_rejection\", \"type\": \"failure\", \"message\": \"assert False is True\"}, {\"classname\": \"tests.unit.test_release_evidence.ImportReviewTests\", \"name\": \"test_happy_path_writes_exact_two_verified_receipts_and_passes_ci_governance\", \"type\": \"failure\", \"message\": \"AssertionError: Tuples differ: (1, [\\\"review-report-freshness: review repo[55 chars]Z'\\\"]) != (0, [])\\n\\nFirst differing element 0:\\n1\\n0\\n\\n+ (0, [])\\n- (1,\\n-  ['review-report-freshness: review report timestamp missing/stale/future: '\\n-   \\\"'2026-12-30T12:00:00Z'\\\"])\"}], \"junitxml_sha256\": \"5d275782f0cf1f1d6e71ad8a7a71255be145fdb6150a18416683165840f03046\"}"
+    },
+    {
+      "id": "prompt-library-verify",
+      "command": "/Users/yuragus/Documents/GitLab/alpha-wiki-creator/.venv/bin/python -m tools.prompt_library verify",
+      "exit_code": 1,
+      "duration_seconds": 0.071,
+      "status": "FAIL",
+      "details": "{\"status\": \"FAIL\", \"ok\": false, \"issues\": [\"test: support pyproject.toml: CHANGED (expected 93b1d06c18633021080ca2bdf55b279ddf4968bb3169047268b5d7b909b695ef, actual 189e2ee39ac4b21df71d3e9c303b740e5da3fffafb0e74000bfb733e2746f523)\"], \"stages_ok\": 7, \"stages_total\": 8}"
+    },
+    {
+      "id": "fci-prompt-registry-repro-isolated",
+      "command": "cd <rw> && PYTHONDONTWRITEBYTECODE=1 PYTHONPATH=<rw> /Users/yuragus/Documents/GitLab/alpha-wiki-creator/.venv/bin/python -m pytest -p no:cacheprovider -o addopts='' -q --tb=long tests/unit/test_factory_context_integration.py --junitxml=<tmp>/fci-isolated.xml",
+      "exit_code": 1,
+      "duration_seconds": 54.24,
+      "status": "FAIL",
+      "details": "Isolated repro on clean review worktree (no test-order dependence): JUnit tests=5 failures=1 errors=0 skipped=0; FAIL tests/unit/test_factory_context_integration.py::FactoryContextIntegrationTests::test_real_current_repo_binding_and_build_context_record_every_surface at line 383 assertTrue(verified['ok'], verified['issues']) -> ['test: support pyproject.toml: CHANGED (expected 93b1d06c18633021080ca2bdf55b279ddf4968bb3169047268b5d7b909b695ef, actual 189e2ee39ac4b21df71d3e9c303b740e5da3fffafb0e74000bfb733e2746f523)']"
+    },
+    {
+      "id": "py312-catalog-monkeypatch-repro",
+      "command": "cd <rw> && PYTHONDONTWRITEBYTECODE=1 PYTHONPATH=<rw> /Users/yuragus/Documents/GitLab/alpha-wiki-creator/factory/.venv/bin/python -m pytest -p no:cacheprovider -o addopts='' -q --tb=short tests/unit/test_ad03c_wave2_service_topology.py::test_catalog_self_check_errors_and_scan_edges",
+      "exit_code": 1,
+      "duration_seconds": 1.009,
+      "status": "FAIL",
+      "details": "{\"python_version\": \"3.12.13 (factory/.venv interpreter)\", \"rc\": 1, \"internalerror\": true, \"key_traceback_lines\": [\"INTERNALERROR>     self.stat(follow_symlinks=follow_symlinks)\", \"INTERNALERROR> TypeError: test_catalog_self_check_errors_and_scan_edges.<locals>.<lambda>() got an unexpected keyword argument 'follow_symlinks'\", \"File \\\"/Users/yuragus/.local/share/uv/python/cpython-3.12.13-macos-aarch64-none/lib/python3.12/pathlib.py\\\", line 914, in is_symlink\", \"File \\\"/Users/yuragus/.local/share/uv/python/cpython-3.12.13-macos-aarch64-none/lib/python3.12/pathlib.py\\\", line 847, in lstat\", \"return self.stat(follow_symlinks=False)\", \"TypeError: test_catalog_self_check_errors_and_scan_edges.<locals>.<lambda>() got an unexpected keyword argument 'follow_symlinks'\", \"self.stat(follow_symlinks=follow_symlinks)\", \"TypeError: test_catalog_self_check_errors_and_scan_edges.<locals>.<lambda>() got an unexpected keyword argument 'follow_symlinks'\"]}"
+    },
+    {
+      "id": "import-review-timebomb-repro",
+      "command": "cd <rw> && PYTHONDONTWRITEBYTECODE=1 PYTHONPATH=<rw> /Users/yuragus/Documents/GitLab/alpha-wiki-creator/.venv/bin/python -m pytest -p no:cacheprovider -o addopts='' -q --tb=short tests/unit/test_release_evidence.py -k ImportReviewTests --junitxml=<tmp>/import-review-tests-now.xml",
+      "exit_code": 1,
+      "duration_seconds": 4.452,
+      "status": "FAIL",
+      "details": "Isolated ImportReviewTests at real clock 2026-12-31T12:11Z (after permanent 24h expiry of hardcoded OBSERVED=2026-12-30T12:00:00Z): terminal summary '1 failed, 6 passed, 19 deselected, 17 subtests passed in 4.45s' (7 test methods selected by -k, 6 passed + 1 failed; JUnit tests=24 includes 17 subtests as testcases, failures=1, errors=0, skipped=0, session time=4.452s); failing test: test_happy_path_writes_exact_two_verified_receipts_and_passes_ci_governance -> AssertionError review-report-freshness stale '2026-12-30T12:00:00Z'"
+    },
+    {
+      "id": "coverage-receipt-and-code-identity-audit",
+      "command": "/Users/yuragus/Documents/GitLab/alpha-wiki-creator/.venv/bin/python /private/var/folders/y8/615f29r920b7rjkmk6lz6lfh0000gn/T/opencode/ad08a-review-tmp/check6a_coverage_audit.py",
+      "exit_code": 0,
+      "duration_seconds": 0.166,
+      "status": "PASS",
+      "details": "{\"coverage_receipt_path\": \"docs/operations/evidence/factory-v1-completion-20261230/exact-sha-d0e48188422a/coverage-receipt.json\", \"coverage_receipt_sha256\": \"0ae7cc16ad01a08ee624b9e639ed7a6750a1a4c97b1a857f62b0e9a2b00c438e\", \"measurement_summary_sha256\": \"47851195773e01a568fbf01ebfe60604f0a6bdcc188db50dd508e5653c5ebd41\", \"coverage_source_sha\": \"d0e48188422a6f9346197041232e6461d2cb7e42\", \"coverage_status\": \"PASS\", \"gate_status\": \"PASS\", \"verification_status\": \"VERIFIED\", \"line_pct\": 93.32, \"branch_pct\": 87.16, \"changed_lines_pct\": 94.22, \"changed_lines_files\": 46, \"exclusions_count\": 0, \"critical_modules_summary\": null, \"tree_identity\": {\"tools\": {\"cov_commit_tree\": \"9c53954ace21a9f573f63da0c95f59c4e9dffed3\", \"candidate_tree\": \"9c53954ace21a9f573f63da0c95f59c4e9dffed3\", \"identical\": true}, \"scripts\": {\"cov_commit_tree\": \"25569fce12835452a855a259d5d981f031de012d\", \"candidate_tree\": \"25569fce12835452a855a259d5d981f031de012d\", \"identical\": true}}, \"tools_scripts_diff_vs_candidate_empty\": true, \"fast_mr_local_ledger\": \"PASS (7/7)\", \"full_qa_local_ledger\": {\"status\": \"NOT_RUN\", \"required_passed\": \"7/9\", \"not_run_gates\": [\"independent-evidence\", \"release-bom\"]}, \"hosted_actions_coverage_in_local_run\": false}"
+    },
+    {
+      "id": "artifact-smoke-clean-wheel-sdist-venv",
+      "command": "cd <rw> && PYTHONDONTWRITEBYTECODE=1 PYTHONPATH=<rw> /Users/yuragus/Documents/GitLab/alpha-wiki-creator/.venv/bin/python -m tools.release_smoke artifacts --work-dir <tmp>/artifact-work --json-output <tmp>/reviewer-artifact-smoke.json",
+      "exit_code": 0,
+      "duration_seconds": 13.137,
+      "status": "PASS",
+      "details": "{\"status\": \"PASS\", \"plugin_version\": \"0.9.0\", \"factory_version\": \"0.2.0\", \"worktree_dirty\": false, \"source_sha\": \"1b00dcd09a507060e85b76c981d2ad42205dad69\", \"checks_passed\": 17, \"checks_total\": 17, \"factory_harness_extra_tested\": true, \"offline_fallback_used\": false, \"reviewer_rehashed_sha256_all_4_match\": true, \"artifact_sha256\": {\"agent_factory-0.2.0-py3-none-any.whl\": \"c465a00773854b25dc21fe0caf1bd85c85fe2e4fb76e5f837d4322de4ffd4a4c\", \"agent_factory-0.2.0.tar.gz\": \"5f669711cacf5826712367ae7ab482a72c1c80c2ca4a3ab2a580961ec66f8f65\", \"alpha_wiki-0.9.0-py3-none-any.whl\": \"19a05184dc09f51a1561fdfd4ece517d50fa21e908c8d115d5f1a9df88271d5e\", \"alpha_wiki-0.9.0.tar.gz\": \"de216b07399dbab933be732e5eba46f556dfc3bc5d9177ee2f84efe72ffcf9ec\"}}"
+    },
+    {
+      "id": "lifecycle-smoke-strict-clean-source",
+      "command": "cd <rw> && PYTHONDONTWRITEBYTECODE=1 PYTHONPATH=<rw> /Users/yuragus/Documents/GitLab/alpha-wiki-creator/.venv/bin/python -m tools.release_smoke --output-md <tmp>/smoke.md --json-output <tmp>/smoke.json --strict-clean-source",
+      "exit_code": 0,
+      "duration_seconds": 1.642,
+      "status": "PASS",
+      "details": "version=0.9.0 status=PASS source_sha=1b00dcd09a507060e85b76c981d2ad42205dad69 worktree_dirty=False checks=4"
+    },
+    {
+      "id": "worktree-clean-at-end",
+      "command": "cd <rw> && git rev-parse HEAD && git status --porcelain && git status --ignored --short",
+      "exit_code": 0,
+      "duration_seconds": 0.143,
+      "status": "PASS",
+      "details": "{\"head\": \"1b00dcd09a507060e85b76c981d2ad42205dad69\", \"porcelain_empty\": true, \"ignored_entries\": []}"
+    }
+  ],
+  "observations": [
+    {
+      "severity": "info",
+      "blocking": false,
+      "code": "OBS-PY312-VS-PY314-GAP",
+      "description": "The prompt's local verification interpreter (.venv/bin/python) is Python 3.14.4, while CI plugin-ci pins Python 3.12 and project requires-python is >=3.12. On Python 3.14.4 full root pytest ran all 1587 top-level tests (1701 JUnit tests incl. 114 subtests; 5 failed, 1580 passed, 2 skipped, 114 subtests passed). On Python 3.12 hosted CI aborted earlier at index 274 via INTERNALERROR, masking later failures. Future R1 reviews should run root pytest on Python 3.12 (matching CI) in addition to hosted plugin-ci green before PASS."
+    },
+    {
+      "severity": "info",
+      "blocking": false,
+      "code": "OBS-HOST-CLOCK-SLEEP-DURATION",
+      "description": "Host machine slept/clock-jumped by ~12.8h during/around root pytest (wall clock advanced from 02:03 MSK / 23:03 UTC to 15:1x MSK / 12:1x UTC while pytest's monotonic test timers measured 1108.423s JUnit session time / 1108.53s terminal time). duration_seconds for root-full-pytest-offline uses JUnit session time (1108.423s), not the sleep-inflated epoch delta (47198.861s). F-AD08A-001, F-AD08A-002 and F-AD08A-003 were all independently reproduced AFTER clock settling (isolated runs and prompt_library verify), so verdict REJECTED does not depend on the sleep event."
+    },
+    {
+      "severity": "info",
+      "blocking": false,
+      "code": "OBS-COVERAGE-POLICY-BASE-REF",
+      "description": "quality/coverage-policy.json does not exist at referenced base 98154928 (2026-11-25 merge PR #9, which is also the baseline_sha used by local measurement-summary.json): the policy file was introduced once later in 97b37ad (V6-A06) and has never been modified (git log = 1 commit; diff empty vs 2d94ce0, efa2b3f and d0e4818). Literal diff vs 98154928 is pure file addition with strict thresholds (line 80 / branch 75 / changed 90, critical 90/85/95, 0 approved exclusions), not a weakening."
+    },
+    {
+      "severity": "info",
+      "blocking": false,
+      "code": "OBS-LOCAL-FULLQA-AND-COVERAGE-SCOPE",
+      "description": "Prior local Full-QA evidence at d0e4818 is a local rehearsal, NOT a hosted GitHub Actions run: local fast-mr ledger is 7/7 PASS and local full-qa ledger is 7/9 PASS + 2 NOT_RUN (independent-evidence, release-bom). Coverage receipt (status PASS, gate_status PASS, verification VERIFIED, line 93.32%, branch 87.16%, changed 94.22%, exclusions 0; critical_modules list empty []) binds d0e4818 and applies byte-identically to candidate tools/ and scripts/ because d0e4818:tools == HEAD:tools (9c53954ace21a9f573f63da0c95f59c4e9dffed3) and d0e4818:scripts == HEAD:scripts (25569fce12835452a855a259d5d981f031de012d) and coverage policy is unchanged. However coverage/tests passing at d0e4818 does NOT carry release PASS to 1b00dcd because d0e4818 predates version-bump commit db608bc (and other commits db608bc..1b00dcd)."
+    },
+    {
+      "severity": "info",
+      "blocking": false,
+      "code": "OBS-SOD-LEGACY-AND-NONROLE-PATHS",
+      "description": "SoD and Factory offline suites themselves are GREEN at 1b00dcd: Factory full offline 264 passed/16 skipped exit 0; targeted SoD/cancel/replay suites 73 passed/1 skipped exit 0. Source review confirms actor identity keys are agent_id/session_id/run_id (never role_id), role policy loaded via load_role_policy_activity activity, V8 role mode requires real session_id or non-adapter actor and exact candidate_sha, single-use decision and post-approval invalidation, review_audit/approval_audit receipts. Legacy/pre-SoD replay via workflow.patched('ad04b-sod-enforcement-v1') and non-role deterministic spec.reviewer=='stub' path (audited with reviewer_identity_verified=False) are intentional documented behaviors."
+    },
+    {
+      "severity": "info",
+      "blocking": false,
+      "code": "OBS-PACKAGE-SMOKE-PASSES-CONTRADICTED-ONLY-BY-TEST-STATE",
+      "description": "Package metadata/smoke tooling itself works at 1b00dcd: clean wheel/sdist build + 3 isolated venv smokes all PASS (17/17 checks PASS incl. agent-factory[harness] temporal-agent-kit[ui]==0.17.0, offline_fallback_used=False, plugin 0.9.0, factory 0.2.0, reviewer re-hashed all 4 artifacts and digests match); lifecycle smoke --strict-clean-source PASS; release_audit READY (8 PASS/0 WARN/0 FAIL); claude plugin validate exit 0; uv lock --check exit 0 in root and factory; architecture/SOLID/project_standard gates PASS; 71 frozen tests byte-identical. These passing checks do NOT offset failing root pytest / prompt registry / Python 3.12 CI defects."
+    },
+    {
+      "severity": "info",
+      "blocking": false,
+      "code": "OBS-IMPORT-REVIEW-EXPECTED-REJECTION",
+      "description": "This report is an honest REJECTED review. tools.release_evidence import-review / verify_review_bundle is designed to reject it (review-verdict-pass FAIL for REJECTED, review-checks-pass FAIL due to FAIL check entries, review-findings-clear FAIL due to open high/blocking findings) and never copy it into evidence. Controller must NOT force-import or edit verdict/status. Reviewer verified with verify_review_bundle on the finalized bundle that candidate-sha binding and reviewer identity separation PASS and only expected fail-closed gates (verdict/checks/findings, plus controller-side BOM checks not part of this 3-file deliverable) fail."
+    },
+    {
+      "severity": "info",
+      "blocking": false,
+      "code": "OBS-HOSTED-CI-FAILED",
+      "description": "Hosted CI run 52856363517 at review time: status=completed, conclusion=failure, headSha=1b00dcd09a507060e85b76c981d2ad42205dad69. Hosted CI is NOT claimed as PASS (it FAILED). Hosted snapshot is recorded outside `checks` for information only."
+    }
+  ],
+  "scope_summary": {
+    "plugin_version": "0.9.0",
+    "factory_version": "0.2.0",
+    "agent_kit_version": "0.17.0",
+    "release_scope": "R1_PACKAGE_RELEASE_CANDIDATE",
+    "R1_package_candidate": "Reviewed source/package release candidate Alpha-Wiki plugin 0.9.0 and agent-factory 0.2.0 (harness extra temporal-agent-kit[ui]==0.17.0) at exact commit 1b00dcd09a507060e85b76c981d2ad42205dad69 — REJECTED due to 3 unresolved high/blocking defects (F-AD08A-001..003).",
+    "CONTROLLED_OPERATIONAL_READY": false,
+    "non_claims": [
+      "R2 Railway deployed runtime NOT certified (image 4a7d018 unchanged)",
+      "Platform release profile (alphadev-release-* tag gates, rulesets and release-bom) NOT certified by R1 review",
+      "R3 operational acceptance / CONTROLLED_OPERATIONAL_READY NOT achieved (Harness2 Vault auth, benchmark model runs, live DSN, accepted real tasks open)",
+      "CONTROLLED_OPERATIONAL_READY = false",
+      "GitHub tag push / release publication NOT performed"
+    ]
+  },
+  "non_claims": [
+    "R2 Railway deployed runtime NOT certified (image 4a7d018 unchanged)",
+    "Platform release profile (alphadev-release-* tag gates, rulesets and release-bom) NOT certified by R1 review",
+    "R3 operational acceptance / CONTROLLED_OPERATIONAL_READY NOT achieved (Harness2 Vault auth, benchmark model runs, live DSN, accepted real tasks open)",
+    "CONTROLLED_OPERATIONAL_READY = false",
+    "GitHub tag push / release publication NOT performed"
+  ],
+  "CONTROLLED_OPERATIONAL_READY": false,
+  "coverage_evidence_path": "docs/operations/evidence/factory-v1-completion-20261230/exact-sha-d0e48188422a/coverage-receipt.json",
+  "coverage_evidence_ref": {
+    "path": "docs/operations/evidence/factory-v1-completion-20261230/exact-sha-d0e48188422a/coverage-receipt.json",
+    "sha256": "0ae7cc16ad01a08ee624b9e639ed7a6750a1a4c97b1a857f62b0e9a2b00c438e",
+    "source_sha": "d0e48188422a6f9346197041232e6461d2cb7e42",
+    "status": "PASS",
+    "gate_status": "PASS",
+    "verification_status": "VERIFIED",
+    "line_pct": 93.32,
+    "branch_pct": 87.16,
+    "changed_lines_pct": 94.22,
+    "exclusions_count": 0,
+    "tree_identity": {
+      "tools": {
+        "tree_sha": "9c53954ace21a9f573f63da0c95f59c4e9dffed3",
+        "equals_d0e4818": true
+      },
+      "scripts": {
+        "tree_sha": "25569fce12835452a855a259d5d981f031de012d",
+        "equals_d0e4818": true
+      }
+    },
+    "applies_to_candidate_tools_scripts_byte_identically": true,
+    "caveat": "Tree identity proves coverage measurement applies to tools/ and scripts/ bytes, NOT that full root pytest passes at 1b00dcd: root pytest at 1b00dcd fails 5 tests due to later commit db608bc (registry pin) and committed test time-bomb."
+  },
+  "remediation_simulation": {
+    "status": "VERIFIED_ON_SCRATCH_COPY_ONLY",
+    "applies_to_candidate": false,
+    "simulated_base_sha": "1b00dcd09a507060e85b76c981d2ad42205dad69",
+    "files_changed": [
+      "references/prompts/registry.json",
+      "tests/unit/test_ad03c_wave2_service_topology.py",
+      "tests/unit/test_release_evidence.py"
+    ],
+    "frozen_71_test_files_modified": 0,
+    "document_worker_check_after_patch": "PASS (exit 0, no wiki/log.md change required for these 3 files)",
+    "project_standard_validate_after_patch": "PASS (exit 0, manifest MATCH, 0 findings)",
+    "prompt_library_verify_after_patch": "PASS (exit 0)",
+    "pytest_4_affected_files_python_3_14_4": {
+      "exit_code": 0,
+      "summary": "65 passed, 1 warning, 19 subtests passed in 50.01s"
+    },
+    "pytest_4_affected_files_python_3_12_13": {
+      "exit_code": 0,
+      "summary": "65 passed, 1 warning, 19 subtests passed in 51.10s"
+    },
+    "patch_text": "diff --git a/references/prompts/registry.json b/references/prompts/registry.json\nindex 95b5dfb..bd294c4 100644\n--- a/references/prompts/registry.json\n+++ b/references/prompts/registry.json\n@@ -357,7 +357,7 @@\n         },\n         {\n           \"path\": \"pyproject.toml\",\n-          \"sha256\": \"93b1d06c18633021080ca2bdf55b279ddf4968bb3169047268b5d7b909b695ef\",\n+          \"sha256\": \"189e2ee39ac4b21df71d3e9c303b740e5da3fffafb0e74000bfb733e2746f523\",\n           \"source_type\": \"config\",\n           \"description\": \"Package test configuration and repository test entrypoint\"\n         },\ndiff --git a/tests/unit/test_ad03c_wave2_service_topology.py b/tests/unit/test_ad03c_wave2_service_topology.py\nindex 52f1408..1dfc178 100644\n--- a/tests/unit/test_ad03c_wave2_service_topology.py\n+++ b/tests/unit/test_ad03c_wave2_service_topology.py\n@@ -1343,7 +1343,13 @@ def test_catalog_self_check_errors_and_scan_edges(monkeypatch, tmp_path) -> None\n     (factory / \"bad.toml\").write_text(\"agent-factory.bad/toml\", encoding=\"utf-8\")\n     (factory / \"good.md\").write_text(\"agent-factory.good/doc\", encoding=\"utf-8\")\n     original_stat = Path.stat\n-    monkeypatch.setattr(st.Path, \"stat\", lambda self: SimpleNamespace(st_size=2 * 1024 * 1024) if self.name == \"big.py\" else original_stat(self))\n+    def fake_stat(self, *args, **kwargs):\n+        real = original_stat(self, *args, **kwargs)\n+        if self.name == \"big.py\":\n+            return SimpleNamespace(st_size=2 * 1024 * 1024, st_mode=real.st_mode)\n+        return real\n+\n+    monkeypatch.setattr(st.Path, \"stat\", fake_stat)\n \n     def flaky_factory_read(self, *args, **kwargs):\n         if self.name == \"bad.toml\":\ndiff --git a/tests/unit/test_release_evidence.py b/tests/unit/test_release_evidence.py\nindex aebeae4..7693af7 100644\n--- a/tests/unit/test_release_evidence.py\n+++ b/tests/unit/test_release_evidence.py\n@@ -588,6 +588,7 @@ class ImportReviewTests(unittest.TestCase):\n             candidate_sha=cand,\n             repo_root=self.repo,\n             observed_at=OBSERVED,\n+            now=OBSERVED,\n             artifact_root=ARTIFACTS_DIR,\n             implementer_ids=[\"implementer-sess-01\"],\n             rejection_report=self.rejection,\n@@ -664,6 +665,8 @@ class ImportReviewTests(unittest.TestCase):\n                 self.candidate,\n                 \"--observed-at\",\n                 OBSERVED,\n+                \"--now\",\n+                OBSERVED,\n                 \"--artifact-root\",\n                 str(ARTIFACTS_DIR),\n                 \"--implementer-id\",\n",
+    "patch_sha256": "54a57bf317683c0b495dc433a61cd93dbd8fca075a6c9451fa802f615665b654",
+    "non_claim": "Simulation ran only on a throwaway clone of candidate outside review worktree to prove corrective actions are sufficient for the observed root causes; it does NOT modify 1b00dcd, does NOT run full root suite or hosted CI, and does NOT certify any future commit SHA. Controller must commit fixes to a new SHA, run full local and hosted CI verification on that new SHA, and request a fresh independent review on the new SHA."
+  },
+  "hosted_ci_snapshot": {
+    "run_id": 52856363517,
+    "informational": true,
+    "required_for_local_r1_review_record": false,
+    "status": "completed",
+    "conclusion": "failure",
+    "headSha": "1b00dcd09a507060e85b76c981d2ad42205dad69",
+    "url": "https://github.com/yura4gus/alpha-wiki-creator/actions/runs/52856363517",
+    "jobs": [
+      {
+        "name": "openflowkit",
+        "status": "completed",
+        "conclusion": "success"
+      },
+      {
+        "name": "test",
+        "status": "completed",
+        "conclusion": "failure"
+      },
+      {
+        "name": "factory",
+        "status": "completed",
+        "conclusion": "success"
+      }
+    ],
+    "hosted_ci_result_claimed": false,
+    "failed_log_evidence": {
+      "source": "gh run view 52856363517 --repo yura4gus/alpha-wiki-creator --log-failed (read-only)",
+      "step": "Run uv run pytest --cov=tools --cov=scripts --cov-report=term-missing",
+      "errors": [
+        "INTERNALERROR in _pytest/reports.py _format_failed_longrepr -> pathlib.Path.exists -> self.stat(follow_symlinks=follow_symlinks): TypeError: test_catalog_self_check_errors_and_scan_edges.<locals>.<lambda>() got an unexpected keyword argument 'follow_symlinks'",
+        "pytest_sessionfinish cleanup_dead_symlinks -> is_symlink -> lstat -> self.stat(follow_symlinks=False): same TypeError (monkeypatch still active / broken global Path.stat patch in test_catalog_self_check_errors_and_scan_edges)"
+      ]
+    },
+    "note": "Hosted CI run 52856363517 completed with status=completed conclusion=failure at headSha=1b00dcd09a507060e85b76c981d2ad42205dad69. Its result is NOT claimed as PASS (conclusion != 'success'); hosted 'test' job failed on Python 3.12 with the test_catalog_self_check_errors_and_scan_edges Path.stat monkeypatch TypeError, independently reproduced locally on Python 3.12.13."
+  },
+  "evidence_files": [
+    "independent-review.md",
+    "review-manifest.json"
+  ],
+  "path_legend": {
+    "<rw>": "/private/var/folders/y8/615f29r920b7rjkmk6lz6lfh0000gn/T/opencode/ad08a-review-worktree",
+    "<tmp>": "/private/var/folders/y8/615f29r920b7rjkmk6lz6lfh0000gn/T/opencode/ad08a-review-tmp",
+    "note": "Review worktree (<rw>) and scratch dir (<tmp>) are outside the canonical repo; only deliverables in review output dir are written by reviewer."
+  }
+}

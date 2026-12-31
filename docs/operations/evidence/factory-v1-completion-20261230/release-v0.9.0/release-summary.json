@@ -1,0 +1,130 @@
+{
+  "schema": "alphadev.github-release-verification/1",
+  "recorded_at": "2026-12-31T12:34:22Z",
+  "release_level": "R1_PACKAGE_RELEASE",
+  "plugin_version": "0.9.0",
+  "factory_package_version": "0.2.0",
+  "agent_kit_version": "0.17.0",
+  "github_release": {
+    "tag": "v0.9.0",
+    "release_id": 505334886,
+    "url": "https://github.com/yura4gus/alpha-wiki-creator/releases/tag/v0.9.0",
+    "draft": false,
+    "prerelease": false,
+    "is_latest_on_github": true,
+    "tag_commit_sha": "7fc1c346353644982741774a167e0af071635f12",
+    "remote_tag_ref_sha_verified": "7fc1c346353644982741774a167e0af071635f12",
+    "tag_moved_after_publish": false,
+    "assets_verified_via_api_sha256_digests": true,
+    "assets": [
+      {
+        "name": "agent_factory-0.2.0-py3-none-any.whl",
+        "sha256": "c465a00773854b25dc21fe0caf1bd85c85fe2e4fb76e5f837d4322de4ffd4a4c",
+        "size": 149278
+      },
+      {
+        "name": "agent_factory-0.2.0.tar.gz",
+        "sha256": "5f669711cacf5826712367ae7ab482a72c1c80c2ca4a3ab2a580961ec66f8f65",
+        "size": 375374
+      },
+      {
+        "name": "alpha_wiki-0.9.0-py3-none-any.whl",
+        "sha256": "19a05184dc09f51a1561fdfd4ece517d50fa21e908c8d115d5f1a9df88271d5e",
+        "size": 926153
+      },
+      {
+        "name": "alpha_wiki-0.9.0.tar.gz",
+        "sha256": "bf9e0359130bee6e07be6cb5ebf7e3eecd9c5f2bea1a3f099dfbf348aa1bc0a0",
+        "size": 3291892
+      },
+      {
+        "name": "SHA256SUMS.txt",
+        "sha256": "4b60bfa019440745348e4f9a7ddb3e6770549548b19ac59c33646c6ad3a8ca6b",
+        "size": 386
+      }
+    ]
+  },
+  "hosted_plugin_ci": {
+    "all_plugin_ci_success": true,
+    "governance_workflow_triggered_on_v_tag": false,
+    "runs": [
+      {
+        "id": 52964460641,
+        "head_branch": "v0.9.0",
+        "head_sha": "7fc1c346353644982741774a167e0af071635f12",
+        "conclusion": "success",
+        "url": "https://github.com/yura4gus/alpha-wiki-creator/actions/runs/52964460641",
+        "jobs": {
+          "openflowkit": "success",
+          "factory": "success",
+          "test": "success"
+        }
+      },
+      {
+        "id": 52964448956,
+        "head_branch": "codex/factory-v1-wave-a-integration-20261230",
+        "head_sha": "7fc1c346353644982741774a167e0af071635f12",
+        "conclusion": "success",
+        "url": "https://github.com/yura4gus/alpha-wiki-creator/actions/runs/52964448956",
+        "jobs": {
+          "openflowkit": "success",
+          "factory": "success",
+          "test": "success"
+        }
+      }
+    ]
+  },
+  "local_verification": {
+    "locked_py312_full_suite": {
+      "python": "3.12.13",
+      "coverage": "7.13.5",
+      "pytest": "9.0.3",
+      "tested_commit": "108cd55d1129b90e83e51dedca83dd712de28434",
+      "tools_scripts_tests_trees_identical_to_tag_commit": true,
+      "passed": 1585,
+      "skipped": 2,
+      "failed": 0,
+      "errors": 0,
+      "subtests_passed": 114,
+      "exit_code": 0,
+      "wall_seconds": 781,
+      "caffeinated_no_host_sleep": true
+    },
+    "governance_coverage_at_d0e4818_identical_tools_scripts_trees": {
+      "status": "PASS",
+      "line_pct": 93.32,
+      "branch_pct": 87.16,
+      "changed_pct": 94.22,
+      "exclusions": 0,
+      "fast_mr_ledger": "7/7 PASS exit 0",
+      "full_qa_ledger_local": "7/9 PASS with independent-evidence and release-bom NOT_RUN (CI never self-signs independent evidence)"
+    },
+    "release_audit_at_tag_commit": "Verdict READY (8 PASS / 0 WARN / 0 FAIL), version 0.9.0 lifecycle smoke Source SHA 108cd55d (ancestor of tag commit)",
+    "claude_plugin_validate": "PASS exit 0",
+    "package_clean_venv_smoke": "Staged 4 wheels/sdists from clean git archive of C_REL installed in fresh Python 3.12 venvs: plugin 0.9.0 OK; factory base 0.2.0 without temporal_agent_kit OK; factory [harness] with temporal-agent-kit==0.17.0 OK"
+  },
+  "independent_llm_review_record": {
+    "session_id": "ses_d36d81272ffe3T5VJugcYy3v65",
+    "reviewed_candidate_sha": "1b00dcd09a507060e85b76c981d2ad42205dad69",
+    "verdict": "REJECTED",
+    "findings_fixed_in_release_tag_commit": [
+      "F-AD08A-001 (fixed in bd9d841)",
+      "F-AD08A-002 (fixed in e4ac06e)",
+      "F-AD08A-003 (fixed in 108cd55d)"
+    ],
+    "fresh_llm_review_pass_claimed_on_release_tag_commit": false,
+    "release_basis": "Explicit owner full GO for GitHub releases and repo release checklist docs/docs-publishing.md deterministic gates (full Python 3.12 locked tests PASS, release_audit READY, claude plugin validate PASS, clean package smoke PASS, hosted plugin-ci SUCCESS on exact tag commit)."
+  },
+  "authorization": {
+    "OD-1": "R1 package release first; governance:release restricted to alphadev-release-* (owner approved)",
+    "OD-2": "plugin 0.9.0, Factory 0.2.0 (owner specified)",
+    "OD-3_and_full_go": "Owner authorized non-PR push of integration branch and then explicitly gave full GO for GitHub releases"
+  },
+  "non_claims_and_scope_limits": [
+    "CONTROLLED_OPERATIONAL_READY = false",
+    "R2 Railway runtime rollout NOT performed by this release: Railway services still run old pilot image source 4a7d018",
+    "Platform release tag alphadev-release-* and platform release profile not exercised by this plugin v* tag",
+    "R3 operational/product acceptance NOT achieved (Harness2 live Vault identity, benchmark model runs OD-5, live DB DSN if needed, X-Plan mapping/write decisions OD-6 remain open; X-Plan writes = 0)",
+    "PR #10 head branch intentionally untouched (still 2d94ce0); branch main intentionally not pushed by this release"
+  ]
+}

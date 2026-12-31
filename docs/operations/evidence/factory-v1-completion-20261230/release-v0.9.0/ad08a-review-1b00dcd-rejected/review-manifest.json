@@ -1,0 +1,14 @@
+{
+  "schema": "alphadev.independent-review-manifest/1",
+  "candidate_sha": "1b00dcd09a507060e85b76c981d2ad42205dad69",
+  "reviewer_session_id": "ses_d36d81272ffe3T5VJugcYy3v65",
+  "created_at": "2026-12-31T12:18:30Z",
+  "files": {
+    "independent-review.json": {
+      "sha256": "3459ddbeee15f1d5165b6d14008391ad328d08b8135306234934b856f775133c"
+    },
+    "independent-review.md": {
+      "sha256": "58a6f38608b6fc5dc8df7afea60622163106437d19369930fc1449a38d18ce5e"
+    }
+  }
+}

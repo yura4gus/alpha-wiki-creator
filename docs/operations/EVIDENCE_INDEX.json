@@ -1863,6 +1863,22 @@
         "contract-tests.json"
       ],
       "notes": "Clean exact-SHA collect at d0e4818: pytest exit 0, line 93.32% (43814/46949), branch 87.16% (19497/22368), changed 94.22% (39592/42021), exclusions 0, coverage receipt PASS/VERIFIED; critical-invariants 85 tests PASS, contract-tests 27 tests PASS. Real ci_governance --environment ci evaluator: fast-mr verdict PASS exit 0 (7/7 required PASS); full-qa 7/9 required PASS with independent-evidence and release-bom honestly NOT_RUN (awaiting genuine external AD-08A review bundle \u2014 never CI self-signed). Factory offline suite on identical factory/src+tests trees: 264 passed/16 skipped exit 0. Hosted GitHub Actions NOT_RUN (OD-3); CONTROLLED_OPERATIONAL_READY false."
+    },
+    {
+      "id": "EV-FACTORY-V1-RELEASE-V0_9_0",
+      "kind": "r1-github-package-release-published-and-verified",
+      "task_id": "R1-RELEASE/AD-03-RELEASE",
+      "project": "AlphaDev",
+      "status": "PUBLISHED_GITHUB_RELEASE_R1_VERIFIED_NON_CLAIMS_R2_R3_OPEN",
+      "source_sha": "7fc1c346353644982741774a167e0af071635f12",
+      "evidence_path": "docs/operations/evidence/factory-v1-completion-20261230/release-v0.9.0/release-summary.json",
+      "key_files": [
+        "release-summary.json",
+        "published-release.json",
+        "hosted-plugin-ci-runs.json",
+        "release-notes.md"
+      ],
+      "notes": "Published GitHub Release v0.9.0, non-draft non-prerelease, Latest endpoint = v0.9.0, tag ref = 7fc1c346353644982741774a167e0af071635f12. 5 assets sha256 digest-verified via GitHub API. Hosted plugin-ci SUCCESS on both tag and branch runs at exact tag commit; governance release workflow not triggered on v* tag per OD-1. Local locked Python 3.12.13 full pytest 1585 passed/2 skipped/exit 0 (identical code trees). Prior AD-08A REJECTED report on 1b00dcd preserved immutably (3 blockers fixed before tag); no new LLM review PASS claimed on tag SHA (owner full GO, docs/docs-publishing.md gates). R2 Railway and R3 not claimed; CONTROLLED_OPERATIONAL_READY=false; PR #10 head 2d94ce0 untouched."
     }
   ]
 }
