@@ -10,6 +10,7 @@
       "tools/_agentops.py",
       "tools/_env.py",
       "tools/_models.py",
+      "tools/agent_ops_bridge.py",
       "tools/architecture_governance.py",
       "tools/architecture_qualification.py",
       "tools/backlog.py",

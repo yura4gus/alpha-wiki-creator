@@ -353,7 +353,8 @@
         "tools.ci_governance",
         "tools.solid_governance",
         "tools.xplan_reconcile",
-        "tools.tool_decisions"
+        "tools.tool_decisions",
+        "tools.agent_ops_bridge"
       ],
       "owned_paths": [
         "architecture/**",

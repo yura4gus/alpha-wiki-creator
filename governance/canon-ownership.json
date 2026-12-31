@@ -156,7 +156,7 @@
         "tools/governance_qualification.py"
       ],
       "consumers_status": "EXPLICIT",
-      "content_sha256": "87d3f18a1979214862465a62df47fbb73712f3a875121775f03509653d328d48",
+      "content_sha256": "158662c621547f46925fc6936b893523f7043412ce15afc4320a3107603eca18",
       "evidence_refs": [
         "architecture/module-boundaries.json#bounded_contexts.engineering_governance.owned_paths",
         "tools/module_architecture.py",
@@ -178,7 +178,7 @@
         "tools/governance_qualification.py"
       ],
       "consumers_status": "EXPLICIT",
-      "content_sha256": "d35ca02f03f00fcc2a003d25ec0670a54e887c9890bf8d9e60652823b9d1c0ec",
+      "content_sha256": "bb3db2fd4271c122fda7f88af6c61dbc6a5cdcd67ae1ab8019ce86621a0158e6",
       "evidence_refs": [
         "architecture/module-boundaries.json#bounded_contexts.engineering_governance.owned_paths",
         "tools/module_architecture.py",
@@ -198,7 +198,7 @@
         "tools/project_standard.py"
       ],
       "consumers_status": "EXPLICIT",
-      "content_sha256": "fdd8c04b62c1a21c2a43241776145eccd81713c17435f442ac8022005c6ac2b8",
+      "content_sha256": "036dccdc464f65288778d422355014ba24b514490bd0cca3c1aa09771cff02c6",
       "evidence_refs": [
         "architecture/module-boundaries.json#bounded_contexts.engineering_governance.owned_paths",
         "tools/architecture_governance.py",
@@ -215,7 +215,7 @@
         "tools/governance_qualification.py"
       ],
       "consumers_status": "EXPLICIT",
-      "content_sha256": "8ada22f2a4c37ac0a87ce45d39cafb58971b270f8f9db2c62a7287b1ea34778f",
+      "content_sha256": "9fe29cd412b916decbb0098803ffe5dce259ef2cfec6e1845cf4174c9393a1ae",
       "evidence_refs": [
         "architecture/module-boundaries.json#bounded_contexts.engineering_governance.owned_paths",
         "tools/solid_governance.py",

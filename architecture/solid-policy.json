@@ -659,6 +659,7 @@
             "tools/_agentops.py",
             "tools/_env.py",
             "tools/_models.py",
+            "tools/agent_ops_bridge.py",
             "tools/architecture_governance.py",
             "tools/architecture_qualification.py",
             "tools/backlog.py",
@@ -1408,7 +1409,7 @@
   "adoption_baseline": {
     "schema": "alphadev.solid-adoption-baseline/v1",
     "profile": "library",
-    "policy_digest_sha256": "111665555026e228675e10e35244463d37398206500c6a2049f300c391b5bdcd",
+    "policy_digest_sha256": "ac5fd0a022266f0f3df5e218588167494c70295a63c10a3ec7e78d33320723c5",
     "baseline_violations": [],
     "repository_id": "yura4gus/alpha-wiki-creator",
     "generated_at": "2026-12-28T00:00:00Z",
